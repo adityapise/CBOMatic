@@ -83,13 +83,15 @@ exactly what to fill in by hand.
 ## Get involved
 
 - **Questions and feedback:** use [GitHub Discussions](../../discussions).
-- **Want to try the pre-release with your own app?** Write to **`<project email>`** with your company name and the
-  kind of app. Pre-release testers scan their own builds on their own machines; nothing is sent to us.
+- **Want to try the pre-release with your own app?** Start a discussion titled "Early access" with your company name
+  and the kind of app (no app files, please). A project email for private requests will be added here soon.
+  Pre-release testers scan their own builds on their own machines; nothing is sent to us.
 
 ## Licence
 
 The documentation and templates in this repository are licensed under
-[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
+(see [LICENSE](LICENSE)).
 The tool's source code will be released under the Apache License 2.0.
 
 ## Disclaimer
