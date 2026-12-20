@@ -85,9 +85,9 @@ exactly what to fill in by hand.
 ## Get involved
 
 - **Questions and feedback:** use [GitHub Discussions](../../discussions).
-- **Want to try the pre-release with your own app?** Start a discussion titled "Early access" with your company name
-  and the kind of app (no app files, please). A project email for private requests will be added here soon.
-  Pre-release testers scan their own builds on their own machines; nothing is sent to us.
+- **Want to try the pre-release with your own app?** Write to **cbomatic@gmail.com** (or start a discussion titled
+  "Early access") with your company name and the kind of app. Please do not send app files: pre-release testers
+  scan their own builds on their own machines, and nothing is sent to us.
 
 ## Licence
 
