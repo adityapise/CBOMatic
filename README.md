@@ -1,7 +1,21 @@
 # CBOMatic
 
-**Turn your Android release (iOS planned for mid-2027) into the CBOM your bank asks for: free, offline on your laptop, in minutes, with
-evidence for every line and an honest statement of what a binary cannot show.**
+![Free](https://img.shields.io/badge/price-FREE-brightgreen?style=for-the-badge)
+![Offline](https://img.shields.io/badge/runs-100%25%20OFFLINE-blue?style=for-the-badge)
+![No upload](https://img.shields.io/badge/your%20app-NEVER%20UPLOADED-blueviolet?style=for-the-badge)
+![Open source](https://img.shields.io/badge/source-OPEN%20(Apache--2.0)-lightgrey?style=for-the-badge)
+
+**Turn your Android release (iOS planned for mid-2027) into the CBOM your bank asks for: free, offline on your
+laptop, in minutes, with evidence for every line and an honest statement of what a binary cannot show.**
+
+> [!IMPORTANT]
+> **Free and offline, by design.**
+> - **Free:** every scan and every output in this README (CycloneDX CBOM, CERT-In and SBI layouts, submission page,
+>   report) cost nothing. No trial, no account, no per-app fee.
+> - **Offline:** CBOMatic runs entirely on your own laptop. It needs no internet connection, sends no telemetry and
+>   never uploads your APK, your code or your results anywhere. Your confidential build stays with you.
+> - **Open source:** the code will be published under Apache-2.0, so your security team can check exactly what it
+>   does.
 
 > Status: in development. First release (v0.1.0) planned for **January 2027**. This repository holds the
 > documentation, sample outputs and blank templates today; the tool's source code follows with the release.
