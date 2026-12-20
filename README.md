@@ -1,6 +1,6 @@
 # CBOMatic
 
-**Turn your Android release into the CBOM your bank asks for: free, offline on your laptop, in minutes, with
+**Turn your Android release (iOS planned for mid-2027) into the CBOM your bank asks for: free, offline on your laptop, in minutes, with
 evidence for every line and an honest statement of what a binary cannot show.**
 
 > Status: in development. First release (v0.1.0) planned for **January 2027**. This repository holds the
@@ -78,7 +78,9 @@ exactly what to fill in by hand.
 | Now | Documentation, samples and templates in this repository |
 | Early January 2027 | Pre-release for a small group of vendor testers |
 | **January 2027** | **v0.1.0**: Windows-first release (Linux too), source code, guide "CERT-In CBOM for Android vendors" |
-| Later in 2027 | AAR/SDK input, XLSX output, comparing a vendor's CBOM with the delivered app, more rule packs |
+| Spring 2027 | AAR/SDK input (CBOMs for SDKs used inside bank apps), XLSX output |
+| **Mid-2027** | **iOS support**: scan your own unencrypted IPA build, same outputs as for Android |
+| Later in 2027 | Comparing a vendor's CBOM with the delivered app, more rule packs |
 
 ## Get involved
 
