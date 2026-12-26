@@ -1,0 +1,13 @@
+hit:
+  - case: "unrecognised algorithm string"
+    asset: { type: ALGORITHM, props: { raw: Twofish/CBC/PKCS5Padding, base: UNKNOWN, taxonomy: OTHER, primitive: unknown } }
+    expect: { status: UNKNOWN, quantumStatus: UNKNOWN, severity: INFO, actionOwner: none }
+  - case: "unrecognised cipher name"
+    asset: { type: ALGORITHM, props: { raw: Serpent/CBC/PKCS5Padding, base: UNKNOWN, taxonomy: OTHER, primitive: unknown } }
+noHit:
+  - case: "seeded default SecureRandom: RNG-OK gives it a status"
+    asset: { type: ALGORITHM, props: { raw: SecureRandom, base: UNKNOWN, taxonomy: OTHER, primitive: drbg, flags: [CONST_SEED] } }
+  - case: "AES-256-GCM has a status"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256 } }
+  - case: "a certificate inherits instead"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: material, props: { roles: [embedded] } }

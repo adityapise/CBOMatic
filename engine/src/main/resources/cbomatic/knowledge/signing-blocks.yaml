@@ -1,0 +1,17 @@
+# APK Signing Block IDs (DESIGN A.16; spikes/results/M0-06-E2-signing-ids.md). Every entry cites a primary source.
+schemaVersion: 1
+blocks:
+  - { id: 0x7109871a, name: "APK Signature Scheme v2",  kind: signature,    source: "apksig 9.5.3 V2SchemeConstants.java:23; AOSP android-17.0.0_r2 ApkSignatureSchemeV2Verifier.java:77", licence: Apache-2.0 }
+  - { id: 0xf05368c0, name: "APK Signature Scheme v3",  kind: signature,    source: "apksig 9.5.3 V3SchemeConstants.java:25; AOSP android-17.0.0_r2 ApkSignatureSchemeV3Verifier.java:80", licence: Apache-2.0 }
+  - { id: 0x1b93ad61, name: "APK Signature Scheme v3.1", kind: signature,   source: "apksig 9.5.3 V3SchemeConstants.java:26; AOSP android-17.0.0_r2 ApkSignatureSchemeV3Verifier.java:81", licence: Apache-2.0 }
+  - { id: 0x70e1c89f, name: "APK Signature Scheme v3.2 (hybrid, Android 17)", kind: signature, source: "AOSP android-17.0.0_r2 (008444ab) core/java/android/util/apk/ApkSignatureSchemeV3Verifier.java:82", licence: Apache-2.0 }
+  - { id: 0x2b09189e, name: "Source stamp V1",          kind: non-signature, source: "apksig 9.5.3 SourceStampConstants.java:23", licence: Apache-2.0 }
+  - { id: 0x6dff800d, name: "Source stamp V2",          kind: non-signature, source: "apksig 9.5.3 SourceStampConstants.java:24", licence: Apache-2.0 }
+  - { id: 0x42726577, name: "Verity padding",           kind: non-signature, source: "apksig 9.5.3 ApkSigningBlockUtils.java:100; apkzlib 9.5.3 SigningBlockUtils.java:47", licence: Apache-2.0 }
+  - { id: 0x504b4453, name: "Build dependency metadata (AGP), encrypted for Google Play", kind: non-signature, source: "apkzlib 9.5.3 sign/SigningExtension.java:92 DEPENDENCY_INFO_BLOCK_ID", licence: Apache-2.0 }
+  # Play frosting: no primary source found (M0-06). Not listed; such a block is reported as INFO "unknown signing block".
+v3Attributes:            # inside v3.0 / v3.1 signer additional attributes
+  - { id: 0xbf940529, name: "hybrid min SDK version (v3.2 stripping protection)", source: "AOSP android-17.0.0_r2 ApkSignatureSchemeV3Verifier.java:656", licence: Apache-2.0 }
+  - { id: 0x9f06b79c, name: "hybrid max SDK version (v3.2 stripping protection)", source: "AOSP android-17.0.0_r2 ApkSignatureSchemeV3Verifier.java:657", licence: Apache-2.0 }
+signatureAlgorithms:     # additions to the apksig-known list (0x0101-0x0425)
+  - { id: 0x0501, name: "ML-DSA", digest: CHUNKED_SHA512, keyOids: ["2.16.840.1.101.3.4.3.18", "2.16.840.1.101.3.4.3.19"], source: "AOSP android-17.0.0_r2 ApkSigningBlockUtils.java:57-58,480,549-552,602-605", licence: Apache-2.0 }

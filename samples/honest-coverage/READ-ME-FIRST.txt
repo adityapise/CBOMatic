@@ -1,0 +1,183 @@
+CBOMatic 0.1.0 - results for chat.fluffy.fluffychat_3580.apk (SHA-256 d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d)
+================================================================
+COVERAGE: MINIMAL (16.57% of code bytes analysed)
+  CODE-SHARE: 16.57% of code bytes analysed (5981448 of 36095824)
+  FRAMEWORK-FLUTTER: Flutter: Dart code is not analysed (30114376 code bytes, DEX 5981448); Flutter plugin DEX is analysed.
+  MANIFEST-CLASSES-MISSING: 1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): chat.fluffy.fluffychat.FcmPushService
+  NSC-STACK-SCOPE: NSC pins apply only to platform HTTP stacks (OkHttp, HttpsURLConnection, cronet_http). Dart `dart:io` traffic ignores the NSC; its pinning and trust settings are not analysed.
+This inventory is a lower bound. Read 'Coverage' in internal/report.md.
+Flutter app: Dart code is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section.
+RESULT: exit 5 - coverage too low: the scanner could read too little of the app's code to trust the result (MINIMAL). Results are incomplete; see Coverage.
+
+WHAT TO SEND TO THE BANK (folder submission/)
+  submission.html          Print -> Save as PDF on your letterhead, sign the last page.
+  cbom.cdx.json            CycloneDX 1.7 CBOM (machine-readable).
+  certin-*.csv             CERT-In Table 9 field layout, one file per group, plus Table 8 product data.
+  sbi-appendix-t.csv       SBI Appendix-T form.
+KEEP INTERNAL (folder internal/)
+  report.html, report.md   Findings, what to do, coverage.  findings.csv: one row per rule hit.
+  summary.json             For CI.  scan.log: technical log (no app content).
+
+OPEN ITEMS TO FILL BEFORE SUBMITTING (146)
+  alg:aes:0c70a96da5607a80  AES  Classical security level  [F2]
+  alg:aes-cbc:bdb509939c0d4c69  AES-CBC  Classical security level  [F2]
+  alg:aes-gcm:908f024c75c58b64  AES-GCM  Classical security level  [F2]
+  alg:ec:36ff3f655c9d253b  EC  Crypto Functions  [F2]
+  alg:ec:36ff3f655c9d253b  EC  Classical security level  [F2]
+  alg:ec-p-384:e0af885185ef65d9  EC-P-384  Crypto Functions  [F2]
+  alg:ecdsa-p-256-sha-256:a7bba9e278259919  ECDSA-P-256-SHA-256  Crypto Functions  [F2]
+  alg:ecdsa-p-384-sha-384:5e1a216375769e4b  ECDSA-P-384-SHA-384  Crypto Functions  [F2]
+  alg:gcm:e083466f392f54ee  GCM  Crypto Functions  [F2]
+  alg:gcm:e083466f392f54ee  GCM  Classical security level  [F2]
+  alg:hmac-sha-256:a26bc9d21ab4bf12  HMAC-SHA-256  Crypto Functions  [F2]
+  alg:hmac-sha-256:a26bc9d21ab4bf12  HMAC-SHA-256  Classical security level  [F2]
+  alg:ml-dsa-44:32041424f854b019  ML-DSA-44  Crypto Functions  [F2]
+  alg:ml-dsa-44:32041424f854b019  ML-DSA-44  Classical security level  [F2]
+  alg:rsa:04041aa7bd43230c  RSA  Classical security level  [F2]
+  alg:rsa-2048:1df1f75371fb69d4  RSA-2048  Crypto Functions  [F2]
+  alg:rsa-4096:74ef03ebd349319c  RSA-4096  Crypto Functions  [F2]
+  alg:rsa-oaep:6162d31445252c29  RSA-OAEP  Classical security level  [F2]
+  alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56  RSA-PKCS1-1.5-SHA-256-2048  Crypto Functions  [F2]
+  alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856  RSA-PKCS1-1.5-SHA-256-4096  Crypto Functions  [F2]
+  alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534  RSA-PKCS1-1.5-SHA-384-4096  Crypto Functions  [F2]
+  alg:runtime:33a59ce1ad5a152c  runtime  Crypto Functions  [F2]
+  alg:runtime:33a59ce1ad5a152c  runtime  Classical security level  [F2]
+  alg:runtime:9e4d104d9e023cb1  runtime  Crypto Functions  [F2]
+  alg:runtime:9e4d104d9e023cb1  runtime  Classical security level  [F2]
+  alg:runtime:a0051ddd66b4ee2a  runtime  Crypto Functions  [F2]
+  alg:runtime:a0051ddd66b4ee2a  runtime  Classical security level  [F2]
+  alg:runtime:cd06e3c414f283bc  runtime  Classical security level  [F2]
+  alg:runtime:d95a1d62ff9b074a  runtime  Crypto Functions  [F2]
+  alg:runtime:d95a1d62ff9b074a  runtime  Classical security level  [F2]
+  alg:x-509:1f71ff5c34721523  X.509  Crypto Functions  [F2]
+  alg:x-509:1f71ff5c34721523  X.509  Classical security level  [F2]
+  keydef:anon:d726ca47392f8b03  anon  id  [F3]
+  keydef:anon:d726ca47392f8b03  anon  size  [F2]
+  keydef:anon:fe91ae96a3e960cc  anon  id  [F3]
+  key:ec-256-public-key:4f588f25ea3d14d1  EC-256-public-key  id  [F3]
+  key:ec-256-public-key:4f588f25ea3d14d1  EC-256-public-key  state  [F3]
+  key:ec-256-public-key:4f588f25ea3d14d1  EC-256-public-key  Creation Date  [F3]
+  key:ec-256-public-key:4f588f25ea3d14d1  EC-256-public-key  Activation Date  [F3]
+  key:ec-384-public-key:11907ccad6a1a61c  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:11907ccad6a1a61c  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:11907ccad6a1a61c  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:11907ccad6a1a61c  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:136c09ece7e17df4  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:136c09ece7e17df4  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:136c09ece7e17df4  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:136c09ece7e17df4  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:34d1dfda87d0fb5e  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:34d1dfda87d0fb5e  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:34d1dfda87d0fb5e  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:34d1dfda87d0fb5e  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:646653da5aa71275  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:646653da5aa71275  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:646653da5aa71275  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:646653da5aa71275  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:71535f4efceb75b3  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:71535f4efceb75b3  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:71535f4efceb75b3  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:71535f4efceb75b3  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:763b47c04e80bd08  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:763b47c04e80bd08  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:763b47c04e80bd08  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:763b47c04e80bd08  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:a73ba1c8f3037312  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:a73ba1c8f3037312  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:a73ba1c8f3037312  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:a73ba1c8f3037312  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:bcf755822efee6a5  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:bcf755822efee6a5  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:bcf755822efee6a5  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:bcf755822efee6a5  EC-384-public-key  Activation Date  [F3]
+  key:ec-384-public-key:d0de98278671bc5c  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:d0de98278671bc5c  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:d0de98278671bc5c  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:d0de98278671bc5c  EC-384-public-key  Activation Date  [F3]
+  key:ml-dsa-44-public-key:4b3daf2e05fb4b53  MLDSA-public-key  id  [F3]
+  key:ml-dsa-44-public-key:4b3daf2e05fb4b53  MLDSA-public-key  state  [F3]
+  key:ml-dsa-44-public-key:4b3daf2e05fb4b53  MLDSA-public-key  size  [F2]
+  key:ml-dsa-44-public-key:4b3daf2e05fb4b53  MLDSA-public-key  Creation Date  [F3]
+  key:ml-dsa-44-public-key:4b3daf2e05fb4b53  MLDSA-public-key  Activation Date  [F3]
+  key:ml-dsa-44-public-key:8f5f2ed98d3d7e7b  MLDSA-public-key  id  [F3]
+  key:ml-dsa-44-public-key:8f5f2ed98d3d7e7b  MLDSA-public-key  state  [F3]
+  key:ml-dsa-44-public-key:8f5f2ed98d3d7e7b  MLDSA-public-key  size  [F2]
+  key:ml-dsa-44-public-key:8f5f2ed98d3d7e7b  MLDSA-public-key  Creation Date  [F3]
+  key:ml-dsa-44-public-key:8f5f2ed98d3d7e7b  MLDSA-public-key  Activation Date  [F3]
+  key:ml-dsa-44-public-key:c2591deff5bdc01a  MLDSA-public-key  id  [F3]
+  key:ml-dsa-44-public-key:c2591deff5bdc01a  MLDSA-public-key  state  [F3]
+  key:ml-dsa-44-public-key:c2591deff5bdc01a  MLDSA-public-key  size  [F2]
+  key:ml-dsa-44-public-key:c2591deff5bdc01a  MLDSA-public-key  Creation Date  [F3]
+  key:ml-dsa-44-public-key:c2591deff5bdc01a  MLDSA-public-key  Activation Date  [F3]
+  key:rsa-2048-public-key:4d173440c3a7e321  RSA-2048-public-key  id  [F3]
+  key:rsa-2048-public-key:4d173440c3a7e321  RSA-2048-public-key  state  [F3]
+  key:rsa-2048-public-key:4d173440c3a7e321  RSA-2048-public-key  Creation Date  [F3]
+  key:rsa-2048-public-key:4d173440c3a7e321  RSA-2048-public-key  Activation Date  [F3]
+  key:rsa-2048-public-key:72b174268ea190ff  RSA-2048-public-key  id  [F3]
+  key:rsa-2048-public-key:72b174268ea190ff  RSA-2048-public-key  state  [F3]
+  key:rsa-2048-public-key:72b174268ea190ff  RSA-2048-public-key  Creation Date  [F3]
+  key:rsa-2048-public-key:72b174268ea190ff  RSA-2048-public-key  Activation Date  [F3]
+  key:rsa-2048-public-key:75ed4f5618e69d3f  RSA-2048-public-key  id  [F3]
+  key:rsa-2048-public-key:75ed4f5618e69d3f  RSA-2048-public-key  state  [F3]
+  key:rsa-2048-public-key:75ed4f5618e69d3f  RSA-2048-public-key  Creation Date  [F3]
+  key:rsa-2048-public-key:75ed4f5618e69d3f  RSA-2048-public-key  Activation Date  [F3]
+  key:rsa-2048-public-key:7af4ff619b14f911  RSA-2048-public-key  id  [F3]
+  key:rsa-2048-public-key:7af4ff619b14f911  RSA-2048-public-key  state  [F3]
+  key:rsa-2048-public-key:7af4ff619b14f911  RSA-2048-public-key  Creation Date  [F3]
+  key:rsa-2048-public-key:7af4ff619b14f911  RSA-2048-public-key  Activation Date  [F3]
+  key:rsa-2048-public-key:8e4a527d7448a16e  RSA-2048-public-key  id  [F3]
+  key:rsa-2048-public-key:8e4a527d7448a16e  RSA-2048-public-key  state  [F3]
+  key:rsa-2048-public-key:8e4a527d7448a16e  RSA-2048-public-key  Creation Date  [F3]
+  key:rsa-2048-public-key:8e4a527d7448a16e  RSA-2048-public-key  Activation Date  [F3]
+  key:rsa-2048-public-key:aed6f55d6731d42d  RSA-2048-public-key  id  [F3]
+  key:rsa-2048-public-key:aed6f55d6731d42d  RSA-2048-public-key  state  [F3]
+  key:rsa-2048-public-key:aed6f55d6731d42d  RSA-2048-public-key  Creation Date  [F3]
+  key:rsa-2048-public-key:aed6f55d6731d42d  RSA-2048-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:32a0b1cf255605f0  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:32a0b1cf255605f0  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:32a0b1cf255605f0  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:32a0b1cf255605f0  RSA-4096-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:72ca85b1ae6417e8  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:72ca85b1ae6417e8  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:72ca85b1ae6417e8  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:72ca85b1ae6417e8  RSA-4096-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:abf6ae20f777b76f  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:abf6ae20f777b76f  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:abf6ae20f777b76f  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:abf6ae20f777b76f  RSA-4096-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:ad268d794841469a  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:ad268d794841469a  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:ad268d794841469a  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:ad268d794841469a  RSA-4096-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:b93ed3fb609720e2  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:b93ed3fb609720e2  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:b93ed3fb609720e2  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:b93ed3fb609720e2  RSA-4096-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:d4b1fb5ed93ac965  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:d4b1fb5ed93ac965  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:d4b1fb5ed93ac965  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:d4b1fb5ed93ac965  RSA-4096-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:d63dd581292db7ab  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:d63dd581292db7ab  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:d63dd581292db7ab  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:d63dd581292db7ab  RSA-4096-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:f6cd75f3c8b8155e  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:f6cd75f3c8b8155e  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:f6cd75f3c8b8155e  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:f6cd75f3c8b8155e  RSA-4096-public-key  Activation Date  [F3]
+  [F3] items: add them to your supplement file (start from examples/supplement.example.yaml;
+  see docs/supplement.md), then re-run with --supplement FILE
+  [F2] items: computed at runtime; not visible in the app binary (see FOOTNOTES).
+ORPHANED SUPPLEMENT ENTRIES (0)
+
+FOOTNOTES
+  F1: n/a: CERT-In defines no value for this asset type
+  F2: Not visible in the app binary: the value is computed at runtime
+  F3: Not visible in the app binary: declare it in your supplement file (start from examples/supplement.example.yaml; see docs/supplement.md)
+  F4: Platform default: set by the device's Android version, not by the app
+  F5: Per device instance: the key is generated on each device at runtime
+  F6: The APK signing certificate sits in the APK Signing Block and has no file extension
+  F7: Only a hash of the pinned key is in the app; the key itself is on the server or CA
+
+Generated by CBOMatic 0.1.0 with rule pack 2026.12.0 on reproducible build, evaluated as of 2027-04-16, from static analysis of chat.fluffy.fluffychat_3580.apk (SHA-256 d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d). Coverage: MINIMAL (16.57% of code bytes analysed). Artefact role: unknown. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
+Tell us if a bank accepted or rejected this CBOM: the usage form linked from the CBOMatic README (opens nothing automatically).

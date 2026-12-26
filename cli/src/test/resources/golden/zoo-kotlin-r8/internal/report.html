@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'"/>
+<title>CBOMatic report: dev.droidcbom.zoo.kotlin 0.1-zoo &#40;1)</title>
+<style>
+body { font-family: sans-serif; font-size: 10pt; color: #000; background: #fff; margin: 1.5em; }
+h1 { font-size: 16pt; } h2 { font-size: 13pt; } h3 { font-size: 11pt; }
+table { border-collapse: collapse; width: 100%; margin: 0.5em 0; }
+th, td { border: 1px solid #888; padding: 2px 4px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eee; }
+code { font-family: monospace; overflow-wrap: anywhere; }
+.banner { font-weight: bold; border: 1px solid #888; padding: 0.3em; }
+.coverage { border: 3px solid #2e7d32; padding: 0.5em; margin: 0.5em 0; }
+.coverage.not-full { border-color: #c62828; background: #fdecea; color: #b71c1c; }
+.sign td { height: 3em; }
+.sign td:first-child { width: 30%; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@page { margin: 12mm; }
+@media print { section { break-before: page; } }
+@media print { section:first-of-type { break-before: auto; } }
+</style>
+</head>
+<body>
+<p class="banner">Coverage: REDUCED &#40;100.00% of code bytes) · Confidential: contains security-sensitive information</p>
+<h1>CBOMatic report: <code>dev.droidcbom.zoo.kotlin</code> <code>0.1-zoo</code> (1)</h1>
+<section id="header">
+<h2>Header</h2>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Artefact</td><td><code>zoo-kotlin-r8.apk</code></td></tr>
+<tr><td>SHA-256</td><td><code>c861a8e4e074b389c0542804cd15bb2353e2ad6dd8233278d450b09c51f70cdd</code></td></tr>
+<tr><td>Input kind</td><td>APK</td></tr>
+<tr><td>Package</td><td><code>dev.droidcbom.zoo.kotlin</code></td></tr>
+<tr><td>Version</td><td><code>0.1-zoo</code> (1)</td></tr>
+<tr><td>Evaluation date</td><td>2027-04-16</td></tr>
+<tr><td>Generated on</td><td>reproducible build</td></tr>
+<tr><td>Artefact role</td><td><code>unknown</code></td></tr>
+<tr><td>Tool</td><td>CBOMatic <code>0.1.0-dev</code></td></tr>
+<tr><td>Rule pack</td><td><code>default 2026.12.0</code> (2026-12-26)</td></tr>
+<tr><td>Pin-db date</td><td>2026-12-19</td></tr>
+<tr><td>Scan complete</td><td>yes</td></tr>
+<tr><td>Exit</td><td>0 - OK: the scan finished and no check failed.</td></tr>
+</tbody>
+</table>
+<p>Warnings:</p>
+<ul>
+<li><code>CBM-W003 - not all of the app&#39;s code could be read, so this list is a lower bound: coverage REDUCED, 100.00% of code bytes analysed. See the Coverage section.</code></li>
+</ul>
+</section>
+<section id="summary">
+<h2>Summary</h2>
+<h3 id="counts">Counts by status, quantum status and severity</h3>
+<p>Assets counted: 65 (CALLED/CONFIG only; protector findings are listed separately).</p>
+<table>
+<thead><tr><th>Status</th><th>Assets</th></tr></thead>
+<tbody>
+<tr><td>WEAK_NOW</td><td>24</td></tr>
+<tr><td>ACTION_REQUIRED</td><td>2</td></tr>
+<tr><td>QUANTUM_VULNERABLE</td><td>19</td></tr>
+<tr><td>LEGACY</td><td>2</td></tr>
+<tr><td>UNKNOWN</td><td>5</td></tr>
+<tr><td>HYBRID</td><td>0</td></tr>
+<tr><td>PQC</td><td>0</td></tr>
+<tr><td>QUANTUM_RESISTANT</td><td>13</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Quantum status</th><th>Assets</th></tr></thead>
+<tbody>
+<tr><td>QUANTUM_VULNERABLE</td><td>28</td></tr>
+<tr><td>QUANTUM_RESISTANT</td><td>18</td></tr>
+<tr><td>PQC</td><td>0</td></tr>
+<tr><td>HYBRID</td><td>0</td></tr>
+<tr><td>UNKNOWN</td><td>19</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Severity</th><th>Rule hits</th></tr></thead>
+<tbody>
+<tr><td>CRITICAL</td><td>0</td></tr>
+<tr><td>HIGH</td><td>11</td></tr>
+<tr><td>MEDIUM</td><td>21</td></tr>
+<tr><td>LOW</td><td>23</td></tr>
+<tr><td>INFO</td><td>25</td></tr>
+</tbody>
+</table>
+<h3 id="fix-before-release">Fix before release</h3>
+<ul>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> on asset <code>AES-128-bit-hardcoded-key</code> (<code>secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318</code>): Hard-coded symmetric key: anyone with the APK can extract it. The key is low-entropy &#40;guessable).</li>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> on asset <code>AES-256-bit-hardcoded-key</code> (<code>secret:aes-256-bit-hardcoded-key:b50750c441e56df7</code>): Hard-coded symmetric key: anyone with the APK can extract it.</li>
+<li>HIGH <code>WEAK-STATIC-IV</code> on asset <code>AES-GCM</code> (<code>alg:aes-gcm:908f024c75c58b64</code>): Constant IV/nonce.</li>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> on asset <code>HmacSHA256-128-bit-hardcoded-key</code> (<code>secret:hmacsha256-128-bit-hardcoded-key:1f6fec6f92ae611a</code>): Hard-coded symmetric key: anyone with the APK can extract it. The key is low-entropy &#40;guessable).</li>
+<li>HIGH <code>WEAK-RSA-RAW</code> on asset <code>RSA</code> (<code>alg:rsa:1f79fa0c1cd15cda</code>): RSA without padding &#40;textbook RSA) is deterministic and malleable.</li>
+<li>HIGH <code>WEAK-RSA-LT2048</code> on asset <code>RSA-1024</code> (<code>alg:rsa-1024:b292c97846d0f39b</code>): RSA key shorter than 2048 bits.</li>
+<li>HIGH <code>WEAK-DIGEST-AS-KDF</code> on asset <code>SHA-256</code> (<code>alg:sha-256:93cc15dd4bec740c</code>): A plain hash is used to derive a key; this is fast to brute-force.</li>
+<li>HIGH <code>WEAK-DIGEST-AS-KDF</code> on asset <code>SHA-384</code> (<code>alg:sha-384:fbfd7588e29bee53</code>): A plain hash is used to derive a key; this is fast to brute-force.</li>
+<li>HIGH <code>WEAK-TLS-LT12</code> on asset <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>): The app explicitly asks for a TLS/SSL version below TLS 1.2.</li>
+<li>HIGH <code>WEAK-TLS-LT12</code> on asset <code>TLS</code> (<code>proto:tls-platform:d1daca1ec5dc60bf</code>): The app explicitly asks for a TLS/SSL version below TLS 1.2.</li>
+<li>HIGH <code>WEAK-TLS-LT12</code> on asset <code>TLS</code> (<code>proto:tls-platform:ea7118c48d566069</code>): The app explicitly asks for a TLS/SSL version below TLS 1.2.</li>
+</ul>
+<h3 id="plan-dated">Plan &#40;dated)</h3>
+<ul>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> on asset <code>3DES</code> (<code>alg:3des:d78e295ca26a3657</code>): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST.</li>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> on asset <code>3DES-CBC</code> (<code>alg:3des-cbc:8bf0f77d1eb87258</code>): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST.</li>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> on asset <code>3DES-ECB</code> (<code>alg:3des-ecb:cb97504096ea622d</code>): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST.</li>
+<li>MEDIUM <code>WEAK-STATIC-IV</code> on asset <code>AES-CBC</code> (<code>alg:aes-cbc:baab5e2222e9ce4e</code>): Constant IV/nonce.</li>
+<li>MEDIUM <code>WEAK-AES-ECB</code> on asset <code>AES-ECB</code> (<code>alg:aes-ecb:91d19c95a17fa604</code>): AES in ECB mode leaks patterns of the plaintext. &#40;Android default for bare &quot;AES&quot;)</li>
+<li>MEDIUM <code>WEAK-GCM-TAG</code> on asset <code>AES-GCM</code> (<code>alg:aes-gcm:908f024c75c58b64</code>): GCM tag shorter than 96 bits &#40;SP 800-38D allows 32/64 only under Appendix C limits).</li>
+<li>MEDIUM <code>WEAK-BLOWFISH</code> on asset <code>Blowfish</code> (<code>alg:blowfish:efad8ff15b6736f7</code>): Blowfish has a 64-bit block, so long messages under one key become unsafe; it is not a NIST block cipher.</li>
+<li>MEDIUM <code>WEAK-BLOWFISH</code> on asset <code>Blowfish-CBC</code> (<code>alg:blowfish-cbc:7da77f6fe815fed2</code>): Blowfish has a 64-bit block, so long messages under one key become unsafe; it is not a NIST block cipher.</li>
+<li>MEDIUM <code>CERT-EXPIRED</code> on asset <code>droidcbom zoo expired test CA</code> (<code>cert:droidcbom-zoo-expired-test-ca:f1ba4e2570d81fb9</code>): An embedded, trusted or pinned certificate has expired.</li>
+<li>MEDIUM <code>QV-ECDH</code> on asset <code>ECDH</code> (<code>alg:ecdh:40acea44c4088c37</code>): Elliptic-curve key agreement &#40;ECDH, X25519, X448 or classical HPKE/DHKEM) can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>MEDIUM <code>WEAK-DES</code> on asset <code>PBEWithMD5AndDES</code> (<code>alg:pbewithmd5anddes:4baf469a7c037c21</code>): DES has a 56-bit key and can be broken today.</li>
+<li>MEDIUM <code>WEAK-PBKDF-ITER</code> on asset <code>PBKDF2-SHA-1</code> (<code>alg:pbkdf2-sha-1:ff0cb7cd431512cd</code>): PBKDF2 iteration count below the OWASP minimum for its hash &#40;SHA-256 600 000, SHA-512 220 000, SHA-1 1 400 000).</li>
+<li>MEDIUM <code>PIN-SHA1</code> on asset <code>pinned key sha1/Kw7VzxkK…</code> (<code>pin:sha1-pin:8b2db3399ca19614</code>): OkHttp pin uses a SHA-1 hash of the key.</li>
+<li>MEDIUM <code>PIN-EXPIRY</code> on asset <code>pinned key sha256/u7n6fnBR…</code> (<code>pin:sha256-pin:d2e30d6abde3b383</code>): The pin-set expiration date is past or near. Pinning is disabled after 2027-05-01 &#40;Android fails open).</li>
+<li>MEDIUM <code>PIN-NO-BACKUP</code> on asset <code>pinned key sha256/u7n6fnBR…</code> (<code>pin:sha256-pin:d2e30d6abde3b383</code>): The pin set has only one pin, so a key change on the server breaks the app.</li>
+<li>MEDIUM <code>QV-RSA</code> on asset <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>MEDIUM <code>WEAK-RSA-PKCS1V15-ENC</code> on asset <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>): RSA encryption with PKCS#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023.</li>
+<li>MEDIUM <code>WEAK-SHA1-SIG</code> on asset <code>RSA-PKCS1-1.5-SHA-1</code> (<code>alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e</code>): SHA-1 in a signature that is relied on; SHA-1 collisions are practical.</li>
+<li>MEDIUM <code>NSC-CLEARTEXT</code> on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): Cleartext &#40;unencrypted) HTTP traffic is permitted, explicitly or by default.</li>
+<li>MEDIUM <code>NSC-OVERRIDE-PINS</code> on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): The Network Security Config lets user-installed CAs bypass the pins &#40;overridePins&#61;&quot;true&quot;).</li>
+<li>MEDIUM <code>FIND-KEYSTORE-CONST-PW</code> on component <code>unattributed</code> (<code>comp:unattributed:unattributed:bdae060d6c4006db</code>): A key store is opened with a constant password written in the code.</li>
+<li>LOW <code>QV-EC</code> on asset <code>EC-P-256</code> (<code>alg:ec-p-256:6fedd82cc8976d69</code>): Elliptic-curve key &#40;use not determined) can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-EC</code> on asset <code>EC-P-384</code> (<code>alg:ec-p-384:e0af885185ef65d9</code>): Elliptic-curve key &#40;use not determined) can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-ECDSA</code> on asset <code>ECDSA-P-384-SHA-384</code> (<code>alg:ecdsa-p-384-sha-384:5e1a216375769e4b</code>): ECDSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-ECDSA</code> on asset <code>ECDSA-SHA-256</code> (<code>alg:ecdsa-sha-256:3ec1db58c66ff6eb</code>): ECDSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-ECDSA</code> on asset <code>ECDSA-SHA-512</code> (<code>alg:ecdsa-sha-512:beef2b2896b7e591</code>): ECDSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>LEGACY-MD5-OTHER</code> on asset <code>MD5</code> (<code>alg:md5:1282fea507fd8281</code>): MD5 outside signatures and key derivation; acceptable only where collision resistance is not needed.</li>
+<li>LOW <code>LEGACY-SHA1-KDF</code> on asset <code>PBKDF2-SHA-1</code> (<code>alg:pbkdf2-sha-1:ff0cb7cd431512cd</code>): SHA-1 in HMAC/KDF: deprecated through 2030, legacy use after &#40;SP 800-131A r3 ipd, draft).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA</code> (<code>alg:rsa:04041aa7bd43230c</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA</code> (<code>alg:rsa:1f79fa0c1cd15cda</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-1024</code> (<code>alg:rsa-1024:b292c97846d0f39b</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-3072</code> (<code>alg:rsa-3072:3e464a8fd7553d14</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-4096</code> (<code>alg:rsa-4096:74ef03ebd349319c</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-OAEP-SHA-1-MGF1-SHA-1</code> (<code>alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-OAEP-SHA-256-MGF1-SHA-256</code> (<code>alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-PKCS1-1.5-SHA-1</code> (<code>alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-PSS-SHA-384-MGF1-SHA-384</code> (<code>alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
+<li>LOW <code>LEGACY-SHA1-OTHER</code> on asset <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>): SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed.</li>
+<li>INFO <code>RNG-SEED-SUPPLEMENTAL</code> on asset <code>platform-default</code> (<code>alg:platform-default:c511c3e030b773cd</code>): Android&#39;s default SecureRandom &#40;Conscrypt OpenSSLRandom; also SHA1PRNG without a provider on Android 7+) ignores setSeed: the constant seed has no effect. Remove it.</li>
+<li>INFO <code>RNG-SEED-SUPPLEMENTAL</code> on asset <code>SHA1PRNG</code> (<code>alg:sha1prng:c73e2728c3f2ea1f</code>): Android&#39;s default SecureRandom &#40;Conscrypt OpenSSLRandom; also SHA1PRNG without a provider on Android 7+) ignores setSeed: the constant seed has no effect. Remove it.</li>
+</ul>
+<h3 id="depends-on-platform-or-library">Depends on Android/Play or a library owner</h3>
+<ul>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play) on asset <code>RSA-PKCS1-1.5-SHA-256-3072</code> (<code>alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08</code>): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). No PQC option for this today; tracked for crypto-agility.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:d1daca1ec5dc60bf</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:ea7118c48d566069</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
+</ul>
+<h3 id="information">Information</h3>
+<ul>
+<li>INFO <code>SYM-OK</code> on asset <code>AES</code> (<code>alg:aes:0c70a96da5607a80</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-256</code> (<code>alg:aes-256:3079453204441955</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-CBC</code> (<code>alg:aes-cbc:baab5e2222e9ce4e</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-CBC</code> (<code>alg:aes-cbc:bdb509939c0d4c69</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-CFB128</code> (<code>alg:aes-cfb128:4ebb0a5ef82fb3cf</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-CTR</code> (<code>alg:aes-ctr:b7164b192e835464</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-ECB</code> (<code>alg:aes-ecb:91d19c95a17fa604</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-GCM</code> (<code>alg:aes-gcm:908f024c75c58b64</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-OFB</code> (<code>alg:aes-ofb:882f4c0599585252</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>ChaCha20</code> (<code>alg:chacha20:adaed6bf6ea9ab54</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>ChaCha20-Poly1305</code> (<code>alg:chacha20-poly1305:f6d6eff179d0b1a5</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SELF-SIG-INFO</code> on asset <code>ECDSA-P-384-SHA-384</code> (<code>alg:ecdsa-p-384-sha-384:5e1a216375769e4b</code>): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.</li>
+<li>INFO <code>MAC-OK</code> on asset <code>HMAC-SHA-256</code> (<code>alg:hmac-sha-256:a26bc9d21ab4bf12</code>): HMAC with SHA-2 or SHA-3; no quantum action needed.</li>
+<li>INFO <code>MAC-OK</code> on asset <code>HMAC-SHA-512</code> (<code>alg:hmac-sha-512:b03837f514877dae</code>): HMAC with SHA-2 or SHA-3; no quantum action needed.</li>
+<li>INFO <code>RNG-OK</code> on asset <code>platform-default</code> (<code>alg:platform-default:c511c3e030b773cd</code>): Random number generator built on a hash or block cipher; no quantum action needed.</li>
+<li>INFO <code>SELF-SIG-INFO</code> on asset <code>RSA-PKCS1-1.5-SHA-256-3072</code> (<code>alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08</code>): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.</li>
+<li>INFO <code>UNKNOWN-ALG</code> on asset <code>runtime</code> (<code>alg:runtime:33a59ce1ad5a152c</code>): Algorithm not classified by any rule.</li>
+<li>INFO <code>UNKNOWN-ALG</code> on asset <code>runtime</code> (<code>alg:runtime:d95a1d62ff9b074a</code>): Algorithm not classified by any rule.</li>
+<li>INFO <code>UNKNOWN-ALG</code> on asset <code>SHA-224</code> (<code>alg:sha-224:b1117f48243a71a1</code>): Algorithm not classified by any rule.</li>
+<li>INFO <code>HASH-OK</code> on asset <code>SHA-256</code> (<code>alg:sha-256:93cc15dd4bec740c</code>): SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed.</li>
+<li>INFO <code>HASH-OK</code> on asset <code>SHA-384</code> (<code>alg:sha-384:fbfd7588e29bee53</code>): SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed.</li>
+<li>INFO <code>RNG-OK</code> on asset <code>SHA1PRNG</code> (<code>alg:sha1prng:c73e2728c3f2ea1f</code>): Random number generator built on a hash or block cipher; no quantum action needed.</li>
+<li>INFO <code>UNKNOWN-ALG</code> on asset <code>X.509</code> (<code>alg:x-509:1f71ff5c34721523</code>): Algorithm not classified by any rule.</li>
+</ul>
+<h3 id="top-5-actions">Top 5 actions</h3>
+<ol>
+<li>HIGH <code>WEAK-TLS-LT12</code> on <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>): Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions.</li>
+<li>HIGH <code>WEAK-TLS-LT12</code> on <code>TLS</code> (<code>proto:tls-platform:d1daca1ec5dc60bf</code>): Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions.</li>
+<li>HIGH <code>WEAK-TLS-LT12</code> on <code>TLS</code> (<code>proto:tls-platform:ea7118c48d566069</code>): Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions.</li>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> on <code>AES-128-bit-hardcoded-key</code> (<code>secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318</code>): Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code.</li>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> on <code>AES-256-bit-hardcoded-key</code> (<code>secret:aes-256-bit-hardcoded-key:b50750c441e56df7</code>): Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code.</li>
+</ol>
+<h3 id="dated-deadlines">Dated deadlines</h3>
+<table>
+<thead><tr><th>Rule</th><th>Deprecated after</th><th>Disallowed after</th><th>Jurisdiction</th></tr></thead>
+<tbody>
+<tr><td><code>QV-EC</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+<tr><td><code>QV-ECDH</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+<tr><td><code>QV-ECDSA</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+<tr><td><code>QV-RSA</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+<tr><td><code>QV-TLS-KEX</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+</tbody>
+</table>
+</section>
+<section id="assets">
+<h2>Assets</h2>
+<h3 id="asset-1">Algorithms: <code>3DES</code> (<code>alg:3des:d78e295ca26a3657</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @89; classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @535</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> (Plan &#40;dated)): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST. What to do: Replace Triple DES with AES-256-GCM for new encryption and keep Triple DES only to decrypt old data. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2 Table 1; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-2">Algorithms: <code>3DES-CBC</code> (<code>alg:3des-cbc:8bf0f77d1eb87258</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @523</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> (Plan &#40;dated)): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST. What to do: Replace Triple DES with AES-256-GCM for new encryption and keep Triple DES only to decrypt old data. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2 Table 1; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-3">Algorithms: <code>3DES-ECB</code> (<code>alg:3des-ecb:cb97504096ea622d</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @79</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> (Plan &#40;dated)): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST. What to do: Replace Triple DES with AES-256-GCM for new encryption and keep Triple DES only to decrypt old data. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2 Table 1; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-4">Algorithms: <code>AES</code> (<code>alg:aes:0c70a96da5607a80</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @38; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @87; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @135 &#40;+12 more)</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-5">Algorithms: <code>AES-256</code> (<code>alg:aes-256:3079453204441955</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @760; classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @803</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-6">Algorithms: <code>AES-CBC</code> (<code>alg:aes-cbc:baab5e2222e9ce4e</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @125</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-STATIC-IV</code> (Plan &#40;dated)): Constant IV/nonce. What to do: Generate a fresh random IV for every encryption and store it with the ciphertext. CWE: <code>CWE-329</code>. Sources: NIST SP 800-38A; NIST SP 800-38D; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-7">Algorithms: <code>AES-CBC</code> (<code>alg:aes-cbc:bdb509939c0d4c69</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @32; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @819; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @1233</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-8">Algorithms: <code>AES-CFB128</code> (<code>alg:aes-cfb128:4ebb0a5ef82fb3cf</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @966</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-9">Algorithms: <code>AES-CTR</code> (<code>alg:aes-ctr:b7164b192e835464</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @869; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @1329</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-10">Algorithms: <code>AES-ECB</code> (<code>alg:aes-ecb:91d19c95a17fa604</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @1195</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-AES-ECB</code> (Plan &#40;dated)): AES in ECB mode leaks patterns of the plaintext. &#40;Android default for bare &quot;AES&quot;) What to do: Use AES-GCM with a fresh random IV for every encryption. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 3 initial public draft &#40;Oct 2024) §2.2 Table 2: ECB disallowed for data encryption; NIST SP 800-38A; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-11">Algorithms: <code>AES-GCM</code> (<code>alg:aes-gcm:908f024c75c58b64</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @77; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @1279; classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @1008</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-STATIC-IV</code> (Fix before release): Constant IV/nonce. What to do: Generate a fresh random IV for every encryption and store it with the ciphertext. CWE: <code>CWE-329</code>. Sources: NIST SP 800-38A; NIST SP 800-38D; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>MEDIUM <code>WEAK-GCM-TAG</code> (Plan &#40;dated)): GCM tag shorter than 96 bits &#40;SP 800-38D allows 32/64 only under Appendix C limits). What to do: Use a 128-bit GCM tag. CWE: <code>CWE-327</code>. Sources: NIST SP 800-38D §5.2.1.2; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-12">Algorithms: <code>AES-OFB</code> (<code>alg:aes-ofb:882f4c0599585252</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @917</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-13">Algorithms: <code>Blowfish</code> (<code>alg:blowfish:efad8ff15b6736f7</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @40</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-BLOWFISH</code> (Plan &#40;dated)): Blowfish has a 64-bit block, so long messages under one key become unsafe; it is not a NIST block cipher. What to do: Replace Blowfish with AES-256-GCM. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2 &#40;Blowfish is not among the NIST block ciphers); RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-14">Algorithms: <code>Blowfish-CBC</code> (<code>alg:blowfish-cbc:7da77f6fe815fed2</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @28</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-BLOWFISH</code> (Plan &#40;dated)): Blowfish has a 64-bit block, so long messages under one key become unsafe; it is not a NIST block cipher. What to do: Replace Blowfish with AES-256-GCM. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2 &#40;Blowfish is not among the NIST block ciphers); RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-15">Algorithms: <code>ChaCha20</code> (<code>alg:chacha20:adaed6bf6ea9ab54</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @1160</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-16">Algorithms: <code>ChaCha20-Poly1305</code> (<code>alg:chacha20-poly1305:f6d6eff179d0b1a5</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @1148</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-17">Algorithms: <code>EC-P-256</code> (<code>alg:ec-p-256:6fedd82cc8976d69</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @701</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-EC</code> (Plan &#40;dated)): Elliptic-curve key &#40;use not determined) can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM &#40;or a hybrid), with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-18">Algorithms: <code>EC-P-384</code> (<code>alg:ec-p-384:e0af885185ef65d9</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>assets/certs/ca.pem PEM CERTIFICATE #1</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-EC</code> (Plan &#40;dated)): Elliptic-curve key &#40;use not determined) can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM &#40;or a hybrid), with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-19">Algorithms: <code>ECDH</code> (<code>alg:ecdh:40acea44c4088c37</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @459</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>QV-ECDH</code> (Plan &#40;dated)): Elliptic-curve key agreement &#40;ECDH, X25519, X448 or classical HPKE/DHKEM) can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move to a hybrid key exchange such as X25519MLKEM768 &#40;or ML-KEM), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-20">Algorithms: <code>ECDSA-P-384-SHA-384</code> (<code>alg:ecdsa-p-384-sha-384:5e1a216375769e4b</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>assets/certs/ca.pem PEM CERTIFICATE #1</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-ECDSA</code> (Plan &#40;dated)): ECDSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from ECDSA to ML-DSA &#40;or a composite ML-DSA signature), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>INFO <code>SELF-SIG-INFO</code> (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.</li>
+</ul>
+<h3 id="asset-21">Algorithms: <code>ECDSA-SHA-256</code> (<code>alg:ecdsa-sha-256:3ec1db58c66ff6eb</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @639</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-ECDSA</code> (Plan &#40;dated)): ECDSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from ECDSA to ML-DSA &#40;or a composite ML-DSA signature), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-22">Algorithms: <code>ECDSA-SHA-512</code> (<code>alg:ecdsa-sha-512:beef2b2896b7e591</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @504</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-ECDSA</code> (Plan &#40;dated)): ECDSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from ECDSA to ML-DSA &#40;or a composite ML-DSA signature), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-23">Algorithms: <code>HMAC-SHA-256</code> (<code>alg:hmac-sha-256:a26bc9d21ab4bf12</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @281; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @291</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>MAC-OK</code> (Information): HMAC with SHA-2 or SHA-3; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-24">Algorithms: <code>HMAC-SHA-512</code> (<code>alg:hmac-sha-512:b03837f514877dae</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @681</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>MAC-OK</code> (Information): HMAC with SHA-2 or SHA-3; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-25">Algorithms: <code>MD5</code> (<code>alg:md5:1282fea507fd8281</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>LEGACY</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @235</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>LEGACY-MD5-OTHER</code> (Plan &#40;dated)): MD5 outside signatures and key derivation; acceptable only where collision resistance is not needed. What to do: Check that this use does not need collision resistance, and plan a move to SHA-256. CWE: <code>CWE-328</code>. Sources: NIST IR 8547 &#40;final, Oct 2026).</li>
+</ul>
+<h3 id="asset-26">Algorithms: <code>PBEWithMD5AndDES</code> (<code>alg:pbewithmd5anddes:4baf469a7c037c21</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @919</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-DES</code> (Plan &#40;dated)): DES has a 56-bit key and can be broken today. What to do: Replace DES with AES-256-GCM and re-encrypt any stored data. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-27">Algorithms: <code>PBKDF2-SHA-1</code> (<code>alg:pbkdf2-sha-1:ff0cb7cd431512cd</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @983</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-PBKDF-ITER</code> (Plan &#40;dated)): PBKDF2 iteration count below the OWASP minimum for its hash &#40;SHA-256 600 000, SHA-512 220 000, SHA-1 1 400 000). What to do: Raise the PBKDF2 iteration count to at least the OWASP minimum for the hash used, or move to Argon2id. CWE: <code>CWE-916</code>. Sources: OWASP Password Storage Cheat Sheet, PBKDF2 &#40;read 2026-12-18); RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>LEGACY-SHA1-KDF</code> (Plan &#40;dated)): SHA-1 in HMAC/KDF: deprecated through 2030, legacy use after &#40;SP 800-131A r3 ipd, draft). What to do: Plan a move to HMAC-SHA-256 &#40;or PBKDF2/HKDF with SHA-256) before 2030. CWE: <code>CWE-328</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); NIST SP 800-131A Rev. 2; NIST SP 800-131A Rev. 3 initial public draft &#40;Oct 2024) Table 8.</li>
+</ul>
+<h3 id="asset-28">Algorithms: <code>platform-default</code> (<code>alg:platform-default:c511c3e030b773cd</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @874</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>RNG-OK</code> (Information): Random number generator built on a hash or block cipher; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3; NIST SP 800-90A Rev. 1.</li>
+<li>INFO <code>RNG-SEED-SUPPLEMENTAL</code> (Plan &#40;dated)): Android&#39;s default SecureRandom &#40;Conscrypt OpenSSLRandom; also SHA1PRNG without a provider on Android 7+) ignores setSeed: the constant seed has no effect. Remove it. What to do: Remove the constant seed. Sources: hxxps://android-developers[.]googleblog[.]com/2016/06/security-crypto-provider-deprecated-in[.]html; Conscrypt OpenSSLRandom[.]engineSetSeed &#40;M0-12).</li>
+</ul>
+<h3 id="asset-29">Algorithms: <code>RSA</code> (<code>alg:rsa:04041aa7bd43230c</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @249</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-30">Algorithms: <code>RSA</code> (<code>alg:rsa:1f79fa0c1cd15cda</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @380</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-RSA-RAW</code> (Fix before release): RSA without padding &#40;textbook RSA) is deterministic and malleable. What to do: Use RSA-OAEP for encryption or RSA-PSS for signatures instead of NoPadding. CWE: <code>CWE-780</code>. Sources: RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-31">Algorithms: <code>RSA-1024</code> (<code>alg:rsa-1024:b292c97846d0f39b</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @735</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-RSA-LT2048</code> (Fix before release): RSA key shorter than 2048 bits. What to do: Use RSA keys of at least 2048 bits &#40;3072 for keys that must last past 2030), and plan the move to ML-KEM or ML-DSA. CWE: <code>CWE-326</code>. Sources: NIST SP 800-131A Rev. 2; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-32">Algorithms: <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @710; classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @738</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-33">Algorithms: <code>RSA-3072</code> (<code>alg:rsa-3072:3e464a8fd7553d14</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code>, <code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CALLED, CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @14496; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @422</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-34">Algorithms: <code>RSA-4096</code> (<code>alg:rsa-4096:74ef03ebd349319c</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>res/Eu.der DER object #1 @0</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-35">Algorithms: <code>RSA-OAEP-SHA-1-MGF1-SHA-1</code> (<code>alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @471</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-36">Algorithms: <code>RSA-OAEP-SHA-256-MGF1-SHA-256</code> (<code>alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @513</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-37">Algorithms: <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @437</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>MEDIUM <code>WEAK-RSA-PKCS1V15-ENC</code> (Plan &#40;dated)): RSA encryption with PKCS#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. What to do: Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM. CWE: <code>CWE-780</code>. Sources: NIST SP 800-131A Rev. 2 §6 Table 5: PKCS1-v1_5 padding disallowed after 2023; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-38">Algorithms: <code>RSA-PKCS1-1.5-SHA-1</code> (<code>alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @597</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-SHA1-SIG</code> (Plan &#40;dated)): SHA-1 in a signature that is relied on; SHA-1 collisions are practical. What to do: Sign with SHA-256 or stronger and stop accepting SHA-1-based signatures. CWE: <code>CWE-328</code>. Sources: NIST SP 800-131A Rev. 2; NIST IR 8547 &#40;final, Oct 2026); RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-39">Algorithms: <code>RSA-PKCS1-1.5-SHA-256-3072</code> (<code>alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @14496; APK Signing Block v2 signer 1, algorithm 0x0103 @14496</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>INFO <code>SELF-SIG-INFO</code> (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.</li>
+</ul>
+<h3 id="asset-40">Algorithms: <code>RSA-PSS-SHA-384-MGF1-SHA-384</code> (<code>alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @555</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): RSA can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid of both), and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-41">Algorithms: <code>runtime</code> (<code>alg:runtime:33a59ce1ad5a152c</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>UNKNOWN</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>LOW</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @776</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>UNKNOWN-ALG</code> (Information): Algorithm not classified by any rule. What to do: Check the algorithm name; if it is a real algorithm, report it so a rule can be added.</li>
+</ul>
+<h3 id="asset-42">Algorithms: <code>runtime</code> (<code>alg:runtime:d95a1d62ff9b074a</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>UNKNOWN</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>LOW</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @790; classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @1085</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>UNKNOWN-ALG</code> (Information): Algorithm not classified by any rule. What to do: Check the algorithm name; if it is a real algorithm, report it so a rule can be added.</li>
+</ul>
+<h3 id="asset-43">Algorithms: <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>LEGACY</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @269</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>LEGACY-SHA1-OTHER</code> (Plan &#40;dated)): SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed. What to do: Check that this use does not need collision resistance, and plan a move to SHA-256. CWE: <code>CWE-328</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); NIST SP 800-131A Rev. 2 §9.</li>
+</ul>
+<h3 id="asset-44">Algorithms: <code>SHA-224</code> (<code>alg:sha-224:b1117f48243a71a1</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>UNKNOWN</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @475</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>UNKNOWN-ALG</code> (Information): Algorithm not classified by any rule. What to do: Check the algorithm name; if it is a real algorithm, report it so a rule can be added.</li>
+</ul>
+<h3 id="asset-45">Algorithms: <code>SHA-256</code> (<code>alg:sha-256:93cc15dd4bec740c</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @669</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-DIGEST-AS-KDF</code> (Fix before release): A plain hash is used to derive a key; this is fast to brute-force. What to do: Derive keys with HKDF from a random secret, or with PBKDF2, scrypt or Argon2 from a password. CWE: <code>CWE-916</code>. Sources: NIST SP 800-132; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>INFO <code>HASH-OK</code> (Information): SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-46">Algorithms: <code>SHA-384</code> (<code>alg:sha-384:fbfd7588e29bee53</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @319</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-DIGEST-AS-KDF</code> (Fix before release): A plain hash is used to derive a key; this is fast to brute-force. What to do: Derive keys with HKDF from a random secret, or with PBKDF2, scrypt or Argon2 from a password. CWE: <code>CWE-916</code>. Sources: NIST SP 800-132; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>INFO <code>HASH-OK</code> (Information): SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-47">Algorithms: <code>SHA1PRNG</code> (<code>alg:sha1prng:c73e2728c3f2ea1f</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @893</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>RNG-OK</code> (Information): Random number generator built on a hash or block cipher; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3; NIST SP 800-90A Rev. 1.</li>
+<li>INFO <code>RNG-SEED-SUPPLEMENTAL</code> (Plan &#40;dated)): Android&#39;s default SecureRandom &#40;Conscrypt OpenSSLRandom; also SHA1PRNG without a provider on Android 7+) ignores setSeed: the constant seed has no effect. Remove it. What to do: Remove the constant seed. Sources: hxxps://android-developers[.]googleblog[.]com/2016/06/security-crypto-provider-deprecated-in[.]html; Conscrypt OpenSSLRandom[.]engineSetSeed &#40;M0-12).</li>
+</ul>
+<h3 id="asset-48">Algorithms: <code>X.509</code> (<code>alg:x-509:1f71ff5c34721523</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>UNKNOWN</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>LOW</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @174</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>UNKNOWN-ALG</code> (Information): Algorithm not classified by any rule. What to do: Check the algorithm name; if it is a real algorithm, report it so a rule can be added.</li>
+</ul>
+<h3 id="asset-49">Keys: <code>AES-128-bit-hardcoded-key</code> (<code>secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @220</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> (Fix before release): Hard-coded symmetric key: anyone with the APK can extract it. The key is low-entropy &#40;guessable). What to do: Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code. CWE: <code>CWE-321</code>. Sources: OWASP MASVS-CRYPTO.</li>
+</ul>
+<h3 id="asset-50">Keys: <code>AES-256-bit-hardcoded-key</code> (<code>secret:aes-256-bit-hardcoded-key:b50750c441e56df7</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @200</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> (Fix before release): Hard-coded symmetric key: anyone with the APK can extract it. What to do: Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code. CWE: <code>CWE-321</code>. Sources: OWASP MASVS-CRYPTO.</li>
+</ul>
+<h3 id="asset-51">Keys: <code>EC-384-public-key</code> (<code>key:ec-384-public-key:cbac0c8e46040431</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:ec-p-384:e0af885185ef65d9</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>assets/certs/ca.pem PEM CERTIFICATE #1</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-52">Keys: <code>HmacSHA256-128-bit-hardcoded-key</code> (<code>secret:hmacsha256-128-bit-hardcoded-key:1f6fec6f92ae611a</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Li;-&gt;a&#40;Lzoo/MainActivity;)V @180</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>FIND-HARDCODED-KEY</code> (Fix before release): Hard-coded symmetric key: anyone with the APK can extract it. The key is low-entropy &#40;guessable). What to do: Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code. CWE: <code>CWE-321</code>. Sources: OWASP MASVS-CRYPTO.</li>
+</ul>
+<h3 id="asset-53">Keys: <code>pinned key sha1/Kw7VzxkK…</code> (<code>pin:sha1-pin:8b2db3399ca19614</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @310</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>PIN-SHA1</code> (Plan &#40;dated)): OkHttp pin uses a SHA-1 hash of the key. What to do: Replace sha1/ pins with sha256/ pins. CWE: <code>CWE-328</code>.</li>
+</ul>
+<h3 id="asset-54">Keys: <code>pinned key sha256/j3d0mD7Y…</code> (<code>pin:sha256-pin:5b06309b16dfa54a</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>UNKNOWN</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @310</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-55">Keys: <code>pinned key sha256/u7n6fnBR…</code> (<code>pin:sha256-pin:d2e30d6abde3b383</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>ACTION_REQUIRED</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>res/8G.xml domain-config[1]</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>PIN-EXPIRY</code> (Plan &#40;dated)): The pin-set expiration date is past or near. Pinning is disabled after 2027-05-01 &#40;Android fails open). What to do: Move the pin-set expiration date forward and ship an update with current pins before the date passes. Sources: hxxps://developer[.]android[.]com/privacy-and-security/security-config.</li>
+<li>MEDIUM <code>PIN-NO-BACKUP</code> (Plan &#40;dated)): The pin set has only one pin, so a key change on the server breaks the app. What to do: Add at least one backup pin for a key that is not in use yet. Sources: hxxps://developer[.]android[.]com/privacy-and-security/security-config; CA/Browser Forum ballot SC-081.</li>
+</ul>
+<h3 id="asset-56">Keys: <code>RSA-3072-public-key</code> (<code>key:rsa-3072-public-key:3529a6cb90282da4</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:rsa-3072:3e464a8fd7553d14</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @14496</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-57">Keys: <code>RSA-4096-public-key</code> (<code>key:rsa-4096-public-key:dd1b500f16a4d7c4</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:rsa-4096:74ef03ebd349319c</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>res/Eu.der DER object #1 @0</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-58">Keys: <code>zoo_auth</code> (<code>keydef:zoo-auth:e0369b22c4330ead</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:aes-256:3079453204441955</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @760</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-59">Keys: <code>zoo_rsa_default</code> (<code>keydef:zoo-rsa-default:8900c1010ca6322b</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:rsa-2048:1df1f75371fb69d4</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @710</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-60">Protocols: <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @575</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-TLS-LT12</code> (Fix before release): The app explicitly asks for a TLS/SSL version below TLS 1.2. What to do: Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions. CWE: <code>CWE-327</code>. Sources: RFC 8996; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-61">Protocols: <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code>, <code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CALLED, CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @122; res/8G.xml base-config; res/8G.xml domain-config[1] &#40;+1 more)</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>NSC-CLEARTEXT</code> (Plan &#40;dated)): Cleartext &#40;unencrypted) HTTP traffic is permitted, explicitly or by default. What to do: Set cleartextTrafficPermitted&#61;&quot;false&quot; in the Network Security Config and use HTTPS for every host. CWE: <code>CWE-319</code>. Sources: hxxps://developer[.]android[.]com/privacy-and-security/security-config; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>MEDIUM <code>NSC-OVERRIDE-PINS</code> (Plan &#40;dated)): The Network Security Config lets user-installed CAs bypass the pins &#40;overridePins&#61;&quot;true&quot;). What to do: Remove overridePins&#61;&quot;true&quot;, or limit it to a debug-overrides block. CWE: <code>CWE-295</code>. Sources: hxxps://developer[.]android[.]com/privacy-and-security/security-config.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-62">Protocols: <code>TLS</code> (<code>proto:tls-platform:d1daca1ec5dc60bf</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @116</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-TLS-LT12</code> (Fix before release): The app explicitly asks for a TLS/SSL version below TLS 1.2. What to do: Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions. CWE: <code>CWE-327</code>. Sources: RFC 8996; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-63">Protocols: <code>TLS</code> (<code>proto:tls-platform:ea7118c48d566069</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>unattributed</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lj;-&gt;a&#40;Lzoo/MainActivity;)V @603</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-TLS-LT12</code> (Fix before release): The app explicitly asks for a TLS/SSL version below TLS 1.2. What to do: Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions. CWE: <code>CWE-327</code>. Sources: RFC 8996; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: <code>CWE-327</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-64">Certificates: <code>apk-signer:497aa10143a3c4ee</code> (<code>cert:droidcbom-zoo-release-test-key:43d8eb947a97abd9</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:rsa-3072:3e464a8fd7553d14</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @14496</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-65">Certificates: <code>droidcbom zoo expired test CA</code> (<code>cert:droidcbom-zoo-expired-test-ca:f1ba4e2570d81fb9</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>ACTION_REQUIRED</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>zoo-kotlin</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>assets/certs/ca.pem PEM CERTIFICATE #1</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>CERT-EXPIRED</code> (Plan &#40;dated)): An embedded, trusted or pinned certificate has expired. What to do: Replace the expired certificate with a current one, or remove it if it is no longer used. CWE: <code>CWE-298</code>.</li>
+</ul>
+</section>
+<section id="library-capabilities">
+<h2>Library capabilities (not evidence of use)</h2>
+<ul>
+<li><code>Bouncy Castle 1.70</code> contains <code>AES</code>, <code>ChaCha20-Poly1305</code>, <code>ECDSA</code>, <code>ML-KEM-768</code>, <code>RSA</code></li>
+<li>Component note MEDIUM <code>FIND-KEYSTORE-CONST-PW</code> on <code>unattributed</code>: A key store is opened with a constant password written in the code. What to do: Keep keys in the Android Keystore, which needs no password, or derive the password at run time instead of writing it in the code.</li>
+</ul>
+</section>
+<section id="protector-findings">
+<h2>Protector findings</h2>
+<p>No protector findings. These are kept out of the app&#39;s counts.</p>
+</section>
+<section id="coverage">
+<h2>Coverage</h2>
+<p>Coverage: REDUCED (100.00% of code bytes analysed: 23544 of 23544 bytes). Scan complete: yes.</p>
+<p>This inventory is a lower bound.</p>
+<table>
+<thead><tr><th>Signal</th><th>Affects</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td><code>CODE-SHARE</code></td><td>note</td><td><code>100.00% of code bytes analysed &#40;23544 of 23544)</code></td></tr>
+<tr><td><code>MANIFEST-CLASSES-MISSING</code></td><td>note</td><td><code>1 manifest component class&#40;es) not defined in any loaded DEX, not an entry point and no other protector signal &#40;note only): zoo.feature.FeatureActivity</code></td></tr>
+<tr><td><code>OBF-REFLECTION</code></td><td>REDUCED</td><td><code>2 reflection call sites in 58 methods</code></td></tr>
+</tbody>
+</table>
+<p>Not analysed:</p>
+<ul>
+<li><code>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</code></li>
+<li><code>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</code></li>
+<li><code>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites &#40;strings are scanned, code is not).</code></li>
+</ul>
+<ul>
+<li>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</li>
+<li>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites &#40;strings are scanned, code is not).</li>
+<li>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</li>
+</ul>
+<p>Analyzer failures: none.</p>
+</section>
+<section id="method-and-limits">
+<h2>Method and limits</h2>
+<p>Method and limits, text version 1.</p>
+<ul>
+<li>CBOMatic performs static analysis of the binary artefact &#40;APK, <code>.apks</code> set or AAB). It does not run the app, does not decompile it to source and does not observe network traffic.</li>
+<li>Usage kinds: CALLED means the app&#39;s code calls a crypto API with this algorithm; CONFIG means a configuration file &#40;for example the network security config) selects it; CAPABILITY means a library contains it, which is not evidence that the app uses it. Counts and tables cover CALLED and CONFIG only.</li>
+<li>Coverage states how much of the code was analysed &#40;share of code bytes, with signals such as protectors, frameworks and code loaded at runtime). When coverage is not FULL, the inventory is a lower bound.</li>
+<li>Values that cannot be seen in the binary are marked with footnotes [F1] to [F7] in the CSV files; vendor statements from the supplement file are marked as declared.</li>
+<li>Quantum-vulnerability findings are not CVEs. Status and quantum status follow the rule pack named in the disclaimer and the evaluation date.</li>
+<li>This report is an inventory aid, not an audit opinion or a certification.</li>
+</ul>
+</section>
+<section id="disclaimer">
+<h2>Disclaimer</h2>
+<p>Generated by CBOMatic <code>0.1.0-dev</code> with rule pack <code>2026.12.0</code> on reproducible build, evaluated as of 2027-04-16, from static analysis of <code>zoo-kotlin-r8.apk</code> (SHA-256 <code>c861a8e4e074b389c0542804cd15bb2353e2ad6dd8233278d450b09c51f70cdd</code>). Coverage: REDUCED (100.00% of code bytes analysed). Artefact role: <code>unknown</code>. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,9 @@
+hit:
+  - case: "declared key size differs from the observed one"
+    asset: { type: ALGORITHM, provenanceConflict: true, props: { raw: AES/GCM/NoPadding, base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128 } }
+    expect: { severity: MEDIUM, actionOwner: vendor-now, status: QUANTUM_RESISTANT }
+  - case: "conflict on a capability-only asset still counts (usage: any)"
+    asset: { type: ALGORITHM, usage: CAPABILITY, provenanceConflict: true, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128 } }
+noHit:
+  - case: "no conflict"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128 } }

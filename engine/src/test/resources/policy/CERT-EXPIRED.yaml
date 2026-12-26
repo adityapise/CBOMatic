@@ -1,0 +1,11 @@
+hit:
+  - case: "expired embedded certificate"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: material, props: { roles: [embedded], caRole: LEAF, notAfter: "2027-04-15T23:59:59Z" } }
+    expect: { status: ACTION_REQUIRED, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "expired pinned certificate"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: tls, props: { roles: [pinned], notAfter: "2026-01-01T00:00:00Z" } }
+noHit:
+  - case: "expires on the as-of date itself (not before)"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: material, props: { roles: [embedded], notAfter: "2027-04-16T00:00:00Z" } }
+  - case: "expired APK signer that is also embedded"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: signing, props: { roles: [apk-signer, embedded], notAfter: "2026-01-01T00:00:00Z" } }

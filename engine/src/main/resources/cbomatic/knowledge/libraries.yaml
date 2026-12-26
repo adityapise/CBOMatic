@@ -1,0 +1,125 @@
+# Library knowledge (DESIGN A.16). Loaded strictly: an unknown field is an error; every entry has source and licence.
+# packagePrefixes are dotted with a trailing dot. Never copy APKiD rules (GPL-3.0).
+- name: okhttp
+  display: "OkHttp"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["okhttp3.", "okio."]
+  version: { constant: "okhttp3.OkHttp.VERSION" }
+  source: "own"
+  licence: own
+- name: retrofit
+  display: "Retrofit"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["retrofit2."]
+  source: "own"
+  licence: own
+# Ktor has its own TLS client (io.ktor.network.tls) with ECDH and RSA key exchange (K-9 Mail, TRI01-7).
+- name: ktor
+  display: "Ktor"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["io.ktor."]
+  source: "own"
+  licence: own
+- name: firebase
+  display: "Firebase"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["com.google.firebase."]
+  source: "own"
+  licence: own
+- name: bouncy-castle
+  display: "Bouncy Castle"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["org.bouncycastle.", "org.spongycastle."]
+  providerNames: ["BC", "BCPQC", "SC"]
+  strings: ["BouncyCastle Security Provider v"]
+  version: { string: "BouncyCastle Security Provider v(\\d+\\.\\d+)", pomProperties: "org.bouncycastle" }
+  suppressRuntimeCalls: true
+  provides: [AES, RSA, ECDSA, ChaCha20-Poly1305, ML-KEM-768]
+  source: "own"
+  licence: own
+- name: tink
+  display: "Tink"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["com.google.crypto.tink."]
+  strings: ["type.googleapis.com/google.crypto.tink."]
+  version: { pomProperties: "com.google.crypto.tink" }
+  suppressRuntimeCalls: true
+  source: "own"
+  licence: own
+- name: conscrypt
+  display: "Conscrypt"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["org.conscrypt."]
+  nativeLibs: ["libconscrypt_jni.so"]
+  # Native method names of org.conscrypt.NativeCrypto; JNI keeps them under R8.
+  nativeMethods: [EVP_CIPHER_CTX_new, EVP_MD_CTX_create, EVP_PKEY_new_RSA, EVP_PKEY_new_EC_KEY, EVP_marshal_private_key,
+                  EVP_parse_private_key, RSA_generate_key_ex, EC_GROUP_new_by_curve_name, EC_KEY_generate_key, ECDSA_sign]
+  version: { pomProperties: "org.conscrypt" }
+  suppressRuntimeCalls: true
+  source: "google/conscrypt common/src/main/java/org/conscrypt/NativeCrypto.java (master, checked 2026-12-18, latest tag 2.10.0); method names only"
+  licence: Apache-2.0
+- name: sqlcipher
+  display: "SQLCipher"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["net.zetetic.", "net.sqlcipher."]
+  nativeLibs: ["libsqlcipher.so"]
+  suppressRuntimeCalls: true
+  source: "own"
+  licence: own
+- name: androidx-security-crypto
+  display: "androidx.security-crypto"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["androidx.security.crypto."]
+  version: { pomProperties: "androidx.security" }
+  notes: [LIB-DEPRECATED]
+  source: "own"
+  licence: own
+- name: flutter
+  display: "Flutter"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["io.flutter."]
+  nativeLibs: ["libflutter.so", "libapp.so"]
+  source: "own"
+  licence: own
+- name: react-native
+  display: "React Native"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["com.facebook.react."]
+  nativeLibs: ["libhermes.so"]
+  source: "own"
+  licence: own
+- name: cronet
+  display: "Cronet"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["org.chromium.net."]
+  nativeLibs: ["libcronet.*.so"]
+  source: "own"
+  licence: own
+- name: safetynet
+  display: "SafetyNet"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["com.google.android.gms.safetynet."]
+  notes: [LIB-DEPRECATED]
+  source: "own"
+  licence: own
+- name: npci-cl
+  display: "NPCI CL"
+  kind: LIBRARY
+  ecosystem: android
+  # Package prefix comes from M0 F9 (M0-11); disabled until then.
+  enabled: false
+  source: "pending M0 F9"
+  licence: own

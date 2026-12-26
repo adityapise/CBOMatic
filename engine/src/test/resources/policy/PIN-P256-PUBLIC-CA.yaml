@@ -1,0 +1,37 @@
+hit:
+  - case: "pinned public P-256 root (pin-db), as of 2027-04-16: no date prefix"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: tls, relations: { PUBLIC_KEY: [k] },
+             props: { roles: [pinned], caRole: ROOT, inPublicRootStore: true, fromPinDbOnly: true } }
+    related:
+      - { ref: k, type: KEY, usage: CONFIG, props: { keyType: public-key, size: 256, curve: P-256 }, relations: { ALGORITHM: [a] } }
+      - { ref: a, type: ALGORITHM, usage: CONFIG, props: { raw: EC, base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256, keySize: 256 } }
+    expect: { status: ACTION_REQUIRED, quantumStatus: QUANTUM_VULNERABLE, severity: HIGH, actionOwner: vendor-now, messageContains: "The app pins" }
+  - case: "sole trust anchor intermediate, before 2027-03-15: fires with a From prefix"
+    asOf: "2027-01-10"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: tls, relations: { PUBLIC_KEY: [k] },
+             props: { roles: [trust-anchor], caRole: INTERMEDIATE, inPublicRootStore: true } }
+    related:
+      - { ref: k, type: KEY, usage: CONFIG, props: { keyType: public-key, curve: P-256 }, relations: { ALGORITHM: [a] } }
+      - { ref: a, type: ALGORITHM, usage: CONFIG, props: { raw: EC, base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256 } }
+    expect: { messageContains: "From 2027-03-15: " }
+noHit:
+  - case: "P-384 root"
+    asset: { type: CERTIFICATE, usage: CONFIG, relations: { PUBLIC_KEY: [k] }, props: { roles: [pinned], caRole: ROOT, inPublicRootStore: true } }
+    related:
+      - { ref: k, type: KEY, usage: CONFIG, props: { keyType: public-key, curve: P-384 }, relations: { ALGORITHM: [a] } }
+      - { ref: a, type: ALGORITHM, usage: CONFIG, props: { base: EC, taxonomy: ECC, primitive: other, curve: nist/P-384 } }
+  - case: "P-256 leaf"
+    asset: { type: CERTIFICATE, usage: CONFIG, relations: { PUBLIC_KEY: [k] }, props: { roles: [pinned], caRole: LEAF, inPublicRootStore: false } }
+    related:
+      - { ref: k, type: KEY, usage: CONFIG, props: { keyType: public-key, curve: P-256 }, relations: { ALGORITHM: [a] } }
+      - { ref: a, type: ALGORITHM, usage: CONFIG, props: { base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256 } }
+  - case: "P-256 private-PKI root (not in a public root store)"
+    asset: { type: CERTIFICATE, usage: CONFIG, relations: { PUBLIC_KEY: [k] }, props: { roles: [pinned], caRole: ROOT, inPublicRootStore: false } }
+    related:
+      - { ref: k, type: KEY, usage: CONFIG, props: { keyType: public-key, curve: P-256 }, relations: { ALGORITHM: [a] } }
+      - { ref: a, type: ALGORITHM, usage: CONFIG, props: { base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256 } }
+  - case: "public P-256 root that is only embedded, not pinned or anchored"
+    asset: { type: CERTIFICATE, usage: CONFIG, relations: { PUBLIC_KEY: [k] }, props: { roles: [embedded], caRole: ROOT, inPublicRootStore: true } }
+    related:
+      - { ref: k, type: KEY, usage: CONFIG, props: { keyType: public-key, curve: P-256 }, relations: { ALGORITHM: [a] } }
+      - { ref: a, type: ALGORITHM, usage: CONFIG, props: { base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256 } }

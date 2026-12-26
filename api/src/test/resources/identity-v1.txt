@@ -1,0 +1,9 @@
+# Identity scheme v1 worked examples (DESIGN A.2): key<TAB>bomRef. h16 computed outside Kotlin (Python hashlib).
+alg|aes-128-gcm|ae|128|-|gcm|-|-	alg:aes-128-gcm:915ff7ffd8bfc486
+alg|rsa-oaep-sha-256-mgf1-sha-1-2048|pke|2048|-|-|oaep|sha-256	alg:rsa-oaep-sha-256-mgf1-sha-1-2048:0fc65300a855f7a1
+alg|sha1prng|drbg|runtime|-|-|-|-	alg:sha1prng:03e7e1bddd12eccf
+cert|5bfecb31336fb778ea02b0f23731c4d24054700a094638c90dd565281bdb612d	cert:apk-signer:7ba46cfb742ce930
+pin|sha256|r/mIkG3eEpVdm+u/ko/cwxzOMo1bk4TyHIlByibiA5E=	pin:sha256-pin:684ab90128c27dd2
+proto|tls|platform|platform-default|platform-default	proto:tls-platform:58233fadcd79dedf
+secret|aes|16|low-entropy|app|javax.crypto.spec.secretkeyspec.<init>	secret:aes-128-bit-hardcoded-key:bbc20c310108a469
+secret|aes|16|low-entropy|LIBRARY:bouncy-castle|javax.crypto.spec.secretkeyspec.<init>	secret:aes-128-bit-hardcoded-key:69b79f41a652f5d4

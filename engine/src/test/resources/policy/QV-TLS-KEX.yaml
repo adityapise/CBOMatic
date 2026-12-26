@@ -1,0 +1,14 @@
+hit:
+  - case: "platform TLS default: platform owner, no hndl raise"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { stack: platform } }
+    expect: { status: QUANTUM_VULNERABLE, severity: LOW, actionOwner: platform, messageContains: "depends on the device's Android version" }
+  - case: "bundled OkHttp with classical groups only: vendor-plan, raised"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:okhttp@4.12.0", appliesToStack: "bundled:okhttp@4.12.0", versions: [TLSv1.3], tlsGroups: [secp256r1, x25519] } }
+    expect: { severity: MEDIUM, actionOwner: vendor-plan }
+noHit:
+  - case: "X25519MLKEM768 configured"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:conscrypt@2.6", appliesToStack: "bundled:conscrypt@2.6", tlsGroups: [X25519MLKEM768, x25519] } }
+  - case: "SecP384r1MLKEM1024 configured"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [SecP384r1MLKEM1024] } }
+  - case: "an algorithm asset"
+    asset: { type: ALGORITHM, props: { base: ECDH, family: ECDH, taxonomy: ECC, primitive: key-agree } }

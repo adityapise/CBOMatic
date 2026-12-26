@@ -1,0 +1,12 @@
+hit:
+  - case: "TLS group X25519MLKEM768 configured on a bundled stack"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:conscrypt@2.6", appliesToStack: "bundled:conscrypt@2.6", versions: [TLSv1.3], tlsGroups: [X25519MLKEM768, x25519] } }
+    expect: { status: HYBRID, quantumStatus: HYBRID, severity: INFO, actionOwner: none }
+  - case: "algorithm named X25519MLKEM768"
+    asset: { type: ALGORITHM, props: { raw: X25519MLKEM768, registryName: X25519MLKEM768, base: UNKNOWN, taxonomy: HYBRID, primitive: kem } }
+    expect: { status: HYBRID }
+noHit:
+  - case: "plain X25519"
+    asset: { type: ALGORITHM, props: { raw: X25519, registryName: x25519, base: X25519, family: ECDH, taxonomy: ECC, primitive: key-agree } }
+  - case: "TLS with classical groups"
+    asset: { type: PROTOCOL, props: { tlsGroups: [x25519, secp256r1] } }

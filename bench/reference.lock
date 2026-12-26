@@ -1,0 +1,6 @@
+# NFR-4 reference inputs (DESIGN NFR-4, A.18, Appendix I #12). One line per input: <sha256>  <bytes>  <path>
+# bench/<file>:  made in this repository by ./gradlew :tools:synthApk (git-ignored; the task checks it against this line)
+# corpus/<file>: the largest app of the F-Droid corpus (corpus/fdroid.csv), read from the corpus cache
+#                (CBOMATIC_CORPUS_CACHE; filled by corpus/fetch.sh or fetch.ps1); never copied into the repository
+5ff91ccf666498fb99c82df9dfc43ecf318ce120cae44e2dbbbe100afa47b37a  150601310  bench/synth-150m.apk
+d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d  198432575  corpus/chat.fluffy.fluffychat_3580.apk

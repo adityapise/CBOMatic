@@ -1,0 +1,9 @@
+hit:
+  - case: "RSA/ECB/NoPadding"
+    asset: { type: ALGORITHM, props: { raw: RSA/ECB/NoPadding, base: RSA, taxonomy: RSA, primitive: pke, padding: raw } }
+    expect: { status: WEAK_NOW, severity: HIGH }
+noHit:
+  - case: "bare RSA (provider default padding)"
+    asset: { type: ALGORITHM, props: { raw: RSA, base: RSA, taxonomy: RSA, primitive: pke, flags: [PROVIDER_DEFAULT_PADDING] } }
+  - case: "AES/CBC/NoPadding has no padding field"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 128 } }

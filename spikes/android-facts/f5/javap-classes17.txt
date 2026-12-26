@@ -1,0 +1,15 @@
+Compiled from "Concat.java"
+public class Concat {
+  public Concat();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  static java.lang.String f(java.lang.String, int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: invokedynamic #7,  0              // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;I)Ljava/lang/String;
+       7: areturn
+}

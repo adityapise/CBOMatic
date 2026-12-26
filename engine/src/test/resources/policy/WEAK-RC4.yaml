@@ -1,0 +1,7 @@
+hit:
+  - case: "ARCFOUR"
+    asset: { type: ALGORITHM, props: { raw: ARCFOUR, base: RC4, family: RC4, taxonomy: SYM, primitive: stream-cipher } }
+    expect: { status: WEAK_NOW, severity: MEDIUM }
+noHit:
+  - case: "RC2"
+    asset: { type: ALGORITHM, props: { base: RC2, family: RC2, taxonomy: SYM, primitive: block-cipher } }

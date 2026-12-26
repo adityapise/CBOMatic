@@ -1,0 +1,3 @@
+﻿"# Blank template, to be filled in by hand. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9. This template is not from CERT-In, SBI or any other bank, and none of them has endorsed it."
+"# Product: [product name, version name and version code]. Scanned file: [file name], SHA-256 [hash]. Date: [date]. Filled in by: [name]."
+Name,Asset Type,Version,Cipher Suites,OID

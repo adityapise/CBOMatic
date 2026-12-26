@@ -1,0 +1,7 @@
+hit:
+  - case: "PKCS#8 private key in assets"
+    asset: { type: KEY, usage: CONFIG, analyzer: material, props: { keyType: private-key, size: 2048, privateKeyShipped: true } }
+    expect: { status: WEAK_NOW, severity: CRITICAL, actionOwner: vendor-now }
+noHit:
+  - case: "embedded public key"
+    asset: { type: KEY, usage: CONFIG, analyzer: material, props: { keyType: public-key, size: 2048 } }

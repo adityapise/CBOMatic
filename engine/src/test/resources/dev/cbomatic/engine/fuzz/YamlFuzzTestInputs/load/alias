@@ -1,0 +1,5 @@
+schemaVersion: 1
+pack: { id: t, version: "1", date: 2027-01-01, reviewBy: 2027-07-01 }
+rules:
+  - &a { id: X }
+  - *a

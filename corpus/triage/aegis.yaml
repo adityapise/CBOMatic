@@ -1,0 +1,54 @@
+# Triage of aegis, com.beemdevelopment.aegis_82.apk: every hit.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# INFO AES; owner: Aegis; unattributed
+#   classes.dex Landroidx/core/util/AtomicFile;->canAuthenticate(I)I @136; classes.dex Landroidx/sqlite/SQLite;->deriveKey([BLcom/beemdevelopment/aegis/crypto/SCryp...
+- { bomRef: "alg:aes:0c70a96da5607a80", ruleId: "SYM-OK", verdict: TP, note: "AES keys: SecretKeySpec(..., 'AES') at CryptoUtils.java:38 (R8 merged CryptoUtils into androidx.sqlite.SQLite), Slot.java:54, PBKDFTask.java:45/51, importers; plus androidx.biometric's fake crypto object (BiometricManager merged into AtomicFile)" }
+# INFO AES-256; owner: Aegis; unattributed
+#   classes.dex Landroidx/fragment/app/Fragment$7;->generateKey(Ljava/lang/String;)Ljavax/crypto/SecretKey; @4; classes.dex Landroidx/fragment/app/Fragment$7;->gene...
+- { bomRef: "alg:aes-256:3079453204441955", ruleId: "SYM-OK", verdict: TP, note: "CryptoUtils.java:105-106 KeyGenerator AES init(256) and KeyStoreHandle.java:46-53 setKeySize(256); the ComponentActivity locations are wrong (merged-lambda attribution bug, calibration-v0.1.md TRI01-1)" }
+# INFO AES-CBC; owner: Aegis; unattributed
+#   classes.dex Landroidx/core/util/AtomicFile;->canAuthenticate(I)I @158; classes.dex Lcom/beemdevelopment/aegis/importers/AuthyImporter$EncryptedState;->decrypt([...
+- { bomRef: "alg:aes-cbc:bdb509939c0d4c69", ruleId: "SYM-OK", verdict: TP, note: "AuthyImporter.java:181, TotpAuthenticatorImporter.java:129, StratumImporter.java:267 (decrypt of foreign backups); AtomicFile.canAuthenticate @158 is androidx.biometric's AES/CBC/PKCS7Padding fake crypto object after R8 class merging" }
+# INFO AES-GCM; owner: Aegis; unattributed
+#   classes.dex Landroidx/fragment/app/Fragment$7;->getKey(Ljava/lang/String;)Ljavax/crypto/SecretKey; @13; classes.dex Landroidx/sqlite/SQLite;->createCipher(Ljava...
+- { bomRef: "alg:aes-gcm:908f024c75c58b64", ruleId: "SYM-OK", verdict: TP, note: "CryptoUtils.java:61, KeyStoreHandle.java:93, ProtonAuthenticatorImporter.java:109, StratumImporter.java:201; the ComponentActivity locations come from the merged-lambda attribution bug (TRI01-1)" }
+# LOW HMAC-SHA-1; owner: unattributed
+#   classes.dex Lorg/simpleflatmapper/ow2asm/Edge;-><init>()V @17; classes.dex Lorg/simpleflatmapper/ow2asm/Edge;->init([B)V @8
+- { bomRef: "alg:hmac-sha-1:96b287596c89bab0", ruleId: "LEGACY-SHA1-KDF", verdict: TP, note: "library-owned: zip4j MacBasedPRF (HmacSHA1 inside PBKDF2 for zip AES), merged by R8 into org.simpleflatmapper.ow2asm.Edge (doMacUpdate, init), hence unattributed; zip4j is used by IconPackManager.java:67 and AuthenticatorPlusImporter" }
+# MEDIUM PBKDF2-SHA-1; owner: Aegis
+#   classes.dex Lcom/beemdevelopment/aegis/importers/AuthyImporter$EncryptedState;->decrypt([C)Lcom/beemdevelopment/aegis/importers/AuthyImporter$DecryptedState; @4...
+- { bomRef: "alg:pbkdf2-sha-1:ff0cb7cd431512cd", ruleId: "WEAK-PBKDF-ITER", verdict: TP, note: "AuthyImporter.java:176-177 PBKDF2WithHmacSHA1 with ITERATIONS = 1000 (line 54), below 1 400 000; import of Authy backups only, the count is fixed by Authy's format" }
+# LOW PBKDF2-SHA-1; owner: Aegis
+#   classes.dex Lcom/beemdevelopment/aegis/importers/AuthyImporter$EncryptedState;->decrypt([C)Lcom/beemdevelopment/aegis/importers/AuthyImporter$DecryptedState; @4...
+- { bomRef: "alg:pbkdf2-sha-1:ff0cb7cd431512cd", ruleId: "LEGACY-SHA1-KDF", verdict: TP, note: "AuthyImporter.java:176 PBKDF2WithHmacSHA1 (andOTP and Stratum legacy reach the same algorithm through PBKDFTask.java:48)" }
+# MEDIUM PBKDF2-SHA-256; owner: Aegis
+#   classes.dex Lcom/beemdevelopment/aegis/importers/TwoFASImporter$EncryptedState;->deriveKey([C)Ljavax/crypto/SecretKey; @2
+- { bomRef: "alg:pbkdf2-sha-256:6248eba74d623c81", ruleId: "WEAK-PBKDF-ITER", verdict: TP, note: "TwoFASImporter.java:113-114 PBKDF2WithHmacSHA256 with ITERATION_COUNT = 10 000 (line 47), below 600 000; import of 2FAS backups, the count is fixed by that format" }
+# INFO RAW; owner: unattributed
+#   classes.dex Lkotlin/ExceptionsKt;->getHash([BLjava/lang/String;J)[B @4
+- { bomRef: "alg:raw:9e384a759419d03e", ruleId: "UNKNOWN-ALG", verdict: TP, note: "HOTP.java:32 SecretKeySpec(secret, 'RAW'): a key type name, not an algorithm, so unclassified is right; HOTP.getHash appears as kotlin.ExceptionsKt.getHash after R8 class merging (owner lost)" }
+# LOW RSA-2048; owner: Aegis
+#   APK Signing Block v2 signer 1 @6791188; APK Signing Block v3 signer 1 API 24-2147483647 @6792725; META-INF/91121F6E.RSA v1 signer
+- { bomRef: "alg:rsa-2048:1df1f75371fb69d4", ruleId: "QV-RSA", verdict: TP, note: "APK signer key (v1, v2, v3 signatures)" }
+# LOW RSA-PKCS1-1.5-SHA-256-2048; owner: Aegis
+#   APK Signing Block v2 signer 1 @6791188; APK Signing Block v2 signer 1, algorithm 0x0103 @6791188; APK Signing Block v3 signer 1 API 24-2147483647 @6792725 (+3 m...
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56", ruleId: "QV-RSA", verdict: TP, note: "APK signature algorithm 0x0103 (RSA PKCS#1 v1.5 SHA-256)" }
+# INFO RSA-PKCS1-1.5-SHA-256-2048; owner: Aegis
+#   APK Signing Block v2 signer 1 @6791188; APK Signing Block v2 signer 1, algorithm 0x0103 @6791188; APK Signing Block v3 signer 1 API 24-2147483647 @6792725 (+3 m...
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56", ruleId: "SELF-SIG-INFO", verdict: TP, note: "self-signature of the APK signer certificate" }
+# INFO runtime; owner: unattributed
+#   classes.dex Lkotlin/ExceptionsKt;->getHash([BLjava/lang/String;J)[B @27
+- { bomRef: "alg:runtime:33a59ce1ad5a152c", ruleId: "UNKNOWN-ALG", verdict: TP, note: "HOTP.java:41 Mac.getInstance(algo): HmacSHA1/256/512 chosen per vault entry at run time; shown under kotlin.ExceptionsKt after R8 class merging" }
+# INFO runtime; owner: Aegis
+#   classes.dex Lcom/beemdevelopment/aegis/crypto/otp/MOTP;->generateOTP([BLjava/lang/String;IILjava/lang/String;J)Lcom/beemdevelopment/aegis/crypto/otp/MOTP; @30
+- { bomRef: "alg:runtime:cd06e3c414f283bc", ruleId: "UNKNOWN-ALG", verdict: TP, note: "MOTP.java:43 MessageDigest.getInstance(algo); the name (MD5, MotpInfo.ALGORITHM) is passed in as an argument (getDigest inlined into generateOTP)" }
+# INFO runtime; owner: Aegis; unattributed
+#   classes.dex Landroidx/biometric/CryptoObjectUtils$Api23Impl;->createKeyGenParameterSpecBuilder(Ljava/lang/String;I)Landroid/security/keystore/KeyGenParameterSpe...
+- { bomRef: "alg:runtime:d95a1d62ff9b074a", ruleId: "UNKNOWN-ALG", verdict: UNSURE, note: "KeyGenParameterSpec.Builder sites (androidx.biometric helper, probably also KeyStoreHandle.java:47); the key algorithm is set at KeyGenerator, not in the spec, so this runtime asset may duplicate AES-256 and the key template; the evidence does not settle it" }
+# MEDIUM SHA-256; owner: Aegis; unattributed
+#   classes.dex Landroidx/activity/ComponentActivity;-><init>()V @3; classes.dex Landroidx/room/concurrent/FileLock;-><init>(I)V @33; classes.dex Lcom/beemdevelopme...
+- { bomRef: "alg:sha-256:93cc15dd4bec740c", ruleId: "WEAK-DIGEST-AS-KDF", verdict: TP, note: "AndOtpImporter.java:140-145 (old andOTP format: SHA-256 of the password as AES key) and TotpAuthenticatorImporter.java:125-127; import only; the first listed locations come from the merged-lambda attribution bug (TRI01-1)" }
+# INFO SHA-256; owner: Aegis; unattributed
+#   classes.dex Landroidx/activity/ComponentActivity;-><init>()V @3; classes.dex Landroidx/room/concurrent/FileLock;-><init>(I)V @33; classes.dex Lcom/beemdevelopme...
+- { bomRef: "alg:sha-256:93cc15dd4bec740c", ruleId: "HASH-OK", verdict: TP, note: "YAOTP.java:41, VaultEntryIcon.java:104 and the importers; library uses (Glide, Room)" }

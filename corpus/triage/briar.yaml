@@ -1,0 +1,17 @@
+# Triage of briar, org.briarproject.briar.android_10524.apk: every hit at MEDIUM or above.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM ISRG Root X1; owner: liblyrebird.so
+#   lib/arm64-v8a/liblyrebird.so PEM CERTIFICATE #2 @0; lib/armeabi-v7a/liblyrebird.so PEM CERTIFICATE #2 @0; lib/x86/liblyrebird.so PEM CERTIFICATE #2 @0 (+1 more)
+- { bomRef: "cert:isrg-root-x1:3bccb54fbf4d799d", ruleId: "CERT-EXPIRED", verdict: TP, note: "library-owned: the ISRG Root X1 copy cross-signed by DST Root CA X3 (notAfter 2024-09-30) embedded in the lyrebird Tor transport library; expired on the evaluation date" }
+# HIGH RSA-1024; owner: unattributed
+#   classes.dex Lorg/h2/security/CipherFactory;->getKeyStore(Ljava/lang/String;)Ljava/security/KeyStore; @52; classes.dex Lorg/h2/security/CipherFactory;->getKeySto...
+- { bomRef: "alg:rsa-1024:b292c97846d0f39b", ruleId: "WEAK-RSA-LT2048", verdict: TP, note: "library-owned: the 1024-bit key pair of the H2 database's built-in default keystore (CipherFactory.getKeyStore), reached only from H2's SSL socket set-up (createServerSocket, createSocket)" }
+# CRITICAL RSA-1024-private-key; owner: unattributed
+#   classes.dex Lorg/h2/security/CipherFactory;->getKeyStore(Ljava/lang/String;)Ljava/security/KeyStore; <redacted: RSA 1024-bit private key> @31
+- { bomRef: "key:rsa-1024-public-key:83c1dc5fa5fa7caa", ruleId: "FIND-PRIVKEY-SHIPPED", verdict: TP, note: "library-owned: H2's built-in default SSL key (self-signed certificate CN=H2, 2005), the same in every copy of the H2 library; not Briar's own key and not a test file. A private key is shipped, as reported" }
+# HIGH RSA-PKCS1-1.5-MD5-1024; owner: unattributed
+#   classes.dex Lorg/h2/security/CipherFactory;->getKeyStore(Ljava/lang/String;)Ljava/security/KeyStore; @52
+- { bomRef: "alg:rsa-pkcs1-1-5-md5-1024:1e37db1ad930821b", ruleId: "WEAK-RSA-LT2048", verdict: TP, note: "library-owned: MD5withRSA self-signature of H2's default certificate CN=H2 (1024-bit key)" }
+# Judged earlier, no longer reported:
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "NSC-CLEARTEXT", verdict: FP, note: "res/8G.xml (decoded from the APK) has no base-config and one domain-config that permits cleartext only for *.onion, which Tor encrypts end to end; the rule should skip onion-only domain-configs (TRI01-5)" }

@@ -1,0 +1,7 @@
+hit:
+  - case: "SLH-DSA-SHA2-128s"
+    asset: { type: ALGORITHM, props: { raw: SLH-DSA-SHA2-128s, base: SLHDSA, family: SLH-DSA, taxonomy: PQC, primitive: signature, paramSet: SHA2-128s } }
+    expect: { status: PQC, severity: INFO }
+noHit:
+  - case: "ML-KEM"
+    asset: { type: ALGORITHM, props: { base: MLKEM, family: ML-KEM, taxonomy: PQC, primitive: kem } }

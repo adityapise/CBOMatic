@@ -1,0 +1,7 @@
+# Ground truth for zoo-flutter.apk (DESIGN A.11, §10 #4 c). Flutter 3.50.4, built by hand: ../zoo-flutter/README.md.
+schemaVersion: 1
+artefact: zoo-flutter.apk
+sha256: 59a483e58b5552406633280efd4589e9ef94cea62187473cba08170dea093eba
+expect: []
+allowExtraAssets: ["*"]
+coverage: { level: MINIMAL }

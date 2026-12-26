@@ -1,0 +1,22 @@
+# Demo bank catalog (DESIGN §10 #2, A.11). Separate from the main repo; built only by fixtures/regenerate.sh.
+# Licences: fixtures/THIRD-PARTY.md.
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+okhttp = "4.12.0"          # the version Retrofit 3.0.0 depends on
+retrofit = "3.0.0"
+sqlcipher = "4.22.0"
+androidx-sqlite = "2.7.0"  # required by sqlcipher-android 4.22.0
+bundletool = "1.18.3"      # makes the universal APK (A.11); same version as the vendored bundletool protos
+
+[libraries]
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+sqlcipher = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher" }
+androidx-sqlite = { module = "androidx.sqlite:sqlite", version.ref = "androidx-sqlite" }
+bundletool = { module = "com.android.tools.build:bundletool", version.ref = "bundletool" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }  # classpath only: pins KGP for AGP built-in Kotlin

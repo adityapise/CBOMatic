@@ -1,0 +1,21 @@
+hit:
+  - case: "SHA1PRNG on the Crypto provider with a constant seed"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_RESISTANT, severity: HIGH, actionOwner: vendor-now }
+  - case: "Crypto provider with a constant seed, minSdk 27 (provider still present)"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+    input: { minSdk: 27 }
+  - case: "SHA1PRNG without provider, constant seed, minSdk 23"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, flags: [CONST_SEED] } }
+    input: { minSdk: 23 }
+  - case: "Bouncy Castle DigestRandomGenerator with a constant seed"
+    asset: { type: ALGORITHM, props: { raw: "org.spongycastle.crypto.prng.DigestRandomGenerator", base: UNKNOWN, taxonomy: OTHER, primitive: drbg, flags: [CONST_SEED] } }
+noHit:
+  - case: "Crypto provider with a constant seed, minSdk 28 (provider removed, the call throws)"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+    input: { minSdk: 28 }
+  - case: "SHA1PRNG without provider, constant seed, minSdk 24 (seed ignored)"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, flags: [CONST_SEED] } }
+    input: { minSdk: 24 }
+  - case: "Crypto provider without a constant seed"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto } }

@@ -1,0 +1,27 @@
+# Native library fingerprints on read-only PT_LOAD strings >= 6 characters (DESIGN A.16, §5.6).
+# Initial values; checked on real binaries at M3 (M0 F9). version = regex group of the version, null = never versioned.
+# on: string (default, PT_LOAD strings) or fileName (the library's file name).
+fingerprints:
+  - { name: openssl,   regex: "OpenSSL (\\d+\\.\\d+\\.\\d+[a-z]?)",            version: 1,    source: "own", licence: own }
+  - { name: boringssl, regex: "(third_party/boringssl|BoringSSL)",            version: null, source: "own", licence: own }
+  - { name: mbedtls,   regex: "mbed TLS (\\d+\\.\\d+\\.\\d+)",                 version: 1,    source: "own", licence: own }
+  - { name: wolfssl,   regex: "wolfSSL[ _]?(?:version )?(\\d+\\.\\d+\\.\\d+)",  version: 1,    source: "own", licence: own }
+  - { name: libsodium, regex: "(sodium_version_string|libsodium)",            version: null, source: "own", licence: own }
+  - { name: sqlcipher, regex: "(sqlcipher_export|SQLCipher)",                 version: null, source: "own", licence: own }
+  # Rust ring has no version string; the panic-location path is used, disabled until checked on a real .so (M0-11).
+  - { name: ring,      regex: "/ring-(\\d+\\.\\d+\\.\\d+)/src/",               version: 1,    enabled: false,
+      source: "M0-11 (ring 0.17.14 crate; panic path not checked on a binary)", licence: own }
+  # CIPHER_VERSION_NUMBER format; not verified on a binary (M0-11).
+  - { name: sqlcipher-version, regex: "\\b([345]\\.\\d+\\.\\d+)(?:-rc\\.\\d+)? community\\b", version: 1, enabled: false,
+      source: "M0-11 (sqlcipher sources; not checked on a binary)", licence: own }
+  # Chromium version from the file name (cronet-bundled 500.1.0 ships libcronet.155.0.8059.16.so; M0-11 Table F9-4).
+  - { name: cronet,    regex: "libcronet\\.(\\d+\\.\\d+\\.\\d+\\.\\d+)\\.so",  version: 1,    on: fileName,
+      source: "M0-11 Table F9-4 (Google Maven org.chromium.net)", licence: own }
+pqcMarkers:            # CAPABILITY only
+  strings: ["X25519MLKEM768", "MLKEM768", "ML-KEM-768", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "2.16.840.1.101.3.4.4.", "2.16.840.1.101.3.4.3.1"]
+  derOidPrefixes: ["0609608648016503040401", "0609608648016503040402", "0609608648016503040403",
+                   "0609608648016503040311", "0609608648016503040312", "0609608648016503040313"]
+  # Pre-standard Kyber draft hybrid: only the note "pre-standard Kyber draft hybrid; not ML-KEM" (M0-11).
+  draftStrings: ["X25519Kyber768Draft00"]
+  source: "NIST CSOR OID registry (2.16.840.1.101.3.4.4.x ML-KEM, 2.16.840.1.101.3.4.3.17-19 ML-DSA); M0-11 (Kyber draft)"
+  licence: own

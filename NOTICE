@@ -1,0 +1,42 @@
+CBOMatic
+Copyright 2026 the CBOMatic authors.
+
+This product includes files from the following projects, unmodified:
+
+- aapt2 protobuf definitions (Resources.proto, Configuration.proto)
+  from com.android.tools.build:aapt2-proto 9.5.3-16666295 (The Android Open Source Project).
+  Licensed under the Apache License, Version 2.0.
+  Location: proto/src/main/proto/aapt2/
+
+- bundletool protobuf definitions (commands.proto, config.proto, device_targeting_config.proto,
+  targeting.proto) from https://github.com/google/bundletool, release 1.18.3,
+  commit 586a43a450712a1067f3d92cf7574dee68226302 (Google LLC).
+  Licensed under the Apache License, Version 2.0; licence text in
+  proto/src/main/proto/bundletool/LICENSE.
+
+- CycloneDX specification files (cryptography-defs.json, cryptography-defs.schema.json,
+  bom-1.7.schema.json) from https://github.com/CycloneDX/specification, tag 1.7.2,
+  commit 349314a9d7671d7d2ca5b711a725f49a73979da6 (OWASP Foundation / CycloneDX).
+  Licensed under the Apache License, Version 2.0.
+  Location: tools/src/main/resources/cyclonedx-1.7.2/ (input of the generated
+  engine/src/main/resources/cbomatic/registry/algorithms.json).
+
+- CycloneDX JSON schemas (bom-1.7.schema.json, cryptography-defs.schema.json, spdx.schema.json,
+  jsf-0.82.schema.json) from https://github.com/CycloneDX/specification, tag 1.7.2,
+  commit 349314a9d7671d7d2ca5b711a725f49a73979da6 (OWASP Foundation / CycloneDX).
+  Licensed under the Apache License, Version 2.0.
+  Location: outputs/src/main/resources/cbomatic/schema/cdx-1.7.2/ (offline CBOM validator).
+
+Source, version and SHA-256 of every vendored file: proto/README.md,
+tools/src/main/resources/cyclonedx-1.7.2/README.md and
+outputs/src/main/resources/cbomatic/schema/cdx-1.7.2/README.md.
+
+This product includes data derived from the Common CA Database (CCADB): the pin database
+analyzers/src/main/resources/cbomatic/pindb/pindb.jsonl (snapshot 2026-12-19), licensed under
+the Community Data License Agreement - Permissive, Version 2.0 (CDLA-Permissive-2.0). Sources,
+attribution and licence: analyzers/src/main/resources/cbomatic/pindb/NOTICE.
+No endorsement by CCADB or its members is implied.
+
+The release archives also contain third-party libraries, among them Mordant and JNA (JNA is used under the Apache
+License, Version 2.0), and the windows-x64 and linux-x64 archives an Eclipse Temurin Java runtime. All of them, with
+their licences, are listed in THIRD-PARTY-NOTICES.txt inside each archive.

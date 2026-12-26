@@ -1,0 +1,7 @@
+AVD=m009_api24 Android/sdk_phone_x86_64/generic_x86_64:7.0/NYC/4174735:userdebug/test-keys date=Fri Dec 18 09:06:08 GMT 2026
+install app-expired.apk: Performing Streamed Install Success 
+run app-expired.apk: 1 END line(s)
+dumpsys app-expired.apk:     apkSigningVersion=2     signatures=PackageSignatures{b9424a3 [1d1f169b]} 
+install app-expired-v1.apk: Performing Streamed Install Success 
+run app-expired-v1.apk: 1 END line(s)
+dumpsys app-expired-v1.apk:     apkSigningVersion=1     signatures=PackageSignatures{25daab6 [1d1f169b]} 

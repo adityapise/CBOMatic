@@ -1,0 +1,14 @@
+hit:
+  - case: "debug certificate signs a non-debuggable APK"
+    asset: { type: CERTIFICATE, analyzer: signing, usage: CONFIG, props: { roles: [apk-signer], subject: "CN=Android Debug,O=Android,C=US", debugSigner: true } }
+    input: { debuggable: false }
+    expect: { status: ACTION_REQUIRED, severity: HIGH, actionOwner: vendor-now }
+noHit:
+  - case: "debuggable build"
+    asset: { type: CERTIFICATE, analyzer: signing, usage: CONFIG, props: { roles: [apk-signer], debugSigner: true } }
+    input: { debuggable: true }
+  - case: "debuggable flag unknown"
+    asset: { type: CERTIFICATE, analyzer: signing, usage: CONFIG, props: { roles: [apk-signer], debugSigner: true } }
+  - case: "release certificate"
+    asset: { type: CERTIFICATE, analyzer: signing, usage: CONFIG, props: { roles: [apk-signer], debugSigner: false } }
+    input: { debuggable: false }

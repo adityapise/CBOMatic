@@ -1,0 +1,11 @@
+# JS crypto library markers (DESIGN A.16, §5.5). A marker counts only inside a string or identifier token;
+# in Hermes bundles (strings stored end to end) a marker of 8+ characters also counts glued to other text.
+- { library: crypto-js, markers: ["CryptoJS", "Salted__", "EvpKDF"], notes: [JS-CRYPTOJS-PASSPHRASE], source: "own", licence: own }
+- { library: jsencrypt, markers: ["JSEncrypt"], source: "own", licence: own }
+- { library: node-forge, markers: ["forge.pki", "pkcs5.pbkdf2"], source: "own", licence: own }
+- { library: jsrsasign, markers: ["KJUR"], source: "own", licence: own }
+- { library: tweetnacl, markers: ["nacl.box", "nacl.sign"], source: "own", licence: own }
+- { library: elliptic, markers: ["elliptic.ec"], source: "own", licence: own }
+- { library: bcryptjs, markers: ["bcrypt.hashSync"], source: "own", licence: own }
+- { library: js-sha256, markers: ["sha256.hmac"], source: "own", licence: own }
+- { library: react-native-rsa, markers: ["RNRSA"], source: "own", licence: own }

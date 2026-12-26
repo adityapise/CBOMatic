@@ -1,0 +1,141 @@
+# Ground truth for zoo-strenc-r8.apk (DESIGN A.11, §10 #4 a): the zoo-java cases with StringFog string encryption and
+# R8 -repackageclasses -allowaccessmodification. No algorithm name in the code can be read, so each kind of call gives
+# one "<runtime>" asset without a known owner (all classes are in the default package). Constants that are not strings,
+# files and the NSC stay visible. REDUCED: 18 of 24 long strings are high-entropy (OBF-STRINGS).
+# FIX04: the StringFog decryptor La;->b(String,String)String (zoo.StringFog.decrypt) has the two-argument shape that
+# OBF-DECRYPTOR now counts, but this small app calls it from 187 sites, below obf-decryptor-min-sites (200, A.15 /
+# Appendix I), so OBF-DECRYPTOR stays off here; it fires on real StringFog apps with more strings.
+# FIX04: res/Eu.der is res/raw/pub.der after AGP resource shortening; the material scan now reads it (case 052).
+schemaVersion: 1
+artefact: zoo-strenc-r8.apk
+sha256: 7390f40c6994780a53b582a2b7e53cfc6f498cb077067141991b88e80379132d
+expect:
+  - case: strenc-cipher
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: unknown, keySize: runtime, tagLengthBits: 64, iterations: 1000, flags: [CONST_IV] }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: LOW
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [WEAK-STATIC-IV]
+    note: "Cipher, KeyGenerator and SecretKeyFactory calls together; the constant IV is seen without the algorithm"
+  - case: strenc-mac
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: mac, keySize: runtime }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: LOW
+    status: UNKNOWN
+    quantumStatus: UNKNOWN
+    rules: [UNKNOWN-ALG]
+  - case: strenc-signature
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: signature, keySize: runtime }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: LOW
+    status: UNKNOWN
+    quantumStatus: UNKNOWN
+    rules: [UNKNOWN-ALG]
+  - case: strenc-key-agree
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: key-agree, keySize: runtime }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: LOW
+    status: UNKNOWN
+    quantumStatus: UNKNOWN
+    rules: [UNKNOWN-ALG]
+  - case: strenc-digest
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: hash, keySize: runtime }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: LOW
+    status: UNKNOWN
+    quantumStatus: UNKNOWN
+    rules: [UNKNOWN-ALG]
+  - case: strenc-random
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: drbg, flags: [CONST_SEED] }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: LOW
+  - case: strenc-random-ctor
+    asset: { type: ALGORITHM, name: "<platform-default>" }
+    fields: { primitive: drbg }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: LOW
+    status: QUANTUM_RESISTANT
+    rules: [RNG-OK]
+    note: "case 035 new SecureRandom(seed): takes no algorithm, so StringFog cannot hide it (FIX04); the seed string is encrypted, so no CONST_SEED"
+  - case: strenc-key-low
+    asset: { type: SECRET_KEY, name: runtime-128-bit-hardcoded-key }
+    fields: { keySize: 128, entropy: LOW }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: HIGH
+    status: WEAK_NOW
+    rules: [FIND-HARDCODED-KEY]
+    note: "case 025: the key bytes are an array, not a string, so StringFog does not hide them"
+  - case: strenc-key-high
+    asset: { type: SECRET_KEY, name: runtime-256-bit-hardcoded-key }
+    fields: { keySize: 256, entropy: HIGH, sha256: 4c19c5d689d73eb408f31fb9ef2f5e669762600f77cbffb43f704ba0a1a06587 }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: HIGH
+    status: WEAK_NOW
+    rules: [FIND-HARDCODED-KEY]
+    note: "case 026"
+  - case: strenc-tls-versions
+    asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, versions: [runtime] }
+    usage: CALLED
+    minConfidence: LOW
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-TLS-KEX]
+  - case: strenc-tls-default
+    asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, versions: platform-default, cleartextPermitted: true, overridePins: true }
+    usage: [CALLED, CONFIG]
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [NSC-CLEARTEXT, NSC-OVERRIDE-PINS, QV-TLS-KEX]
+  - case: strenc-nsc-pin
+    asset: { type: PIN, name: "u7n6fnBRmWnpSf9YC+tZ5xSTmcvw6W6VqUxkdenTesQ=" }
+    fields: { alg: sha256, source: nsc, expiration: 2027-05-01, pinSetSize: 1 }
+    usage: CONFIG
+    owner: APP
+    status: ACTION_REQUIRED
+    rules: [PIN-EXPIRY, PIN-NO-BACKUP]
+  - case: strenc-cert-file
+    asset: { type: CERTIFICATE, name: droidcbom zoo expired test CA }
+    fields: { sha256: 40de0dde954dfbd31cd087053bd3ebadf0e26b257b026029579ebcbe8d426438, roles: [EMBEDDED] }
+    usage: CONFIG
+    owner: APP
+    status: ACTION_REQUIRED
+    rules: [CERT-EXPIRED]
+  - case: strenc-material-key
+    asset: { type: KEY, name: RSA-4096-public-key }
+    fields: { keySize: 4096, spkiSha256: 10c1905064069fc3c6f6191035086941e61120eaa3ce83090dcba58072a4dfa1, location: res/Eu.der }
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    note: "case 052 res/raw/pub.der, renamed res/Eu.der by resource shortening (FIX04)"
+  - case: strenc-signing-blocks
+    absent: { rule: UNKNOWN_SIGNING_BLOCK }
+allowExtraAssets:
+  - "cert:droidcbom-zoo-release-test-key:*"
+  - "key:rsa-3072-public-key:*"
+  - "alg:rsa-3072:*"
+  - "alg:rsa-pkcs1-1-5-sha-256-3072:*"
+  - "key:ec-384-public-key:*"         # key and signature of the certificate file
+  - "alg:ec-p-384:*"
+  - "alg:ecdsa-p-384-sha-384:*"
+  - "alg:rsa-4096:*"                  # algorithm of the res/Eu.der key
+  - "keydef:anon:*"                  # cases 037 and 038 without a readable alias
+coverage: { level: REDUCED }

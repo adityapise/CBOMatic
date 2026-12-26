@@ -1,0 +1,7 @@
+hit:
+  - case: "IV from the key bytes"
+    asset: { type: ALGORITHM, props: { raw: AES/CBC/PKCS5Padding, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 128, flags: [IV_EQUALS_KEY] } }
+    expect: { status: WEAK_NOW, severity: HIGH }
+noHit:
+  - case: "constant IV only"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 128, flags: [CONST_IV] } }

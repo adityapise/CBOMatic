@@ -1,0 +1,86 @@
+name: Crash or other fault
+description: CBOMatic stops, shows a strange message, or writes a wrong or broken file.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Is it a security problem?** Do not use this form. Follow `SECURITY.md`.
+
+        Please look for the exit code and the `CBM-` code in `docs/exit-codes.md` first. For a Flutter, React Native or .NET app, coverage MINIMAL and exit code 5 are expected.
+
+        **This issue is public.** Do not attach or paste app files, CBOMs, reports or a complete `scan.log`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: How can we repeat it?
+      description: The command with its options. Replace file names and package names. A small file that you made yourself helps most; describe how you made it.
+    validations:
+      required: true
+  - type: input
+    id: codes
+    attributes:
+      label: Exit code and CBM- code
+      description: For example "exit 3, CBM-E000". Write "none" if you saw no code.
+    validations:
+      required: true
+  - type: textarea
+    id: messages
+    attributes:
+      label: Messages
+      description: Only the lines that show the problem. Remove app names, class names and host names.
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: input
+    attributes:
+      label: What did you scan?
+      options:
+        - APK
+        - AAB
+        - .apks set
+        - Folder with the split APKs of an installed app
+        - Nothing (another command)
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Which CBOMatic zip?
+      options:
+        - windows-x64
+        - linux-x64
+        - jvm
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CBOMatic version
+      description: The first line of `cbomatic version`.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      description: For the jvm zip, also the Java version.
+      placeholder: Windows 11, 64-bit
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send
+      options:
+        - label: This is not a security problem, and I did not include confidential information, app files, CBOMs, reports or keys.
+          required: true

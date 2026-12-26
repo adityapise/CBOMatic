@@ -1,0 +1,10 @@
+hit:
+  - case: "SHA256withDSA in app code"
+    asset: { type: ALGORITHM, props: { raw: SHA256withDSA, base: DSA, family: DSA, taxonomy: DSA, primitive: signature, digest: SHA-256, keySize: 2048, hndl: NO } }
+    expect: { status: QUANTUM_VULNERABLE, severity: LOW, actionOwner: vendor-plan }
+  - case: "DSA APK signer: SIGN-DSA wins the status (§7.1), QV-DSA is the platform's"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { raw: SHA256withDSA, base: DSA, family: DSA, taxonomy: DSA, primitive: signature, flags: [APK_SIGNING] } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_VULNERABLE, actionOwner: platform }
+noHit:
+  - case: "ECDSA"
+    asset: { type: ALGORITHM, props: { base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature } }

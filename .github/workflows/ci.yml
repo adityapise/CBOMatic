@@ -1,0 +1,103 @@
+# CBOMatic CI (DESIGN Appendix A.18). Actions are pinned by full commit SHA (DESIGN §11.5).
+#   actions/checkout    v7.0.1  3d3c42e5aac5ba805825da76410c181273ba90b1
+#   actions/setup-java  v6.3.0  d1374f8ac74474200d16ef8ecee22c7ae7a51880
+#   gradle/actions      v6.5.0  e8fca55a592a1b6a1217db26eec54c8faaf5aceb (setup-gradle)
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Toolchain 21 for compiling; 25 (the last one is the default) runs Gradle and the tests' launcher and links the
+      # bundled runtime; 17 runs the jvm zip.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Build (unit, rule, arch tests; strict dependency verification)
+        run: ./gradlew build --console=plain
+      - name: Determinism (jobs 1 vs 4; hostile locale, time zone and charset; JDK 25)
+        run: ./gradlew :cli:determinismTest --console=plain
+      # TODO(T07): offline build and fixture scan inside `docker run --network none` (A.18, §11.1 #3).
+      # A.17: builds the Linux and jvm zips, unzips them, runs `version` and compares a demo bank scan with golden #4:
+      # with the bundled runtime and no Java on PATH, and the jvm zip on Temurin 17.
+      - name: Release zips (bundled runtime without Java on PATH; jvm zip on Java 17)
+        run: ./gradlew :cli:distZipLinux :cli:distZipJvm :cli:distributionTest "-PjlinkJdk=$JAVA_HOME_25_X64" --console=plain
+      - name: Release zips are byte-identical in a second build
+        run: |
+          sha256sum cli/build/distributions/cbomatic-*.zip | tee "$RUNNER_TEMP/first-build.txt"
+          ./gradlew :cli:distZipLinux :cli:distZipJvm "-PjlinkJdk=$JAVA_HOME_25_X64" --rerun-tasks --console=plain
+          sha256sum -c "$RUNNER_TEMP/first-build.txt"
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Runtime 17 (the last one is the default) is the oldest supported Java; toolchain 21 compiles; 25 links the
+      # bundled runtime.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+            17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Build (unit, rule, arch tests; strict dependency verification)
+        shell: pwsh
+        run: .\gradlew.bat build --console=plain
+      - name: Determinism (jobs 1 vs 4; hostile locale, time zone and charset; JDK 17)
+        shell: pwsh
+        run: .\gradlew.bat :cli:determinismTest --console=plain
+      # A.17: as on Linux, plus the Windows zip in a 190-character path with spaces (java.exe does not start from
+      # much longer ones; see LauncherLongPathTest), started from pwsh and powershell.exe; and every PowerShell block of
+      # the README in both (ReadmeExamplesTest runs ci/readme-examples.ps1).
+      - name: Release zips (bundled runtime without Java on PATH; long path; jvm zip on Java 17)
+        shell: pwsh
+        run: .\gradlew.bat :cli:distZipWindows :cli:distZipJvm :cli:distributionTest "-PjlinkJdk=$env:JAVA_HOME_25_X64" --console=plain
+      - name: Release zips are byte-identical in a second build
+        shell: pwsh
+        run: |
+          $first = Get-FileHash -Algorithm SHA256 cli/build/distributions/cbomatic-*.zip
+          .\gradlew.bat :cli:distZipWindows :cli:distZipJvm "-PjlinkJdk=$env:JAVA_HOME_25_X64" --rerun-tasks --console=plain
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($f in $first) {
+            if ((Get-FileHash -Algorithm SHA256 $f.Path).Hash -ne $f.Hash) { throw "$($f.Path) differs in the second build" }
+          }
+
+  # Later jobs: present but switched off. Each runs only when the repository variable
+  # CBOMATIC_LATER_JOBS is 'true'; the prompt named in its TODO replaces the placeholder and removes the gate.
+  docker-offline:
+    if: vars.CBOMATIC_LATER_JOBS == 'true' # TODO(T07): ./gradlew build --offline and a fixture scan in docker --network none (A.18, §11.1 #3).
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "placeholder until T07"
+
+  generated:
+    if: vars.CBOMATIC_LATER_JOBS == 'true' # TODO(T07): :tools:generateRegistry (P09) and :tools:generateIana (P11a), then git diff --exit-code.
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "placeholder until T07"

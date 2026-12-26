@@ -1,0 +1,9 @@
+hit:
+  - case: "KeyPairGenerator EC, family unknown"
+    asset: { type: ALGORITHM, props: { raw: EC, base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256, keySize: 256, functions: [keygen] } }
+    expect: { status: QUANTUM_VULNERABLE, severity: LOW }
+noHit:
+  - case: "ECDSA has a family"
+    asset: { type: ALGORITHM, props: { base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature } }
+  - case: "RSA"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other } }

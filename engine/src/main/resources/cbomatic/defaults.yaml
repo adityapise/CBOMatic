@@ -1,0 +1,105 @@
+# CBOMatic defaults (DESIGN §4.3). Every tunable number lives here, never in code:
+# limits, work budgets, object limits, thresholds, NSC defaults by SDK level and rule parameters.
+# A calibration change is a data change. Sections are filled by the prompts that need them.
+# Sizes accept a plain byte count or k/m/g (binary, k = 1024). Every value the user changes is
+# listed in nonDefaultOptions.
+
+# Input limits (§4.7). Keys are the CLI flag names without "--"; the last four are fixed in v0.1.
+limits:
+  max-inflated: 4g
+  max-entry: 512m
+  max-dex: 64m
+  max-ratio: 200
+  max-entries: 300000
+  max-depth: 3
+  max-pb-messages: 2000000         # also the per-file protobuf budget (A.5)
+  max-pool-strings: 1000000        # also the per-pool strings budget (A.5)
+  max-cert-bytes: 64k
+  max-cert-extensions: 64
+  max-rsa-modulus-bits: 16384
+  max-rsa-public-exponent: 4294967296
+
+# Work budgets (A.5): deterministic counters, not CLI flags in v0.1.
+budgets:
+  dex-instructions-per-unit: 200000000
+  const-steps-per-method: 2000000
+  fixpoint-passes-per-method: 64
+  asn1-nodes-per-object: 20000
+  asn1-nodes-per-unit: 5000000
+  material-bytes-per-entry: 128m
+  findings-per-scan: 100000        # owner decision 17 Dec 2026 (M0-04)
+  elf-load-bytes-per-elf: 256m
+  trust-manager-instructions-per-method: 10000
+  spool-bytes-total: 1g            # Appendix I #29
+  unit-memory-factor: 8            # heap reserved per unit = weightBytes x factor (§4.6, owner decision P06a)
+
+# Object-count limits (A.5).
+objectLimits:
+  raw-findings-per-unit: 200000
+  occurrences-per-asset: 1000
+  assets-per-inventory: 50000
+  components-per-inventory: 10000
+  certificates-per-entry: 1000
+  nested-archives-total: 1000
+  diagnostics-total: 10000
+
+# Decimal thresholds read by analyzers (not user options).
+thresholds:
+  string-high-entropy-bits: 4.0    # DexFacts string stats (owner decision P06a)
+  string-stats-min-length: 16
+
+# Coverage level (DESIGN §5.7, A.15, Appendix I #8 and #25). Initial values from A.15; calibrated at M5 on the
+# corpus and the protected fixtures.
+coverage:
+  code-share-minimal-below-bp: 5000      # MINIMAL if the code-bytes share is below 50.00%
+  code-share-reduced-below-bp: 9500      # REDUCED if below 95.00%
+  protector-min-called: 5                # protector + fewer CALLED occurrences in non-library DEX -> MINIMAL
+  high-entropy-asset-min-bytes: 64k      # HIGH-ENTROPY-ASSET: entry strictly larger than this
+  high-entropy-window-bytes: 1m          # entropy over the first 1 MiB
+  high-entropy-asset-bits: 7.9           # bits per byte
+  obf-string-min-length: 24              # OBF-STRINGS: strings this long with no space
+  obf-string-entropy-bits: 4.4           # bits per character
+  obf-string-share-percent: 25           # more than this share high-entropy
+  obf-decryptor-min-sites: 200           # OBF-DECRYPTOR: call sites of one decryptor-shaped method
+  obf-decryptor-share-percent: 20        # and at least this share of the methods with const-string
+  obf-reflection-per-thousand-methods: 10  # OBF-REFLECTION
+
+# Android platform defaults (§5.1.5), measured in M0-09 on Android 7, 9, 14, 16 and 17 emulators.
+androidDefaults:
+  cipher:                          # bare Cipher.getInstance names
+    AES:
+      mode: ECB
+      padding: PKCS5Padding
+      flag: DEFAULTED_MODE
+    RSA:                           # F3: textbook RSA (BC answers it)
+      mode: ECB
+      padding: NoPadding
+      flag: PROVIDER_DEFAULT_PADDING
+  oaep-mgf1: same-as-oaep          # F2: MGF1 digest = OAEP digest without an OAEPParameterSpec
+  keystore-key-size:               # F4: Android Keystore size when setKeySize is absent
+    RSA: 2048
+    EC: 256
+    AES: 128
+    HMACSHA1: 160
+    HMACSHA224: 224
+    HMACSHA256: 256
+    HMACSHA384: 384
+    HMACSHA512: 512
+# NSC defaults when no NSC is referenced, and platform TLS defaults per device API (A.19).
+# Source: spikes/results/M0-10-android-F7-F15.md (F7, F13); API 35 from Conscrypt source only.
+nscDefaults:
+  cleartextDefaultOffFromTargetSdk: 28
+  cleartextDefaultOffFromDeviceApi: 28
+  userCaDefaultOffFromTargetSdk: 24
+  usesCleartextIgnoredFromTargetSdk: 38   # developer.android.com application-element (M0-10 quotes)
+  platformTls:                     # device API ranges; min/max enabled by default
+    - { fromApi: 24, toApi: 28, min: TLSv1, max: TLSv1.2, measured: true }
+    - { fromApi: 29, toApi: 34, min: TLSv1, max: TLSv1.3, measured: true, conscryptUpdatable: true }
+    - { fromApi: 35, toApi: 35, min: TLSv1.2, max: TLSv1.3, measured: false }
+    - { fromApi: 36, toApi: null, min: TLSv1.2, max: TLSv1.3, measured: true }
+ruleParams: {}
+# Merger and policy (P16a). CBM-W005: pin-db older than this many days at the --as-of date (§7.4).
+# Cronet: X25519MLKEM768 on by default from this Chromium major version (M0-11 Table F9-4; Appendix I #37).
+policy:
+  pin-db-max-age-days: 180
+  cronet-pq-default-from-chromium: 133

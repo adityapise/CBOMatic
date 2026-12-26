@@ -1,0 +1,219 @@
+package dev.cbomatic.analyzers.manifest
+
+import com.android.aapt.Resources.XmlNode
+import com.google.protobuf.CodedInputStream
+import com.google.protobuf.InvalidProtocolBufferException
+import com.sun.management.ThreadMXBean
+import dev.cbomatic.analyzers.manifest.ManifestTestSupport.aab
+import dev.cbomatic.analyzers.manifest.ManifestTestSupport.apk
+import dev.cbomatic.analyzers.manifest.ManifestTestSupport.run
+import dev.cbomatic.api.CoverageLevel
+import dev.cbomatic.api.DiagnosticStatus
+import dev.cbomatic.api.InputKind
+import dev.cbomatic.fixtures.PbBuilder
+import dev.cbomatic.fixtures.android.AppSpec
+import dev.cbomatic.fixtures.android.AxmlBuilder
+import dev.cbomatic.fixtures.android.MapArtifactView
+import java.lang.management.ManagementFactory
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ManifestLimitsTest {
+    private val mx = ManagementFactory.getThreadMXBean() as ThreadMXBean
+
+    private fun allocated(block: () -> Unit): Long {
+        val id = @Suppress("DEPRECATION") Thread.currentThread().id
+        val before = mx.getThreadAllocatedBytes(id)
+        block()
+        return mx.getThreadAllocatedBytes(id) - before
+    }
+
+    /** The real manifest with its first string pool's count patched to 2^31 - 1. */
+    private fun bombedAxml(): ByteArray = AxmlBuilder.claimPoolStrings(AxmlBuilder.apk(AppSpec()).manifest, Int.MAX_VALUE.toUInt())
+
+    @Test
+    fun `an AXML pool claiming 2^31 strings is a clean limit with no allocation for the claim`() {
+        val b = bombedAxml()
+        var e: ParseLimitException? = null
+        val bytes = allocated { e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(b, 1_000_000, "AndroidManifest.xml") } }
+        assertEquals("LIMIT-POOL-STRINGS", e!!.code)
+        assertTrue(bytes < 64 * 1024, "allocated $bytes bytes")
+    }
+
+    @Test
+    fun `a pool count larger than its bytes can hold is malformed even under the limit`() {
+        val b = bombedAxml()
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, Long.MAX_VALUE, "AndroidManifest.xml") }
+    }
+
+    @Test
+    fun `through the analyzer - BUDGET_EXCEEDED and LIMIT-HIT, no OOM`() {
+        val files = MapArtifactView.unzip(AxmlBuilder.apk(AppSpec()).zip.build()).toMutableMap()
+        files["AndroidManifest.xml"] = bombedAxml()
+        val r = run(MapArtifactView(InputKind.APK, mapOf("" to files)))
+        val d = r.result.diagnostics.single()
+        assertEquals(Triple("LIMIT-POOL-STRINGS", DiagnosticStatus.BUDGET_EXCEEDED, listOf("AndroidManifest.xml")), Triple(d.code, d.status, d.affectedFiles))
+        val s = r.result.coverageSignals.single()
+        assertEquals(Triple("LIMIT-HIT", "LIMIT-POOL-STRINGS", CoverageLevel.REDUCED), Triple(s.code, s.detail, s.affects))
+        assertEquals(emptyMap(), r.set.byContainer)
+    }
+
+    /** `ResourceTable` with 3 M empty `package` messages (field 2, repeated): `12 00` × 3 M. */
+    private fun emptyMessageBomb(n: Int = 3_000_000): ByteArray = PbBuilder.messageBomb(2, n)
+
+    @Test
+    fun `protobuf with 3 M empty repeated messages is a clean limit with no allocation per message`() {
+        val b = emptyMessageBomb()
+        var e: ParseLimitException? = null
+        val bytes = allocated { e = assertFailsWith<ParseLimitException> { PbMessageCount.count(b, 2_000_000, "base/resources.pb") } }
+        assertEquals("LIMIT-PB-MESSAGES", e!!.code)
+        assertTrue(bytes < 64 * 1024, "allocated $bytes bytes")
+        assertEquals(1_000_000, PbMessageCount.count(emptyMessageBomb(1_000_000), 2_000_000, "x"))
+    }
+
+    @Test
+    fun `through the analyzer - the AAB module reports LIMIT-PB-MESSAGES`() {
+        val view = aab()
+        val files = view.containers.associateWith { c -> view.entries().filter { it.container == c }.associate { it.path to view.bytes(it, Long.MAX_VALUE) } }.toMutableMap()
+        files["base/"] = files.getValue("base/") + ("resources.pb" to emptyMessageBomb())
+        val r = run(MapArtifactView(InputKind.AAB, files))
+        val d = r.result.diagnostics.single()
+        assertEquals(Triple("LIMIT-PB-MESSAGES", DiagnosticStatus.BUDGET_EXCEEDED, listOf("base/resources.pb")), Triple(d.code, d.status, d.affectedFiles))
+        assertTrue(r.result.coverageSignals.any { it.code == "LIMIT-HIT" && it.detail == "LIMIT-PB-MESSAGES" })
+    }
+
+    @Test
+    fun `the counter accepts real protobuf and the parser stops at recursion depth 64`() {
+        val ok = PbBuilder.deepXml(20)
+        assertTrue(PbMessageCount.count(ok, 2_000_000, "x") >= 19)
+        val deep = PbBuilder.deepXml(100)
+        PbMessageCount.count(deep, 2_000_000, "x")
+        assertFailsWith<InvalidProtocolBufferException> {
+            XmlNode.parseFrom(CodedInputStream.newInstance(deep).apply { setRecursionLimit(PbMessageCount.RECURSION_LIMIT) })
+        }
+    }
+
+    @Test
+    fun `a truncated manifest is MANIFEST-MALFORMED, not a crash`() {
+        val files = MapArtifactView.unzip(AxmlBuilder.apk(AppSpec()).zip.build()).toMutableMap()
+        files["AndroidManifest.xml"] = files.getValue("AndroidManifest.xml").copyOf(40)
+        val d = run(MapArtifactView(InputKind.APK, mapOf("" to files))).result.diagnostics.single()
+        assertEquals("MANIFEST-MALFORMED" to DiagnosticStatus.FAILED, d.code to d.status)
+        assertTrue(run(apk()).result.diagnostics.isEmpty())
+    }
+
+    /** ARSCLib creates one package object per claimed package before it reads any (found by AxmlFuzzTest). */
+    @Test
+    fun `a table claiming 2^31 packages, or a file that is no table, is malformed, no OOM`() {
+        val apk = AxmlBuilder.apk(AppSpec())
+        val claim = apk.arsc.copyOf().also { it[11] = 0x7f }
+        for (arsc in listOf(claim, apk.manifest)) {
+            val files = MapArtifactView.unzip(apk.zip.build()) + ("resources.arsc" to arsc)
+            val d = run(MapArtifactView(InputKind.APK, mapOf("" to files))).result.diagnostics.single()
+            assertEquals(Triple("MANIFEST-MALFORMED", DiagnosticStatus.FAILED, listOf("resources.arsc")), Triple(d.code, d.status, d.affectedFiles))
+        }
+    }
+
+    /** ARSCLib allocates the length a string claims (found by AxmlFuzzTest). */
+    @Test
+    fun `a string longer than its pool, or string data outside the pool, is malformed`() {
+        val manifest = AxmlBuilder.apk(AppSpec()).manifest
+        // The first string offset is at byte 36: 2^32 - 8.
+        val offset = manifest.copyOf().also { byteArrayOf(-8, -1, -1, -1).copyInto(it, 36) }
+        for (b in listOf(AxmlBuilder.claimStringLength(manifest), AxmlBuilder.wrapStringStart(manifest), offset)) {
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, 1_000_000, "AndroidManifest.xml") }
+        }
+    }
+
+    private fun le(size: Int, fill: ByteBuffer.() -> Unit): ByteArray = ByteBuffer.allocate(size).order(ByteOrder.LITTLE_ENDIAN).apply(fill).array()
+
+    /** An XML file with a UTF-16 pool of [count] strings that all start at the same [chars] characters. */
+    private fun sharedPool(count: Int, chars: Int): ByteArray {
+        val pool = 28 + 4 * count + 2 + 2 * chars + 2
+        return le(8 + pool) {
+            putShort(3).putShort(8).putInt(8 + pool)
+            putShort(1).putShort(28).putInt(pool).putInt(count).putInt(0).putInt(0).putInt(28 + 4 * count).putInt(0)
+            position(position() + 4 * count)
+            putShort(chars.toShort())
+        }
+    }
+
+    @Test
+    fun `strings that share one long text count towards the limit, a few shared ones do not`() {
+        ResChunkCheck.check(sharedPool(3, 1000), 1_000_000, "x")
+        val e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(sharedPool(1000, 30_000), 1_000_000, "x") }
+        assertEquals("LIMIT-POOL-STRINGS", e.code)
+    }
+
+    /** ARSCLib gives a null name for a name index outside the pool (found by AxmlFuzzTest). */
+    @Test
+    fun `resources without a name are left out of the table`() {
+        val apk = AxmlBuilder.apk(AppSpec())
+        fun table(arsc: ByteArray) = checkNotNull(ApkFrontEnd({ if (it == "resources.arsc") arsc else apk.manifest }, 1_000_000).load().resources)
+        assertEquals("app_name", table(apk.arsc).name(apk.ids.labelId)?.name)
+        val t = table(AxmlBuilder.badEntryNames(apk.arsc))
+        assertNull(t.name(apk.ids.labelId))
+        assertEquals(emptyList(), t.strings().toList())
+        assertEquals(emptyList(), t.xmlResources())
+    }
+
+    /** ARSCLib allocates attribute count × attribute size (found by AxmlFuzzTest). */
+    @Test
+    fun `an element claiming more attribute bytes than it has is malformed`() {
+        ResChunkCheck.check(AxmlBuilder.nscXml(false), 1_000_000, "x")
+        val b = AxmlBuilder.claimAttributeSize(AxmlBuilder.nscXml(false))
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, 1_000_000, "x") }
+    }
+
+    /** A table with one type chunk (32-bit offsets) holding one bag entry with room for 2 values that claims [values]. */
+    private fun bag(values: Int, configSize: Int = 4): ByteArray {
+        val type = 24 + 4 + 16 + 2 * 12
+        return le(12 + type) {
+            putShort(2).putShort(12).putInt(12 + type).putInt(0)
+            putShort(0x201).putShort(24).putInt(type).putInt(1).putInt(1).putInt(28).putInt(configSize)
+            putInt(0)
+            putShort(16).putShort(1).putInt(0).putInt(0).putInt(values)
+        }
+    }
+
+    @Test
+    fun `a bag entry claiming more values than fit, or a config larger than its header, is malformed`() {
+        ResChunkCheck.checkTable(bag(2), 1_000_000, "x")
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(bag(2, configSize = 0x7fffffff), 1_000_000, "x") }
+        for (flags in listOf(0x1, 0x9)) {
+            val b = AxmlBuilder.claimBagValues(AxmlBuilder.apk(AppSpec()).arsc, flags)
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(b, 1_000_000, "x") }
+        }
+        for (claim in listOf(3, Int.MAX_VALUE, -1)) {
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(bag(claim), 1_000_000, "x") }
+        }
+        val cut = AxmlBuilder.cutBag(AxmlBuilder.apk(AppSpec()).arsc)
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(cut, 1_000_000, "x") }
+    }
+
+    /** 0xffff means "no entry"; read as an offset it points to 0x3fffc, which is inside a large chunk. */
+    @Test
+    fun `an absent entry in a type chunk with 16-bit offsets is not read`() {
+        val type = 24 + 4 + 0x3fffc + 16
+        val b = le(12 + type) {
+            putShort(2).putShort(12).putInt(12 + type).putInt(0)
+            putShort(0x201).putShort(24).putInt(type).put(1).put(2).putShort(0).putInt(2).putInt(28).putInt(4)
+            putShort(-1).putShort(-1)
+            position(limit() - 16)
+            putShort(16).putShort(1).putInt(0).putInt(0).putInt(-1)
+        }
+        ResChunkCheck.checkTable(b, 1_000_000, "x")
+    }
+
+    /** Android ignores the type of the outer chunk; packers change it to break tools. */
+    @Test
+    fun `the pool limit holds in an AXML file with another outer chunk type`() {
+        val b = bombedAxml().also { it[0] = 0 }
+        assertFailsWith<ParseLimitException> { ResChunkCheck.check(b, 1_000_000, "AndroidManifest.xml") }
+    }
+}

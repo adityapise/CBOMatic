@@ -1,0 +1,12 @@
+hit:
+  - case: "DES/CBC/PKCS5Padding: WEAK_NOW with the RBI para 140 annotation"
+    asset: { type: ALGORITHM, props: { raw: DES/CBC/PKCS5Padding, registryName: DES-CBC, base: DES, family: DES, taxonomy: SYM, primitive: block-cipher, mode: cbc, padding: pkcs5, keySize: 56 } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now, sourceContains: "para 140" }
+  - case: "PBEWithMD5AndDES (A.11 case 033): PBE with DES counts as DES"
+    asset: { type: ALGORITHM, props: { raw: PBEWithMD5AndDES, base: PBE, taxonomy: KDF, primitive: kdf, digest: MD5 } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }
+noHit:
+  - case: "DESede is not DES"
+    asset: { type: ALGORITHM, props: { base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, keySize: 168 } }
+  - case: "PBE with AES is not DES"
+    asset: { type: ALGORITHM, props: { raw: PBEWithHmacSHA256AndAES_256, base: PBE, taxonomy: KDF, primitive: kdf, digest: SHA-256 } }

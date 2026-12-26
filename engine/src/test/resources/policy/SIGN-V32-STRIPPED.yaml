@@ -1,0 +1,12 @@
+hit:
+  - case: "v3.1 signer with the hybrid min-SDK attribute and no v3.2 block"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { raw: SHA256withECDSA, base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature, digest: SHA-256, flags: [APK_SIGNING] } }
+    input: { v32Stripped: true }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_VULNERABLE, severity: CRITICAL, actionOwner: vendor-now }
+noHit:
+  - case: "v3.2 block present"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature, flags: [APK_SIGNING] } }
+    input: { v32Stripped: false, v32HybridPair: true }
+  - case: "stripped input, but an app algorithm"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256 } }
+    input: { v32Stripped: true }

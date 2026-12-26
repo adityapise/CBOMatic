@@ -1,0 +1,91 @@
+package dev.cbomatic.api
+
+import dev.cbomatic.api.ModelOrder.requireSortedDistinct
+import kotlinx.serialization.Serializable
+
+/** Cross-platform frameworks of §5.7; [code] is the A.15 signal suffix (`FRAMEWORK-<code>`). */
+public enum class Framework(public val code: String, public val display: String, public val notAnalysed: String) {
+    FLUTTER("FLUTTER", "Flutter", "Dart code"),
+    RN("RN", "React Native", "JavaScript and Hermes code"),
+    DOTNET("DOTNET", ".NET", ".NET assemblies"),
+    UNITY("UNITY", "Unity", "IL2CPP code"),
+    CORDOVA("CORDOVA", "Cordova/Capacitor", "JavaScript code"),
+    ;
+
+    /** `FRAMEWORK-FLUTTER`. */
+    public val signal: String get() = "FRAMEWORK-$code"
+}
+
+/** One code-bearing entry and its size; [framework] is null for DEX, suspected encrypted assets and JS of no known framework. */
+@Serializable
+public data class CodeEntry(val entry: String, val bytes: Long, val framework: Framework? = null)
+
+/** Non-library DEX counts behind the A.15 obfuscation indicators (cut item 13), summed over the ART-chain DEX files. */
+@Serializable
+public data class ObfuscationEvidence(
+    /** `const-string` values of at least `obfStringMinLength` characters with no space. */
+    val stringsCounted: Int,
+    /** Of those, the ones at or above `obfStringEntropyBits`. */
+    val stringsHighEntropy: Int,
+    /**
+     * Call sites of the most-called decryptor-shaped static method (`(String)String`, `([B)String`, `(I)String`,
+     * `(II)String`, `(String,String)String`, `([B,[B)String`).
+     */
+    val decryptorMaxSites: Int,
+    /** Non-library methods that contain a `const-string`. */
+    val constStringMethods: Int,
+    /** `Class.forName` + `Method.invoke` + `getDeclaredMethod` call sites. */
+    val reflectionSites: Int,
+    /** Non-library methods. */
+    val methods: Int,
+)
+
+/**
+ * What the coverage analyzer measured (§5.7, A.15). The engine's pure level function turns it, with every other
+ * coverage signal, diagnostics and run flags, into the coverage level. Entry lists are sorted by entry and distinct;
+ * per-ABI copies of one code entry are already reduced to the largest copy.
+ */
+@Serializable
+public data class CoverageEvidence(
+    /** ART-chain DEX files whose unit published facts. */
+    val dexAnalysed: List<CodeEntry>,
+    /** ART-chain DEX files whose unit failed or hit a limit: code, but not analysed. */
+    val dexNotAnalysed: List<CodeEntry>,
+    /** JS, Hermes, Dart, .NET and IL2CPP code entries (not analysed; strings only). */
+    val runtimeCode: List<CodeEntry>,
+    /** Frameworks detected by marker files, runtime classes or code entries. */
+    val frameworks: List<Framework>,
+    /** `HIGH-ENTROPY-ASSET` entries; code only together with a protector or dynamic-loading signal. */
+    val highEntropyAssets: List<CodeEntry>,
+    /** False when the base manifest says `android:hasCode="false"`. */
+    val hasCode: Boolean,
+    /** Enabled manifest components and the `Application` class that need code. */
+    val manifestCodeClasses: Int,
+    /** Of those, the classes no ART-chain DEX file defines; empty when the check could not run. */
+    val manifestClassesMissing: List<String>,
+    /** The manifest entries the missing classes are declared in. */
+    val manifestEntries: List<String>,
+    /** Named protectors (A.16 `protectors.yaml`) that matched; names only. */
+    val protectorNames: List<String>,
+    /** CALLED occurrences in non-library ART-chain DEX code. */
+    val calledNonLibrary: Int,
+    /** DEX files with `DexClassLoader` / `InMemoryDexClassLoader` constructor calls. */
+    val dexLoaderEntries: List<String>,
+    /** Null when the obfuscation indicators are not computed (cut item 13). */
+    val obfuscation: ObfuscationEvidence?,
+    /** Of [manifestClassesMissing], the `Application` class and launcher activities (A.15, changed 23 Dec 2026). */
+    val manifestEntryPointsMissing: List<String> = emptyList(),
+) {
+    init {
+        requireSortedDistinct(dexAnalysed.map { it.entry }, "dexAnalysed")
+        requireSortedDistinct(dexNotAnalysed.map { it.entry }, "dexNotAnalysed")
+        requireSortedDistinct(runtimeCode.map { it.entry }, "runtimeCode")
+        requireSortedDistinct(frameworks, "frameworks")
+        requireSortedDistinct(highEntropyAssets.map { it.entry }, "highEntropyAssets")
+        requireSortedDistinct(manifestClassesMissing, "manifestClassesMissing")
+        requireSortedDistinct(manifestEntries, "manifestEntries")
+        requireSortedDistinct(protectorNames, "protectorNames")
+        requireSortedDistinct(dexLoaderEntries, "dexLoaderEntries")
+        requireSortedDistinct(manifestEntryPointsMissing, "manifestEntryPointsMissing")
+    }
+}

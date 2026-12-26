@@ -1,0 +1,7 @@
+hit:
+  - case: "OkHttp sha1/ pin"
+    asset: { type: PIN, props: { alg: sha1, base64: "AAAAAAAAAAAAAAAAAAAAAAAAAAA=", source: okhttp, pinSetId: "okhttp:api.example.com" } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }
+noHit:
+  - case: "sha256 pin"
+    asset: { type: PIN, props: { alg: sha256, source: okhttp, pinSetId: "okhttp:api.example.com" } }

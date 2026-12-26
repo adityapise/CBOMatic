@@ -1,0 +1,20 @@
+hit:
+  - case: "PBKDF2-SHA-256 at 10 000"
+    asset: { type: ALGORITHM, props: { raw: PBKDF2WithHmacSHA256, base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256, iterations: 10000 } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "PBKDF2-SHA-256 at 599 999"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256, iterations: 599999 } }
+  - case: "PBKDF2-SHA-512 at 219 999"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-512, iterations: 219999 } }
+  - case: "PBKDF2-SHA-1 at 1 000 000 (also LEGACY-SHA1-KDF; WEAK_NOW wins)"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-1, iterations: 1000000 } }
+    expect: { status: WEAK_NOW }
+noHit:
+  - case: "PBKDF2-SHA-512 at 220 000"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-512, iterations: 220000 } }
+  - case: "PBKDF2-SHA-256 at 600 000"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256, iterations: 600000 } }
+  - case: "PBKDF2-SHA-1 at 1 400 000"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-1, iterations: 1400000 } }
+  - case: "iterations unknown"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256 } }

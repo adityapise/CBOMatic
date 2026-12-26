@@ -1,0 +1,53 @@
+# Example supplement for the CBOMatic demo bank app. Company, names and dates are invented.
+# Made from examples/supplement.example.yaml; the bomRefs come from READ-ME-FIRST.txt of the first scan (../demo-bank/).
+schemaVersion: 1
+
+product:
+  # name and version are left out: the values in the app are used.
+  supplier: "Example Fintech Pvt Ltd"
+  origin: "India"
+  license: "Proprietary"
+  author: "Example Fintech Pvt Ltd, compliance team"
+  # This APK does not go through Google Play, so the app-signing certificate is the signer of the scanned file.
+  appSigningCertSha256: "497aa10143a3c4ee864379671b3b86a01f3299129de8ff2fc361a43784781248"
+
+assets:
+  # The hard-coded payload key (finding FIND-HARDCODED-KEY). It is still in use, so the state is "active".
+  - bomRef: "secret:aes-128-bit-hardcoded-key:ad802eecf9e4d350"
+    id: "payload-key-v1"
+    state: active
+    creationDate: 2026-01-01T00:00:00+05:30
+    activationDate: 2026-02-01T00:00:00+05:30
+
+  # The server key that the app uses to encrypt payloads.
+  - bomRef: "key:rsa-2048-public-key:9540a97ae3bc1b3b"
+    id: "payload-server-key-2026"
+    state: active
+    creationDate: 2026-01-01T00:00:00+05:30
+    activationDate: 2026-02-01T00:00:00+05:30
+
+  # The key of our own test root certificate (assets/certs/demobank-root.der).
+  - bomRef: "key:rsa-2048-public-key:eb6f62be5e8d0945"
+    id: "demo-root-key"
+    state: active
+    creationDate: 2026-01-01T00:00:00+05:30
+    activationDate: 2026-01-01T00:00:00+05:30
+
+  # The public key in the web page script (assets/www/app.js).
+  - bomRef: "key:ec-256-public-key:e47d1c3426a52d03"
+    id: "web-page-key-2026"
+    state: active
+    creationDate: 2026-01-01T00:00:00+05:30
+    activationDate: 2026-02-01T00:00:00+05:30
+
+  # The APK signing key.
+  - bomRef: "key:rsa-3072-public-key:3529a6cb90282da4"
+    id: "apk-signing-key"
+    state: active
+    creationDate: 2026-01-01T00:00:00+05:30
+    activationDate: 2026-01-01T00:00:00+05:30
+
+  # The pinned key belongs to a public CA (Amazon Root CA 3), not to us. We do not know its dates, so we do not state them.
+  - bomRef: "key:ec-256-public-key:b1cf5a91434bc5b1"
+    id: "Amazon Root CA 3"
+    state: active

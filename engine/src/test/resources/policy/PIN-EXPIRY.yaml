@@ -1,0 +1,12 @@
+hit:
+  - case: "expiration past at the as-of date: HIGH, date in the message"
+    asset: { type: PIN, usage: CONFIG, analyzer: tls, props: { expiration: "2027-01-01" } }
+    expect: { status: ACTION_REQUIRED, severity: HIGH, actionOwner: vendor-now, messageContains: "Pinning is disabled after 2027-01-01 (Android fails open)." }
+  - case: "expiration within 90 days: MEDIUM"
+    asset: { type: PIN, usage: CONFIG, analyzer: tls, props: { expiration: "2027-06-30" } }
+    expect: { severity: MEDIUM }
+noHit:
+  - case: "expiration more than 90 days away"
+    asset: { type: PIN, usage: CONFIG, analyzer: tls, props: { expiration: "2027-12-31" } }
+  - case: "no expiration"
+    asset: { type: PIN, usage: CONFIG, analyzer: tls }

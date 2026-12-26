@@ -1,0 +1,7 @@
+dev.cbomatic.engine.runner.OkAnalyzer
+dev.cbomatic.engine.runner.ThrowingAnalyzer
+dev.cbomatic.engine.runner.StackOverflowAnalyzer
+dev.cbomatic.engine.runner.OomAnalyzer
+dev.cbomatic.engine.runner.SleepingAnalyzer
+dev.cbomatic.engine.runner.PublishThenThrowAnalyzer
+dev.cbomatic.engine.runner.FactReaderAnalyzer

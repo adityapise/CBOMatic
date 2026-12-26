@@ -1,0 +1,9 @@
+hit:
+  - case: "user CAs with overridePins=true"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { overridePins: true } }
+    expect: { status: ACTION_REQUIRED, severity: MEDIUM, actionOwner: vendor-now }
+noHit:
+  - case: "overridePins false"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { overridePins: false } }
+  - case: "overridePins not set"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls }

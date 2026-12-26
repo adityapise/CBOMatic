@@ -1,0 +1,2 @@
+Cipher.getInstance
+ChaCha20/Poly1305/NoPadding

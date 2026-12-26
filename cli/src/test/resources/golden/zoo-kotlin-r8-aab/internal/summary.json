@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "version": "0.1.0-dev",
+    "rulePack": "default 2026.12.0",
+    "rulePackDate": "2026-12-26",
+    "pinDbDate": "2026-12-19",
+    "registryLastUpdated": "2026-02-24",
+    "identityScheme": 1
+  },
+  "input": {
+    "fileName": "zoo-kotlin-r8.aab",
+    "sha256": "f92be923afef30ce49613428c864ff41bcfe431b2c63f04b53f0f0e6a14b410d",
+    "kind": "AAB",
+    "appId": "dev.droidcbom.zoo.kotlin",
+    "versionName": "0.1-zoo",
+    "versionCode": 1,
+    "artefactRole": "unknown"
+  },
+  "run": {
+    "timestamp": null,
+    "asOf": "2027-04-16",
+    "reproducible": true,
+    "deterministic": true,
+    "scanComplete": true,
+    "effectiveOptions": {
+      "allow-partial": "false",
+      "appendix-t": "summary",
+      "artefact-role": "unknown",
+      "author": "Golden Test",
+      "bundle": "false",
+      "fail-on": "none",
+      "fail-on-coverage": "minimal",
+      "force-anomalous": "false",
+      "format": "all",
+      "include-capabilities": "false",
+      "policy": "default",
+      "reproducible": "true",
+      "spec": "1.7",
+      "subject-only": "false",
+      "submission-columns": "table9",
+      "supplier": "Golden Test",
+      "timeout": "10m"
+    },
+    "nonDefaultOptions": [],
+    "supplementSha256": null,
+    "customPolicy": false
+  },
+  "coverage": {
+    "level": "REDUCED",
+    "codeBytesShare": "100.00",
+    "codeBytesAnalysed": 25520,
+    "codeBytesTotal": 25520,
+    "signals": [
+      {
+        "code": "CODE-SHARE",
+        "detail": "100.00% of code bytes analysed (25520 of 25520)",
+        "affects": null
+      },
+      {
+        "code": "OBF-REFLECTION",
+        "detail": "2 reflection call sites in 60 methods",
+        "affects": "REDUCED"
+      }
+    ]
+  },
+  "counts": {
+    "assets": 66,
+    "byStatus": {
+      "WEAK_NOW": 24,
+      "ACTION_REQUIRED": 2,
+      "QUANTUM_VULNERABLE": 19,
+      "LEGACY": 2,
+      "UNKNOWN": 5,
+      "HYBRID": 0,
+      "PQC": 0,
+      "QUANTUM_RESISTANT": 14
+    },
+    "byQuantumStatus": {
+      "QUANTUM_VULNERABLE": 28,
+      "QUANTUM_RESISTANT": 19,
+      "PQC": 0,
+      "HYBRID": 0,
+      "UNKNOWN": 19
+    },
+    "bySeverity": {
+      "CRITICAL": 0,
+      "HIGH": 11,
+      "MEDIUM": 21,
+      "LOW": 23,
+      "INFO": 26
+    },
+    "byVendorAction": {
+      "Fix before release": 11,
+      "Plan (dated)": 41,
+      "Depends on Android/Play": 5,
+      "Depends on a library owner": 0,
+      "Information": 24
+    },
+    "byGroup": {
+      "algorithms": 49,
+      "keys": 11,
+      "protocols": 4,
+      "certificates": 2
+    },
+    "capabilities": 0,
+    "componentNotes": 1,
+    "protectorFindings": 0
+  },
+  "topActions": [
+    {
+      "ruleId": "WEAK-TLS-LT12",
+      "severity": "HIGH",
+      "bomRef": "proto:tls-platform:4c7d35e1d0bb55ac",
+      "asset": "TLS",
+      "whatToDo": "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    },
+    {
+      "ruleId": "WEAK-TLS-LT12",
+      "severity": "HIGH",
+      "bomRef": "proto:tls-platform:d1daca1ec5dc60bf",
+      "asset": "TLS",
+      "whatToDo": "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    },
+    {
+      "ruleId": "WEAK-TLS-LT12",
+      "severity": "HIGH",
+      "bomRef": "proto:tls-platform:ea7118c48d566069",
+      "asset": "TLS",
+      "whatToDo": "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    },
+    {
+      "ruleId": "FIND-HARDCODED-KEY",
+      "severity": "HIGH",
+      "bomRef": "secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318",
+      "asset": "AES-128-bit-hardcoded-key",
+      "whatToDo": "Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code."
+    },
+    {
+      "ruleId": "FIND-HARDCODED-KEY",
+      "severity": "HIGH",
+      "bomRef": "secret:aes-256-bit-hardcoded-key:b50750c441e56df7",
+      "asset": "AES-256-bit-hardcoded-key",
+      "whatToDo": "Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code."
+    }
+  ],
+  "exit": {
+    "code": 0,
+    "meaning": "OK: the scan finished and no check failed.",
+    "reasons": []
+  },
+  "warnings": [
+    {
+      "code": "CBM-W003",
+      "meaning": "not all of the app's code could be read, so this list is a lower bound. See the Coverage section."
+    }
+  ],
+  "diagnostics": [],
+  "outputs": [
+    "READ-ME-FIRST.txt",
+    "internal/findings.csv",
+    "internal/report.html",
+    "internal/report.md",
+    "internal/summary.json",
+    "submission/cbom.cdx.json",
+    "submission/certin-algorithms.csv",
+    "submission/certin-certificates.csv",
+    "submission/certin-keys.csv",
+    "submission/certin-product.csv",
+    "submission/certin-protocols.csv",
+    "submission/sbi-appendix-t.csv",
+    "submission/submission.html"
+  ]
+}

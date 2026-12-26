@@ -1,0 +1,14 @@
+hit:
+  - case: "new SecureRandom() on the default provider"
+    asset: { type: ALGORITHM, props: { raw: SecureRandom, base: UNKNOWN, taxonomy: OTHER, primitive: drbg } }
+    expect: { status: QUANTUM_RESISTANT, quantumStatus: QUANTUM_RESISTANT, severity: INFO, actionOwner: none }
+  - case: "DRBG"
+    asset: { type: ALGORITHM, props: { raw: DRBG, base: DRBG, taxonomy: DRBG, primitive: drbg } }
+  - case: "SHA1PRNG with a constant seed: WEAK-SEEDED-RNG sets the status, the quantum status stays"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_RESISTANT }
+noHit:
+  - case: "SHA-256 hash"
+    asset: { type: ALGORITHM, props: { raw: SHA-256, base: SHA256, family: SHA-2, taxonomy: HASH, primitive: hash } }
+  - case: "AES-256-GCM"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256 } }

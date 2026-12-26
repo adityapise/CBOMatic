@@ -1,0 +1,11 @@
+hit:
+  - case: "SHA-256"
+    asset: { type: ALGORITHM, props: { raw: SHA-256, base: SHA256, family: SHA-2, taxonomy: HASH, primitive: hash, purpose: integrity } }
+    expect: { status: QUANTUM_RESISTANT, severity: INFO }
+  - case: "SHA3-512"
+    asset: { type: ALGORITHM, props: { raw: SHA3-512, base: SHA3_512, family: SHA-3, taxonomy: HASH, primitive: hash } }
+noHit:
+  - case: "SHA-224 is below 256 bits"
+    asset: { type: ALGORITHM, props: { base: SHA224, family: SHA-2, taxonomy: HASH, primitive: hash } }
+  - case: "SHA-1"
+    asset: { type: ALGORITHM, props: { base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash } }

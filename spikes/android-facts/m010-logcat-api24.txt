@@ -1,0 +1,39 @@
+--------- beginning of main
+--------- beginning of system
+12-18 14:05:54.086  2589  2589 I M010    : ENV sdk=24 release=7.0 fingerprint=Android/sdk_phone_x86_64/generic_x86_64:7.0/NYC/4174735:userdebug/test-keys targetSdk=36
+12-18 14:05:54.087  2589  2589 I M010    : F7 cleartextPermitted=true cleartextPermitted(example.com)=true
+12-18 14:05:54.089  2589  2589 I M010    : F15reg provider=AndroidOpenSSL 1.0 class=com.android.org.conscrypt.OpenSSLProvider services=[Default=com.android.org.conscrypt.DefaultSSLContextImpl; SSL=com.android.org.conscrypt.OpenSSLContextImpl$SSLv3; SSLv3=com.android.org.conscrypt.OpenSSLContextImpl$SSLv3; TLS=com.android.org.conscrypt.OpenSSLContextImpl$TLSv12; TLSv1.1=com.android.org.conscrypt.OpenSSLContextImpl$TLSv11; TLSv1.2=com.android.org.conscrypt.OpenSSLContextImpl$TLSv12; TLSv1=com.android.org.conscrypt.OpenSSLContextImpl$TLSv1] aliases=[]
+12-18 14:05:54.092  2589  2589 I M010    : F15 name=SSL provider=AndroidOpenSSL protocol=SSL defaultParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.092  2589  2589 I M010    : F15 name=SSL provider=AndroidOpenSSL protocol=SSL supportedParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.093  2589  2589 I M010    : F15 name=SSL provider=AndroidOpenSSL protocol=SSL engineEnabled=SSLv3,TLSv1,TLSv1.1,TLSv1.2 engineSupported=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.093  2589  2589 I M010    : F15 name=SSL provider=AndroidOpenSSL protocol=SSL socketEnabled=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.093  2589  2589 I M010    : F15 name=SSLv3 provider=AndroidOpenSSL protocol=SSLv3 defaultParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.094  2589  2589 I M010    : F15 name=SSLv3 provider=AndroidOpenSSL protocol=SSLv3 supportedParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.094  2589  2589 I M010    : F15 name=SSLv3 provider=AndroidOpenSSL protocol=SSLv3 engineEnabled=SSLv3,TLSv1,TLSv1.1,TLSv1.2 engineSupported=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.094  2589  2589 I M010    : F15 name=SSLv3 provider=AndroidOpenSSL protocol=SSLv3 socketEnabled=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.095  2589  2589 I M010    : F15 name=TLS provider=AndroidOpenSSL protocol=TLS defaultParams=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.095  2589  2589 I M010    : F15 name=TLS provider=AndroidOpenSSL protocol=TLS supportedParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.095  2589  2589 I M010    : F15 name=TLS provider=AndroidOpenSSL protocol=TLS engineEnabled=TLSv1,TLSv1.1,TLSv1.2 engineSupported=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.095  2589  2589 I M010    : F15 name=TLS provider=AndroidOpenSSL protocol=TLS socketEnabled=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.096  2589  2589 I M010    : F15 name=TLSv1 provider=AndroidOpenSSL protocol=TLSv1 defaultParams=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.097  2589  2589 I M010    : F15 name=TLSv1 provider=AndroidOpenSSL protocol=TLSv1 supportedParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.097  2589  2589 I M010    : F15 name=TLSv1 provider=AndroidOpenSSL protocol=TLSv1 engineEnabled=TLSv1,TLSv1.1,TLSv1.2 engineSupported=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.098  2589  2589 I M010    : F15 name=TLSv1 provider=AndroidOpenSSL protocol=TLSv1 socketEnabled=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.099  2589  2589 I M010    : F15 name=TLSv1.1 provider=AndroidOpenSSL protocol=TLSv1.1 defaultParams=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.099  2589  2589 I M010    : F15 name=TLSv1.1 provider=AndroidOpenSSL protocol=TLSv1.1 supportedParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.099  2589  2589 I M010    : F15 name=TLSv1.1 provider=AndroidOpenSSL protocol=TLSv1.1 engineEnabled=TLSv1,TLSv1.1,TLSv1.2 engineSupported=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.099  2589  2589 I M010    : F15 name=TLSv1.1 provider=AndroidOpenSSL protocol=TLSv1.1 socketEnabled=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.100  2589  2589 I M010    : F15 name=TLSv1.2 provider=AndroidOpenSSL protocol=TLSv1.2 defaultParams=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.100  2589  2589 I M010    : F15 name=TLSv1.2 provider=AndroidOpenSSL protocol=TLSv1.2 supportedParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.100  2589  2589 I M010    : F15 name=TLSv1.2 provider=AndroidOpenSSL protocol=TLSv1.2 engineEnabled=TLSv1,TLSv1.1,TLSv1.2 engineSupported=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.100  2589  2589 I M010    : F15 name=TLSv1.2 provider=AndroidOpenSSL protocol=TLSv1.2 socketEnabled=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.100  2589  2589 I M010    : F15 name=TLSv1.3 getInstance=fail:NoSuchAlgorithmException
+12-18 14:05:54.102  2589  2589 I M010    : F15 name=Default provider=AndroidOpenSSL protocol=Default defaultParams=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.102  2589  2589 I M010    : F15 name=Default provider=AndroidOpenSSL protocol=Default supportedParams=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.102  2589  2589 I M010    : F15 name=Default provider=AndroidOpenSSL protocol=Default engineEnabled=TLSv1,TLSv1.1,TLSv1.2 engineSupported=SSLv3,TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.102  2589  2589 I M010    : F15 name=Default provider=AndroidOpenSSL protocol=Default socketEnabled=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.102  2589  2589 I M010    : F13 SSLSocketFactory.getDefault socketEnabled=TLSv1,TLSv1.1,TLSv1.2 supported=SSLv3,TLSv1,TLSv1.1,TLSv1.2 class=com.android.org.conscrypt.OpenSSLSocketImpl
+12-18 14:05:54.103  2589  2589 I M010    : F13 HttpsURLConnection.defaultFactory socketEnabled=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.105  2589  2589 I M010    : F13 SSLContext.getDefault provider=AndroidOpenSSL defaultParams=TLSv1,TLSv1.1,TLSv1.2
+12-18 14:05:54.105  2589  2589 I M010    : F13 defaultCipherSuites=19 tls13Suites=0
+12-18 14:05:54.105  2589  2589 I M010    : END done

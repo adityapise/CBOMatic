@@ -1,0 +1,106 @@
+# Triage of tusky, com.keylesspalace.tusky_145.apk: every hit.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM 3DES; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/DESEDESecretKeyFactory;->engineGenerateSecret(Ljava/security/spec/KeySpec;)Ljavax/crypto/SecretKey; @49; classes.dex Lorg/conscrypt/D...
+- { bomRef: "alg:3des:d78e295ca26a3657", ruleId: "WEAK-3DES-ENC", verdict: TP, note: "library-owned: Conscrypt's DESede key factory (provider implementation); Tusky's own code (app/src/main) uses no 3DES" }
+# INFO AES; owner: unattributed
+#   classes.dex Lra/c;->l(Ljava/lang/String;[B)[B @306
+- { bomRef: "alg:aes:0c70a96da5607a80", ruleId: "SYM-OK", verdict: TP, note: "library-owned: Tink web-push decryption (RFC 8291) used by the UnifiedPush connector; SecretKeySpec 'AES' at ra/c.l @304-306" }
+# INFO AES-128; owner: unattributed
+#   classes.dex Lt9/j;->X()Ljavax/crypto/SecretKey; @31; classes.dex Lt9/j;->X()Ljavax/crypto/SecretKey; @38
+- { bomRef: "alg:aes-128:b5aa34ec0f637998", ruleId: "SYM-OK", verdict: TP, note: "library-owned: UnifiedPush connector's AndroidKeyStore key (alias UnifiedPush, GCM, NoPadding, no setKeySize, so the Keystore default of 128 bits), t9/j.X @29-68" }
+# INFO AES-GCM; owner: unattributed
+#   classes.dex Lcom/bumptech/glide/f;->z(Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lra/c;)Ll3/m0; @182; classes.dex ...
+- { bomRef: "alg:aes-gcm:908f024c75c58b64", ruleId: "SYM-OK", verdict: TP, note: "library-owned: UnifiedPush key storage in SharedPreferences, wrapped with the Keystore AES-GCM key; R8 placed the code in com.bumptech.glide.f" }
+# LOW EC; owner: unattributed
+#   classes.dex Lcom/bumptech/glide/g;->S(Lt9/j;)Lt9/j; @215; classes.dex Lcom/bumptech/glide/g;->S(Lt9/j;)Lt9/j; @265
+- { bomRef: "alg:ec:36ff3f655c9d253b", ruleId: "QV-EC", verdict: TP, note: "library-owned: UnifiedPush web-push EC key pair restored from storage (com.bumptech.glide.g.S after R8)" }
+# LOW EC-P-256; owner: unattributed
+#   classes.dex Lcom/bumptech/glide/f;->z(Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lra/c;)Ll3/m0; @146
+- { bomRef: "alg:ec-p-256:6fedd82cc8976d69", ruleId: "QV-EC", verdict: TP, note: "library-owned: KeyPairGenerator EC, P-256 web-push key of the UnifiedPush connector (com.bumptech.glide.f.z @146-160)" }
+# LOW EC-P-384; owner: Tusky
+#   res/9u.pem @raw/isrg_root_x2; res/9u.pem PEM CERTIFICATE #1; res/SH.pem @raw/sectigo_root_e46 (+1 more)
+- { bomRef: "alg:ec-p-384:e0af885185ef65d9", ruleId: "QV-EC", verdict: TP, note: "public keys of res/raw/isrg_root_x2.pem and sectigo_root_e46.pem, trust anchors in network_security_config.xml:6-7" }
+# LOW ECDSA-P-384-SHA-384; owner: Tusky
+#   res/9u.pem @raw/isrg_root_x2; res/9u.pem PEM CERTIFICATE #1; res/SH.pem @raw/sectigo_root_e46 (+1 more)
+- { bomRef: "alg:ecdsa-p-384-sha-384:5e1a216375769e4b", ruleId: "QV-ECDSA", verdict: TP, note: "self-signatures of ISRG Root X2 and Sectigo E46 (both self-signed roots)" }
+# INFO ECDSA-P-384-SHA-384; owner: Tusky
+#   res/9u.pem @raw/isrg_root_x2; res/9u.pem PEM CERTIFICATE #1; res/SH.pem @raw/sectigo_root_e46 (+1 more)
+- { bomRef: "alg:ecdsa-p-384-sha-384:5e1a216375769e4b", ruleId: "SELF-SIG-INFO", verdict: TP, note: "both certificates are self-signed trust anchors" }
+# INFO HMAC-SHA-256; owner: unattributed
+#   classes.dex Lsa/g;->k([B[B[BI)[B @28; classes.dex Lsa/g;->k([B[B[BI)[B @43; classes.dex Lsa/g;->k([B[B[BI)[B @57
+- { bomRef: "alg:hmac-sha-256:a26bc9d21ab4bf12", ruleId: "MAC-OK", verdict: TP, note: "library-owned: HKDF-SHA-256 of RFC 8291 (sa/g.k, called from ra/c.l @265-279)" }
+# LOW MD5; owner: unattributed
+#   classes.dex Lc4/a;->z(Llk/x;)Ljava/lang/String; @10
+- { bomRef: "alg:md5:1282fea507fd8281", ruleId: "LEGACY-MD5-OTHER", verdict: TP, note: "library-owned: OkHttp cache key (MD5 of the URL); R8 renamed OkHttp, so the cache-key purpose is not recognised and the hit is LOW instead of INFO" }
+# LOW RSA; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivateKey(Ljava/security/PrivateKey;II[B)[B @78; classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivat...
+- { bomRef: "alg:rsa:1f79fa0c1cd15cda", ruleId: "QV-RSA", verdict: TP, note: "library-owned: Conscrypt CryptoUpcalls RSA private-key operation" }
+# LOW RSA-2048; owner: Tusky
+#   APK Signing Block v2 signer 1 @22388756; APK Signing Block v3 signer 1 API 24-2147483647 @22390293; META-INF/C38DDDB2.RSA v1 signer
+- { bomRef: "alg:rsa-2048:1df1f75371fb69d4", ruleId: "QV-RSA", verdict: TP, note: "APK signer key" }
+# LOW RSA-4096; owner: Tusky
+#   res/Ya.pem @raw/isrg_root_x1; res/Ya.pem PEM CERTIFICATE #1; res/Zt.pem @raw/sectigo_root_r46 (+1 more)
+- { bomRef: "alg:rsa-4096:74ef03ebd349319c", ruleId: "QV-RSA", verdict: TP, note: "public keys of res/raw/isrg_root_x1.pem and sectigo_root_r46.pem (network_security_config.xml:5,8)" }
+# LOW RSA-OAEP-SHA-1-MGF1-SHA-1; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivateKey(Ljava/security/PrivateKey;II[B)[B @78; classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivat...
+- { bomRef: "alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb", ruleId: "QV-RSA", verdict: TP, note: "library-owned: Conscrypt CryptoUpcalls OAEPPadding branch (SHA-1 defaults)" }
+# LOW RSA-PKCS1-1.5; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivateKey(Ljava/security/PrivateKey;II[B)[B @78; classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivat...
+- { bomRef: "alg:rsa-pkcs1-1-5:12cb5ee87d18637b", ruleId: "QV-RSA", verdict: TP, note: "library-owned: Conscrypt CryptoUpcalls PKCS1Padding branch" }
+# LOW RSA-PKCS1-1.5-SHA-256-2048; owner: Tusky
+#   APK Signing Block v2 signer 1 @22388756; APK Signing Block v2 signer 1, algorithm 0x0103 @22388756; APK Signing Block v3 signer 1 API 24-2147483647 @22390293 (+...
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56", ruleId: "QV-RSA", verdict: TP, note: "APK signature algorithm 0x0103" }
+# INFO RSA-PKCS1-1.5-SHA-256-2048; owner: Tusky
+#   APK Signing Block v2 signer 1 @22388756; APK Signing Block v2 signer 1, algorithm 0x0103 @22388756; APK Signing Block v3 signer 1 API 24-2147483647 @22390293 (+...
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56", ruleId: "SELF-SIG-INFO", verdict: TP, note: "self-signature of the APK signer certificate" }
+# LOW RSA-PKCS1-1.5-SHA-256-4096; owner: Tusky
+#   res/Ya.pem @raw/isrg_root_x1; res/Ya.pem PEM CERTIFICATE #1
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856", ruleId: "QV-RSA", verdict: TP, note: "self-signature of ISRG Root X1 (res/raw/isrg_root_x1.pem)" }
+# INFO RSA-PKCS1-1.5-SHA-256-4096; owner: Tusky
+#   res/Ya.pem @raw/isrg_root_x1; res/Ya.pem PEM CERTIFICATE #1
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856", ruleId: "SELF-SIG-INFO", verdict: TP, note: "ISRG Root X1 is a self-signed trust anchor" }
+# LOW RSA-PKCS1-1.5-SHA-384-4096; owner: Tusky
+#   res/Zt.pem @raw/sectigo_root_r46; res/Zt.pem PEM CERTIFICATE #1
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534", ruleId: "QV-RSA", verdict: TP, note: "self-signature of Sectigo R46 (res/raw/sectigo_root_r46.pem)" }
+# INFO RSA-PKCS1-1.5-SHA-384-4096; owner: Tusky
+#   res/Zt.pem @raw/sectigo_root_r46; res/Zt.pem PEM CERTIFICATE #1
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534", ruleId: "SELF-SIG-INFO", verdict: TP, note: "Sectigo R46 is a self-signed trust anchor" }
+# INFO runtime; owner: unattributed
+#   classes.dex Lq5/y;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @7; classes.dex Lq5/y;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/l...
+- { bomRef: "alg:runtime:33a59ce1ad5a152c", ruleId: "UNKNOWN-ALG", verdict: TP, note: "library-owned: Tink EngineFactory wrapper getInstance(name, provider); the name is a parameter, run-time as reported" }
+# INFO runtime; owner: unattributed
+#   classes.dex Lq6/k;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @7; classes.dex Lq6/k;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/l...
+- { bomRef: "alg:runtime:9e4d104d9e023cb1", ruleId: "UNKNOWN-ALG", verdict: TP, note: "library-owned: Tink EngineFactory wrapper for KeyPairGenerator (q6/k.e @19-24); name is a parameter" }
+# INFO runtime; owner: unattributed
+#   classes.dex Lq5/y;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @19; classes.dex Lq5/y;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/...
+- { bomRef: "alg:runtime:a0051ddd66b4ee2a", ruleId: "UNKNOWN-ALG", verdict: TP, note: "library-owned: Tink EngineFactory wrapper (q5/y.e @19); name is a parameter" }
+# INFO runtime; owner: unattributed
+#   classes.dex Lbl/e0;->c(Ljava/lang/String;)Lbl/i; @0; classes.dex Lbl/i;->c(Ljava/lang/String;)Lbl/i; @0; classes.dex Lq6/i;->e(Ljava/lang/String;Ljava/security/...
+- { bomRef: "alg:runtime:cd06e3c414f283bc", ruleId: "UNKNOWN-ALG", verdict: TP, note: "library-owned: Okio ByteString.digest(name) (bl/e0.c, bl/i.c) and a Tink EngineFactory wrapper; names are parameters" }
+# INFO runtime; owner: unattributed
+#   classes.dex Lq6/i;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @19; classes.dex Lq6/i;->e(Ljava/lang/String;Ljava/security/Provider;)Ljava/...
+- { bomRef: "alg:runtime:d95a1d62ff9b074a", ruleId: "UNKNOWN-ALG", verdict: TP, note: "library-owned: Tink EngineFactory wrapper (q6/i.e @19); name is a parameter" }
+# INFO SHA-256; owner: Conscrypt; unattributed
+#   classes.dex Lba/q;->a()Ljava/lang/Object; @258; classes.dex Lbl/q;-><init>(Lbl/h;)V @5; classes.dex Lig/c;->e()Ljava/lang/Object; @9 (+4 more)
+- { bomRef: "alg:sha-256:93cc15dd4bec740c", ruleId: "HASH-OK", verdict: TP, note: "library-owned: image-loader cache keys, Okio, Conscrypt" }
+# MEDIUM TLS; owner: Conscrypt; unattributed
+#   classes.dex Llk/o;->a(Ljavax/net/ssl/SSLSocket;Z)V @147; classes.dex Lorg/conscrypt/KitKatPlatformOpenSSLSocketImplAdapter;->setEnabledCipherSuites([Ljava/lang/...
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:19239b2dcc7cf4ed", ruleId: "QV-TLS-KEX", verdict: TP, note: "OkHttp ConnectionSpec.apply (lk/o.a) on sockets of the bundled Conscrypt, installed first at TuskyApplication.kt:87; Conscrypt 2.5.3 (build files) offers no ML-KEM hybrid group" }
+# MEDIUM TLS; owner: unattributed
+#   classes.dex Lvk/b;->l()Ljavax/net/ssl/SSLContext; @7; classes.dex Lvk/d;->l()Ljavax/net/ssl/SSLContext; @7
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:940d731e82dc94a6", ruleId: "QV-TLS-KEX", verdict: TP, note: "OkHttp platform SSLContext (vk/b.l, vk/d.l) on the bundled Conscrypt (TuskyApplication.kt:87); classical groups only" }
+# MEDIUM TLS; owner: Conscrypt; unattributed
+#   classes.dex Llk/o;->a(Ljavax/net/ssl/SSLSocket;Z)V @136; classes.dex Lorg/conscrypt/KitKatPlatformOpenSSLSocketImplAdapter;->setEnabledProtocols([Ljava/lang/Str...
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:e911dcd9f901557b", ruleId: "QV-TLS-KEX", verdict: TP, note: "OkHttp setEnabledProtocols on Conscrypt sockets; classical groups only" }
+# LOW TLS; owner: Tusky
+#   res/8G.xml base-config; res/8G.xml domain-config[1]
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "QV-TLS-KEX", verdict: TP, note: "platform TLS configured in network_security_config.xml; groups depend on the Android version, as the message says" }
+# INFO X.509; owner: unattributed
+#   classes.dex Llk/d;->a(Lbl/b0;)Ljava/util/List; @57
+- { bomRef: "alg:x-509:1f71ff5c34721523", ruleId: "UNKNOWN-ALG", verdict: TP, note: "library-owned: OkHttp cache entry reads certificates with CertificateFactory 'X.509'; an UNKNOWN asset by design (§5.1.4 material flow, as in the zoo)" }
+# Judged earlier, no longer reported:
+- { bomRef: "alg:gcm:0dc3f692f6537a52", ruleId: "UNKNOWN-ALG", verdict: FP, note: "GCMParameterSpec(128, iv) at ra/c.l @295-299; the Cipher AES/GCM/NoPadding is created through Tink's EngineFactory (name passed to a helper, not tracked in v0.1), so the spec stands alone as 'GCM'. GCM is a mode, not an unknown algorithm; the asset should be AES-GCM (TRI01-3)" }
+- { bomRef: "alg:rsa:1f79fa0c1cd15cda", ruleId: "WEAK-RSA-RAW", verdict: FP, note: "Conscrypt CryptoUpcalls.rsaOpWithPrivateKey maps BoringSSL's padding code to RSA/ECB/NoPadding, PKCS1Padding or OAEPPadding; NoPadding only carries blocks BoringSSL has already padded (PKCS#1 or PSS) for a key of another provider, so there is no textbook RSA. The RSA asset is real and library-owned (TRI01-4)" }
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "NSC-CLEARTEXT", verdict: FP, note: "network_security_config.xml:3 turns cleartext off; lines 12-14 permit it only for *.onion, which Tor encrypts end to end, so no unencrypted traffic is allowed; the rule should skip onion-only domain-configs (TRI01-5)" }

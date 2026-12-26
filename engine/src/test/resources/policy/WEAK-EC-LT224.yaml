@@ -1,0 +1,9 @@
+hit:
+  - case: "EC secp192r1"
+    asset: { type: ALGORITHM, props: { raw: EC, base: EC, taxonomy: ECC, primitive: other, keySize: 192 } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_VULNERABLE, severity: MEDIUM }
+noHit:
+  - case: "EC P-256"
+    asset: { type: ALGORITHM, props: { base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256, keySize: 256 } }
+  - case: "RSA-1024 is not EC"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, keySize: 1024 } }

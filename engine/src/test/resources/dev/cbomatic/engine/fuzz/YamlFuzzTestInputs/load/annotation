@@ -1,0 +1,4 @@
+schemaVersion: 1
+pack: { id: t, version: "1", date: 2027-01-01, reviewBy: 2027-07-01 }
+rules:
+  - { id: A-1, kind: annotation, annotates: { status: [WEAK_NOW] }, source: [x], effective: 2027-02-30 }

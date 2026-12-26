@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "version": "0.1.0-dev",
+    "rulePack": "default 2026.12.0",
+    "rulePackDate": "2026-12-26",
+    "pinDbDate": "2026-12-19",
+    "registryLastUpdated": "2026-02-24",
+    "identityScheme": 1
+  },
+  "input": {
+    "fileName": "zoo-kotlin-debug.apk",
+    "sha256": "a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a",
+    "kind": "APK",
+    "appId": "dev.droidcbom.zoo.kotlin",
+    "versionName": "0.1-zoo",
+    "versionCode": 1,
+    "artefactRole": "unknown"
+  },
+  "run": {
+    "timestamp": null,
+    "asOf": "2027-04-16",
+    "reproducible": true,
+    "deterministic": true,
+    "scanComplete": true,
+    "effectiveOptions": {
+      "allow-partial": "false",
+      "appendix-t": "summary",
+      "artefact-role": "unknown",
+      "author": "Golden Test",
+      "bundle": "false",
+      "fail-on": "none",
+      "fail-on-coverage": "minimal",
+      "force-anomalous": "false",
+      "format": "all",
+      "include-capabilities": "false",
+      "policy": "default",
+      "reproducible": "true",
+      "spec": "1.7",
+      "subject-only": "false",
+      "submission-columns": "table9",
+      "supplier": "Golden Test",
+      "timeout": "10m"
+    },
+    "nonDefaultOptions": [],
+    "supplementSha256": null,
+    "customPolicy": false
+  },
+  "coverage": {
+    "level": "FULL",
+    "codeBytesShare": "100.00",
+    "codeBytesAnalysed": 2883432,
+    "codeBytesTotal": 2883432,
+    "signals": [
+      {
+        "code": "CODE-SHARE",
+        "detail": "100.00% of code bytes analysed (2883432 of 2883432)",
+        "affects": null
+      },
+      {
+        "code": "MANIFEST-CLASSES-MISSING",
+        "detail": "1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity",
+        "affects": null
+      },
+      {
+        "code": "UNSHRUNK-BUILD",
+        "detail": "unshrunk build: library code that is never called is included",
+        "affects": null
+      }
+    ]
+  },
+  "counts": {
+    "assets": 64,
+    "byStatus": {
+      "WEAK_NOW": 23,
+      "ACTION_REQUIRED": 2,
+      "QUANTUM_VULNERABLE": 17,
+      "LEGACY": 2,
+      "UNKNOWN": 7,
+      "HYBRID": 0,
+      "PQC": 0,
+      "QUANTUM_RESISTANT": 13
+    },
+    "byQuantumStatus": {
+      "QUANTUM_VULNERABLE": 26,
+      "QUANTUM_RESISTANT": 18,
+      "PQC": 0,
+      "HYBRID": 0,
+      "UNKNOWN": 20
+    },
+    "bySeverity": {
+      "CRITICAL": 2,
+      "HIGH": 11,
+      "MEDIUM": 19,
+      "LOW": 21,
+      "INFO": 28
+    },
+    "byVendorAction": {
+      "Fix before release": 13,
+      "Plan (dated)": 37,
+      "Depends on Android/Play": 5,
+      "Depends on a library owner": 1,
+      "Information": 25
+    },
+    "byGroup": {
+      "algorithms": 47,
+      "keys": 11,
+      "protocols": 4,
+      "certificates": 2
+    },
+    "capabilities": 0,
+    "componentNotes": 1,
+    "protectorFindings": 0
+  },
+  "topActions": [
+    {
+      "ruleId": "FIND-HOSTNAME-ALL",
+      "severity": "CRITICAL",
+      "bomRef": "proto:tls-platform:58233fadcd79dedf",
+      "asset": "TLS",
+      "whatToDo": "Remove the allow-all HostnameVerifier and use the platform default host name check."
+    },
+    {
+      "ruleId": "FIND-TRUST-ALL",
+      "severity": "CRITICAL",
+      "bomRef": "proto:tls-platform:58233fadcd79dedf",
+      "asset": "TLS",
+      "whatToDo": "Remove the trust-all TrustManager and use the platform default, or pin your own keys in the Network Security Config."
+    },
+    {
+      "ruleId": "WEAK-TLS-LT12",
+      "severity": "HIGH",
+      "bomRef": "proto:tls-platform:4c7d35e1d0bb55ac",
+      "asset": "TLS",
+      "whatToDo": "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    },
+    {
+      "ruleId": "WEAK-TLS-LT12",
+      "severity": "HIGH",
+      "bomRef": "proto:tls-platform:d1daca1ec5dc60bf",
+      "asset": "TLS",
+      "whatToDo": "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    },
+    {
+      "ruleId": "WEAK-TLS-LT12",
+      "severity": "HIGH",
+      "bomRef": "proto:tls-platform:ea7118c48d566069",
+      "asset": "TLS",
+      "whatToDo": "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    }
+  ],
+  "exit": {
+    "code": 0,
+    "meaning": "OK: the scan finished and no check failed.",
+    "reasons": []
+  },
+  "warnings": [
+    {
+      "code": "CBM-W001",
+      "meaning": "this is a debug build; SBI expects a release build. Scan the release build."
+    }
+  ],
+  "diagnostics": [],
+  "outputs": [
+    "READ-ME-FIRST.txt",
+    "internal/findings.csv",
+    "internal/report.html",
+    "internal/report.md",
+    "internal/summary.json",
+    "submission/cbom.cdx.json",
+    "submission/certin-algorithms.csv",
+    "submission/certin-certificates.csv",
+    "submission/certin-keys.csv",
+    "submission/certin-product.csv",
+    "submission/certin-protocols.csv",
+    "submission/sbi-appendix-t.csv",
+    "submission/submission.html"
+  ]
+}

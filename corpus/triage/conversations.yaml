@@ -1,0 +1,33 @@
+# Triage of conversations, eu.siacs.conversations_4218804.apk: every hit at MEDIUM or above.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM 3DES; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/DESEDESecretKeyFactory;->engineGenerateSecret(Ljava/security/spec/KeySpec;)Ljavax/crypto/SecretKey; @49; classes.dex Lorg/conscrypt/D...
+- { bomRef: "alg:3des:d78e295ca26a3657", ruleId: "WEAK-3DES-ENC", verdict: TP, note: "library-owned: Conscrypt's DESede key factory (provider implementation)" }
+# MEDIUM Baltimore CyberTrust Root; owner: libjingle_peerconnection_so.so
+#   lib/arm64-v8a/libjingle_peerconnection_so.so DER @486800
+- { bomRef: "cert:baltimore-cybertrust-root:bdc16f2bfd3b94e3", ruleId: "CERT-EXPIRED", verdict: TP, note: "library-owned: WebRTC's built-in root list in libjingle_peerconnection_so.so; Baltimore CyberTrust Root expired in May 2025" }
+# MEDIUM Conversations; owner: Conversations
+- { bomRef: "comp:app:eu-siacs-conversations:79b355ec724e1794", ruleId: "FIND-KEYSTORE-CONST-PW", verdict: TP, note: "MemorizingTrustManager.init (@129, @145) loads its key-store file of user-accepted certificates with a constant password; it holds certificates only, so the impact is small" }
+# MEDIUM Entrust Root Certification Authority; owner: libjingle_peerconnection_so.so
+#   lib/arm64-v8a/libjingle_peerconnection_so.so DER @494991
+- { bomRef: "cert:entrust-root-certification-authority:e5cb307d6df3f4e2", ruleId: "CERT-EXPIRED", verdict: TP, note: "library-owned: WebRTC's built-in root list; Entrust Root Certification Authority (2006) expired in November 2026, before the evaluation date" }
+# MEDIUM PBKDF2-SHA-1; owner: Conversations
+#   classes.dex Leu/siacs/conversations/worker/ExportBackupWorker;->getKey(Ljava/lang/String;[B)[B @2
+- { bomRef: "alg:pbkdf2-sha-1:ff0cb7cd431512cd", ruleId: "WEAK-PBKDF-ITER", verdict: TP, note: "ExportBackupWorker.getKey: PBKDF2WithHmacSHA1 with 1024 iterations and a 128-bit key (constants in the DEX), far below 1 400 000" }
+# MEDIUM TLS; owner: Conversations
+#   classes.dex Leu/siacs/conversations/utils/SSLSockets;->setSecurity(Ljavax/net/ssl/SSLSocket;Z)V @8
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:3ab65a3d0271e3b9", ruleId: "QV-TLS-KEX", verdict: UNSURE, note: "SSLSockets.setSecurity on the bundled Conscrypt; its version is not in the APK, so whether it offers a hybrid ML-KEM group cannot be decided from the evidence" }
+# MEDIUM TLS; owner: Conversations; OkHttp
+#   classes.dex Leu/siacs/conversations/utils/TLSSocketFactory;-><init>([Ljavax/net/ssl/X509TrustManager;Landroid/content/Context;)V @11; classes.dex Leu/siacs/conv...
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:940d731e82dc94a6", ruleId: "QV-TLS-KEX", verdict: UNSURE, note: "TLSSocketFactory SSLContext on the bundled Conscrypt of unknown version; group support not decidable from the evidence" }
+# MEDIUM TLS; owner: Conscrypt; Conversations; OkHttp
+#   classes.dex Leu/siacs/conversations/utils/SSLSockets;->setSecurity(Ljavax/net/ssl/SSLSocket;Z)V @58; classes.dex Lokhttp3/ConnectionSpec;->apply$okhttp(Ljavax/n...
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:e911dcd9f901557b", ruleId: "QV-TLS-KEX", verdict: UNSURE, note: "setEnabledProtocols on the bundled Conscrypt of unknown version; group support not decidable from the evidence" }
+# MEDIUM TLS; owner: Conversations
+#   res/jC.xml base-config
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "NSC-CLEARTEXT", verdict: TP, note: "res/jC.xml (decoded from the APK): base-config cleartextTrafficPermitted=true for every host" }
+# MEDIUM unattributed; owner: unattributed
+- { bomRef: "comp:unattributed:unattributed:bdae060d6c4006db", ruleId: "FIND-KEYSTORE-CONST-PW", verdict: TP, note: "de.gultsch.common.TrustManagers.createForAndroidVersion loads a bundled raw-resource trust store (Android 7 and older) with the constant BUNDLED_KEYSTORE_PASSWORD; public CA certificates only, small impact; code of the Conversations author outside the app package, hence unattributed" }
+# Judged earlier, no longer reported:
+- { bomRef: "alg:rsa:1f79fa0c1cd15cda", ruleId: "WEAK-RSA-RAW", verdict: FP, note: "Conscrypt CryptoUpcalls.rsaOpWithPrivateKey: NoPadding only carries blocks BoringSSL has already padded; no textbook RSA (same code as Tusky and AntennaPod, TRI01-4)" }

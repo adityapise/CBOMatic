@@ -1,0 +1,5 @@
+schemaVersion: 1
+base: &b { severity: HIGH }
+pack: { id: d, version: "1", date: "2027-04-16", reviewBy: "2027-10-16" }
+rules:
+  - *b

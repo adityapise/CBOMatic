@@ -1,0 +1,21 @@
+# Triage of openkeychain, org.sufficientlysecure.keychain_60400.apk: every hit at MEDIUM or above.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM 3DES; owner: Bouncy Castle
+#   classes.dex Lorg/bouncycastle/jcajce/provider/symmetric/DESede$KeyFactory;->engineGenerateSecret(Ljava/security/spec/KeySpec;)Ljavax/crypto/SecretKey; @14
+- { bomRef: "alg:3des:d78e295ca26a3657", ruleId: "WEAK-3DES-ENC", verdict: TP, note: "library-owned: Bouncy Castle provider's DESede key factory (provider implementation)" }
+# MEDIUM DES; owner: Bouncy Castle
+#   classes.dex Lorg/bouncycastle/jcajce/provider/symmetric/DES$KeyFactory;->engineGenerateSecret(Ljava/security/spec/KeySpec;)Ljavax/crypto/SecretKey; @14
+- { bomRef: "alg:des:5ba7337cb454e4a5", ruleId: "WEAK-DES", verdict: TP, note: "library-owned: Bouncy Castle provider's DES key factory (provider implementation)" }
+# MEDIUM ECDH; owner: OpenKeychain
+#   classes.dex Lorg/sufficientlysecure/keychain/pgp/PgpKeyOperation;->createKey(Lorg/sufficientlysecure/keychain/service/SaveKeyringParcel$SubkeyAdd;Ljava/util/Dat...
+- { bomRef: "alg:ecdh:40acea44c4088c37", ruleId: "QV-ECDH", verdict: TP, note: "PgpKeyOperation.createKey makes ECDH encryption subkeys for OpenPGP keys; quantum-vulnerable" }
+# MEDIUM RSA-PKCS1-1.5-SHA-1-2048; owner: OpenKeychain
+#   META-INF/89772E6A.RSA v1 signer
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-1-2048:608e353ce76ecfe7", ruleId: "WEAK-SHA1-SIG", verdict: TP, note: "the v1 JAR signature in META-INF/89772E6A.RSA uses SHA1withRSA (not a self-signature); it matters to devices that check only v1 signatures" }
+# MEDIUM sks-keyservers.net CA; owner: OpenKeychain
+#   assets/hkps.pool.sks-keyservers.net.CA.cer PEM CERTIFICATE #1
+- { bomRef: "cert:sks-keyservers-net-ca:591d2fe7ccb946b1", ruleId: "CERT-EXPIRED", verdict: TP, note: "assets/hkps.pool.sks-keyservers.net.CA.cer is expired on the evaluation date (the sks-keyservers pool has been shut down)" }
+# MEDIUM x25519; owner: OpenKeychain
+#   classes.dex Lorg/sufficientlysecure/keychain/pgp/PgpKeyOperation;->createKey(Lorg/sufficientlysecure/keychain/service/SaveKeyringParcel$SubkeyAdd;Ljava/util/Dat...
+- { bomRef: "alg:x25519:43072bb1f63c3158", ruleId: "QV-ECDH", verdict: TP, note: "PgpKeyOperation.createKey makes X25519 (Curve25519 ECDH) encryption subkeys; quantum-vulnerable" }

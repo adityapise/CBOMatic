@@ -1,0 +1,9 @@
+hit:
+  - case: "HmacSHA256"
+    asset: { type: ALGORITHM, props: { raw: HmacSHA256, registryName: HMAC-SHA-256, base: HMAC, family: HMAC, taxonomy: MAC, primitive: mac, digest: SHA-256 } }
+    expect: { status: QUANTUM_RESISTANT, severity: INFO }
+noHit:
+  - case: "HmacSHA1"
+    asset: { type: ALGORITHM, props: { raw: HmacSHA1, base: HMAC, family: HMAC, taxonomy: MAC, primitive: mac, digest: SHA-1 } }
+  - case: "HmacMD5"
+    asset: { type: ALGORITHM, props: { raw: HmacMD5, base: HMAC, family: HMAC, taxonomy: MAC, primitive: mac, digest: MD5 } }

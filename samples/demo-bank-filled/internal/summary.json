@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "version": "0.1.0",
+    "rulePack": "default 2026.12.0",
+    "rulePackDate": "2026-12-26",
+    "pinDbDate": "2026-12-19",
+    "registryLastUpdated": "2026-02-24",
+    "identityScheme": 1
+  },
+  "input": {
+    "fileName": "demo-bank-r8-universal.apk",
+    "sha256": "149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7",
+    "kind": "APK",
+    "appId": "dev.droidcbom.demobank",
+    "versionName": "0.1-demo",
+    "versionCode": 1,
+    "artefactRole": "shipped"
+  },
+  "run": {
+    "timestamp": null,
+    "asOf": "2027-04-16",
+    "reproducible": true,
+    "deterministic": true,
+    "scanComplete": true,
+    "effectiveOptions": {
+      "allow-partial": "false",
+      "app-signing-cert-sha256": "497aa10143a3c4ee864379671b3b86a01f3299129de8ff2fc361a43784781248",
+      "appendix-t": "summary",
+      "artefact-role": "shipped",
+      "author": "Example Fintech Pvt Ltd, compliance team",
+      "bundle": "false",
+      "fail-on": "none",
+      "fail-on-coverage": "minimal",
+      "force-anomalous": "false",
+      "format": "all",
+      "include-capabilities": "false",
+      "license": "Proprietary",
+      "origin": "India",
+      "policy": "default",
+      "reproducible": "true",
+      "spec": "1.7",
+      "subject-only": "false",
+      "submission-columns": "table9",
+      "supplier": "Example Fintech Pvt Ltd",
+      "timeout": "10m"
+    },
+    "nonDefaultOptions": [],
+    "supplementSha256": "258c8e7196f0c0c5f39718c67bf90645e398761741d44f4bc1d8f8c0eff903d8",
+    "customPolicy": false
+  },
+  "coverage": {
+    "level": "REDUCED",
+    "codeBytesShare": "99.88",
+    "codeBytesAnalysed": 364024,
+    "codeBytesTotal": 364446,
+    "signals": [
+      {
+        "code": "CODE-SHARE",
+        "detail": "99.88% of code bytes analysed (364024 of 364446)",
+        "affects": null
+      },
+      {
+        "code": "OBF-REFLECTION",
+        "detail": "35 reflection call sites in 1228 methods",
+        "affects": "REDUCED"
+      }
+    ]
+  },
+  "counts": {
+    "assets": 25,
+    "byStatus": {
+      "WEAK_NOW": 4,
+      "ACTION_REQUIRED": 2,
+      "QUANTUM_VULNERABLE": 15,
+      "LEGACY": 1,
+      "UNKNOWN": 0,
+      "HYBRID": 0,
+      "PQC": 0,
+      "QUANTUM_RESISTANT": 3
+    },
+    "byQuantumStatus": {
+      "QUANTUM_VULNERABLE": 19,
+      "QUANTUM_RESISTANT": 4,
+      "PQC": 0,
+      "HYBRID": 0,
+      "UNKNOWN": 2
+    },
+    "bySeverity": {
+      "CRITICAL": 1,
+      "HIGH": 2,
+      "MEDIUM": 4,
+      "LOW": 10,
+      "INFO": 5
+    },
+    "byVendorAction": {
+      "Fix before release": 3,
+      "Plan (dated)": 9,
+      "Depends on Android/Play": 5,
+      "Depends on a library owner": 0,
+      "Information": 5
+    },
+    "byGroup": {
+      "algorithms": 11,
+      "keys": 7,
+      "protocols": 3,
+      "certificates": 3
+    },
+    "capabilities": 0,
+    "componentNotes": 0,
+    "protectorFindings": 0
+  },
+  "topActions": [
+    {
+      "ruleId": "FIND-TRUST-ALL",
+      "severity": "CRITICAL",
+      "bomRef": "proto:tls-platform:58233fadcd79dedf",
+      "asset": "TLS",
+      "whatToDo": "Remove the trust-all TrustManager and use the platform default, or pin your own keys in the Network Security Config."
+    },
+    {
+      "ruleId": "FIND-HARDCODED-KEY",
+      "severity": "HIGH",
+      "bomRef": "secret:aes-128-bit-hardcoded-key:ad802eecf9e4d350",
+      "asset": "AES-128-bit-hardcoded-key",
+      "whatToDo": "Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code."
+    },
+    {
+      "ruleId": "PIN-P256-PUBLIC-CA",
+      "severity": "HIGH",
+      "bomRef": "cert:amazon-root-ca-3:091340346321937f",
+      "asset": "Amazon Root CA 3",
+      "whatToDo": "Pin your own key or the leaf with a backup pin, or pin a non-P-256 CA, and ship before the server changes."
+    },
+    {
+      "ruleId": "QV-RSA",
+      "severity": "MEDIUM",
+      "bomRef": "alg:rsa-pkcs1-1-5:12cb5ee87d18637b",
+      "asset": "RSA-PKCS1-1.5",
+      "whatToDo": "Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date."
+    },
+    {
+      "ruleId": "WEAK-RSA-PKCS1V15-ENC",
+      "severity": "MEDIUM",
+      "bomRef": "alg:rsa-pkcs1-1-5:12cb5ee87d18637b",
+      "asset": "RSA-PKCS1-1.5",
+      "whatToDo": "Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM."
+    }
+  ],
+  "exit": {
+    "code": 0,
+    "meaning": "OK: the scan finished and no check failed.",
+    "reasons": []
+  },
+  "warnings": [
+    {
+      "code": "CBM-W003",
+      "meaning": "not all of the app's code could be read, so this list is a lower bound. See the Coverage section."
+    }
+  ],
+  "diagnostics": [],
+  "outputs": [
+    "READ-ME-FIRST.txt",
+    "internal/findings.csv",
+    "internal/report.html",
+    "internal/report.md",
+    "internal/summary.json",
+    "submission/cbom.cdx.json",
+    "submission/certin-algorithms.csv",
+    "submission/certin-certificates.csv",
+    "submission/certin-keys.csv",
+    "submission/certin-product.csv",
+    "submission/certin-protocols.csv",
+    "submission/sbi-appendix-t.csv",
+    "submission/submission.html"
+  ]
+}

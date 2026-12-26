@@ -1,0 +1,7 @@
+hit:
+  - case: "ML-KEM-768"
+    asset: { type: ALGORITHM, props: { raw: ML-KEM-768, registryName: ML-KEM-768, base: MLKEM, family: ML-KEM, taxonomy: PQC, primitive: kem, paramSet: "768" } }
+    expect: { status: PQC, quantumStatus: PQC, severity: INFO, actionOwner: none, messageContains: "Keep crypto-agile." }
+noHit:
+  - case: "ML-DSA"
+    asset: { type: ALGORITHM, props: { base: MLDSA, family: ML-DSA, taxonomy: PQC, primitive: signature } }

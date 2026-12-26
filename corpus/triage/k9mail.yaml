@@ -1,0 +1,14 @@
+# Triage of k9mail, com.fsck.k9_39049.apk: every hit at MEDIUM or above.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM K-9 Mail; owner: K-9 Mail
+- { bomRef: "comp:app:com-fsck-k9:ddd6e7955fba90a8", ruleId: "FIND-KEYSTORE-CONST-PW", verdict: TP, note: "LocalKeyStore (lambda @105) opens its key-store file of accepted server certificates with the constant LocalKeyStoreKt.PASSWORD; certificates only, small impact" }
+# MEDIUM RSA-PKCS1-1.5; owner: Ktor
+#   classes.dex Lio/ktor/network/tls/TLSClientHandshake;->handleServerDone(Lio/ktor/network/tls/SecretExchangeType;Ljava/security/cert/Certificate;Lkotlin/text/Rege...
+- { bomRef: "alg:rsa-pkcs1-1-5:12cb5ee87d18637b", ruleId: "WEAK-RSA-PKCS1V15-ENC", verdict: TP, note: "library-owned: Ktor's TLS client encrypts the pre-master secret with RSA PKCS#1 v1.5 (TLS RSA key exchange)" }
+# MEDIUM TLS; owner: K-9 Mail; OkHttp
+#   classes.dex Lcom/fsck/k9/helper/DefaultTrustedSocketFactory;-><clinit>()V @59; classes.dex Lcom/fsck/k9/helper/DefaultTrustedSocketFactory;->createSocket(Ljava/...
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "NSC-CLEARTEXT", verdict: TP, note: "res/8G.xml (decoded from the APK): base-config cleartextTrafficPermitted=true for every host" }
+# Judged earlier, no longer reported:
+- { bomRef: "alg:ecdh:40acea44c4088c37", ruleId: "QV-ECDH", verdict: TP, note: "library-owned: ECDH key exchange of Ktor's own TLS client (io.ktor.network.tls); Ktor is not a known component, hence unattributed (TRI01-7)" }
+- { bomRef: "alg:rsa-pkcs1-1-5:12cb5ee87d18637b", ruleId: "QV-RSA", verdict: TP, note: "library-owned: RSA key exchange of Ktor's TLS client" }

@@ -1,0 +1,7 @@
+hit:
+  - case: "Blowfish/CBC/PKCS5Padding (zoo 056)"
+    asset: { type: ALGORITHM, props: { raw: Blowfish/CBC/PKCS5Padding, registryName: Blowfish-CBC, base: BLOWFISH, family: Blowfish, taxonomy: SYM, primitive: block-cipher, mode: cbc, padding: pkcs5 } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }
+noHit:
+  - case: "AES-256-CBC"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 256 } }

@@ -1,0 +1,7 @@
+# Build outputs of the fixture builds (A.11). bin/ is checked in; these are not.
+build/
+.gradle/
+.kotlin/
+local.properties
+*/build/
+*/*/build/

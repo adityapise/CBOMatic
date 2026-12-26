@@ -1,0 +1,9 @@
+hit:
+  - case: "SHA256withECDSA on P-256"
+    asset: { type: ALGORITHM, props: { raw: SHA256withECDSA, base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature, digest: SHA-256, curve: nist/P-256, keySize: 256 } }
+    expect: { status: QUANTUM_VULNERABLE, severity: LOW }
+noHit:
+  - case: "EdDSA"
+    asset: { type: ALGORITHM, props: { base: ED25519, family: EdDSA, taxonomy: ECC, primitive: signature, curve: other/Curve25519 } }
+  - case: "EC key with unknown family (QV-EC instead)"
+    asset: { type: ALGORITHM, props: { base: EC, taxonomy: ECC, primitive: other, curve: nist/P-256 } }

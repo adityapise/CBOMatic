@@ -1,0 +1,59 @@
+# PRE-FILLED FROM SOURCE (T11, 22 Dec 2026); CHECKED AGAINST THE SOURCE BY THE MAINTAINER'S AI AGENT (TRI01, 23 Dec 2026).
+# Tusky 33.1 (145), source commit fec63ff1619297c02ac6cf11bced2fe6b30f13b9, module app, src/main only.
+# DESIGN A.11 format without case and symbol. The app's own Kotlin code calls no cipher, digest, MAC, signature or key
+# API: everything below is TLS set-up and the CA files of its Network Security Config. Libraries (OkHttp 5.3.2,
+# Conscrypt 2.5.3, the UnifiedPush connector 3.0.10, Coil, Glide, media3) are in allowExtraAssets.
+# The UnifiedPush connector brings Tink's web-push decryption (RFC 8291: P-256 ECDH, HKDF-SHA-256, AES-128-GCM) and an
+# AndroidKeyStore AES key (alias UnifiedPush); R8 renames and merges it, so some of it shows under com.bumptech.glide.
+schemaVersion: 1
+artefact: com.keylesspalace.tusky_145.apk
+sha256: 8154cabe67374f2e1f477fc4de8a44bbefe3cafdfa1b05495a6a9f762c6efd7d
+reviewed: "TRI01, 23 Dec 2026: checked against the release source by the maintainer's AI agent"
+expect:
+  - asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: "bundled:conscrypt" }
+    note: "TuskyApplication.onCreate installs Conscrypt as the first provider; di/NetworkModule builds the OkHttpClient with default settings"
+  - asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, cleartextPermitted: true }
+    usage: CONFIG
+    owner: APP
+    note: "res/xml/network_security_config.xml:3,12-14: cleartext off for every host except the domain onion and its subdomains (Tor encrypts those)"
+  - asset: { type: CERTIFICATE, name: ISRG Root X1 }
+    usage: CONFIG
+    owner: APP
+    note: "res/raw/isrg_root_x1.pem, trust anchor next to the system store"
+  - asset: { type: CERTIFICATE, name: ISRG Root X2 }
+    usage: CONFIG
+    owner: APP
+    note: "res/raw/isrg_root_x2.pem"
+  - asset: { type: CERTIFICATE, name: Sectigo Public Server Authentication Root E46 }
+    usage: CONFIG
+    owner: APP
+    note: "res/raw/sectigo_root_e46.pem"
+  - asset: { type: CERTIFICATE, name: Sectigo Public Server Authentication Root R46 }
+    usage: CONFIG
+    owner: APP
+    note: "res/raw/sectigo_root_r46.pem"
+  - absent: { rule: FIND-TRUST-ALL }
+  - absent: { rule: FIND-HOSTNAME-ALL }
+  - absent: { rule: FIND-HARDCODED-KEY }
+allowExtraAssets:
+  - "alg:rsa-*"              # F-Droid's APK signature and the four CA certificates
+  - "alg:ec-p-384:*"
+  - "alg:ecdsa-p-384-sha-384:*"
+  - "key:*"
+  - "cert:fdroid:*"
+  - "keydef:unifiedpush:*"   # UnifiedPush connector: Keystore key and web-push decryption
+  - "alg:aes*"
+  - "alg:ec-p-256:*"
+  - "alg:ec:*"
+  - "alg:hmac-sha-256:*"
+  - "alg:3des:*"             # Conscrypt
+  - "alg:rsa:*"
+  - "alg:sha-256:*"          # cache keys of the image loaders, Conscrypt
+  - "alg:md5:*"              # OkHttp cache key
+  - "alg:runtime:*"
+  - "alg:gcm:*"              # GCMParameterSpec of the UnifiedPush/Tink web-push decryption (see triage, FP)
+  - "alg:x-509:*"            # OkHttp cache: CertificateFactory "X.509" (UNKNOWN asset by design, §5.1.4)
+  - "proto:tls-bundled-conscrypt-*"
+coverage: { level: FULL }

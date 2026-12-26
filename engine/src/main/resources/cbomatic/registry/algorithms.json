@@ -1,0 +1,1648 @@
+{
+  "source": {
+    "tag": "1.7.2",
+    "commit": "349314a9d7671d7d2ca5b711a725f49a73979da6",
+    "sha256": {
+      "bom-1.7.schema.json": "73308edec3ab2d38bfffd993e96a042b594314143b6971a6e9ed98bbb6bd76ce",
+      "cryptography-defs.json": "cc1708791ff88378893d75928a48568d92e25f010c8bdd5eda403470a1961146",
+      "cryptography-defs.schema.json": "027b059a729a06d591bac79a584ef04f83fc32d91a826fdba6ad3c98a10e5b44"
+    }
+  },
+  "lastUpdated": "2026-02-24T00:00:00Z",
+  "enums": {
+    "algorithmFamily": [
+      "3DES",
+      "3GPP-XOR",
+      "A5/1",
+      "A5/2",
+      "AES",
+      "ARIA",
+      "Argon2",
+      "Ascon",
+      "BLAKE2",
+      "BLAKE3",
+      "BLS",
+      "Blowfish",
+      "CAMELLIA",
+      "CAST5",
+      "CAST6",
+      "CMAC",
+      "CMEA",
+      "CTR_DRBG",
+      "ChaCha",
+      "ChaCha20",
+      "DES",
+      "DSA",
+      "ECDH",
+      "ECDSA",
+      "ECIES",
+      "EdDSA",
+      "ElGamal",
+      "FFDH",
+      "Fortuna",
+      "GOST",
+      "HC",
+      "HKDF",
+      "HMAC",
+      "HMAC_DRBG",
+      "HPKE",
+      "Hash_DRBG",
+      "IDEA",
+      "IKE-PRF",
+      "J-PAKE",
+      "LMS",
+      "MD2",
+      "MD4",
+      "MD5",
+      "MILENAGE",
+      "ML-DSA",
+      "ML-KEM",
+      "MQV",
+      "OPAQUE",
+      "PBES1",
+      "PBES2",
+      "PBKDF1",
+      "PBKDF2",
+      "PBMAC1",
+      "Poly1305",
+      "RABBIT",
+      "RC2",
+      "RC4",
+      "RC5",
+      "RC6",
+      "RIPEMD",
+      "RSAES-OAEP",
+      "RSAES-PKCS1",
+      "RSASSA-PKCS1",
+      "RSASSA-PSS",
+      "SEED",
+      "SHA-1",
+      "SHA-2",
+      "SHA-3",
+      "SLH-DSA",
+      "SM2",
+      "SM3",
+      "SM4",
+      "SM9",
+      "SNOW3G",
+      "SP800-108",
+      "SPAKE2",
+      "SPAKE2PLUS",
+      "SRP",
+      "Salsa20",
+      "Serpent",
+      "SipHash",
+      "Skipjack",
+      "TUAK",
+      "Twofish",
+      "UMAC",
+      "Whirlpool",
+      "X3DH",
+      "XMSS",
+      "Yarrow",
+      "ZUC",
+      "bcrypt",
+      "scrypt",
+      "yescrypt"
+    ],
+    "cryptoFunctions": [
+      "generate",
+      "keygen",
+      "encrypt",
+      "decrypt",
+      "digest",
+      "tag",
+      "keyderive",
+      "sign",
+      "verify",
+      "encapsulate",
+      "decapsulate",
+      "other",
+      "unknown"
+    ],
+    "ellipticCurve": [
+      "anssi/FRP256v1",
+      "bls/BLS12-377",
+      "bls/BLS12-381",
+      "bls/BLS12-446",
+      "bls/BLS12-455",
+      "bls/BLS12-638",
+      "bls/BLS24-477",
+      "bls/Bandersnatch",
+      "bn/bn158",
+      "bn/bn190",
+      "bn/bn222",
+      "bn/bn254",
+      "bn/bn286",
+      "bn/bn318",
+      "bn/bn350",
+      "bn/bn382",
+      "bn/bn414",
+      "bn/bn446",
+      "bn/bn478",
+      "bn/bn510",
+      "bn/bn542",
+      "bn/bn574",
+      "bn/bn606",
+      "bn/bn638",
+      "brainpool/brainpoolP160r1",
+      "brainpool/brainpoolP160t1",
+      "brainpool/brainpoolP192r1",
+      "brainpool/brainpoolP192t1",
+      "brainpool/brainpoolP224r1",
+      "brainpool/brainpoolP224t1",
+      "brainpool/brainpoolP256r1",
+      "brainpool/brainpoolP256t1",
+      "brainpool/brainpoolP320r1",
+      "brainpool/brainpoolP320t1",
+      "brainpool/brainpoolP384r1",
+      "brainpool/brainpoolP384t1",
+      "brainpool/brainpoolP512r1",
+      "brainpool/brainpoolP512t1",
+      "gost/gost256",
+      "gost/gost512",
+      "gost/id-GostR3410-2001-CryptoPro-A-ParamSet",
+      "gost/id-GostR3410-2001-CryptoPro-B-ParamSet",
+      "gost/id-GostR3410-2001-CryptoPro-C-ParamSet",
+      "gost/id-tc26-gost-3410-12-512-paramSetA",
+      "gost/id-tc26-gost-3410-12-512-paramSetB",
+      "gost/id-tc26-gost-3410-2012-256-paramSetA",
+      "gost/id-tc26-gost-3410-2012-512-paramSetC",
+      "mnt/mnt1",
+      "mnt/mnt2/1",
+      "mnt/mnt2/2",
+      "mnt/mnt3/1",
+      "mnt/mnt3/2",
+      "mnt/mnt3/3",
+      "mnt/mnt4",
+      "mnt/mnt5/1",
+      "mnt/mnt5/2",
+      "mnt/mnt5/3",
+      "nist/B-163",
+      "nist/B-233",
+      "nist/B-283",
+      "nist/B-409",
+      "nist/B-571",
+      "nist/K-163",
+      "nist/K-233",
+      "nist/K-283",
+      "nist/K-409",
+      "nist/K-571",
+      "nist/P-192",
+      "nist/P-224",
+      "nist/P-256",
+      "nist/P-384",
+      "nist/P-521",
+      "nums/ed-254-mont",
+      "nums/ed-255-mers",
+      "nums/ed-256-mont",
+      "nums/ed-382-mont",
+      "nums/ed-383-mers",
+      "nums/ed-384-mont",
+      "nums/ed-510-mont",
+      "nums/ed-511-mers",
+      "nums/ed-512-mont",
+      "nums/numsp256d1",
+      "nums/numsp256t1",
+      "nums/numsp384d1",
+      "nums/numsp384t1",
+      "nums/numsp512d1",
+      "nums/numsp512t1",
+      "nums/w-254-mont",
+      "nums/w-255-mers",
+      "nums/w-256-mont",
+      "nums/w-382-mont",
+      "nums/w-383-mers",
+      "nums/w-384-mont",
+      "nums/w-510-mont",
+      "nums/w-511-mers",
+      "nums/w-512-mont",
+      "oakley/192-bit Random ECP Group",
+      "oakley/224-bit Random ECP Group",
+      "oakley/256-bit Random ECP Group",
+      "oakley/384-bit Random ECP Group",
+      "oakley/521-bit Random ECP Group",
+      "oakley/Oakley Group 3",
+      "oakley/Oakley Group 4",
+      "oscaa/SM2",
+      "other/BADA55-R-256",
+      "other/BADA55-VPR-224",
+      "other/BADA55-VPR2-224",
+      "other/BADA55-VR-224",
+      "other/BADA55-VR-256",
+      "other/BADA55-VR-384",
+      "other/Curve1174",
+      "other/Curve22103",
+      "other/Curve25519",
+      "other/Curve383187",
+      "other/Curve41417",
+      "other/Curve4417",
+      "other/Curve448",
+      "other/Curve67254",
+      "other/E-222",
+      "other/E-382",
+      "other/E-521",
+      "other/Ed25519",
+      "other/Ed448",
+      "other/Ed448-Goldilocks",
+      "other/FourQ",
+      "other/Fp224BN",
+      "other/Fp254BNa",
+      "other/Fp254BNb",
+      "other/Fp254n2BNa",
+      "other/Fp256BN",
+      "other/Fp384BN",
+      "other/Fp512BN",
+      "other/JubJub",
+      "other/M-221",
+      "other/M-383",
+      "other/M-511",
+      "other/MDC201601",
+      "other/Pallas",
+      "other/Tom-256",
+      "other/Tom-384",
+      "other/Tom-521",
+      "other/Tweedledee",
+      "other/Tweedledum",
+      "other/Vesta",
+      "other/ssc-160",
+      "other/ssc-192",
+      "other/ssc-224",
+      "other/ssc-256",
+      "other/ssc-288",
+      "other/ssc-320",
+      "other/ssc-384",
+      "other/ssc-512",
+      "secg/secp112r1",
+      "secg/secp112r2",
+      "secg/secp128r1",
+      "secg/secp128r2",
+      "secg/secp160k1",
+      "secg/secp160r1",
+      "secg/secp160r2",
+      "secg/secp192k1",
+      "secg/secp192r1",
+      "secg/secp224k1",
+      "secg/secp224r1",
+      "secg/secp256k1",
+      "secg/secp256r1",
+      "secg/secp384r1",
+      "secg/secp521r1",
+      "secg/sect113r1",
+      "secg/sect113r2",
+      "secg/sect131r1",
+      "secg/sect131r2",
+      "secg/sect163k1",
+      "secg/sect163r1",
+      "secg/sect163r2",
+      "secg/sect193r1",
+      "secg/sect193r2",
+      "secg/sect233k1",
+      "secg/sect233r1",
+      "secg/sect239k1",
+      "secg/sect283k1",
+      "secg/sect283r1",
+      "secg/sect409k1",
+      "secg/sect409r1",
+      "secg/sect571k1",
+      "secg/sect571r1",
+      "wtls/wap-wsg-idm-ecid-wtls1",
+      "wtls/wap-wsg-idm-ecid-wtls10",
+      "wtls/wap-wsg-idm-ecid-wtls11",
+      "wtls/wap-wsg-idm-ecid-wtls12",
+      "wtls/wap-wsg-idm-ecid-wtls3",
+      "wtls/wap-wsg-idm-ecid-wtls4",
+      "wtls/wap-wsg-idm-ecid-wtls5",
+      "wtls/wap-wsg-idm-ecid-wtls6",
+      "wtls/wap-wsg-idm-ecid-wtls7",
+      "wtls/wap-wsg-idm-ecid-wtls8",
+      "wtls/wap-wsg-idm-ecid-wtls9",
+      "x962/c2onb191v4",
+      "x962/c2onb191v5",
+      "x962/c2onb239v4",
+      "x962/c2onb239v5",
+      "x962/c2pnb163v1",
+      "x962/c2pnb163v2",
+      "x962/c2pnb163v3",
+      "x962/c2pnb176w1",
+      "x962/c2pnb208w1",
+      "x962/c2pnb272w1",
+      "x962/c2pnb304w1",
+      "x962/c2pnb368w1",
+      "x962/c2tnb191v1",
+      "x962/c2tnb191v2",
+      "x962/c2tnb191v3",
+      "x962/c2tnb239v1",
+      "x962/c2tnb239v2",
+      "x962/c2tnb239v3",
+      "x962/c2tnb359v1",
+      "x962/c2tnb431r1",
+      "x962/prime192v1",
+      "x962/prime192v2",
+      "x962/prime192v3",
+      "x962/prime239v1",
+      "x962/prime239v2",
+      "x962/prime239v3",
+      "x962/prime256v1",
+      "x963/ansip160k1",
+      "x963/ansip160r1",
+      "x963/ansip160r2",
+      "x963/ansip192k1",
+      "x963/ansip224k1",
+      "x963/ansip224r1",
+      "x963/ansip256k1",
+      "x963/ansip384r1",
+      "x963/ansip521r1",
+      "x963/ansit163k1",
+      "x963/ansit163r1",
+      "x963/ansit163r2",
+      "x963/ansit193r1",
+      "x963/ansit193r2",
+      "x963/ansit233k1",
+      "x963/ansit233r1",
+      "x963/ansit239k1",
+      "x963/ansit283k1",
+      "x963/ansit283r1",
+      "x963/ansit409k1",
+      "x963/ansit409r1",
+      "x963/ansit571k1",
+      "x963/ansit571r1"
+    ],
+    "mode": [
+      "cbc",
+      "ecb",
+      "ccm",
+      "gcm",
+      "cfb",
+      "ofb",
+      "ctr",
+      "other",
+      "unknown"
+    ],
+    "padding": [
+      "pkcs5",
+      "pkcs7",
+      "pkcs1v15",
+      "oaep",
+      "raw",
+      "other",
+      "unknown"
+    ],
+    "primitive": [
+      "drbg",
+      "mac",
+      "block-cipher",
+      "stream-cipher",
+      "signature",
+      "hash",
+      "pke",
+      "xof",
+      "kdf",
+      "key-agree",
+      "kem",
+      "ae",
+      "combiner",
+      "key-wrap",
+      "other",
+      "unknown"
+    ]
+  },
+  "families": [
+    {
+      "family": "3DES",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "3DES[-{keyLength}][-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "3GPP-XOR",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "3GPP-XOR[-MAC]",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "3GPP-XOR[-KDF]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "A5/1",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "A5/1",
+          "primitive": "stream-cipher"
+        }
+      ]
+    },
+    {
+      "family": "A5/2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "A5/2",
+          "primitive": "stream-cipher"
+        }
+      ]
+    },
+    {
+      "family": "AES",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "AES[-(128|192|256)][-(ECB|CBC|CFB(1|8|64|128)|OFB|CTR|XTS|CTS)][-{padding}][-{ivlen}]",
+          "primitive": "block-cipher"
+        },
+        {
+          "pattern": "AES[-(128|192|256)][-(GCM|CCM)][-{tagLength}][-{ivLength}]",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "AES[-(128|192|256)]-GCM-SIV[-{tagLength}][-{ivLength}]",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "AES[-(128|192|256)]-OCB[-{tagLength}]",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "AES[-(128|192|256)]-CTR-HMAC-SHA1[-96]",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "AES[-(128|192|256)]-SIV",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "AES[-(128|192|256)][-(KW|KWP)]",
+          "primitive": "key-wrap"
+        },
+        {
+          "pattern": "AES[-(128|192|256)]-Wrap[-PKCS7]",
+          "primitive": "key-wrap"
+        },
+        {
+          "pattern": "AES[-(128|192|256)][-(GMAC|CMAC)]",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "AES-CMAC-PRF-128",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "AES[-(128|192|256)][-(XCBC_MAC[_96])]",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "ANSI-KDF",
+      "inFamilyEnum": false,
+      "variants": [
+        {
+          "pattern": "ANSI-KDF-X9.42[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        },
+        {
+          "pattern": "ANSI-KDF-X9.63[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "ARIA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ARIA-(128|192|256)[-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        },
+        {
+          "pattern": "ARIA-(128|192|256)[-{authmode}][-{padding}]",
+          "primitive": "ae"
+        }
+      ]
+    },
+    {
+      "family": "Argon2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Argon2(id|i|d)[-{memoryKiB}][-{passes}][-{parallelism}][-{saltLenBytes}][-{secretLenBytes}][-{associatedDataLenBytes}][-{tagLenBytes}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "Ascon",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Ascon-AEAD128",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "Ascon-Hash256",
+          "primitive": "hash"
+        },
+        {
+          "pattern": "Ascon-XOF128",
+          "primitive": "xof"
+        },
+        {
+          "pattern": "Ascon-CXOF128",
+          "primitive": "xof"
+        }
+      ]
+    },
+    {
+      "family": "BLAKE2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "BLAKE2b-(160|256|384|512)",
+          "primitive": "hash"
+        },
+        {
+          "pattern": "BLAKE2b-(160|256|384|512)-HMAC",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "BLAKE2s-(160|256)",
+          "primitive": "hash"
+        },
+        {
+          "pattern": "BLAKE2s-(160|256)-HMAC",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "BLAKE3",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "BLAKE3[-{outputLength}]",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "BLS",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "BLS(12-381|12-377|BN254)",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "BLS[-{ellipticCurve}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "Blowfish",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Blowfish[-{keyLength}][-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "CAMELLIA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "CAMELLIA-(128|192|256)[-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        },
+        {
+          "pattern": "CAMELLIA-(128|192|256)[-{authmode}][-{padding}]",
+          "primitive": "ae"
+        }
+      ]
+    },
+    {
+      "family": "CAST5",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "CAST5[-{keyLength}][-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "CAST6",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "CAST6[-{keyLength}][-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "CMAC",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "CMAC[-{cipherAlgorithm}][-{length}]",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "CMEA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "CMEA",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "CTR_DRBG",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "CTR_DRBG[-{cipherAlgorithm}][-{keyLength}]",
+          "primitive": "drbg"
+        }
+      ]
+    },
+    {
+      "family": "ChaCha",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ChaCha20[-(AES|{otherBlockCipher})]",
+          "primitive": "stream-cipher"
+        }
+      ]
+    },
+    {
+      "family": "ChaCha20",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ChaCha20",
+          "primitive": "stream-cipher"
+        },
+        {
+          "pattern": "ChaCha20-Poly1305",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "XChaCha20-Poly1305",
+          "primitive": "ae"
+        }
+      ]
+    },
+    {
+      "family": "DES",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "DES[-{keyLength}][-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "DSA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "DSA[-{length}][-{hashAlgorithm}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "ECDH",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ECDH[E][-{ellipticCurve}]",
+          "primitive": "key-agree"
+        },
+        {
+          "pattern": "x25519|x448",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "ECDSA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ECDSA[-{ellipticCurve}][-{hashAlgorithm}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "ECIES",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ECIES[-{ellipticCurve}][-{kdf}][-{symmetricCipher}][-{mac}]",
+          "primitive": "pke"
+        }
+      ]
+    },
+    {
+      "family": "EdDSA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Ed(25519|448)[(ph|ctx)]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "ElGamal",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ElGamal[-{keyLength}]",
+          "primitive": "pke"
+        },
+        {
+          "pattern": "EC-ElGamal[-{ellipticCurve}]",
+          "primitive": "pke"
+        }
+      ]
+    },
+    {
+      "family": "FFDH",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "FFDH(E)[-{namedGroup}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "Fortuna",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Fortuna[-{blockCipher}][-{hashAlgorithm}]",
+          "primitive": "drbg"
+        }
+      ]
+    },
+    {
+      "family": "GOST",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "GOSTR3410",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "GOSTR3411",
+          "primitive": "hash"
+        },
+        {
+          "pattern": "GOSTR3411_HMAC",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "GOST28147[-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        },
+        {
+          "pattern": "GOST28147_MAC",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "HC",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "HC-128",
+          "primitive": "stream-cipher"
+        },
+        {
+          "pattern": "HC-256",
+          "primitive": "stream-cipher"
+        }
+      ]
+    },
+    {
+      "family": "HKDF",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "HKDF[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "HMAC",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "HMAC[-{hashAlgorithm}][-{tagLength}]",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "HMAC_DRBG",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "HMAC_DRBG[-{hashAlgorithm}]",
+          "primitive": "drbg"
+        }
+      ]
+    },
+    {
+      "family": "HPKE",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "HPKE[-(mode_base|mode_psk|mode_auth|mode_auth_psk)]-{kem}-{kdf}-{aead}",
+          "primitive": "pke"
+        }
+      ]
+    },
+    {
+      "family": "Hash_DRBG",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Hash_DRBG[-{hashAlgorithm}]",
+          "primitive": "drbg"
+        }
+      ]
+    },
+    {
+      "family": "IDEA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "IDEA[-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "IKE-PRF",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "IKE_PRF_DERIVE[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        },
+        {
+          "pattern": "IKE1_(PRF|Extended)_DERIVE[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        },
+        {
+          "pattern": "IKE2_PRF_PLUS_DERIVE[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "J-PAKE",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "J-PAKE[-{namedGroup}][-{kdf}][-{mac}]",
+          "primitive": "key-agree"
+        },
+        {
+          "pattern": "J-PAKE[-{ellipticCurve}][-{kdf}][-{mac}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "LMS",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "LMS[_{hashAlgorithm}][_M{bytesPerNode}][_H{treeHeight}]",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "LMOTS[_{hashfun}][_N{bytespernode}][_H{treeheight}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "MD2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "MD2",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "MD4",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "MD4",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "MD5",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "MD5",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "MILENAGE",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "MILENAGE[-MAC]",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "MILENAGE[-KDF]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "ML-DSA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ML-DSA-(44|65|87)",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "HashML-DSA-(44|65|87)[-{hashAlgorithm}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "ML-KEM",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "ML-KEM-(512|768|1024)",
+          "primitive": "kem"
+        }
+      ]
+    },
+    {
+      "family": "MQV",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "FFMQV[-{namedGroup}]",
+          "primitive": "key-agree"
+        },
+        {
+          "pattern": "ECMQV[-{ellipticCurve}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "OPAQUE",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "OPAQUE-3DH[-{group}][-{hashAlgorithm}][-{ksf}][-{kdf}][-{mac}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "PBES1",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "PBES1[-{encryptionAlgorithm}][-{kdf}][-{dkLen}][-{iterations}]",
+          "primitive": "other"
+        }
+      ]
+    },
+    {
+      "family": "PBES2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "PBES2[-{encryptionAlgorithm}][-{kdf}][-{dkLen}][-{iterations}]",
+          "primitive": "other"
+        }
+      ]
+    },
+    {
+      "family": "PBKDF1",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "PBKDF1[-{hashAlgorithm}][-{iterations}][-{dkLen}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "PBKDF2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "PBKDF2[-{hashAlgorithm}][-{iterations}][-{dkLen}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "PBMAC1",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "PBMAC1[-{macAlgorithm}][-{hashAlgorithm}][-{iterations}][-{dkLen}]",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "Poly1305",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Poly1305",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "RABBIT",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RABBIT",
+          "primitive": "stream-cipher"
+        }
+      ]
+    },
+    {
+      "family": "RC2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RC2[-{keyLength}][-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "RC4",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RC4[-{keyLength}]",
+          "primitive": "stream-cipher"
+        }
+      ]
+    },
+    {
+      "family": "RC5",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RC5[-{keyLength}][-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "RC6",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RC6[-{keyLength}][-{mode}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "RIPEMD",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RIPEMD-(128|160|256|320)",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "RSA-X931",
+      "inFamilyEnum": false,
+      "variants": [
+        {
+          "pattern": "RSA-X9.31[-{hashAlgorithm}][-{keyLength}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "RSAES-OAEP",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RSA-OAEP[-{hashAlgorithm}][-{maskGenAlgorithm}][-{keyLength}]",
+          "primitive": "pke"
+        }
+      ]
+    },
+    {
+      "family": "RSAES-PKCS1",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RSA-PKCS1-1.5[-{keyLength}]",
+          "primitive": "pke"
+        }
+      ]
+    },
+    {
+      "family": "RSASSA-PKCS1",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RSA-PKCS1-1.5[-{hashAlgorithm}][-{keyLength}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "RSASSA-PSS",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "RSA-PSS[-{hashAlgorithm}][-{maskGenAlgorithm}][-{saltLength}][-{keyLength}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "SEED",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SEED-128[-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        },
+        {
+          "pattern": "SEED-128[-{mode}][-{padding}]-HMAC[-{hashAlgorithm}][-{tagLength}]",
+          "primitive": "ae"
+        },
+        {
+          "pattern": "SEED-128-(CCM|GCM)",
+          "primitive": "ae"
+        }
+      ]
+    },
+    {
+      "family": "SHA-1",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SHA-1",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "SHA-2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SHA-(224|256|384|512|512/224|512/256)",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "SHA-3",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SHA3-(224|256|384|512)",
+          "primitive": "hash"
+        },
+        {
+          "pattern": "SHAKE(128|256)",
+          "primitive": "xof"
+        },
+        {
+          "pattern": "cSHAKE(128|256)",
+          "primitive": "xof"
+        },
+        {
+          "pattern": "KMAC(128|256)",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "KMACXOF(128|256)",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "TupleHash(128|256)",
+          "primitive": "hash"
+        },
+        {
+          "pattern": "TupleHashXOF(128|256)",
+          "primitive": "xof"
+        },
+        {
+          "pattern": "ParallelHash(128|256)",
+          "primitive": "hash"
+        },
+        {
+          "pattern": "ParallelHashXOF(128|256)",
+          "primitive": "xof"
+        }
+      ]
+    },
+    {
+      "family": "SLH-DSA",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SLH-DSA-(SHA2|SHAKE)-(128s|128f|192s|192f|256s|256f)",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "HashSLH-DSA-(SHA2|SHAKE)-(128s|128f|192s|192f|256s|256f)[-{hashAlgorithm}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "SM2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SM2[-256]",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "SM2-(ENC|ENCRYPTION)[-256]",
+          "primitive": "pke"
+        },
+        {
+          "pattern": "SM2-(KEX|KEYEXCHANGE|KEY-EXCHANGE|KEYAGREE|KEY-AGREE|KEYAGREEMENT|KEY-AGREEMENT)[-256]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "SM3",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SM3",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "SM4",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SM4[-(ECB|CBC|CFB|OFB|CTR|XTS)][-{padding}][-{ivlen}]",
+          "primitive": "block-cipher"
+        },
+        {
+          "pattern": "SM4-(GCM|CCM)[-{tagLength}][-{ivLength}]",
+          "primitive": "ae"
+        }
+      ]
+    },
+    {
+      "family": "SM9",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SM9-(SIG|SIGNATURE)",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "SM9-(KEX|KEYEXCHANGE|KEY-EXCHANGE|KEYAGREE|KEYAGREEMENT|KEY-AGREE|KEY-AGREEMENT)",
+          "primitive": "key-agree"
+        },
+        {
+          "pattern": "SM9-(KEM|KEYENCAPSULATION|KEY-ENCAPSULATION)",
+          "primitive": "kem"
+        },
+        {
+          "pattern": "SM9-(ENC|ENCRYPTION|PKE|PUBLICKEY-ENCRYPTION|PUBLIC-KEY-ENCRYPTION)",
+          "primitive": "pke"
+        }
+      ]
+    },
+    {
+      "family": "SNOW3G",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "128-EEA1",
+          "primitive": "stream-cipher"
+        },
+        {
+          "pattern": "128-EIA1",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "SP800-108",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SP800_108_(CounterKDF|FeedbackKDF|DoublePipelineKDF|KMAC)[-{prfFunction}][-{dkmLength}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "SP800-56C",
+      "inFamilyEnum": false,
+      "variants": [
+        {
+          "pattern": "SP800_56C_OneStep[-{auxFunction}][-{dkmLength}]",
+          "primitive": "kdf"
+        },
+        {
+          "pattern": "SP800_56C_TwoStep_(CounterKDF|FeedbackKDF|DoublePipelineKDF)[-{auxFunction}][-{dkmLength}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "SPAKE2",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SPAKE2[-{group}][-{hashAlgorithm}][-{kdf}][-{mac}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "SPAKE2PLUS",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SPAKE2+[-{group}][-{hashAlgorithm}][-{kdf}][-{mac}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "SRP",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SRP-3[-{hashAlgorithm}][-{namedGroup}]",
+          "primitive": "key-agree"
+        },
+        {
+          "pattern": "SRP-6[-{hashAlgorithm}][-{namedGroup}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "SSH-KDF",
+      "inFamilyEnum": false,
+      "variants": [
+        {
+          "pattern": "SSH-KDF[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "Salsa20",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Salsa20",
+          "primitive": "stream-cipher"
+        },
+        {
+          "pattern": "Salsa20-Poly1305",
+          "primitive": "ae"
+        }
+      ]
+    },
+    {
+      "family": "Serpent",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Serpent-(128|192|256)[-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "SipHash",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "SipHash[-{compressionRounds}-{finalizationRounds}]",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "Skipjack",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Skipjack[-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "TLS-PRF",
+      "inFamilyEnum": false,
+      "variants": [
+        {
+          "pattern": "TLS1-PRF[-RFC7627]",
+          "primitive": "kdf"
+        },
+        {
+          "pattern": "TLS12-PRF[-RFC7627][-{hashAlgorithm}]",
+          "primitive": "kdf"
+        },
+        {
+          "pattern": "TLS13-PRF[-{hashAlgorithm}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "TUAK",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "TUAK[-MAC]",
+          "primitive": "mac"
+        },
+        {
+          "pattern": "TUAK[-KDF]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "Twofish",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Twofish-(128|192|256)[-{mode}][-{padding}]",
+          "primitive": "block-cipher"
+        }
+      ]
+    },
+    {
+      "family": "UMAC",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "UMAC[-(32|64|96|128)]",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "Whirlpool",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Whirlpool",
+          "primitive": "hash"
+        }
+      ]
+    },
+    {
+      "family": "X3DH",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "X3DH[-{hashAlgorithm}]",
+          "primitive": "key-agree"
+        }
+      ]
+    },
+    {
+      "family": "XMSS",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "XMSS-(SHA2|SHAKE)[_{h}][_{nbits}]",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "XMSSMT-(SHA2|SHAKE)[_{h}/{d}][_{nbits}]",
+          "primitive": "signature"
+        },
+        {
+          "pattern": "WOTSP-(SHA2|SHAKE)[_{nbits}]",
+          "primitive": "signature"
+        }
+      ]
+    },
+    {
+      "family": "Yarrow",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "Yarrow[-{blockCipher}][-{hashAlgorithm}]",
+          "primitive": "drbg"
+        }
+      ]
+    },
+    {
+      "family": "ZUC",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "128-EEA3",
+          "primitive": "stream-cipher"
+        },
+        {
+          "pattern": "128-EIA3",
+          "primitive": "mac"
+        }
+      ]
+    },
+    {
+      "family": "bcrypt",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "bcrypt[-{cost}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "scrypt",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "scrypt[-{N}][-{r}][-{p}][-{dkLen}]",
+          "primitive": "kdf"
+        }
+      ]
+    },
+    {
+      "family": "yescrypt",
+      "inFamilyEnum": true,
+      "variants": [
+        {
+          "pattern": "[{hashAlgorithm}-]yescrypt[-{N_log2}][-{r}][-{p}][-{t}]",
+          "primitive": "kdf"
+        }
+      ]
+    }
+  ]
+}

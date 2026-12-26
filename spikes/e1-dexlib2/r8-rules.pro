@@ -1,0 +1,2 @@
+-keep class e1.App { public static void main(java.lang.String[]); }
+-dontwarn **

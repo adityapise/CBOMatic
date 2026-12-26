@@ -1,0 +1,50 @@
+--------- beginning of main
+ENV sdk=37 release=17 fingerprint=google/sdk_gphone16k_x86_64/emu64xa16k:17/CP21.260330.005/15181570:user/dev-keys
+F2 provider=AndroidOpenSSL 1.0
+F2 params digest=SHA-256 mgf=MGF1 mgfDigest=SHA-256
+F2 decrypt oaepDigest=SHA-256 mgf1=SHA-1 -> fail:BadPaddingException
+F2 decrypt oaepDigest=SHA-256 mgf1=SHA-256 -> ok:m009
+F3 provider=BC algorithm=RSA
+F3 deterministic=true ctLen=256
+F3 rawDecryptValue=42 (0x42 = NoPadding; 0002... = PKCS1 v1.5)
+F3 rawDecryptPrefix=0000 emLen=256
+F3 decrypt RSA/ECB/PKCS1Padding -> fail:BadPaddingException
+F3 decrypt RSA/ECB/NoPadding -> ok len=256 last=42
+F4 RSA bits=2048 e=65537
+F4 EC fieldBits=256 orderBits=256
+ENV sdk=37 release=17 fingerprint=google/sdk_gphone16k_x86_64/emu64xa16k:17/CP21.260330.005/15181570:user/dev-keys
+ENV sdk=37 release=17 fingerprint=google/sdk_gphone16k_x86_64/emu64xa16k:17/CP21.260330.005/15181570:user/dev-keys
+ENV sdk=37 release=17 fingerprint=google/sdk_gphone16k_x86_64/emu64xa16k:17/CP21.260330.005/15181570:user/dev-keys
+F2 provider=AndroidOpenSSL 1.0
+F2 params digest=SHA-256 mgf=MGF1 mgfDigest=SHA-256
+F2 decrypt oaepDigest=SHA-256 mgf1=SHA-1 -> fail:BadPaddingException
+F2 decrypt oaepDigest=SHA-256 mgf1=SHA-256 -> ok:m009
+F3 provider=BC algorithm=RSA
+F3 deterministic=true ctLen=256
+F3 rawDecryptValue=42 (0x42 = NoPadding; 0002... = PKCS1 v1.5)
+F3 rawDecryptPrefix=0000 emLen=256
+F3 decrypt RSA/ECB/PKCS1Padding -> fail:BadPaddingException
+F3 decrypt RSA/ECB/NoPadding -> ok len=256 last=42
+F4 RSA bits=2048 e=65537
+F4 EC fieldBits=256 orderBits=256
+F4 AES bits=128 insideSecureHardware=false
+ENV sdk=37 release=17 fingerprint=google/sdk_gphone16k_x86_64/emu64xa16k:17/CP21.260330.005/15181570:user/dev-keys
+F2 provider=AndroidOpenSSL 1.0
+F2 params digest=SHA-256 mgf=MGF1 mgfDigest=SHA-256
+F2 decrypt oaepDigest=SHA-256 mgf1=SHA-1 -> fail:BadPaddingException
+F2 decrypt oaepDigest=SHA-256 mgf1=SHA-256 -> ok:m009
+F3 provider=BC algorithm=RSA
+F3 deterministic=true ctLen=256
+F3 rawDecryptValue=42 (0x42 = NoPadding; 0002... = PKCS1 v1.5)
+F3 rawDecryptPrefix=0000 emLen=256
+F3 decrypt RSA/ECB/PKCS1Padding -> fail:BadPaddingException
+F3 decrypt RSA/ECB/NoPadding -> ok len=256 last=42
+F4 RSA bits=2048 e=65537
+F4 EC fieldBits=256 orderBits=256
+F4 AES bits=128 insideSecureHardware=false
+F4 HmacSHA1 bits=160 insideSecureHardware=false
+F4 HmacSHA224 bits=224 insideSecureHardware=false
+F4 HmacSHA256 bits=256 insideSecureHardware=false
+F4 HmacSHA384 bits=384 insideSecureHardware=false
+F4 HmacSHA512 bits=512 insideSecureHardware=false
+END done

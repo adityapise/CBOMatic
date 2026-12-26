@@ -1,0 +1,9 @@
+hit:
+  - case: "cleartextTrafficPermitted=true on the platform stack stays vendor-now"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { stack: platform, cleartextPermitted: true, domains: [example.com] } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_VULNERABLE, severity: MEDIUM, actionOwner: vendor-now }
+noHit:
+  - case: "cleartext not permitted"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { cleartextPermitted: false } }
+  - case: "cleartext permitted only by .onion domain-configs (TRI01-5)"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { stack: platform, cleartextPermitted: true, cleartextOnionOnly: true, domains: ["**.onion"] } }

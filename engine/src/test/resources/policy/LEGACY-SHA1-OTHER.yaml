@@ -1,0 +1,14 @@
+hit:
+  - case: "SHA-1 with unknown purpose: LOW"
+    asset: { type: ALGORITHM, props: { raw: SHA-1, base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash, purpose: unknown } }
+    expect: { status: LEGACY, severity: LOW, actionOwner: vendor-plan }
+  - case: "SHA-1 as a cache key: INFO"
+    asset: { type: ALGORITHM, props: { raw: SHA-1, base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash, purpose: cache-key } }
+    expect: { status: LEGACY, severity: INFO }
+  - case: "SHA-1 with no purpose recorded"
+    asset: { type: ALGORITHM, props: { raw: SHA-1, base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash } }
+noHit:
+  - case: "SHA-1 in a signature"
+    asset: { type: ALGORITHM, props: { base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash, purpose: signature } }
+  - case: "SHA-1 as a KDF"
+    asset: { type: ALGORITHM, props: { base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash, purpose: key-derivation } }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CBOMatic sample outputs</title>
+<style>
+body { font-family: sans-serif; line-height: 1.5; color: #000; background: #fff; max-width: 46em; margin: 2em auto; padding: 0 1em; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.2em; margin-top: 2em; }
+.note { border: 3px solid #c62828; background: #fdecea; color: #b71c1c; padding: 0.5em; }
+code { font-family: monospace; }
+</style>
+</head>
+<body>
+<h1>CBOMatic sample outputs</h1>
+<p>CBOMatic reads a built Android app and lists the cryptography it finds (a CBOM). It runs offline on your own computer.
+These are real outputs of three scans. For each one, start with the page for the bank.</p>
+
+<h2>1. demo-bank: a first scan</h2>
+<p>A test app with weak cryptography on purpose, scanned with no extra input. It is not the app of a bank.</p>
+<ul>
+<li><a href="demo-bank/submission/submission.html">The page for the bank</a></li>
+<li><a href="demo-bank/internal/report.html">The report for your own team</a></li>
+<li><a href="demo-bank/READ-ME-FIRST.txt">READ-ME-FIRST.txt</a>: what to send and what to fill in</li>
+<li><a href="demo-bank/submission/cbom.cdx.json">The CBOM (CycloneDX 1.7, JSON)</a></li>
+<li>CERT-In Table 9 field layout (CSV): <a href="demo-bank/submission/certin-algorithms.csv">algorithms</a>,
+<a href="demo-bank/submission/certin-keys.csv">keys</a>,
+<a href="demo-bank/submission/certin-protocols.csv">protocols</a>,
+<a href="demo-bank/submission/certin-certificates.csv">certificates</a>;
+<a href="demo-bank/submission/certin-product.csv">Table 8 product data</a>;
+<a href="demo-bank/submission/sbi-appendix-t.csv">SBI Appendix-T</a></li>
+<li><a href="demo-bank/internal/findings.csv">Findings (CSV)</a> and <a href="demo-bank/internal/summary.json">summary.json</a> for CI</li>
+</ul>
+
+<h2>2. demo-bank-filled: ready for the bank</h2>
+<p>The same app, with the facts that an app file cannot show. The company, the bank and the plans are invented.</p>
+<ul>
+<li><a href="demo-bank-filled/submission/submission.html">The page for the bank</a></li>
+<li><a href="demo-bank-filled/cover-letter.md">The cover letter</a></li>
+<li><a href="demo-bank-filled/supplement.yaml">The supplement file</a>: what the vendor wrote by hand</li>
+<li><a href="demo-bank-filled/READ-ME-FIRST.txt">READ-ME-FIRST.txt</a>: eleven fields stay open, each with a reason</li>
+<li><a href="demo-bank-filled/submission/cbom.cdx.json">The CBOM (CycloneDX 1.7, JSON)</a></li>
+<li><a href="demo-bank-filled/internal/report.html">The report for your own team</a></li>
+</ul>
+
+<h2>3. honest-coverage: what CBOMatic cannot read</h2>
+<p class="note">Coverage: MINIMAL. This list is a lower bound.</p>
+<p>FluffyChat, a public open-source app from F-Droid. Its main code is written in Dart, which CBOMatic v0.1 does not
+analyse, and every output says so. This sample shows the limits of CBOMatic. It is not a review of FluffyChat, and the
+FluffyChat project has nothing to do with it.</p>
+<ul>
+<li><a href="honest-coverage/submission/submission.html">The page for the bank</a>, with the red coverage box</li>
+<li><a href="honest-coverage/READ-ME-FIRST.txt">READ-ME-FIRST.txt</a></li>
+<li><a href="honest-coverage/internal/report.html">The report for your own team</a></li>
+<li><a href="honest-coverage/submission/cbom.cdx.json">The CBOM (CycloneDX 1.7, JSON)</a></li>
+</ul>
+
+<p>CBOMatic is an inventory aid, not an audit opinion or a certification. It is an independent project, not affiliated
+with or endorsed by CERT-In, the State Bank of India or any other bank or authority.</p>
+</body>
+</html>

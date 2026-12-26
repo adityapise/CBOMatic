@@ -1,0 +1,19 @@
+hit:
+  - case: "ECDH on P-256"
+    asset: { type: ALGORITHM, props: { raw: ECDH, base: ECDH, family: ECDH, taxonomy: ECC, primitive: key-agree, curve: nist/P-256, hndl: YES } }
+    expect: { status: QUANTUM_VULNERABLE, severity: MEDIUM, actionOwner: vendor-plan }
+  - case: "X25519 (normaliser family ECDH)"
+    asset: { type: ALGORITHM, props: { raw: X25519, registryName: x25519, base: X25519, family: ECDH, taxonomy: ECC, primitive: key-agree, curve: other/Curve25519 } }
+  - case: "X448"
+    asset: { type: ALGORITHM, props: { raw: X448, registryName: x448, base: X448, family: ECDH, taxonomy: ECC, primitive: key-agree, curve: other/Curve448 } }
+  - case: "classical HPKE family"
+    asset: { type: ALGORITHM, props: { raw: "HPKE DHKEM(X25519, HKDF-SHA256)", base: UNKNOWN, family: HPKE, taxonomy: ECC, primitive: pke } }
+  - case: "Tink classical DHKEM suite not yet classified by the normaliser"
+    asset: { type: ALGORITHM, props: { raw: DHKEM_X25519_HKDF_SHA256_HKDF_SHA256_AES_128_GCM, base: UNKNOWN, taxonomy: OTHER, primitive: unknown } }
+noHit:
+  - case: "hybrid ML-KEM HPKE suite"
+    asset: { type: ALGORITHM, props: { raw: MLKEM768_X25519_HKDF_SHA256_AES_256_GCM_DHKEM, base: UNKNOWN, family: HPKE, taxonomy: HYBRID, primitive: kem } }
+  - case: "X-Wing raw name"
+    asset: { type: ALGORITHM, props: { raw: "X-Wing DHKEM", base: UNKNOWN, taxonomy: OTHER, primitive: kem } }
+  - case: "ECDSA"
+    asset: { type: ALGORITHM, props: { base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature } }

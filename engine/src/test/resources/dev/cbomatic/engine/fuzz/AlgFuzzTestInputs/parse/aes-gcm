@@ -1,0 +1,5 @@
+Cipher.getInstance
+AES/GCM/NoPadding
+keySize=256
+tagLen=128
+functions=encrypt,wrap

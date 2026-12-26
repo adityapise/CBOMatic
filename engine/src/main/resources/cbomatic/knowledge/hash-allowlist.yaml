@@ -1,0 +1,5 @@
+# MessageDigest call sites in these classes are cache keys (DESIGN A.16, §5.1.6).
+- { classPrefix: "okhttp3.internal.cache.", reason: "OkHttp HTTP cache key (MD5 of URL)", source: "own", licence: own }
+- { classPrefix: "okio.ByteString", reason: "okio md5()/sha1() helpers used for cache keys", source: "own", licence: own }
+- { classPrefix: "com.bumptech.glide.load.engine.cache.", reason: "Glide disk-cache key", source: "own", licence: own }
+- { classPrefix: "coil.", reason: "Coil cache key", source: "own", licence: own }

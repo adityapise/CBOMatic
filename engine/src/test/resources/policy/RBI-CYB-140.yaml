@@ -1,0 +1,13 @@
+hit:
+  - case: "WEAK_NOW algorithm hit (RC4)"
+    asset: { type: ALGORITHM, props: { raw: RC4, base: RC4, family: RC4, taxonomy: SYM, primitive: stream-cipher } }
+    expect: { status: WEAK_NOW, sourceContains: "binding on banks; applies to vendors through their bank contract" }
+  - case: "WEAK_NOW protocol hit (cleartext)"
+    asset: { type: PROTOCOL, usage: CONFIG, props: { cleartextPermitted: true } }
+noHit:
+  - case: "QUANTUM_VULNERABLE only"
+    asset: { type: ALGORITHM, props: { base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature } }
+  - case: "WEAK_NOW on a key asset (shipped private key) is not an algorithm/protocol hit"
+    asset: { type: KEY, usage: CONFIG, analyzer: material, props: { keyType: private-key, privateKeyShipped: true } }
+  - case: "WEAK_NOW on a hard-coded secret key"
+    asset: { type: SECRET_KEY }

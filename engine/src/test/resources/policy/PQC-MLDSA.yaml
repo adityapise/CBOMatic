@@ -1,0 +1,9 @@
+hit:
+  - case: "ML-DSA-65"
+    asset: { type: ALGORITHM, props: { raw: ML-DSA-65, registryName: ML-DSA-65, base: MLDSA, family: ML-DSA, taxonomy: PQC, primitive: signature, paramSet: "65" } }
+    expect: { status: PQC, quantumStatus: PQC, severity: INFO }
+noHit:
+  - case: "composite ML-DSA is HYBRID, not PQC"
+    asset: { type: ALGORITHM, props: { raw: "MLDSA65-ECDSA-P256-SHA512", base: MLDSA, family: ML-DSA, taxonomy: HYBRID, primitive: signature } }
+  - case: "SLH-DSA"
+    asset: { type: ALGORITHM, props: { base: SLHDSA, family: SLH-DSA, taxonomy: PQC, primitive: signature } }

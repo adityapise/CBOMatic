@@ -1,0 +1,9 @@
+hit:
+  - case: "APK signer certificate expired at the as-of date"
+    asset: { type: CERTIFICATE, analyzer: signing, usage: CONFIG, props: { roles: [apk-signer], caRole: LEAF, notAfter: "2026-01-01T00:00:00Z" } }
+    expect: { severity: INFO, actionOwner: none }
+noHit:
+  - case: "APK signer valid"
+    asset: { type: CERTIFICATE, analyzer: signing, usage: CONFIG, props: { roles: [apk-signer], notAfter: "2050-01-01T00:00:00Z" } }
+  - case: "expired embedded certificate (CERT-EXPIRED)"
+    asset: { type: CERTIFICATE, usage: CONFIG, analyzer: material, props: { roles: [embedded], notAfter: "2026-01-01T00:00:00Z" } }

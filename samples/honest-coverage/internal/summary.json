@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "version": "0.1.0",
+    "rulePack": "default 2026.12.0",
+    "rulePackDate": "2026-12-26",
+    "pinDbDate": "2026-12-19",
+    "registryLastUpdated": "2026-02-24",
+    "identityScheme": 1
+  },
+  "input": {
+    "fileName": "chat.fluffy.fluffychat_3580.apk",
+    "sha256": "d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d",
+    "kind": "APK",
+    "appId": "chat.fluffy.fluffychat",
+    "versionName": "2.11.6",
+    "versionCode": 3580,
+    "artefactRole": "unknown"
+  },
+  "run": {
+    "timestamp": null,
+    "asOf": "2027-04-16",
+    "reproducible": true,
+    "deterministic": true,
+    "scanComplete": true,
+    "effectiveOptions": {
+      "allow-partial": "false",
+      "appendix-t": "summary",
+      "artefact-role": "unknown",
+      "bundle": "false",
+      "fail-on": "none",
+      "fail-on-coverage": "minimal",
+      "force-anomalous": "false",
+      "format": "all",
+      "include-capabilities": "false",
+      "policy": "default",
+      "reproducible": "true",
+      "spec": "1.7",
+      "subject-only": "false",
+      "submission-columns": "table9",
+      "timeout": "10m"
+    },
+    "nonDefaultOptions": [],
+    "supplementSha256": null,
+    "customPolicy": false
+  },
+  "coverage": {
+    "level": "MINIMAL",
+    "codeBytesShare": "16.57",
+    "codeBytesAnalysed": 5981448,
+    "codeBytesTotal": 36095824,
+    "signals": [
+      {
+        "code": "CODE-SHARE",
+        "detail": "16.57% of code bytes analysed (5981448 of 36095824)",
+        "affects": "MINIMAL"
+      },
+      {
+        "code": "FRAMEWORK-FLUTTER",
+        "detail": "Flutter: Dart code is not analysed (30114376 code bytes, DEX 5981448); Flutter plugin DEX is analysed.",
+        "affects": "MINIMAL"
+      },
+      {
+        "code": "MANIFEST-CLASSES-MISSING",
+        "detail": "1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): chat.fluffy.fluffychat.FcmPushService",
+        "affects": null
+      },
+      {
+        "code": "NSC-STACK-SCOPE",
+        "detail": "NSC pins apply only to platform HTTP stacks (OkHttp, HttpsURLConnection, cronet_http). Dart `dart:io` traffic ignores the NSC; its pinning and trust settings are not analysed.",
+        "affects": null
+      }
+    ]
+  },
+  "counts": {
+    "assets": 85,
+    "byStatus": {
+      "WEAK_NOW": 0,
+      "ACTION_REQUIRED": 0,
+      "QUANTUM_VULNERABLE": 63,
+      "LEGACY": 1,
+      "UNKNOWN": 8,
+      "HYBRID": 0,
+      "PQC": 4,
+      "QUANTUM_RESISTANT": 9
+    },
+    "byQuantumStatus": {
+      "QUANTUM_VULNERABLE": 63,
+      "QUANTUM_RESISTANT": 9,
+      "PQC": 4,
+      "HYBRID": 0,
+      "UNKNOWN": 9
+    },
+    "bySeverity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 1,
+      "LOW": 15,
+      "INFO": 19
+    },
+    "byVendorAction": {
+      "Fix before release": 0,
+      "Plan (dated)": 13,
+      "Depends on Android/Play": 3,
+      "Depends on a library owner": 0,
+      "Information": 19
+    },
+    "byGroup": {
+      "algorithms": 28,
+      "keys": 30,
+      "protocols": 3,
+      "certificates": 24
+    },
+    "capabilities": 0,
+    "componentNotes": 0,
+    "protectorFindings": 0
+  },
+  "topActions": [
+    {
+      "ruleId": "QV-RSA",
+      "severity": "MEDIUM",
+      "bomRef": "alg:rsa-oaep:6162d31445252c29",
+      "asset": "RSA-OAEP",
+      "whatToDo": "Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date."
+    },
+    {
+      "ruleId": "QV-TLS-KEX",
+      "severity": "LOW",
+      "bomRef": "proto:tls-platform:12e60dd8db582584",
+      "asset": "TLS",
+      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+    },
+    {
+      "ruleId": "QV-TLS-KEX",
+      "severity": "LOW",
+      "bomRef": "proto:tls-platform:5619b38eda3d9135",
+      "asset": "TLS",
+      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+    },
+    {
+      "ruleId": "QV-TLS-KEX",
+      "severity": "LOW",
+      "bomRef": "proto:tls-platform:58233fadcd79dedf",
+      "asset": "TLS",
+      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+    },
+    {
+      "ruleId": "QV-EC",
+      "severity": "LOW",
+      "bomRef": "alg:ec:36ff3f655c9d253b",
+      "asset": "EC",
+      "whatToDo": "Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date."
+    }
+  ],
+  "exit": {
+    "code": 5,
+    "meaning": "coverage too low: the scanner could read too little of the app's code to trust the result (MINIMAL). Results are incomplete; see Coverage.",
+    "reasons": [
+      "COVERAGE_MINIMAL"
+    ]
+  },
+  "warnings": [
+    {
+      "code": "CBM-W003",
+      "meaning": "not all of the app's code could be read, so this list is a lower bound. See the Coverage section."
+    }
+  ],
+  "diagnostics": [],
+  "outputs": [
+    "READ-ME-FIRST.txt",
+    "internal/findings.csv",
+    "internal/report.html",
+    "internal/report.md",
+    "internal/summary.json",
+    "submission/cbom.cdx.json",
+    "submission/certin-algorithms.csv",
+    "submission/certin-certificates.csv",
+    "submission/certin-keys.csv",
+    "submission/certin-product.csv",
+    "submission/certin-protocols.csv",
+    "submission/sbi-appendix-t.csv",
+    "submission/submission.html"
+  ]
+}

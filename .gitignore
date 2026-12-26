@@ -1,0 +1,12 @@
+.gradle/
+build/
+.kotlin/
+*.iml
+.idea/
+local.properties
+# Corpus that Jazzer collects while fuzzing (docs/fuzzing.md); crash inputs go to src/test/resources instead
+.cifuzz-corpus/
+# M0 spike inputs supplied by the owner (APKs are never committed)
+spikes/*/input/
+# Performance inputs are generated (bench/reference.lock lists them)
+bench/*.apk

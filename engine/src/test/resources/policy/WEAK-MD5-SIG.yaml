@@ -1,0 +1,11 @@
+hit:
+  - case: "MD5withRSA signature in app code"
+    asset: { type: ALGORITHM, props: { raw: MD5withRSA, base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, padding: pkcs1v15, digest: MD5 } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_VULNERABLE, severity: MEDIUM }
+  - case: "MD5 digest with purpose signature"
+    asset: { type: ALGORITHM, props: { raw: MD5, base: MD5, family: MD5, taxonomy: HASH, primitive: hash, purpose: signature } }
+noHit:
+  - case: "MD5withRSA self-signature of a self-signed trust anchor"
+    asset: { type: ALGORITHM, usage: CONFIG, props: { raw: MD5withRSA, base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, digest: MD5, flags: [SELF_SIGNATURE] } }
+  - case: "MD5 as a cache key"
+    asset: { type: ALGORITHM, props: { base: MD5, family: MD5, taxonomy: HASH, primitive: hash, purpose: cache-key } }

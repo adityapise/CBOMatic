@@ -1,0 +1,15 @@
+hit:
+  - case: "SHA1withRSA signature in app code"
+    asset: { type: ALGORITHM, props: { raw: SHA1withRSA, base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, padding: pkcs1v15, digest: SHA-1 } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "SHA1withECDSA on a relied-on (intermediate) certificate signature"
+    asset: { type: ALGORITHM, usage: CONFIG, analyzer: material, props: { raw: SHA1withECDSA, base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature, digest: SHA-1, flags: [SIGNATURE_CONTEXT] } }
+  - case: "SHA-1 digest with purpose signature"
+    asset: { type: ALGORITHM, props: { raw: SHA-1, base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash, purpose: signature } }
+noHit:
+  - case: "SHA1withRSA self-signature of the APK signer certificate"
+    asset: { type: ALGORITHM, usage: CONFIG, analyzer: signing, props: { raw: SHA1withRSA, base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, digest: SHA-1, flags: [SELF_SIGNATURE] } }
+  - case: "SHA256withRSA"
+    asset: { type: ALGORITHM, props: { base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, digest: SHA-256 } }
+  - case: "HmacSHA1 is not a signature"
+    asset: { type: ALGORITHM, props: { base: HMAC, family: HMAC, taxonomy: MAC, primitive: mac, digest: SHA-1 } }

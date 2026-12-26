@@ -1,0 +1,7 @@
+hit:
+  - case: "allow-all HostnameVerifier"
+    asset: { type: PROTOCOL, props: { codeFindings: [HOSTNAME_ALL] } }
+    expect: { status: WEAK_NOW, severity: CRITICAL, actionOwner: vendor-now }
+noHit:
+  - case: "trust-all only"
+    asset: { type: PROTOCOL, props: { codeFindings: [TRUST_ALL] } }

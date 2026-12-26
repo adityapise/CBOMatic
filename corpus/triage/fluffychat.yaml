@@ -1,0 +1,6 @@
+# Triage of fluffychat, chat.fluffy.fluffychat_3580.apk: every hit at MEDIUM or above.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM RSA-OAEP; owner: unattributed
+#   classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30
+- { bomRef: "alg:rsa-oaep:6162d31445252c29", ruleId: "QV-RSA", verdict: TP, note: "RSA-OAEP key wrap/unwrap (ua0.f wraps a Key, ua0.y unwraps bytes) in renamed Flutter plugin code; RSA is quantum-vulnerable whoever owns it; owner not decidable (R8 names)" }

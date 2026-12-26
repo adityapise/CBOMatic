@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'"/>
+<title>CBOMatic CBOM submission: dev.droidcbom.demobank 0.1-demo &#40;1)</title>
+<style>
+body { font-family: sans-serif; font-size: 10pt; color: #000; background: #fff; margin: 1.5em; }
+h1 { font-size: 16pt; } h2 { font-size: 13pt; } h3 { font-size: 11pt; }
+table { border-collapse: collapse; width: 100%; margin: 0.5em 0; }
+th, td { border: 1px solid #888; padding: 2px 4px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eee; }
+code { font-family: monospace; overflow-wrap: anywhere; }
+.banner { font-weight: bold; border: 1px solid #888; padding: 0.3em; }
+.coverage { border: 3px solid #2e7d32; padding: 0.5em; margin: 0.5em 0; }
+.coverage.not-full { border-color: #c62828; background: #fdecea; color: #b71c1c; }
+.sign td { height: 3em; }
+.sign td:first-child { width: 30%; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@page { margin: 12mm; }
+@media print { section { break-before: page; } }
+@media print { section:first-of-type { break-before: auto; } }
+</style>
+</head>
+<body>
+<section id="coverage">
+<h1>CBOMatic CBOM submission: <code>dev.droidcbom.demobank</code> <code>0.1-demo</code> (1)</h1>
+<h2>Coverage and artefact role</h2>
+<div class="coverage not-full">
+<p><strong>Coverage: REDUCED</strong> (99.88% of code bytes analysed)</p>
+<p class="result">Scan result: exit 0 - OK: the scan finished and no check failed.</p>
+<p>This inventory is a lower bound: parts of the code could not be analysed.</p>
+<ul>
+<li><code>CODE-SHARE</code>: 99.88% of code bytes analysed &#40;364024 of 364446)</li>
+<li><code>OBF-REFLECTION</code>: 35 reflection call sites in 1228 methods</li>
+</ul>
+<p>Artefact role: <code>shipped</code></p>
+</div>
+<p>Artefact: <code>demo-bank-r8-universal.apk</code>, SHA-256 <code>149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7</code></p>
+</section>
+<section id="table-8">
+<h2>Product (CERT-In Table 8 field layout)</h2>
+<table>
+<thead><tr><th>Element</th><th>Value</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th></tr></thead>
+<tbody>
+<tr><td>Model Name</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>Version</td><td>0.1-demo &#40;1)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>Vendor &amp; Origin Information</td><td>Example Fintech Pvt Ltd; origin: India</td><td>declared</td><td>REDUCED</td></tr>
+<tr><td>License Information</td><td>Proprietary</td><td>declared</td><td>REDUCED</td></tr>
+<tr><td>Cryptographic Asset</td><td>Algorithms: 11; Keys: 7; Protocols: 3; Certificates: 3 &#40;see certin-*.csv)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>Communication Protocol</td><td>TLS &#40;platform): runtime; TLS &#40;platform): platform default &#40;Android API 24–36: TLS 1.0–1.2 on API 24–28, 1.0–1.3 on API 29–34, 1.2–1.3 on API 35+; on API 29–34 the minimum can be 1.2 with an updated Conscrypt module) [F4]; TLS &#40;platform): platform default &#40;Android API 24–36: TLS 1.0–1.2 on API 24–28, 1.0–1.3 on API 29–34, 1.2–1.3 on API 35+; on API 29–34 the minimum can be 1.2 with an updated Conscrypt module) [F4]</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>Hardware</td><td>Not applicable: software artefact &#40;no quantum hardware)</td><td></td><td>REDUCED</td></tr>
+<tr><td>Software Dependencies</td><td>SQLCipher; SQLCipher &#40;libsqlcipher.so)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>Environmental Impact</td><td>Not applicable: software artefact</td><td></td><td>REDUCED</td></tr>
+<tr><td>Vulnerabilities</td><td>Not assessed by CBOMatic &#40;see vendor SBOM/VEX)</td><td></td><td>REDUCED</td></tr>
+<tr><td>Attestations</td><td>See signed cover letter</td><td></td><td>REDUCED</td></tr>
+<tr><td>List</td><td>AES-256 &#40;QUANTUM_RESISTANT), AES-ECB &#40;WEAK_NOW; QUANTUM_RESISTANT), EC-P-256 &#40;QUANTUM_VULNERABLE), RSA &#40;QUANTUM_VULNERABLE), RSA-2048 &#40;QUANTUM_VULNERABLE), RSA-3072 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5 &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-2048 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-3072 &#40;QUANTUM_VULNERABLE), SHA-1 &#40;LEGACY; UNKNOWN), SHA-256 &#40;QUANTUM_RESISTANT)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>[CBOMatic] Package name</td><td>dev.droidcbom.demobank</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>[CBOMatic] versionName</td><td>0.1-demo</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>[CBOMatic] versionCode</td><td>1</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>[CBOMatic] Artefact SHA-256</td><td>149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>[CBOMatic] Scanned signer certificate SHA-256</td><td>497aa10143a3c4ee864379671b3b86a01f3299129de8ff2fc361a43784781248</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>[CBOMatic] App-signing certificate SHA-256</td><td>497aa10143a3c4ee864379671b3b86a01f3299129de8ff2fc361a43784781248</td><td>declared</td><td>REDUCED</td></tr>
+<tr><td>[CBOMatic] Artefact role</td><td>shipped</td><td>observed</td><td>REDUCED</td></tr>
+</tbody>
+</table>
+</section>
+<section id="appendix-t">
+<h2>SBI Appendix-T &#40;CBOM format, RFP SBI/CC/DB/DB-Consumer/I&amp;SP/RFP/2026-27/02)</h2>
+<p>Summary form. The four CERT-In Table 9 tables follow in the next sections of this document.</p>
+<table>
+<thead><tr><th>Sr.</th><th>Cryptographic Asset Type</th><th>Data Field</th><th>Details</th><th>[CBOMatic] Coverage</th></tr></thead>
+<tbody>
+<tr><td>1.</td><td>Algorithms</td><td></td><td></td><td>REDUCED</td></tr>
+<tr><td>1.1</td><td></td><td>Name</td><td>11 distinct: AES-256; AES-ECB; EC-P-256; RSA; RSA-2048; RSA-3072; RSA-PKCS1-1.5; RSA-PKCS1-1.5-SHA-256-2048; RSA-PKCS1-1.5-SHA-256-3072; SHA-1; … &#40;+1 more) See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>1.2</td><td></td><td>Asset Type</td><td>1 distinct: algorithm See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>1.3</td><td></td><td>Primitive</td><td>5 distinct: block-cipher; hash; other; pke; signature See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>1.4</td><td></td><td>Mode</td><td>2 distinct: ecb; n/a [F1] See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>1.5</td><td></td><td>Crypto Functions</td><td>4 distinct: digest; encrypt; keygen; not visible in the app binary [F2] See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>1.6</td><td></td><td>Classical security level</td><td>5 distinct: 112; 128; 256; 63; not determined [F2] See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>1.7</td><td></td><td>OID</td><td>6 distinct: 1.2.840.10045.2.1; 1.2.840.113549.1.1.1; 1.2.840.113549.1.1.11; 1.3.14.3.2.26; 2.16.840.1.101.3.4.2.1; n/a [F1] See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>1.8</td><td></td><td>List</td><td>2 distinct: droidcbom demo bank &#40;test fixture); unattributed See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>REDUCED</td></tr>
+<tr><td>2.</td><td>Keys</td><td></td><td></td><td>REDUCED</td></tr>
+<tr><td>2.1</td><td></td><td>Name</td><td>5 distinct: AES-128-bit-hardcoded-key; demobank_auth; EC-256-public-key; RSA-2048-public-key; RSA-3072-public-key See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>REDUCED</td></tr>
+<tr><td>2.2</td><td></td><td>Asset Type</td><td>1 distinct: key See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>REDUCED</td></tr>
+<tr><td>2.3</td><td></td><td>id</td><td>7 distinct: Amazon Root CA 3; apk-signing-key; demo-root-key; demobank_auth; payload-key-v1; payload-server-key-2026; web-page-key-2026 See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>REDUCED</td></tr>
+<tr><td>2.4</td><td></td><td>state</td><td>2 distinct: active; per device instance [F5] See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>REDUCED</td></tr>
+<tr><td>2.5</td><td></td><td>size</td><td>4 distinct: 128; 2048; 256; 3072 See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>REDUCED</td></tr>
+<tr><td>2.6</td><td></td><td>Creation Date</td><td>3 distinct: 2025-12-31T18:30:00Z; not visible in the app binary [F3]; per device instance [F5] See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>REDUCED</td></tr>
+<tr><td>2.7</td><td></td><td>Activation Date</td><td>4 distinct: 2025-12-31T18:30:00Z; 2026-01-31T18:30:00Z; not visible in the app binary [F3]; per device instance [F5] See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>REDUCED</td></tr>
+<tr><td>3.</td><td>Protocols</td><td></td><td></td><td>REDUCED</td></tr>
+<tr><td>3.1</td><td></td><td>Name</td><td>1 distinct: TLS See submission.html section &quot;Protocols&quot; and certin-protocols.csv.</td><td>REDUCED</td></tr>
+<tr><td>3.2</td><td></td><td>Asset Type</td><td>1 distinct: protocol See submission.html section &quot;Protocols&quot; and certin-protocols.csv.</td><td>REDUCED</td></tr>
+<tr><td>3.3</td><td></td><td>Version</td><td>2 distinct: platform default &#40;Android API 24–36: TLS 1.0–1.2 on API 24–28, 1.0–1.3 on API 29–34, 1.2–1.3 on API 35+; on API 29–34 the minimum can be 1.2 with an updated Conscrypt module) [F4]; runtime See submission.html section &quot;Protocols&quot; and certin-protocols.csv.</td><td>REDUCED</td></tr>
+<tr><td>3.4</td><td></td><td>Cipher Suites</td><td>2 distinct: platform default [F4]; runtime See submission.html section &quot;Protocols&quot; and certin-protocols.csv.</td><td>REDUCED</td></tr>
+<tr><td>3.5</td><td></td><td>OID</td><td>n/a [F1] for all 3 assets</td><td>REDUCED</td></tr>
+<tr><td>4.</td><td>Certificates</td><td></td><td></td><td>REDUCED</td></tr>
+<tr><td>4.1</td><td></td><td>Name</td><td>3 distinct: Amazon Root CA 3; apk-signer:497aa10143a3c4ee; droidcbom demo bank test root See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.2</td><td></td><td>Asset Type</td><td>1 distinct: certificate See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.3</td><td></td><td>Subject Name</td><td>3 distinct: CN&#61;Amazon Root CA 3,O&#61;Amazon,C&#61;US; CN&#61;droidcbom demo bank test root,O&#61;droidcbom test; CN&#61;droidcbom zoo release test key See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.4</td><td></td><td>Issuer Name</td><td>3 distinct: CN&#61;Amazon Root CA 3,O&#61;Amazon,C&#61;US; CN&#61;droidcbom demo bank test root,O&#61;droidcbom test; CN&#61;droidcbom zoo release test key See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.5</td><td></td><td>Not Valid Before</td><td>2 distinct: 2015-05-26T00:00:00Z; 2025-12-31T18:30:00Z See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.6</td><td></td><td>Not Valid After</td><td>3 distinct: 2036-01-01T18:30:00Z; 2040-05-26T00:00:00Z; 2055-12-24T18:30:00Z See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.7</td><td></td><td>Signature Algorithm Reference</td><td>1 distinct: SHA256withRSA &#40;1.2.840.113549.1.1.11) See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.8</td><td></td><td>Subject Public Key Reference</td><td>3 distinct: EC-P-256 public key, SHA-256 fp 36abc32656acfc645c61b71613c4bf21c787f5cabbee48348d58597803d7abc9; RSA-2048 public key, SHA-256 fp d2798937065a1a8933098f218df1df907aa6561305ef726717e2bd075fe17fad; RSA-3072 public key, SHA-256 fp dbe4e087e5cc82c4a347c3932f11f28851f5a43a4f6b3633aae4efe6b295f8dd See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.9</td><td></td><td>Certificate Format</td><td>1 distinct: X.509 See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>4.10</td><td></td><td>Certificate Extension</td><td>3 distinct: der; n/a &#40;embedded in APK Signing Block) [F6]; n/a &#40;pinned by key hash; certificate not in the app) [F7] See submission.html section &quot;Certificates&quot; and certin-certificates.csv.</td><td>REDUCED</td></tr>
+<tr><td>5.</td><td>Inventory information</td><td></td><td></td><td>REDUCED</td></tr>
+<tr><td>5.1</td><td></td><td>Coverage of this inventory</td><td>REDUCED, 99.88% of code bytes; CODE-SHARE; OBF-REFLECTION</td><td>REDUCED</td></tr>
+<tr><td>5.2</td><td></td><td>Artefact role</td><td>shipped</td><td>REDUCED</td></tr>
+<tr><td>5.3</td><td></td><td>Scanned artefact SHA-256</td><td>149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7</td><td>REDUCED</td></tr>
+<tr><td>5.4</td><td></td><td>Author of CBOM data</td><td>Example Fintech Pvt Ltd, compliance team</td><td>REDUCED</td></tr>
+<tr><td>5.5</td><td></td><td>Tool and rule pack</td><td>CBOMatic 0.1.0; rule pack default 2026.12.0 &#40;2026-12-26)</td><td>REDUCED</td></tr>
+</tbody>
+</table>
+</section>
+<section id="algorithms">
+<h2>Algorithms</h2>
+<p>CERT-In Table 9 field layout; the same rows as certin-algorithms.csv.</p>
+<table>
+<thead><tr><th>Name</th><th>Asset Type</th><th>Primitive</th><th>Mode</th><th>Crypto Functions</th><th>Classical security level</th><th>OID</th><th>List</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th></tr></thead>
+<tbody>
+<tr><td>AES-256</td><td>algorithm</td><td>block-cipher</td><td>n/a [F1]</td><td>keygen</td><td>256</td><td>n/a [F1]</td><td>unattributed</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>AES-ECB</td><td>algorithm</td><td>block-cipher</td><td>ecb</td><td>encrypt</td><td>not determined [F2]</td><td>n/a [F1]</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>EC-P-256</td><td>algorithm</td><td>other</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>128</td><td>1.2.840.10045.2.1</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>RSA</td><td>algorithm</td><td>other</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>not determined [F2]</td><td>1.2.840.113549.1.1.1</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>RSA-2048</td><td>algorithm</td><td>other</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>112</td><td>1.2.840.113549.1.1.1</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>RSA-3072</td><td>algorithm</td><td>other</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>128</td><td>1.2.840.113549.1.1.1</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>RSA-PKCS1-1.5</td><td>algorithm</td><td>pke</td><td>n/a [F1]</td><td>encrypt</td><td>not determined [F2]</td><td>1.2.840.113549.1.1.1</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>RSA-PKCS1-1.5-SHA-256-2048</td><td>algorithm</td><td>signature</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>112</td><td>1.2.840.113549.1.1.11</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>RSA-PKCS1-1.5-SHA-256-3072</td><td>algorithm</td><td>signature</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>128</td><td>1.2.840.113549.1.1.11</td><td>droidcbom demo bank &#40;test fixture)</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>SHA-1</td><td>algorithm</td><td>hash</td><td>n/a [F1]</td><td>digest</td><td>63</td><td>1.3.14.3.2.26</td><td>unattributed</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>SHA-256</td><td>algorithm</td><td>hash</td><td>n/a [F1]</td><td>digest</td><td>128</td><td>2.16.840.1.101.3.4.2.1</td><td>unattributed</td><td>observed</td><td>REDUCED</td></tr>
+</tbody>
+</table>
+</section>
+<section id="keys">
+<h2>Keys</h2>
+<p>CERT-In Table 9 field layout; the same rows as certin-keys.csv.</p>
+<table>
+<thead><tr><th>Name</th><th>Asset Type</th><th>id</th><th>state</th><th>size</th><th>Creation Date</th><th>Activation Date</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th><th>[CBOMatic] Key kind</th></tr></thead>
+<tbody>
+<tr><td>AES-128-bit-hardcoded-key</td><td>key</td><td>payload-key-v1</td><td>active</td><td>128</td><td>2025-12-31T18:30:00Z</td><td>2026-01-31T18:30:00Z</td><td>observed+declared</td><td>REDUCED</td><td>hard-coded secret</td></tr>
+<tr><td>demobank_auth</td><td>key</td><td>demobank_auth</td><td>per device instance [F5]</td><td>256</td><td>per device instance [F5]</td><td>per device instance [F5]</td><td>observed</td><td>REDUCED</td><td>device-generated template</td></tr>
+<tr><td>EC-256-public-key</td><td>key</td><td>Amazon Root CA 3</td><td>active</td><td>256</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed+declared</td><td>REDUCED</td><td>pinned key &#40;hash only)</td></tr>
+<tr><td>EC-256-public-key</td><td>key</td><td>web-page-key-2026</td><td>active</td><td>256</td><td>2025-12-31T18:30:00Z</td><td>2026-01-31T18:30:00Z</td><td>observed+declared</td><td>REDUCED</td><td>embedded</td></tr>
+<tr><td>RSA-2048-public-key</td><td>key</td><td>payload-server-key-2026</td><td>active</td><td>2048</td><td>2025-12-31T18:30:00Z</td><td>2026-01-31T18:30:00Z</td><td>observed+declared</td><td>REDUCED</td><td>embedded</td></tr>
+<tr><td>RSA-2048-public-key</td><td>key</td><td>demo-root-key</td><td>active</td><td>2048</td><td>2025-12-31T18:30:00Z</td><td>2025-12-31T18:30:00Z</td><td>observed+declared</td><td>REDUCED</td><td>embedded</td></tr>
+<tr><td>RSA-3072-public-key</td><td>key</td><td>apk-signing-key</td><td>active</td><td>3072</td><td>2025-12-31T18:30:00Z</td><td>2025-12-31T18:30:00Z</td><td>observed+declared</td><td>REDUCED</td><td>signing key</td></tr>
+</tbody>
+</table>
+</section>
+<section id="protocols">
+<h2>Protocols</h2>
+<p>CERT-In Table 9 field layout; the same rows as certin-protocols.csv.</p>
+<table>
+<thead><tr><th>Name</th><th>Asset Type</th><th>Version</th><th>Cipher Suites</th><th>OID</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th></tr></thead>
+<tbody>
+<tr><td>TLS</td><td>protocol</td><td>runtime</td><td>platform default [F4]</td><td>n/a [F1]</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>TLS</td><td>protocol</td><td>platform default &#40;Android API 24–36: TLS 1.0–1.2 on API 24–28, 1.0–1.3 on API 29–34, 1.2–1.3 on API 35+; on API 29–34 the minimum can be 1.2 with an updated Conscrypt module) [F4]</td><td>runtime</td><td>n/a [F1]</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>TLS</td><td>protocol</td><td>platform default &#40;Android API 24–36: TLS 1.0–1.2 on API 24–28, 1.0–1.3 on API 29–34, 1.2–1.3 on API 35+; on API 29–34 the minimum can be 1.2 with an updated Conscrypt module) [F4]</td><td>platform default [F4]</td><td>n/a [F1]</td><td>observed</td><td>REDUCED</td></tr>
+</tbody>
+</table>
+</section>
+<section id="certificates">
+<h2>Certificates</h2>
+<p>CERT-In Table 9 field layout; the same rows as certin-certificates.csv.</p>
+<table>
+<thead><tr><th>Name</th><th>Asset Type</th><th>Subject Name</th><th>Issuer Name</th><th>Not Valid Before</th><th>Not Valid After</th><th>Signature Algorithm Reference</th><th>Subject Public Key Reference</th><th>Certificate Format</th><th>Certificate Extension</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th></tr></thead>
+<tbody>
+<tr><td>Amazon Root CA 3</td><td>certificate</td><td>CN&#61;Amazon Root CA 3,O&#61;Amazon,C&#61;US</td><td>CN&#61;Amazon Root CA 3,O&#61;Amazon,C&#61;US</td><td>2015-05-26T00:00:00Z</td><td>2040-05-26T00:00:00Z</td><td></td><td>EC-P-256 public key, SHA-256 fp 36abc32656acfc645c61b71613c4bf21c787f5cabbee48348d58597803d7abc9</td><td>X.509</td><td>n/a &#40;pinned by key hash; certificate not in the app) [F7]</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>apk-signer:497aa10143a3c4ee</td><td>certificate</td><td>CN&#61;droidcbom zoo release test key</td><td>CN&#61;droidcbom zoo release test key</td><td>2025-12-31T18:30:00Z</td><td>2055-12-24T18:30:00Z</td><td>SHA256withRSA &#40;1.2.840.113549.1.1.11)</td><td>RSA-3072 public key, SHA-256 fp dbe4e087e5cc82c4a347c3932f11f28851f5a43a4f6b3633aae4efe6b295f8dd</td><td>X.509</td><td>n/a &#40;embedded in APK Signing Block) [F6]</td><td>observed</td><td>REDUCED</td></tr>
+<tr><td>droidcbom demo bank test root</td><td>certificate</td><td>CN&#61;droidcbom demo bank test root,O&#61;droidcbom test</td><td>CN&#61;droidcbom demo bank test root,O&#61;droidcbom test</td><td>2025-12-31T18:30:00Z</td><td>2036-01-01T18:30:00Z</td><td>SHA256withRSA &#40;1.2.840.113549.1.1.11)</td><td>RSA-2048 public key, SHA-256 fp d2798937065a1a8933098f218df1df907aa6561305ef726717e2bd075fe17fad</td><td>X.509</td><td>der</td><td>observed</td><td>REDUCED</td></tr>
+</tbody>
+</table>
+</section>
+<section id="notes">
+<h2>Footnotes, disclaimer and versions</h2>
+<h3>Footnotes</h3>
+<ul>
+<li>[F1] n/a: CERT-In defines no value for this asset type</li>
+<li>[F2] Not visible in the app binary: the value is computed at runtime</li>
+<li>[F3] Not visible in the app binary: declare it in your supplement file &#40;start from examples/supplement.example.yaml; see docs/supplement.md)</li>
+<li>[F4] Platform default: set by the device&#39;s Android version, not by the app</li>
+<li>[F5] Per device instance: the key is generated on each device at runtime</li>
+<li>[F6] The APK signing certificate sits in the APK Signing Block and has no file extension</li>
+<li>[F7] Only a hash of the pinned key is in the app; the key itself is on the server or CA</li>
+</ul>
+<h3>Disclaimer</h3>
+<p>Generated by CBOMatic 0.1.0 with rule pack 2026.12.0 on reproducible build, evaluated as of 2027-04-16, from static analysis of demo-bank-r8-universal.apk &#40;SHA-256 149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7). Coverage: REDUCED &#40;99.88% of code bytes analysed). Artefact role: shipped. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked &#39;declared&#39; are the vendor&#39;s statements.</p>
+<h3>Tool, rule pack and artefact</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Tool</td><td>CBOMatic <code>0.1.0</code></td></tr>
+<tr><td>Rule pack</td><td><code>default 2026.12.0</code> (2026-12-26)</td></tr>
+<tr><td>Pin-db date</td><td>2026-12-19</td></tr>
+<tr><td>Evaluation date</td><td>2027-04-16</td></tr>
+<tr><td>Generated on</td><td>reproducible build</td></tr>
+<tr><td>Artefact</td><td><code>demo-bank-r8-universal.apk</code></td></tr>
+<tr><td>Artefact SHA-256</td><td><code>149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7</code></td></tr>
+<tr><td>Artefact role</td><td><code>shipped</code></td></tr>
+<tr><td>Non-default options</td><td>none</td></tr>
+</tbody>
+</table>
+</section>
+<section id="signature">
+<h2>Authorised signatory</h2>
+<table class="sign">
+<tbody>
+<tr><td>Authorised signatory</td><td></td></tr>
+<tr><td>Name</td><td></td></tr>
+<tr><td>Date</td><td></td></tr>
+<tr><td>Seal</td><td></td></tr>
+</tbody>
+</table>
+</section>
+</body>
+</html>

@@ -1,0 +1,846 @@
+# CBOMatic default rule pack (DESIGN §7.3, Appendix A.4). Rule IDs, match expressions, statuses, severities and owners
+# follow A.4; texts follow §7.5. Per-rule tests: engine/src/test/resources/policy/<RULE-ID>.yaml.
+# PBKDF2 minimums: OWASP Password Storage Cheat Sheet, one value per PRF (M0-12 S5, read 2026-12-18).
+schemaVersion: 1
+pack: { id: default, version: "2026.12.0", date: "2026-12-26", reviewBy: "2027-06-26" }
+params:
+  pbkdf2MinIterations: 600000          # PBKDF2-HMAC-SHA256 and any PRF other than SHA-1 / SHA-512
+  pbkdf2MinIterationsSha512: 220000
+  pbkdf2MinIterationsSha1: 1400000
+  pinExpiryWarnDays: 90
+rules:
+
+  # ---- Quantum-vulnerable public-key algorithms (Shor) --------------------------------------------------------------
+
+  - id: QV-RSA
+    match: { assetType: ALGORITHM, taxonomy: RSA }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "RSA can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: QV-DSA
+    match: { taxonomy: DSA }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "DSA can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Plan a move from DSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: QV-FFDH
+    match: { taxonomy: FFDH }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "Finite-field Diffie-Hellman can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Plan a move from Diffie-Hellman to ML-KEM or a hybrid key exchange such as X25519MLKEM768, and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: QV-ECDSA
+    match: { taxonomy: ECC, family: ECDSA }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "ECDSA can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: QV-EDDSA
+    match: { taxonomy: ECC, family: EdDSA }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "EdDSA (Ed25519, Ed448) can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Plan a move from EdDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  # ECDH, X25519/X448 and classical HPKE/DHKEM. A hybrid or ML-KEM HPKE suite is never matched.
+  - id: QV-ECDH
+    match:
+      any:
+        - { taxonomy: ECC, family: [ECDH, HPKE] }
+        - { family: HPKE, not: { any: [ { taxonomy: [HYBRID, PQC] }, { raw: { glob: ["*MLKEM*", "*ML-KEM*", "*ML_KEM*", "*XWING*", "*X-WING*", "*X_WING*"] } } ] } }
+        - { raw: { glob: "*DHKEM*" }, not: { any: [ { taxonomy: [HYBRID, PQC] }, { raw: { glob: ["*MLKEM*", "*ML-KEM*", "*ML_KEM*", "*XWING*", "*X-WING*", "*X_WING*"] } } ] } }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "Elliptic-curve key agreement (ECDH, X25519, X448 or classical HPKE/DHKEM) can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Plan a move to a hybrid key exchange such as X25519MLKEM768 (or ML-KEM), and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: QV-ECIES
+    match: { taxonomy: ECC, family: ECIES }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "ECIES encryption can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Plan a move from ECIES to encryption built on ML-KEM or a hybrid KEM, and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: QV-EC
+    match: { taxonomy: ECC, family: { absent: true } }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm)."
+    whatToDo: "Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: QV-TLS-KEX
+    match: { assetType: PROTOCOL, type: tls, not: { tlsGroups: { any: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024] } } }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "Classical TLS key exchange; with stack=platform this depends on the device's Android version."
+    whatToDo: "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)"]
+    status_of_source: reference
+    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+
+  # ---- PQC and hybrid ---------------------------------------------------------------------------------------------
+
+  - id: PQC-MLKEM
+    match: { family: ML-KEM }
+    status: PQC
+    severity: INFO
+    actionOwner: none
+    message: "PQC algorithm (NIST FIPS 203/204/205). Keep crypto-agile."
+    whatToDo: "No action needed now; keep the algorithm choice configurable."
+    source: ["NIST FIPS 203"]
+    status_of_source: reference
+
+  - id: PQC-MLDSA
+    match: { family: ML-DSA, not: { taxonomy: HYBRID } }
+    status: PQC
+    severity: INFO
+    actionOwner: none
+    message: "PQC algorithm (NIST FIPS 203/204/205). Keep crypto-agile."
+    whatToDo: "No action needed now; keep the algorithm choice configurable."
+    source: ["NIST FIPS 204"]
+    status_of_source: reference
+
+  - id: PQC-SLHDSA
+    match: { family: SLH-DSA }
+    status: PQC
+    severity: INFO
+    actionOwner: none
+    message: "PQC algorithm (NIST FIPS 203/204/205). Keep crypto-agile."
+    whatToDo: "No action needed now; keep the algorithm choice configurable."
+    source: ["NIST FIPS 205"]
+    status_of_source: reference
+
+  - id: HYB-X25519MLKEM768
+    match: { any: [ { name: { glob: "X25519MLKEM768*" } }, { assetType: PROTOCOL, tlsGroups: { contains: X25519MLKEM768 } } ] }
+    status: HYBRID
+    severity: INFO
+    actionOwner: none
+    message: "Hybrid key exchange X25519MLKEM768 (classical X25519 combined with ML-KEM-768) is configured."
+    whatToDo: "No action needed now; keep the hybrid group enabled and the algorithm choice configurable."
+    source: ["NIST IR 8547 (final, Oct 2026)"]
+    status_of_source: reference
+
+  - id: HYB-COMPOSITE-MLDSA
+    match: { taxonomy: HYBRID, family: ML-DSA }
+    status: HYBRID
+    severity: INFO
+    actionOwner: none
+    message: "Composite signature: ML-DSA combined with a classical signature algorithm."
+    whatToDo: "No action needed now; keep the algorithm choice configurable."
+    source: ["NIST IR 8547 (final, Oct 2026)"]
+    status_of_source: reference
+
+  # Enabled: M0-06 answered E2 (owner decision 17 Dec 2026). Attaches to the ML-DSA APK signing algorithm.
+  - id: HYB-APK-V32
+    match: { flags: { contains: APK_SIGNING }, family: ML-DSA, signing.v32.hybridPair: true }
+    status: HYBRID
+    severity: INFO
+    actionOwner: none
+    message: "APK Signature Scheme v3.2 block with one ML-DSA signer and one classical signer for the same SDK range (hybrid APK signing)."
+    whatToDo: "No action needed; keep signing with both the ML-DSA key and the classical key."
+    source: ["AOSP android-17.0.0_r2 ApkSignatureSchemeV3Verifier.java:397-421 (M0-06)"]
+    status_of_source: reference
+
+  # ---- Quantum-resistant (no quantum action) ----------------------------------------------------------------------
+
+  # ECB is a classical weakness (WEAK-AES-ECB sets WEAK_NOW); the key is still quantum resistant (owner 20 Dec 2026).
+  # AES whose key size was not observed counts too, with or without a named mode or padding: AES has no key below
+  # 128 bits (owner 22 Dec 2026).
+  - id: SYM-OK
+    match:
+      any:
+        - { base: [AES, CHACHA20], keySize: { gte: 128 } }
+        - { base: AES, keySize: { absent: true } }
+    status: QUANTUM_RESISTANT
+    severity: INFO
+    actionOwner: none
+    message: "Symmetric cipher with a key of 128 bits or more; no quantum action needed."
+    whatToDo: "No action needed."
+    source: ["NIST IR 8547 (final, Oct 2026) §4.1.3"]
+    status_of_source: reference
+
+  - id: HASH-OK
+    match: { taxonomy: HASH, base: [SHA256, SHA384, SHA512, SHA512_256, SHA3_256, SHA3_384, SHA3_512] }
+    status: QUANTUM_RESISTANT
+    severity: INFO
+    actionOwner: none
+    message: "SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed."
+    whatToDo: "No action needed."
+    source: ["NIST IR 8547 (final, Oct 2026) §4.1.3"]
+    status_of_source: reference
+
+  - id: MAC-OK
+    match: { taxonomy: MAC, digest: [SHA-256, SHA-384, SHA-512, SHA3-256, SHA3-384, SHA3-512] }
+    status: QUANTUM_RESISTANT
+    severity: INFO
+    actionOwner: none
+    message: "HMAC with SHA-2 or SHA-3; no quantum action needed."
+    whatToDo: "No action needed."
+    source: ["NIST IR 8547 (final, Oct 2026) §4.1.3"]
+    status_of_source: reference
+
+  - id: KDF-OK
+    match:
+      any:
+        - { base: [HKDF, ARGON2, SCRYPT], not: { digest: [SHA-1, SHA1] } }
+        - base: PBKDF2
+          not: { digest: [SHA-1, SHA1] }
+          any:
+            - { iterations: { absent: true } }
+            - { digest: SHA-512, iterations: { gte: $params.pbkdf2MinIterationsSha512 } }
+            - { not: { digest: SHA-512 }, iterations: { gte: $params.pbkdf2MinIterations } }
+    status: QUANTUM_RESISTANT
+    severity: INFO
+    actionOwner: none
+    message: "Key derivation with HKDF, Argon2, scrypt or PBKDF2 with SHA-2; no quantum action needed."
+    whatToDo: "No action needed."
+    source: ["NIST IR 8547 (final, Oct 2026) §4.1.3"]
+    status_of_source: reference
+
+  # Random generators are built on hashes or block ciphers, so they get a quantum status. A constant seed is a classical
+  # weakness and still gets WEAK-SEEDED-RNG or RNG-SEED-SUPPLEMENTAL (owner 20 Dec 2026).
+  - id: RNG-OK
+    match: { primitive: drbg }
+    status: QUANTUM_RESISTANT
+    severity: INFO
+    actionOwner: none
+    message: "Random number generator built on a hash or block cipher; no quantum action needed."
+    whatToDo: "No action needed."
+    source: ["NIST IR 8547 (final, Oct 2026) §4.1.3", "NIST SP 800-90A Rev. 1"]
+    status_of_source: reference
+
+  # ---- Classically weak symmetric ciphers -------------------------------------------------------------------------
+
+  # PBE with DES (`PBEWithMD5AndDES`, A.11 case 033; owner 18 Dec 2026, fixtures/expected/README.md) counts as DES.
+  - id: WEAK-DES
+    match: { any: [ { base: DES }, { base: PBE, raw: { glob: "*AndDES" } } ] }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "DES has a 56-bit key and can be broken today."
+    whatToDo: "Replace DES with AES-256-GCM and re-encrypt any stored data."
+    cwe: [CWE-327]
+    source: ["NIST SP 800-131A Rev. 2"]
+    status_of_source: reference
+
+  # 2-key 3DES (keySize 112) is weak for any use; 3-key 3DES is weak for encryption (empty functions count as encrypt).
+  - id: WEAK-3DES-ENC
+    match: { base: DESEDE, any: [ { keySize: 112 }, { not: { functions: { only: [decrypt, unwrap] } } } ] }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "Triple DES encryption (or 2-key Triple DES in any use) is disallowed by NIST."
+    whatToDo: "Replace Triple DES with AES-256-GCM for new encryption and keep Triple DES only to decrypt old data."
+    cwe: [CWE-327]
+    source: ["NIST SP 800-131A Rev. 2 Table 1"]
+    status_of_source: reference
+
+  - id: SYM-112
+    match: { base: DESEDE, keySize: 168, functions: { only: [decrypt, unwrap] } }
+    status: LEGACY
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "3-key Triple DES used only to decrypt: legacy use, disallowed after 2030."
+    whatToDo: "Plan to re-encrypt the old data with AES-256-GCM and remove Triple DES before 2030."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2 Table 1"]
+    status_of_source: reference
+    deadline: { disallowed_after: 2030, jurisdiction: "US (NIST IR 8547), reference" }
+
+  - id: WEAK-RC4
+    match: { base: RC4 }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "RC4 has known biases and can be broken today."
+    whatToDo: "Replace RC4 with AES-256-GCM or ChaCha20-Poly1305."
+    cwe: [CWE-327]
+    source: ["NIST SP 800-131A Rev. 2"]
+    status_of_source: reference
+
+  - id: WEAK-RC2
+    match: { base: RC2 }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "RC2 is an obsolete cipher and can be broken today."
+    whatToDo: "Replace RC2 with AES-256-GCM."
+    cwe: [CWE-327]
+    source: ["NIST SP 800-131A Rev. 2"]
+    status_of_source: reference
+
+  - id: WEAK-BLOWFISH
+    match: { base: BLOWFISH }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "Blowfish has a 64-bit block, so long messages under one key become unsafe; it is not a NIST block cipher."
+    whatToDo: "Replace Blowfish with AES-256-GCM."
+    cwe: [CWE-327]
+    source: ["NIST SP 800-131A Rev. 2 (Blowfish is not among the NIST block ciphers)"]
+    status_of_source: reference
+
+  # ---- Hashes in signatures and key derivation --------------------------------------------------------------------
+
+  - id: WEAK-MD5-SIG
+    match:
+      any:
+        - { base: MD5, purpose: SIGNATURE }
+        - { primitive: signature, digest: MD5, not: { flags: { contains: SELF_SIGNATURE } } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "MD5 in a signature that is relied on; MD5 collisions are practical."
+    whatToDo: "Sign with SHA-256 or stronger and stop accepting MD5-based signatures."
+    cwe: [CWE-328]
+    source: ["NIST SP 800-131A Rev. 2", "NIST IR 8547 (final, Oct 2026)"]
+    status_of_source: reference
+
+  - id: WEAK-SHA1-SIG
+    match:
+      any:
+        - { base: SHA1, purpose: SIGNATURE }
+        - { primitive: signature, digest: [SHA-1, SHA1], not: { flags: { contains: SELF_SIGNATURE } } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "SHA-1 in a signature that is relied on; SHA-1 collisions are practical."
+    whatToDo: "Sign with SHA-256 or stronger and stop accepting SHA-1-based signatures."
+    cwe: [CWE-328]
+    source: ["NIST SP 800-131A Rev. 2", "NIST IR 8547 (final, Oct 2026)"]
+    status_of_source: reference
+
+  - id: SELF-SIG-INFO
+    match: { flags: { contains: SELF_SIGNATURE } }
+    severity: INFO
+    actionOwner: none
+    message: "Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it."
+    whatToDo: "No action needed."
+
+  - id: WEAK-DIGEST-AS-KDF
+    match: { taxonomy: HASH, purpose: KEY_DERIVATION }
+    status: WEAK_NOW
+    severity: MEDIUM
+    severityWhen:
+      - { if: { flags: { any: [KDF_INPUT_CONST, KDF_INPUT_DEVICE_ID] } }, then: HIGH }
+    actionOwner: vendor-now
+    message: "A plain hash is used to derive a key; this is fast to brute-force."
+    whatToDo: "Derive keys with HKDF from a random secret, or with PBKDF2, scrypt or Argon2 from a password."
+    cwe: [CWE-916]
+    source: ["NIST SP 800-132"]
+    status_of_source: reference
+
+  - id: LEGACY-SHA1-KDF
+    match: { taxonomy: [MAC, KDF], digest: [SHA-1, SHA1] }
+    status: LEGACY
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "SHA-1 in HMAC/KDF: deprecated through 2030, legacy use after (SP 800-131A r3 ipd, draft)."
+    whatToDo: "Plan a move to HMAC-SHA-256 (or PBKDF2/HKDF with SHA-256) before 2030."
+    cwe: [CWE-328]
+    source: ["NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2", "NIST SP 800-131A Rev. 3 initial public draft (Oct 2024) Table 8"]
+    status_of_source: reference
+
+  - id: LEGACY-SHA1-OTHER
+    match: { base: SHA1, not: { purpose: [SIGNATURE, KEY_DERIVATION] } }
+    status: LEGACY
+    severity: LOW
+    severityWhen:
+      - { if: { purpose: CACHE_KEY }, then: INFO }
+    actionOwner: vendor-plan
+    message: "SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed."
+    whatToDo: "Check that this use does not need collision resistance, and plan a move to SHA-256."
+    cwe: [CWE-328]
+    source: ["NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2 §9"]
+    status_of_source: reference
+
+  - id: LEGACY-MD5-OTHER
+    match: { base: MD5, not: { purpose: [SIGNATURE, KEY_DERIVATION] } }
+    status: LEGACY
+    severity: LOW
+    severityWhen:
+      - { if: { purpose: CACHE_KEY }, then: INFO }
+    actionOwner: vendor-plan
+    message: "MD5 outside signatures and key derivation; acceptable only where collision resistance is not needed."
+    whatToDo: "Check that this use does not need collision resistance, and plan a move to SHA-256."
+    cwe: [CWE-328]
+    source: ["NIST IR 8547 (final, Oct 2026)"]
+    status_of_source: reference
+
+  # ---- Key sizes and RSA padding ---------------------------------------------------------------------------------
+
+  - id: WEAK-RSA-LT2048
+    match: { taxonomy: RSA, keySize: { lt: 2048 } }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+    message: "RSA key shorter than 2048 bits."
+    whatToDo: "Use RSA keys of at least 2048 bits (3072 for keys that must last past 2030), and plan the move to ML-KEM or ML-DSA."
+    cwe: [CWE-326]
+    source: ["NIST SP 800-131A Rev. 2"]
+    status_of_source: reference
+
+  - id: WEAK-EC-LT224
+    match: { taxonomy: ECC, keySize: { lt: 224 } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "Elliptic-curve key shorter than 224 bits."
+    whatToDo: "Use P-256 or a larger curve now, and plan the move to ML-KEM or ML-DSA."
+    cwe: [CWE-326]
+    source: ["NIST SP 800-131A Rev. 2"]
+    status_of_source: reference
+
+  - id: WEAK-RSA-PKCS1V15-ENC
+    match: { primitive: pke, padding: pkcs1v15, functions: { any: [encrypt, wrap] } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "RSA encryption with PKCS#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023."
+    whatToDo: "Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM."
+    cwe: [CWE-780]
+    source: ["NIST SP 800-131A Rev. 2 §6 Table 5: PKCS1-v1_5 padding disallowed after 2023"]
+    status_of_source: reference
+
+  - id: WEAK-RSA-RAW
+    match: { taxonomy: RSA, padding: raw }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+    message: "RSA without padding (textbook RSA) is deterministic and malleable."
+    whatToDo: "Use RSA-OAEP for encryption or RSA-PSS for signatures instead of NoPadding."
+    cwe: [CWE-780]
+
+  # ---- Modes, IVs, tags, iteration counts, RNG seeds -------------------------------------------------------------
+
+  - id: WEAK-AES-ECB
+    match: { base: AES, mode: ecb }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "AES in ECB mode leaks patterns of the plaintext."
+    whatToDo: "Use AES-GCM with a fresh random IV for every encryption."
+    cwe: [CWE-327]
+    source: ["NIST SP 800-131A Rev. 3 initial public draft (Oct 2024) §2.2 Table 2: ECB disallowed for data encryption", "NIST SP 800-38A"]
+    status_of_source: reference
+
+  - id: WEAK-STATIC-IV
+    match: { flags: { contains: CONST_IV } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    severityWhen:
+      - { if: { any: [ { mode: [gcm, ctr] }, { base: CHACHA20 } ] }, then: HIGH }
+    actionOwner: vendor-now
+    message: "Constant IV/nonce."
+    whatToDo: "Generate a fresh random IV for every encryption and store it with the ciphertext."
+    cwe: [CWE-329]
+    source: ["NIST SP 800-38A", "NIST SP 800-38D"]
+    status_of_source: reference
+
+  - id: WEAK-IV-EQUALS-KEY
+    match: { flags: { contains: IV_EQUALS_KEY } }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+    message: "The IV is taken from the same value as the key."
+    whatToDo: "Generate a fresh random IV for every encryption, independent of the key."
+    cwe: [CWE-329]
+
+  - id: WEAK-GCM-TAG
+    match: { mode: gcm, tagLengthBits: { lt: 96 } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "GCM tag shorter than 96 bits (SP 800-38D allows 32/64 only under Appendix C limits)."
+    whatToDo: "Use a 128-bit GCM tag."
+    cwe: [CWE-327]
+    source: ["NIST SP 800-38D §5.2.1.2"]
+    status_of_source: reference
+
+  - id: GCM-TAG-SHORT
+    match: { mode: gcm, tagLengthBits: { gte: 96, lt: 128 } }
+    severity: INFO
+    actionOwner: none
+    message: "Shorter than 128-bit tag; allowed by SP 800-38D."
+    whatToDo: "No action needed; a 128-bit tag is the usual choice."
+    source: ["NIST SP 800-38D §5.2.1.2"]
+    status_of_source: reference
+
+  - id: WEAK-PBKDF-ITER
+    match:
+      base: PBKDF2
+      any:
+        - { digest: SHA-512, iterations: { lt: $params.pbkdf2MinIterationsSha512 } }
+        - { digest: [SHA-1, SHA1], iterations: { lt: $params.pbkdf2MinIterationsSha1 } }
+        - { not: { digest: [SHA-512, SHA-1, SHA1] }, iterations: { lt: $params.pbkdf2MinIterations } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "PBKDF2 iteration count below the OWASP minimum for its hash (SHA-256 600 000, SHA-512 220 000, SHA-1 1 400 000)."
+    whatToDo: "Raise the PBKDF2 iteration count to at least the OWASP minimum for the hash used, or move to Argon2id."
+    cwe: [CWE-916]
+    source: ["OWASP Password Storage Cheat Sheet, PBKDF2 (read 2026-12-18)"]
+    status_of_source: guidance
+
+  - id: WEAK-SEEDED-RNG
+    match:
+      primitive: drbg
+      flags: { contains: CONST_SEED }
+      any:
+        - provider: Crypto
+          any: [{ input.minSdk: { lt: 28 } }, { input.minSdk: { absent: true } }]
+        - { base: SHA1PRNG, input.minSdk: { lt: 24 } }
+        - { raw: { glob: "*DigestRandomGenerator*" } }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+    message: "A constant seed on a random generator that uses it as its only input: the output is predictable."
+    whatToDo: "Remove the seed and use new SecureRandom() without a provider; derive keys with a KDF, never from seeded random output."
+    cwe: [CWE-337]
+    source: ["https://android-developers.googleblog.com/2016/06/security-crypto-provider-deprecated-in.html", "https://developer.android.com/privacy-and-security/cryptography"]
+    status_of_source: guidance
+
+  - id: RNG-SEED-SUPPLEMENTAL
+    match: { primitive: drbg, flags: { contains: CONST_SEED } }
+    suppressedBy: [WEAK-SEEDED-RNG, RNG-CRYPTO-PROVIDER-REMOVED]
+    severity: INFO
+    actionOwner: vendor-plan
+    message: "Android's default SecureRandom (Conscrypt OpenSSLRandom; also SHA1PRNG without a provider on Android 7+) ignores setSeed: the constant seed has no effect. Remove it."
+    whatToDo: "Remove the constant seed."
+    source: ["https://android-developers.googleblog.com/2016/06/security-crypto-provider-deprecated-in.html", "Conscrypt OpenSSLRandom.engineSetSeed (M0-12)"]
+    status_of_source: reference
+
+  # M0-12 #2: from Android 9 the Crypto provider is gone, so the call throws instead of giving predictable output.
+  - id: RNG-CRYPTO-PROVIDER-REMOVED
+    match: { primitive: drbg, provider: Crypto, input.minSdk: { gte: 28 } }
+    severity: INFO
+    actionOwner: vendor-plan
+    message: "The Crypto provider was removed in Android 9 (API 28), so this call throws NoSuchProviderException on every device the app supports."
+    whatToDo: "Remove the Crypto provider argument and use new SecureRandom()."
+    source: ["https://android-developers.googleblog.com/2016/06/security-crypto-provider-deprecated-in.html", "https://developer.android.com/privacy-and-security/cryptography"]
+    status_of_source: guidance
+
+  # ---- TLS ---------------------------------------------------------------------------------------------------------
+
+  # minExplicitVersion is null on platform defaults and for the "SSL"/"TLS" context names, so neither ever matches.
+  - id: WEAK-TLS-LT12
+    match: { assetType: PROTOCOL, minExplicitVersion: { lt: "1.2" } }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+    message: "The app explicitly asks for a TLS/SSL version below TLS 1.2."
+    whatToDo: "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    cwe: [CWE-327]
+    source: ["RFC 8996", "RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract)"]
+    status_of_source: reference
+
+  # ---- Regulatory annotations --------------------------------------------------------------------------------------
+
+  - id: RBI-CYB-140
+    kind: annotation
+    annotates: { status: [WEAK_NOW], assetType: [ALGORITHM, PROTOCOL] }
+    source: ["RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract)"]
+    status_of_source: binding
+
+  - id: RBI-QSAFE
+    kind: annotation
+    annotates: { status: [QUANTUM_VULNERABLE] }
+    source: ["RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions."]
+    status_of_source: proposed
+
+  # ---- Code findings and key material ------------------------------------------------------------------------------
+
+  - id: FIND-TRUST-ALL
+    match: { assetType: PROTOCOL, codeFindings: { contains: TRUST_ALL } }
+    status: WEAK_NOW
+    severity: CRITICAL
+    actionOwner: vendor-now
+    message: "A TrustManager accepts every certificate, so anyone on the network can read and change the traffic."
+    whatToDo: "Remove the trust-all TrustManager and use the platform default, or pin your own keys in the Network Security Config."
+    cwe: [CWE-295]
+    source: ["OWASP MASVS-NETWORK"]
+    status_of_source: guidance
+
+  - id: FIND-HOSTNAME-ALL
+    match: { assetType: PROTOCOL, codeFindings: { contains: HOSTNAME_ALL } }
+    status: WEAK_NOW
+    severity: CRITICAL
+    actionOwner: vendor-now
+    message: "A HostnameVerifier accepts every host name, so a certificate for any site is accepted."
+    whatToDo: "Remove the allow-all HostnameVerifier and use the platform default host name check."
+    cwe: [CWE-297]
+    source: ["OWASP MASVS-NETWORK"]
+    status_of_source: guidance
+
+  - id: FIND-PRIVKEY-SHIPPED
+    match: { assetType: KEY, privateKeyShipped: true }
+    status: WEAK_NOW
+    severity: CRITICAL
+    actionOwner: vendor-now
+    message: "A private key is shipped inside the app, where anyone can extract it."
+    whatToDo: "Remove the private key from the app, replace the key pair, and keep private keys on the server or in the Android Keystore."
+    cwe: [CWE-321]
+
+  - id: FIND-HARDCODED-KEY
+    match: { assetType: SECRET_KEY }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+    message: "Hard-coded symmetric key: anyone with the APK can extract it."
+    whatToDo: "Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code."
+    cwe: [CWE-321]
+    source: ["OWASP MASVS-CRYPTO"]
+    status_of_source: guidance
+
+  - id: FIND-KEYSTORE-CONST-PW
+    kind: componentNote
+    match: { markers: { contains: KEYSTORE_CONST_PW } }
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "A key store is opened with a constant password written in the code."
+    whatToDo: "Keep keys in the Android Keystore, which needs no password, or derive the password at run time instead of writing it in the code."
+    cwe: [CWE-259]
+
+  - id: FIND-JANUS-POLYGLOT
+    match: { flags: { contains: APK_SIGNING }, input.janus: true }
+    status: WEAK_NOW
+    severity: CRITICAL
+    actionOwner: vendor-now
+    message: "The APK starts with DEX magic bytes (Janus polyglot); old Android versions run the DEX part without checking the signature."
+    whatToDo: "Rebuild the APK with the standard build tools, sign it with APK Signature Scheme v2 or later, and find out how the file was changed."
+    source: ["Janus (CVE-2017-13156)"]
+    status_of_source: reference
+
+  # ---- Pins, certificates, Network Security Config -----------------------------------------------------------------
+
+  - id: PIN-P256-PUBLIC-CA
+    match: { assetType: CERTIFICATE, caRole: [ROOT, INTERMEDIATE], publicKey.taxonomy: ECC, publicKey.curve: P-256, pinnedOrAnchored: true, inPublicRootStore: true }
+    status: ACTION_REQUIRED
+    severity: HIGH
+    actionOwner: vendor-now
+    effective: "2027-03-15"
+    message: >-
+      The app pins (or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys
+      in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing
+      under other keys. When your server certificate is replaced, this pin will fail and the app will
+      not connect.
+    whatToDo: "Pin your own key or the leaf with a backup pin, or pin a non-P-256 CA, and ship before the server changes."
+    cwe: [CWE-295]
+    source: ["https://blog.google/security/keeping-https-connections-safe-in-chrome/", "https://blog.google/security/post-quantum-security-on-android/"]
+    status_of_source: guidance
+
+  # The engine adds "Pinning is disabled after <date> (Android fails open)." to the message.
+  - id: PIN-EXPIRY
+    match: { assetType: PIN, expiration: { withinDays: $params.pinExpiryWarnDays } }
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    severityWhen:
+      - { if: { expiration: { before: $asOf } }, then: HIGH }
+    actionOwner: vendor-now
+    message: "The pin-set expiration date is past or near."
+    whatToDo: "Move the pin-set expiration date forward and ship an update with current pins before the date passes."
+    source: ["https://developer.android.com/privacy-and-security/security-config"]
+    status_of_source: guidance
+
+  - id: PIN-NO-BACKUP
+    match: { assetType: PIN, pinSetSize: 1 }
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "The pin set has only one pin, so a key change on the server breaks the app."
+    whatToDo: "Add at least one backup pin for a key that is not in use yet."
+    source: ["https://developer.android.com/privacy-and-security/security-config", "CA/Browser Forum ballot SC-081"]
+    status_of_source: guidance
+
+  - id: PIN-SHA1
+    match: { assetType: PIN, alg: sha1 }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "OkHttp pin uses a SHA-1 hash of the key."
+    whatToDo: "Replace sha1/ pins with sha256/ pins."
+    cwe: [CWE-328]
+
+  - id: NSC-OVERRIDE-PINS
+    match: { assetType: PROTOCOL, overridePins: true }
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "The Network Security Config lets user-installed CAs bypass the pins (overridePins=\"true\")."
+    whatToDo: "Remove overridePins=\"true\", or limit it to a debug-overrides block."
+    cwe: [CWE-295]
+    source: ["https://developer.android.com/privacy-and-security/security-config"]
+    status_of_source: guidance
+
+  # Not when only .onion domain-configs permit cleartext: Tor encrypts that traffic end to end (FIX06, TRI01-5).
+  - id: NSC-CLEARTEXT
+    match: { assetType: PROTOCOL, cleartextPermitted: true, not: { cleartextOnionOnly: true } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "Cleartext (unencrypted) HTTP traffic is permitted, explicitly or by default."
+    whatToDo: "Set cleartextTrafficPermitted=\"false\" in the Network Security Config and use HTTPS for every host."
+    cwe: [CWE-319]
+    source: ["https://developer.android.com/privacy-and-security/security-config"]
+    status_of_source: guidance
+
+  # ---- APK signing -------------------------------------------------------------------------------------------------
+
+  # Enabled: M0-06 answered E2 (owner decision 17 Dec 2026). Attaches to the APK signing algorithm assets.
+  - id: SIGN-V32-STRIPPED
+    match: { flags: { contains: APK_SIGNING }, signing.v32.stripped: true }
+    status: WEAK_NOW
+    severity: CRITICAL
+    actionOwner: vendor-now
+    message: "A v3.0/v3.1 signer expects an APK Signature Scheme v3.2 block, but none is present (the v3.2 block was stripped)."
+    whatToDo: "Re-sign the APK with both the ML-DSA and the classical key so the v3.2 block is present, and find out where it was removed."
+    source: ["AOSP android-17.0.0_r2 ApkSignatureSchemeV3Verifier.java:826-850 (VERIFICATION_V32_BLOCK_STRIPPED, M0-06)"]
+    status_of_source: reference
+
+  - id: SIGN-V1-SHA1-ONLY
+    match: { flags: { contains: APK_SIGNING }, input.v1Only: true, input.v1Sha1Only: true }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "The APK has only a v1 (JAR) signature, made with SHA-1."
+    whatToDo: "Sign the APK with APK Signature Scheme v2 or later using SHA-256."
+    cwe: [CWE-328]
+
+  - id: SIGN-DSA
+    match: { flags: { contains: APK_SIGNING }, taxonomy: DSA }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "The APK is signed with a DSA key."
+    whatToDo: "Rotate the signing key to RSA-3072 or ECDSA P-256 with APK Signature Scheme v3 key rotation."
+    cwe: [CWE-327]
+
+  - id: SIGN-CERT-EXPIRED
+    match: { assetType: CERTIFICATE, roles: { contains: APK_SIGNER }, notAfter: { before: $asOf } }
+    severity: INFO
+    actionOwner: none
+    message: "The APK signer certificate has expired; Android does not check signer certificate expiry when installing."
+    whatToDo: "No action needed for installation; plan a key rotation if your own processes need a valid certificate."
+    source: ["M0-10 (F8)"]
+    status_of_source: reference
+
+  - id: CERT-EXPIRED
+    match: { assetType: CERTIFICATE, roles: { any: [EMBEDDED, TRUST_ANCHOR, PINNED] }, not: { roles: { contains: APK_SIGNER } }, notAfter: { before: $asOf } }
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "An embedded, trusted or pinned certificate has expired."
+    whatToDo: "Replace the expired certificate with a current one, or remove it if it is no longer used."
+    cwe: [CWE-298]
+
+  - id: CERT-DEBUG-SIGNER
+    match: { assetType: CERTIFICATE, roles: { contains: APK_SIGNER }, debugSigner: true, input.debuggable: false }
+    status: ACTION_REQUIRED
+    severity: HIGH
+    actionOwner: vendor-now
+    message: "A release APK is signed with the Android debug certificate."
+    whatToDo: "Sign the release with your own release or upload key, never the debug key."
+
+  # ---- Component notes ---------------------------------------------------------------------------------------------
+
+  - id: LIB-EOL-OPENSSL
+    kind: componentNote
+    match: { library: openssl, version: { glob: ["1.0.*", "1.1.1*"] } }
+    severity: MEDIUM
+    actionOwner: library-owner
+    message: "This OpenSSL version line has reached end of life and gets no public security fixes."
+    whatToDo: "Ask the library owner for a build on a supported OpenSSL version (3.x), or update the library."
+    cwe: [CWE-1104]
+    source: ["https://openssl-library.org/policies/releasestrat/"]
+    status_of_source: reference
+
+  - id: LIB-DEPRECATED
+    kind: componentNote
+    match: { library: [androidx-security-crypto, safetynet] }
+    severity: INFO
+    actionOwner: library-owner
+    message: "Deprecated library (androidx.security-crypto or SafetyNet)."
+    whatToDo: "Plan a move to the replacement the library's owner recommends, and record the plan with a date."
+    source: ["https://developer.android.com/jetpack/androidx/releases/security", "https://developer.android.com/privacy-and-security/safetynet/deprecation-timeline"]
+    status_of_source: guidance
+
+  - id: JS-CRYPTOJS-PASSPHRASE
+    kind: componentNote
+    match: { library: crypto-js }
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "crypto-js passphrase mode derives keys with MD5, one iteration. Check whether `CryptoJS.AES.encrypt` is called with a string key."
+    whatToDo: "Pass a random key (a WordArray) and an IV to CryptoJS.AES.encrypt instead of a passphrase string."
+    cwe: [CWE-916]
+
+  # ---- Supplement and engine-generated -----------------------------------------------------------------------------
+
+  - id: SUPPLEMENT-CONFLICT
+    match: { provenanceConflict: true, usage: any }
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "A value declared in the supplement differs from the value found in the APK."
+    whatToDo: "Correct the supplement or the app so the declared and observed values agree."
+
+  - id: UNKNOWN-ALG
+    status: UNKNOWN
+    severity: INFO
+    actionOwner: none
+    message: "Algorithm not classified by any rule."
+    whatToDo: "Check the algorithm name; if it is a real algorithm, report it so a rule can be added."

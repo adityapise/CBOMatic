@@ -1,0 +1,13 @@
+hit:
+  - case: "constant IV with GCM: HIGH"
+    asset: { type: ALGORITHM, props: { raw: AES/GCM/NoPadding, base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256, flags: [CONST_IV] } }
+    expect: { status: WEAK_NOW, severity: HIGH }
+  - case: "constant nonce with ChaCha20: HIGH"
+    asset: { type: ALGORITHM, props: { raw: ChaCha20-Poly1305, base: CHACHA20, family: ChaCha20, taxonomy: SYM, primitive: ae, keySize: 256, flags: [CONST_IV] } }
+    expect: { severity: HIGH }
+  - case: "constant IV with CBC: MEDIUM"
+    asset: { type: ALGORITHM, props: { raw: AES/CBC/PKCS5Padding, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 128, flags: [CONST_IV] } }
+    expect: { severity: MEDIUM }
+noHit:
+  - case: "random IV"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256 } }

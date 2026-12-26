@@ -1,0 +1,146 @@
+# Ground truth for demo-bank-r8.aab (DESIGN §10 #2, A.11). Written by T01; maintained by hand.
+# Same expectations as demo-bank-r8-universal.apk (same build, same DEX); see that file for the FIX04 notes.
+# Match: type + name. Where a name is not unique (PROTOCOL "TLS", two KEY "EC-256-public-key"), the listed fields are part of the match.
+# RBI-CYB-140 is an annotation (A.4) and is never listed in `rules`; SECRET_KEY quantum status is UNKNOWN (§7.1) (FIX04).
+# Pin: OkHttp CertificatePinner on public P-256 CA "Amazon Root CA 3" (pin-db label; owner decision 2026-12-18).
+# R8 inlined CertificatePinner.Builder.add: the pin and the certificate found from it are MEDIUM and have no host (§5.3).
+# coverage is not asserted yet: the libsqlcipher.so share of code bytes is calibrated at M5 (A.15).
+schemaVersion: 1
+artefact: demo-bank-r8.aab
+sha256: 58ffb8d25a4e61e4d226120c81e6faabb0133f61872675c2828e9a418f173bf4
+expect:
+  - case: bank-pin
+    asset: { type: PIN, name: "NqvDJlas/GRcYbcWE8S/IceH9cq77kg0jVhZeAPXq8k=" }
+    fields: { alg: sha256, source: okhttp, host: api.demobank.example, pinSetSize: 1, pinDbMatch: "Amazon Root CA 3" }
+    minConfidence: MEDIUM
+    status: ACTION_REQUIRED
+    rules: [PIN-NO-BACKUP]
+  - case: bank-pin
+    asset: { type: CERTIFICATE, name: Amazon Root CA 3 }
+    fields: { sha256: 18ce6cfe7bf14e60b2e347b8dfe868cb31d02ebb3ada271569f50343b46db3a4, curve: P-256, caRole: ROOT, roles: [PINNED], inPublicRootStore: true }
+    minConfidence: MEDIUM
+    status: ACTION_REQUIRED
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [PIN-P256-PUBLIC-CA]
+  - case: bank-hardcoded-key
+    asset: { type: SECRET_KEY, name: AES-128-bit-hardcoded-key }
+    fields: { keySize: 128, entropy: LOW }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [FIND-HARDCODED-KEY]
+  - case: bank-aes-ecb
+    asset: { type: ALGORITHM, name: AES-128-ECB }
+    fields: { primitive: block-cipher, mode: ecb, padding: pkcs7, keySize: 128, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [WEAK-AES-ECB, SYM-OK]
+  - case: bank-aes-ecb-v01
+    asset: { type: ALGORITHM, name: AES-ECB }
+    fields: { primitive: block-cipher, mode: ecb, padding: pkcs7, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [WEAK-AES-ECB, SYM-OK]
+    note: "what v0.1 reports for the known miss bank-aes-ecb: the key size is not linked to the Cipher"
+  - case: bank-rsa-pkcs1
+    asset: { type: ALGORITHM, name: RSA-PKCS1-1.5 }
+    fields: { primitive: pke, padding: pkcs1v15, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA, WEAK-RSA-PKCS1V15-ENC]
+  - case: bank-rsa-pkcs1
+    asset: { type: KEY, name: RSA-2048-public-key }
+    fields: { keySize: 2048, spkiSha256: ce79c1fc4a7352bfe5ac4a4dc53bd2fc4b7a63af508ea1e85fde21c166bfbbdf, location: classes.dex }
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+  - case: bank-rsa-pkcs1
+    asset: { type: ALGORITHM, name: RSA }
+    fields: { primitive: other }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA]
+  - case: bank-trust-all
+    asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, versions: platform-default, cipherSuites: platform-default }
+    usage: [CALLED, CONFIG]
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-TLS-KEX, FIND-TRUST-ALL]
+    finding: FIND-TRUST-ALL
+  - case: bank-strongbox
+    asset: { type: KEY_TEMPLATE, name: demobank_auth }
+    fields: { algorithm: AES-256, keySize: 256, keySizeSource: observed, strongBox: true, userAuthenticationRequired: true, purposes: [ENCRYPT, DECRYPT], blockModes: [GCM] }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: []
+  - case: bank-strongbox
+    asset: { type: ALGORITHM, name: AES-256 }
+    fields: { primitive: block-cipher, keySize: 256, provider: AndroidKeyStore }
+    usage: CALLED
+    owner: UNATTRIBUTED
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+  - case: bank-embedded-cert
+    asset: { type: CERTIFICATE, name: droidcbom demo bank test root }
+    fields: { sha256: cf2725227bb94b0e19de8bb618a6d62dd5dca79ebc6ad369f80efa7ed5368a42, roles: [EMBEDDED], notAfter: "2036-01-01T18:30:00Z" }
+    minConfidence: HIGH
+    absentRules: [CERT-EXPIRED]
+  - case: bank-js-pem
+    asset: { type: KEY, name: EC-256-public-key }
+    fields: { curve: P-256, spkiSha256: e86e3b4f258f9c4e5c46f0a3997907bff0d1bd155e4563bbdceddca9046cb4c5, location: assets/www/app.js }
+    minConfidence: MEDIUM
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+  - case: bank-sqlcipher
+    component: { kind: LIBRARY, name: SQLCipher, version: "4.22.0" }
+    note: "net.zetetic + lib/arm64-v8a/libsqlcipher.so; passphrase sinks are v0.2 (§3.2)"
+  - case: bank-okhttp
+    component: { kind: LIBRARY, name: OkHttp }
+  - case: bank-retrofit
+    component: { kind: LIBRARY, name: Retrofit }
+knownMisses:
+  - { case: bank-pin, field: host, reason: "R8 inlined CertificatePinner.Builder.add and dropped the host pattern: no host string is left beside the pin, and §5.3 pairs pins with hosts by text only" }
+  - { case: bank-aes-ecb, field: asset, reason: "the key size is not linked to the Cipher in v0.1: Cipher.init gives the observed functions only (§5.1.2 follow-up calls), so the asset is AES-ECB (bank-aes-ecb-v01)" }
+  - { case: bank-strongbox, field: strongBox, reason: "R8 outlined setIsStrongBoxBacked into a renamed API-model outline class (g2): R8-outlined code may stay unresolved in v0.1 (§5.1.2)" }
+  - { case: bank-sqlcipher, field: version, reason: "no §5.8 version source in this bundle: no META-INF version file or pom.properties for SQLCipher, and no version constant" }
+  - { case: bank-okhttp, field: component, reason: "R8 renamed okhttp3: v0.1 finds libraries by package prefix and Provider structure only (§5.8)" }
+  - { case: bank-retrofit, field: component, reason: "R8 renamed retrofit2: v0.1 finds libraries by package prefix and Provider structure only (§5.8)" }
+allowExtraAssets:
+  - "cert:droidcbom-zoo-release-test-key:*"
+  - "key:rsa-3072-public-key:*"
+  - "alg:rsa-3072:*"
+  - "alg:rsa-pkcs1-1-5-sha-256*"
+  - "alg:sha256withrsa:*"
+  - "alg:ec-p-256:*"
+  - "alg:rsa-2048:*"
+  - "key:ec-256-public-key:*"
+  - "key:rsa-2048-public-key:*"
+  - "alg:md5:*"
+  - "alg:sha-1:*"
+  - "alg:sha-256:*"
+  - "alg:sha-512:*"
+  - "alg:hmac-sha-1:*"
+  - "alg:hmac-sha-256:*"
+  - "alg:hmac-sha-512:*"
+  - "proto:tls-platform:*"

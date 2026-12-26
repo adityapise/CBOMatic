@@ -1,0 +1,100 @@
+# M0-13 (Appendix G S1): CERT-In Table 8 / Table 9 and SBI Appendix-T field names,
+# character for character, in document order. Loaded by P17 (CSV writers) and JAN02 (templates).
+# Page numbers are the printed page numbers of each document.
+# Multi-line cells in the PDFs are joined with one space (e.g. "Vendor & Origin" + "Information").
+
+sources:
+  certIn:
+    title: "Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM"
+    version: "Version 2.0 Dated 09.07.2025"
+    file: "TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf"
+    sha256: "28aa48f329114d665f8e4f8c4d2f33baf4981e29168a318e6e719c11a5ff5151"
+  sbi:
+    title: "RFP of Start-ups, Fintechs & Digital Capability Partners (DCPs) for procurement of software solution/service e2e digitalisation of Loan Against Securities lifecycle"
+    ref: "SBI/CC/DB/DB-Consumer/I&SP/RFP/2026-27/02"
+    file: "NOTICE_INVITING_TENDER_RFP___1294KB_(1).pdf"
+    sha256: "309f4c0d7a257a2659a09cd3463724e4920918fe5cf380f6e5a64812489d6b97"
+  sbiConfirm:
+    title: "SBI draft service agreement (SLA), Annexure-D (same CBOM form)"
+    file: "Final_SLA_13082026.pdf"
+    sha256: "efa4c0d697d485b196438d295c436a133d168c58e28772875cb21a4819c86bcd"
+    pages: [39, 40, 41]
+
+certInTable8:
+  caption: "Table 8: Minimum Elements of QBOM & CBOM"
+  pages: [44, 45]
+  columns: ["Element", "Elements of QBOM", "Description"]
+  elements:
+    - { name: "Model Name", page: 44 }
+    - { name: "Version", page: 44 }
+    - { name: "Vendor & Origin Information", page: 44 }
+    - { name: "License Information", page: 44 }
+    - { name: "Cryptographic Asset", page: 44 }
+    - { name: "Communication Protocol", page: 45 }
+    - { name: "Hardware", page: 45 }
+    - { name: "Software Dependencies", page: 45 }
+    - { name: "Environmental Impact", page: 45 }
+    - { name: "Vulnerabilities", page: 45 }
+    - { name: "Attestations", page: 45 }
+
+certInTable9:
+  caption: "Table 9 : Minimum Elements pertaining to Cryptographic Asset"
+  pages: [45, 46, 47, 48]
+  columns: ["Cryptographic Asset Type", "Element", "Description"]
+  groups:
+    Algorithms:
+      - { name: "Name", page: 45 }
+      - { name: "Asset Type", page: 45 }
+      - { name: "Primitive", page: 45 }
+      - { name: "Mode", page: 45 }
+      - { name: "Crypto Functions", page: 46 }
+      - { name: "Classical security level", page: 46 }
+      - { name: "OID", page: 46 }
+      - { name: "List", page: 46 }
+    Keys:
+      - { name: "Name", page: 46 }
+      - { name: "Asset Type", page: 46 }
+      - { name: "id", page: 46 }
+      - { name: "state", page: 46 }
+      - { name: "size", page: 46 }
+      - { name: "Creation Date", page: 46 }
+      - { name: "Activation Date", page: 46 }
+    Protocols:
+      - { name: "Name", page: 46 }
+      - { name: "Asset Type", page: 47 }
+      - { name: "Version", page: 47 }
+      - { name: "Cipher Suites", page: 47 }
+      - { name: "OID", page: 47 }
+    Certificates:
+      - { name: "Name", page: 47 }
+      - { name: "Asset Type", page: 47 }
+      - { name: "Subject Name", page: 47 }
+      - { name: "Issuer Name", page: 47 }
+      - { name: "Not Valid Before", page: 47 }
+      - { name: "Not Valid After", page: 47 }
+      - { name: "Signature Algorithm Reference", page: 47 }
+      - { name: "Subject Public Key Reference", page: 47 }
+      - { name: "Certificate Format", page: 47 }
+      - { name: "Certificate Extension", page: 48 }
+
+sbiAppendixT:
+  heading: "Appendix -T"
+  title: "FORMAT FOR THE CRYPTOGRAPHIC BILL OF MATERIAL (CBOM) OF THE SOFTWARE SUPPLIED TO THE BANK / DEVELOPED FOR THE BANK"
+  formPage: 188
+  guidancePages: [188, 189, 190]
+  columns: ["Sr.", "Cryptographic Asset Type", "Data Field", "Details"]
+  # In the PDF, "Sr." and "Cryptographic Asset Type" are one merged cell per group;
+  # data-field rows carry no number of their own.
+  groups:
+    - sr: "1."
+      assetType: "Algorithms"
+      dataFields: ["Name", "Asset Type", "Primitive", "Mode", "Crypto Functions", "Classical security level", "OID", "List"]
+    - sr: "2."
+      assetType: "Keys"
+      dataFields: ["Name", "Asset Type", "id", "state", "size", "Creation Date", "Activation Date"]
+    - sr: "3."
+      assetType: "Protocols"
+      dataFields: ["Name", "Asset Type", "Version", "Cipher Suites", "OID"]
+    - sr: "4."
+      assetType: "Certificates"
+      dataFields: ["Name", "Asset Type", "Subject Name", "Issuer Name", "Not Valid Before", "Not Valid After", "Signature Algorithm Reference", "Subject Public Key Reference", "Certificate Format", "Certificate Extension"]

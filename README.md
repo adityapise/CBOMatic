@@ -1,117 +1,189 @@
 # CBOMatic
 
-![Free](https://img.shields.io/badge/price-FREE-brightgreen?style=for-the-badge)
-![Offline](https://img.shields.io/badge/runs-100%25%20OFFLINE-blue?style=for-the-badge)
-![No upload](https://img.shields.io/badge/your%20app-NEVER%20UPLOADED-blueviolet?style=for-the-badge)
-![Open source](https://img.shields.io/badge/source-OPEN%20(Apache--2.0)-lightgrey?style=for-the-badge)
-
 **Turn your Android release (iOS planned for mid-2027) into the CBOM your bank asks for: free, offline on your
 laptop, in minutes, with evidence for every line and an honest statement of what a binary cannot show.**
 
-> [!IMPORTANT]
-> **Free and offline, by design.**
-> - **Free:** every scan and every output in this README (CycloneDX CBOM, CERT-In and SBI layouts, submission page,
->   report) cost nothing. No trial, no account, no per-app fee.
-> - **Offline:** CBOMatic runs entirely on your own laptop. It needs no internet connection, sends no telemetry and
->   never uploads your APK, your code or your results anywhere. Your confidential build stays with you.
-> - **Open source:** the code will be published under Apache-2.0, so your security team can check exactly what it
->   does.
+CBOMatic is a command-line tool. It reads a built Android app (APK, `.apks` set, AAB, or the split APKs of an installed
+app) and lists the cryptography it finds: algorithms, keys, protocols and certificates. A list like this is called a
+CBOM (Cryptographic Bill of Materials).
 
-> Status: in development. First release (v0.1.0) planned for **January 2027**. This repository holds the
-> documentation, sample outputs and blank templates today; the tool's source code follows with the release.
+**Offline, no telemetry.** CBOMatic makes no network connection. It has no telemetry, no update check and no crash
+upload. Your app and your results stay on your machine. How this is enforced: [docs/security-pack.md](docs/security-pack.md).
 
----
+> **Status (December 2026):** v0.1.0 is being prepared. The zips are not on the releases page yet; until then, build from
+> the source code.
 
-## Why this exists
+## What you get
 
-Indian banks have started asking their app vendors for a **Cryptographic Bill of Materials (CBOM)**: a list of
-every algorithm, key, certificate and protocol an app uses. The request comes through the CERT-In Technical
-Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM (v2.0) and bank tender clauses such as SBI's Appendix-T. The same kind of
-cryptographic inventory is increasingly asked for elsewhere too, for example for payment apps and for the
-planned move to post-quantum cryptography.
+| Folder | Files | For whom |
+|---|---|---|
+| `submission/` | CycloneDX 1.7 CBOM, CSV files in the CERT-In Table 9 field layout, Table 8 product CSV, SBI Appendix-T CSV, printable `submission.html` | the bank |
+| `internal/` | report (HTML and Markdown), `findings.csv`, `summary.json`, `scan.log` | your own team |
+| top level | `READ-ME-FIRST.txt`: what to send, what to fill in, what the scan could not see | start here |
 
-Building that list by hand is slow and error-prone. CBOMatic builds it from the app file you already ship.
-
-## What it will do (v0.1)
-
-You give it your release **APK or AAB**. It reads the file on your own machine (nothing is uploaded, no network
-use) and produces:
-
-| Output | What it is |
+| CBOMatic is | CBOMatic is not |
 |---|---|
-| CycloneDX 1.7 CBOM (`.cdx.json`) | The machine-readable inventory, validated offline against the official CycloneDX 1.7 schemas |
-| CERT-In Table 8 and Table 9 CSVs | Product sheet plus one CSV each for algorithms, keys, protocols and certificates, with column names exactly as in the CERT-In guideline |
-| SBI Appendix-T CSV | The SBI form layout, filled in summary mode |
-| `submission.html` | A printable page with the tables, footnotes, disclaimer and a signature block for your submission |
-| Report (`report.md`, `report.html`) | What was found, what to fix before release, what to plan, and why |
-| `summary.json` | Counts and status for scripts and CI |
+| an inventory aid, made by static analysis of the app file | an audit opinion, a certification or a legal statement |
+| a list with evidence (file, class, offset) and a coverage level | a promise that nothing was missed: with coverage below FULL the list is a lower bound |
+| a view of the Android app | a view of your servers, or of what the app does at run time |
+| a detector of protected or packed code | a tool that breaks protection |
 
-Every line in the inventory points to its evidence (file, class or library, and where the value came from).
+## Quickstart: Windows
 
-### What it looks at
+You need Windows x64 and PowerShell. You do not need admin rights or Java.
 
-- Crypto API calls in your code and in bundled libraries (Java/Kotlin DEX code), with the constant values used
-  (algorithm names, key sizes, modes)
-- Network Security Config, TLS stacks, certificate pins (including OkHttp pins) and old TLS versions
-- APK signing (v1 to v3.1, and v3.2 signing blocks), certificates, embedded keys and keystores
-- Native libraries (versions of OpenSSL, BoringSSL and similar) and post-quantum markers
-- Which parts of the app could not be analysed (protected, encrypted or packed code), graded as a **coverage
-  level** shown on every output
+Download `cbomatic-0.1.0-windows-x64.zip` and `SHA256SUMS.txt` from the [releases page](../../releases) into the same
+folder. Open PowerShell in that folder and do steps 1 to 4 in the same window.
 
-### Quantum readiness
+**1. Check the download.** The last line must print `True`. If it prints `False`, delete the zip and download it again.
 
-Each item gets a status (for example "weak now", "quantum vulnerable", "quantum resistant", "post-quantum",
-"hybrid") with the reason and a dated "what to do" line, based on NIST, CERT-In and Android guidance. CBOMatic
-reports facts and evidence; it does not issue audit opinions or certifications.
+```powershell
+$version = '0.1.0'
+$zip = "cbomatic-$version-windows-x64.zip"
+$expected = (Select-String -Path SHA256SUMS.txt -SimpleMatch $zip).Line.Split(' ')[0]
+(Get-FileHash -Algorithm SHA256 $zip).Hash -eq $expected
+```
 
-### What a binary cannot show
+**2. Unzip it** to `%LOCALAPPDATA%\Programs\cbomatic`. `Unblock-File` removes the "downloaded from the internet" mark.
 
-Some fields in the bank forms cannot be read from an app file (for example key storage on your servers, or
-key rotation procedures). CBOMatic marks each of these clearly with a footnote instead of guessing, so you know
-exactly what to fill in by hand.
+```powershell
+$programs = "$env:LOCALAPPDATA\Programs"
+Unblock-File $zip
+Expand-Archive $zip -DestinationPath $programs
+Rename-Item "$programs\cbomatic-$version-windows-x64" cbomatic
+```
 
-## Who it is for
+If `Rename-Item` says "access denied", your antivirus is still reading the new files. Wait a moment and run that line
+again.
 
-- **App vendors and fintechs** that build Android apps for banks and must submit a CBOM
-- **Banks' vendor-management and security teams** that receive those submissions
-- **Auditors** who add a CBOM to a mobile application audit
+**3. Add it to your user PATH** (once; no admin rights needed).
 
-## Coming in this repository
+```powershell
+$bin = "$env:LOCALAPPDATA\Programs\cbomatic\bin"
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+[Environment]::SetEnvironmentVariable('Path', "$userPath;$bin", 'User')
+$env:Path += ";$bin"
+cbomatic version
+```
 
-- [ ] Field-mapping guide: every CERT-In Table 9 and SBI Appendix-T field, where it comes from in an Android app,
-      and which fields must be filled by hand
-- [ ] "Check your certificate pins before 15 March 2027": manual steps with standard tools
-- [ ] Sample outputs from our own demo banking app (never a real bank's app)
-- [ ] Blank templates: Table 8, Table 9 (four groups), SBI Appendix-T, cover letter
-- [ ] FAQ for vendors and bank reviewers
+**4. Scan your app.** Use your own release build.
 
-## Roadmap
+```powershell
+cbomatic scan app-release.apk
+```
 
-| When | What |
+The results are in a new folder below `cbomatic-out`. Open `READ-ME-FIRST.txt` there first.
+
+- **Path length:** the full path of the unzipped program folder may have at most 223 characters. Java does not start
+  from a longer one.
+- **Update:** delete the folder `%LOCALAPPDATA%\Programs\cbomatic` and do steps 1 and 2 with the new version.
+- **Remove:** delete that folder and `%LOCALAPPDATA%\cbomatic`, and take the entry out of your user PATH.
+- **Code signing:** the launcher has no Windows code signature in v0.1, so your company's application control may block
+  it. Give your IT team the checksum and [docs/security-pack.md](docs/security-pack.md).
+
+## Quickstart: Linux
+
+You need Linux x64. You do not need root or Java. Download `cbomatic-0.1.0-linux-x64.zip` and `SHA256SUMS.txt` into the
+same folder.
+
+```bash
+sha256sum -c --ignore-missing SHA256SUMS.txt
+mkdir -p ~/.local/opt
+unzip cbomatic-0.1.0-linux-x64.zip -d ~/.local/opt
+export PATH="$PATH:$HOME/.local/opt/cbomatic-0.1.0-linux-x64/bin"
+cbomatic version
+cbomatic scan app-release.apk
+```
+
+Add the `export` line to your shell profile to keep it. Do not make a symbolic link to the launcher: it finds its files
+from its own folder.
+
+**Other systems:** `cbomatic-0.1.0-jvm.zip` has no Java inside and needs Java 17 or newer. macOS is untested in v0.1.
+
+## Flutter, React Native and .NET apps: MINIMAL and exit 5 are expected
+
+The main code of these apps is not Android DEX code, so CBOMatic v0.1 cannot read it. The coverage level is normally
+MINIMAL and the exit code is 5. This is not a fault in your app or in the scan. For a Flutter app the tool says:
+
+> Flutter app: Dart code is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, signing and
+> files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once
+> you have read the coverage section.
+
+For React Native, v0.1 recognises the framework and searches the JavaScript bundle for strings and known library names.
+It does not read the bundle's code.
+
+## Fill in what an app cannot show
+
+Some fields cannot be read from an app, for example your company name or the date a key was created. Write them once in
+a supplement file and pass it with every scan:
+
+```powershell
+Copy-Item "$env:LOCALAPPDATA\Programs\cbomatic\examples\supplement.example.yaml" supplement.yaml
+```
+
+Edit `supplement.yaml` ([all fields](docs/supplement.md)), then scan again. `--bundle` also makes one zip of the files
+for the bank.
+
+```powershell
+cbomatic scan app-release.apk --supplement supplement.yaml --artefact-role pre-protection --bundle
+```
+
+## Use it in CI
+
+The exit code is 0 when no check failed. This command also exits with 1 when there is a finding of severity HIGH or
+CRITICAL, and it accepts low coverage:
+
+```powershell
+cbomatic scan app-release.apk --fail-on high --fail-on-coverage none
+"Exit code: $LASTEXITCODE"
+```
+
+All codes: [docs/exit-codes.md](docs/exit-codes.md). All options: `cbomatic scan --help`.
+
+## Documentation
+
+| Page | Question it answers |
 |---|---|
-| Now | Documentation, samples and templates in this repository |
-| Early January 2027 | Pre-release for a small group of vendor testers |
-| **January 2027** | **v0.1.0**: Windows-first release (Linux too), source code, guide "CERT-In CBOM for Android vendors" |
-| Spring 2027 | AAR/SDK input (CBOMs for SDKs used inside bank apps), XLSX output |
-| **Mid-2027** | **iOS support**: scan your own unencrypted IPA build, same outputs as for Android |
-| Later in 2027 | Comparing a vendor's CBOM with the delivered app, more rule packs |
+| [Which file to scan](docs/which-file.md) | APK or AAB? Before or after the protector? |
+| [Scanning an SDK](docs/sdk-in-host.md) | How do I make a CBOM for an SDK in v0.1? |
+| [Reading your results](docs/reading-results.md) | What do the statuses and coverage levels mean? |
+| [Submitting to banks](docs/submitting-to-banks.md) | What do I send, and how often? |
+| [Cover letter template](docs/cover-letter-template.md) | What do I write to the bank? |
+| [Field mapping](docs/field-mapping.md) | Where does every CERT-In Table 9 field come from? |
+| [The supplement file](docs/supplement.md) | How do I fill in what the app cannot show? |
+| [Exit codes and messages](docs/exit-codes.md) | What does this code mean? |
+| [FAQ for bank reviewers](docs/faq-bank-reviewers.md) | I received a CBOMatic CBOM. How do I read it? |
+| [Security pack](docs/security-pack.md) | Is the tool safe to run on a confidential build? |
+| [Sample outputs](samples/README.md) | What do the results of a scan look like? |
+| [Validation report](docs/validation/v0.1.md) | How well does it detect, and what does it miss? |
 
-## Get involved
+## Acceptable use
 
-- **Questions and feedback:** use [GitHub Discussions](../../discussions).
-- **Want to try the pre-release with your own app?** Write to **cbomatic@gmail.com** (or start a discussion titled
-  "Early access") with your company name and the kind of app. Please do not send app files: pre-release testers
-  scan their own builds on their own machines, and nothing is sent to us.
+Scan only apps that you own or are authorised to assess: your own builds, or a supplier's app that your contract allows
+you to check. If you find a problem in someone else's SDK or app, follow [SECURITY.md](SECURITY.md).
 
-## Licence
+## Tell us
 
-The documentation and templates in this repository are licensed under
-[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
-(see [LICENSE](LICENSE)).
-The tool's source code will be released under the Apache License 2.0.
+- **Questions and feedback:** [Discussions](../../discussions), or cbomatic@gmail.com.
+- **Did a bank reject or question your CBOM?** Please open the [issue](../../issues) "A bank rejected my CBOM". This is the
+  most useful feedback for us.
+- **Did you submit a CBOM?** Tell us how it went: usage form "CBOM results" in [Discussions](../../discussions). It is
+  voluntary: the tool itself never contacts anyone.
+- **Never send or attach** app files, a CBOM or a report of a real app. A description is enough.
 
-## Disclaimer
+## For developers
 
-CBOMatic is an independent project. It is not affiliated with or endorsed by CERT-In, the State Bank of India,
-the Reserve Bank of India or any other bank or authority. Field layouts follow the publicly available CERT-In
-guideline and bank tender documents. The tool is an inventory aid, not an audit opinion or a certification.
+Build and test with the Gradle wrapper and JDK 21: `.\gradlew.bat build` on Windows, `./gradlew build` on Linux.
+Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Antivirus:** the tests build files that look malicious on purpose (zip bombs, bad file names, broken app files) to
+prove that the scanner handles them safely. They are harmless, but antivirus software may flag or delete them in the
+`build` folders. The release zips do not contain these files.
+
+## Licence and disclaimer
+
+CBOMatic is licensed under the [Apache License 2.0](LICENSE). Notices: [NOTICE](NOTICE).
+
+CBOMatic is an independent project. It is not affiliated with or endorsed by CERT-In, the State Bank of India, the
+Reserve Bank of India or any other bank or authority. Field layouts follow the publicly available CERT-In guideline and
+bank tender documents. The tool is an inventory aid, not an audit opinion or a certification.

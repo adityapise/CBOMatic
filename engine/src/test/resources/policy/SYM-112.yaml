@@ -1,0 +1,9 @@
+hit:
+  - case: "3-key DESede, decrypt and unwrap only"
+    asset: { type: ALGORITHM, props: { raw: DESede/CBC/PKCS5Padding, base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 168, functions: [decrypt, unwrap] } }
+    expect: { status: LEGACY, severity: LOW, actionOwner: vendor-plan }
+noHit:
+  - case: "3-key DESede that also encrypts"
+    asset: { type: ALGORITHM, props: { base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, keySize: 168, functions: [decrypt, encrypt] } }
+  - case: "2-key DESede decrypt only"
+    asset: { type: ALGORITHM, props: { base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, keySize: 112, functions: [decrypt] } }

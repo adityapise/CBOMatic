@@ -1,0 +1,7 @@
+hit:
+  - case: "RC2/CBC"
+    asset: { type: ALGORITHM, props: { raw: RC2/CBC/PKCS5Padding, base: RC2, family: RC2, taxonomy: SYM, primitive: block-cipher, mode: cbc } }
+    expect: { status: WEAK_NOW, severity: MEDIUM }
+noHit:
+  - case: "RC4"
+    asset: { type: ALGORITHM, props: { base: RC4, family: RC4, taxonomy: SYM, primitive: stream-cipher } }

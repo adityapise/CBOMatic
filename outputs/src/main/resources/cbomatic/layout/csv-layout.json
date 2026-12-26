@@ -1,0 +1,58 @@
+{
+  "comment": "Built from spikes/results/M0-13-fields.yaml (M0-13, 18 Dec 2026; frozen headers, DESIGN A.7). Field names are CERT-In Table 8/Table 9 and SBI Appendix -T spellings, character for character, in document order. Change only together with that file; CsvLayoutTest compares both.",
+  "certInTable8": {
+    "caption": "Table 8: Minimum Elements of QBOM & CBOM",
+    "elements": [
+      "Model Name", "Version", "Vendor & Origin Information", "License Information", "Cryptographic Asset",
+      "Communication Protocol", "Hardware", "Software Dependencies", "Environmental Impact", "Vulnerabilities",
+      "Attestations"
+    ]
+  },
+  "certInTable9": {
+    "caption": "Table 9 : Minimum Elements pertaining to Cryptographic Asset",
+    "groups": [
+      {
+        "group": "Algorithms",
+        "file": "certin-algorithms.csv",
+        "fields": ["Name", "Asset Type", "Primitive", "Mode", "Crypto Functions", "Classical security level", "OID", "List"]
+      },
+      {
+        "group": "Keys",
+        "file": "certin-keys.csv",
+        "fields": ["Name", "Asset Type", "id", "state", "size", "Creation Date", "Activation Date"]
+      },
+      {
+        "group": "Protocols",
+        "file": "certin-protocols.csv",
+        "fields": ["Name", "Asset Type", "Version", "Cipher Suites", "OID"]
+      },
+      {
+        "group": "Certificates",
+        "file": "certin-certificates.csv",
+        "fields": [
+          "Name", "Asset Type", "Subject Name", "Issuer Name", "Not Valid Before", "Not Valid After",
+          "Signature Algorithm Reference", "Subject Public Key Reference", "Certificate Format", "Certificate Extension"
+        ]
+      }
+    ]
+  },
+  "sbiAppendixT": {
+    "heading": "Appendix -T",
+    "rfp": "SBI/CC/DB/DB-Consumer/I&SP/RFP/2026-27/02",
+    "columns": ["Sr.", "Cryptographic Asset Type", "Data Field", "Details"],
+    "groups": [
+      { "sr": "1.", "assetType": "Algorithms" },
+      { "sr": "2.", "assetType": "Keys" },
+      { "sr": "3.", "assetType": "Protocols" },
+      { "sr": "4.", "assetType": "Certificates" }
+    ],
+    "inventoryGroup": {
+      "comment": "CBOMatic addition (not in the SBI form); A.7 group 5",
+      "sr": "5.",
+      "label": "Inventory information",
+      "rows": [
+        "Coverage of this inventory", "Artefact role", "Scanned artefact SHA-256", "Author of CBOM data", "Tool and rule pack"
+      ]
+    }
+  }
+}

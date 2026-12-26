@@ -1,0 +1,11 @@
+
+‹network-security-config*ï
+ìdomain-config*
+domain*	a.example*Á
+¾domain-config*
+domain*b.a.example*‘
+Žpin-set"
+expiration
+2027-02-30*
+pin"digestSHA-256*x*H
+Fpin"digestSHA-1*.,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

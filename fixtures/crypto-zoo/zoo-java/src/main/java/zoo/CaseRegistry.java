@@ -1,0 +1,122 @@
+package zoo;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import zoo.cases.Jv001AesGcmConst;
+import zoo.cases.Jv002AesCbcConst;
+import zoo.cases.Jv003AesBare;
+import zoo.cases.Jv004ChaChaPoly;
+import zoo.cases.Jv005AesConcat;
+import zoo.cases.Jv006AesStringBuilder;
+import zoo.cases.Jv007AesStringConcat;
+import zoo.cases.Jv008StaticFinalOther;
+import zoo.cases.Jv009StaticClinit;
+import zoo.cases.Jv010StaticField;
+import zoo.cases.Jv011StaticWrittenTwice;
+import zoo.cases.Jv012RsaKpg1024;
+import zoo.cases.Jv013EcKpgP256;
+import zoo.cases.Jv014HmacKeyGen;
+import zoo.cases.Jv015SigEcdsa;
+import zoo.cases.Jv016SigSha1Rsa;
+import zoo.cases.Jv017SigRsaPss;
+import zoo.cases.Jv018RsaOaepSha256;
+import zoo.cases.Jv019RsaOaep;
+import zoo.cases.Jv020RsaPkcs1Encrypt;
+import zoo.cases.Jv021RsaRaw;
+import zoo.cases.Jv022Sha384AsKdf;
+import zoo.cases.Jv023Sha1IntoMac;
+import zoo.cases.Jv024CacheKey;
+import zoo.cases.Jv025KeyLiteralLow;
+import zoo.cases.Jv026KeyLiteralHigh;
+import zoo.cases.Jv027KeyFromString;
+import zoo.cases.Jv028ZeroIvCbc;
+import zoo.cases.Jv029GcmConstIv;
+import zoo.cases.Jv030IvEqualsKey;
+import zoo.cases.Jv031GcmShortTag;
+import zoo.cases.Jv032Pbkdf2Sha1;
+import zoo.cases.Jv033PbeMd5Des;
+import zoo.cases.Jv034Sha1PrngSeed;
+import zoo.cases.Jv035SeededCtor;
+import zoo.cases.Jv036KeyStoreConstPw;
+import zoo.cases.Jv037KeystoreTemplate;
+import zoo.cases.Jv038KeystoreDefault;
+import zoo.cases.Jv039DeviceIdKey;
+import zoo.cases.Jv040OldTls;
+import zoo.cases.Jv041MissGetter;
+import zoo.cases.Jv042MissWrapperParam;
+import zoo.cases.Jv043MissEnum;
+import zoo.cases.Jv044MissInstanceField;
+import zoo.cases.Jv045TrustAll;
+import zoo.cases.Jv046DelegatingTrust;
+import zoo.cases.Jv047HostnameAll;
+import zoo.cases.Jv048ShadedBcProvider;
+import zoo.cases.Jv049TinkTypeUrl;
+import zoo.cases.Jv050NscReference;
+import zoo.cases.Jv051OkHttpPins;
+import zoo.cases.Jv052Material;
+import zoo.cases.Jv055SslTlsAliases;
+import zoo.cases.Jv056BlowfishDesede2Key;
+
+/** Every zoo-java case, in case order (DESIGN A.11). An explicit list: no reflection, no keep rules. */
+public final class CaseRegistry {
+    public static final List<Case> ALL = Collections.unmodifiableList(Arrays.<Case>asList(
+            new Jv001AesGcmConst(),
+            new Jv002AesCbcConst(),
+            new Jv003AesBare(),
+            new Jv004ChaChaPoly(),
+            new Jv005AesConcat(),
+            new Jv006AesStringBuilder(),
+            new Jv007AesStringConcat(),
+            new Jv008StaticFinalOther(),
+            new Jv009StaticClinit(),
+            new Jv010StaticField(),
+            new Jv011StaticWrittenTwice(),
+            new Jv012RsaKpg1024(),
+            new Jv013EcKpgP256(),
+            new Jv014HmacKeyGen(),
+            new Jv015SigEcdsa(),
+            new Jv016SigSha1Rsa(),
+            new Jv017SigRsaPss(),
+            new Jv018RsaOaepSha256(),
+            new Jv019RsaOaep(),
+            new Jv020RsaPkcs1Encrypt(),
+            new Jv021RsaRaw(),
+            new Jv022Sha384AsKdf(),
+            new Jv023Sha1IntoMac(),
+            new Jv024CacheKey(),
+            new Jv025KeyLiteralLow(),
+            new Jv026KeyLiteralHigh(),
+            new Jv027KeyFromString(),
+            new Jv028ZeroIvCbc(),
+            new Jv029GcmConstIv(),
+            new Jv030IvEqualsKey(),
+            new Jv031GcmShortTag(),
+            new Jv032Pbkdf2Sha1(),
+            new Jv033PbeMd5Des(),
+            new Jv034Sha1PrngSeed(),
+            new Jv035SeededCtor(),
+            new Jv036KeyStoreConstPw(),
+            new Jv037KeystoreTemplate(),
+            new Jv038KeystoreDefault(),
+            new Jv039DeviceIdKey(),
+            new Jv040OldTls(),
+            new Jv041MissGetter(),
+            new Jv042MissWrapperParam(),
+            new Jv043MissEnum(),
+            new Jv044MissInstanceField(),
+            new Jv045TrustAll(),
+            new Jv046DelegatingTrust(),
+            new Jv047HostnameAll(),
+            new Jv048ShadedBcProvider(),
+            new Jv049TinkTypeUrl(),
+            new Jv050NscReference(),
+            new Jv051OkHttpPins(),
+            new Jv052Material(),
+            new Jv055SslTlsAliases(),
+            new Jv056BlowfishDesede2Key()
+    ));
+
+    private CaseRegistry() {
+    }
+}

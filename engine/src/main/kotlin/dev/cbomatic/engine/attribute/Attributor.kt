@@ -1,0 +1,241 @@
+package dev.cbomatic.engine.attribute
+
+import dev.cbomatic.api.AlgorithmUse
+import dev.cbomatic.api.AnalysisOptions
+import dev.cbomatic.api.ArgValue
+import dev.cbomatic.api.ComponentKind
+import dev.cbomatic.api.CoverageSignal
+import dev.cbomatic.api.InputFact
+import dev.cbomatic.api.Knowledge
+import dev.cbomatic.api.KnownLibrary
+import dev.cbomatic.api.LibraryFound
+import dev.cbomatic.api.ProductFacts
+import dev.cbomatic.api.Purpose
+import dev.cbomatic.api.RawFinding
+
+/**
+ * The owner of one finding (§5.8). [name] is the app id, library display name, subject prefix, protector or file.
+ * [file] is the native file name for a library found in a native library: the merger keys native-library components by
+ * (library name, file name) (§5.6, Appendix I #36).
+ */
+public data class Owner(val kind: ComponentKind, val name: String, val version: String? = null, val library: String? = null, val file: String? = null)
+
+/** A finding with its owner. */
+public data class AttributedFinding(val finding: RawFinding, val owner: Owner)
+
+/** A library seen in the artefact, merged from all its [LibraryFound]s. [subtrees] are dotted packages. */
+public data class DetectedLibrary(
+    /** Knowledge id, or the Provider name for an unknown structural match. */
+    val name: String,
+    val display: String,
+    val version: String?,
+    val kind: ComponentKind,
+    val ecosystem: String,
+    val subtrees: List<String>,
+    /** Found by structure (a Provider subclass); its subtree is always suppressed (§5.8). */
+    val structural: Boolean,
+    val provides: List<String>,
+    val notes: List<String>,
+    val markers: List<String>,
+    /** Native file name (`libssl.so`) for a library found in a native library; null otherwise (§5.6 component key). */
+    val file: String? = null,
+)
+
+/** Attribution output: owners per finding (suppressed ones removed), the libraries, and how many were suppressed. */
+public data class AttributionResult(
+    val findings: List<AttributedFinding>,
+    val libraries: List<DetectedLibrary>,
+    /** Runtime-determined call sites dropped inside crypto-provider subtrees (§5.1.3; counter `SUPPRESSED_RUNTIME_CALLS`). */
+    val suppressedRuntimeCalls: Int,
+)
+
+/**
+ * The attributor of §5.8 (pipeline: normaliser → **attributor** → merger). For a DEX class hint the order is:
+ * DEX outside the ART chain → `DYNAMIC_LOAD_CANDIDATE`; `--subject-packages` → `SDK_UNDER_ANALYSIS`; protector class
+ * prefixes → `PROTECTOR`; then the longest match among library subtrees (known prefixes and detected subtrees) and app
+ * packages → `LIBRARY` or `APP`; otherwise `UNATTRIBUTED`. Configuration findings ("manifest", "signing", no hint)
+ * belong to the app. Also applies the provider-subtree suppression (§5.1.3) and the cache-key allowlist (§5.1.6).
+ * Called by the merger (P16a; P08 owner decision 6).
+ */
+public class Attributor(private val knowledge: Knowledge) {
+
+    public fun attribute(findings: List<RawFinding>, signals: List<CoverageSignal>, product: ProductFacts?, options: AnalysisOptions): AttributionResult {
+        val found = findings.filterIsInstance<LibraryFound>()
+        val libraries = libraries(found)
+        val offChain = signals.filter { it.code == OFF_CHAIN && it.detail == OFF_CHAIN_DETAIL }.flatMap { it.entries }.toSet()
+        val ctx = Scope(libraries, product, options, stringOnlySubtrees(found))
+        var suppressed = 0
+        val out = mutableListOf<AttributedFinding>()
+        for (f in findings) {
+            val owner = when {
+                f is LibraryFound -> libraries.first { it.name == f.name && it.file == nativeFile(f) }.let { Owner(it.kind, it.display, it.version, it.name, it.file) }
+                f.loc.file in offChain -> Owner(ComponentKind.DYNAMIC_LOAD_CANDIDATE, f.loc.file)
+                else -> ctx.owner(f)
+            }
+            val inProvider = owner.kind == ComponentKind.LIBRARY && ctx.suppresses(owner.library) || ctx.inUnknownProvider(f.componentHint)
+            if (f is AlgorithmUse && f.rawAlgorithm == ArgValue.Runtime && inProvider) {
+                suppressed++
+                continue
+            }
+            out += AttributedFinding(cacheKey(f), owner)
+        }
+        return AttributionResult(out, libraries, suppressed)
+    }
+
+    /**
+     * Subtrees known only from marker strings (a Tink type URL, a BC version string). §5.8 gives LIBRARY to known prefixes
+     * and structural matches; a string alone shows that the library is used (the component is still reported), so the
+     * code that holds it never becomes LIBRARY: the zoo's `zoo.cases` with a Tink type URL stays APP, and an R8 build
+     * whose cases are merged into a top-level class `e` stays UNATTRIBUTED (FIX04).
+     */
+    private fun stringOnlySubtrees(found: List<LibraryFound>): Set<String> =
+        found.filter { it.componentHint != null }.groupBy { it.componentHint }
+            .filterValues { fs -> fs.all { f -> f.markers.isNotEmpty() && f.markers.all { it.startsWith(STRING_MARKER) } } }
+            .keys.filterNotNull().toSet()
+
+    private inner class Scope(
+        libraries: List<DetectedLibrary>,
+        private val product: ProductFacts?,
+        options: AnalysisOptions,
+        private val stringOnly: Set<String>,
+    ) {
+        private val subjects = options.subjectPackages.map { it.trimEnd('.') }.filter { it.isNotEmpty() }
+        private val app = product?.appPackages.orEmpty().map { it.trimEnd('.') }
+
+        /**
+         * Library subtrees: every enabled knowledge prefix plus every detected subtree, except the subtree of a Provider
+         * subclass whose name is no known library: a JCA Provider name (`AESProvider`, `LinuxPRNG`) is never an owner
+         * (TRI01-7); that code gets the owner it would have without the Provider.
+         */
+        private val librarySubtrees: List<Pair<String, String>> =
+            (knowledge.enabledLibraries.flatMap { l -> l.packagePrefixes.map { it.trimEnd('.') to l.name } } +
+                libraries.filterNot { it.structural && known(it.name) == null }.flatMap { l -> l.subtrees.map { it to l.name } }).distinct()
+
+        /** Subtrees of Provider subclasses with an unknown name: still suppressed like a crypto provider (§5.8), never an owner. */
+        private val unknownProviderSubtrees = libraries.filter { it.structural && known(it.name) == null }.flatMap { it.subtrees }.distinct()
+
+        fun inUnknownProvider(hint: String?): Boolean = hint != null && !isPath(hint) && unknownProviderSubtrees.any { under(hint, it) }
+        private val knownPrefixes = knowledge.enabledLibraries.flatMap { l -> l.packagePrefixes.map { it.trimEnd('.') } }.toSet()
+        private val byName = libraries.groupBy { it.name }
+        private val suppressing = libraries.filter { l -> l.structural || known(l.name)?.suppressRuntimeCalls == true }.map { it.name }.toSet()
+
+        fun suppresses(library: String?): Boolean = library != null && library in suppressing
+
+        fun owner(f: RawFinding): Owner {
+            val hint = f.componentHint
+            if (hint == null || hint in CONFIG_HINTS || f is InputFact) return appOwner()
+            if (isPath(hint)) return nativeOwner(hint)
+            subjects.firstOrNull { under(hint, it) }?.let { return Owner(ComponentKind.SDK_UNDER_ANALYSIS, it) }
+            knowledge.protectors.firstOrNull { p -> p.classPrefixes.any { hint.startsWith(it) } }?.let { return Owner(ComponentKind.PROTECTOR, it.name) }
+            val appPkg = app.filter { under(hint, it) }.maxByOrNull { it.length }
+            val lib = librarySubtrees.filter { under(hint, it.first) && !(it.first in stringOnly && it.first !in knownPrefixes) }
+                .maxByOrNull { it.first.length }
+            return when {
+                lib != null && (appPkg == null || lib.first.length > appPkg.length) -> libraryOwner(lib.second)
+                appPkg != null -> appOwner()
+                else -> Owner(ComponentKind.UNATTRIBUTED, "")
+            }
+        }
+
+        private fun appOwner() = Owner(ComponentKind.APP, product?.appId ?: "")
+
+        /** The library [name]; in native file [file] when given (that copy's version), else its first detection. */
+        private fun libraryOwner(name: String, file: String? = null): Owner {
+            val all = byName[name].orEmpty()
+            val d = all.firstOrNull { it.file == file } ?: all.firstOrNull()
+            val k = known(name)
+            return Owner(d?.kind ?: k?.kind ?: ComponentKind.LIBRARY, d?.display ?: k?.display ?: name, d?.version, name, file)
+        }
+
+        /** A native-library path hint: knowledge `nativeLibs` globs, then protector globs; otherwise its own `NATIVE_LIB`. */
+        private fun nativeOwner(path: String): Owner {
+            val file = path.substringAfterLast('/')
+            knowledge.enabledLibraries.firstOrNull { l -> l.nativeLibs.any { glob(it).matches(file) } }?.let { return libraryOwner(it.name, file) }
+            knowledge.protectors.firstOrNull { p -> p.nativeLibs.any { glob(it).matches(file) } }?.let { return Owner(ComponentKind.PROTECTOR, it.name) }
+            return Owner(ComponentKind.NATIVE_LIB, file)
+        }
+    }
+
+    private fun known(name: String): KnownLibrary? = knowledge.enabledLibraries.firstOrNull { it.name == name }
+
+    /**
+     * Merges [LibraryFound]s by name, native ones by (name, file name) (§5.6, Appendix I #36): ABI and config-split copies
+     * of one file merge, the same library in two different files stays two. Maven metadata versions win over string and
+     * constant versions.
+     */
+    private fun libraries(found: List<LibraryFound>): List<DetectedLibrary> =
+        found.groupBy { LibKey(it.name, nativeFile(it)) }.toSortedMap(LIB_KEY_ORDER).map { (key, fs) -> library(key, fs) }
+
+    private fun library(key: LibKey, fs: List<LibraryFound>): DetectedLibrary {
+        val name = key.name
+        val k = known(name)
+        val ordered = fs.sortedWith(compareBy<LibraryFound>({ f -> if (f.markers.any { m -> METADATA.any { m.startsWith(it) } }) 0 else 1 }, { it.loc.file }))
+        return DetectedLibrary(
+            name = name,
+            display = k?.display ?: name,
+            version = ordered.firstNotNullOfOrNull { it.version },
+            kind = k?.kind ?: fs.first().kind,
+            ecosystem = k?.ecosystem ?: fs.first().ecosystem,
+            subtrees = fs.mapNotNull { it.componentHint }.sorted().distinct(),
+            structural = fs.any { f -> f.markers.any { it.startsWith(STRUCTURAL) } },
+            provides = fs.flatMap { it.provides }.sorted().distinct(),
+            notes = fs.flatMap { it.notes }.sorted().distinct(),
+            markers = fs.flatMap { it.markers }.sorted().distinct(),
+            file = key.file,
+        )
+    }
+
+    /** Grouping key of [libraries]: knowledge name and, for native libraries, the file name. */
+    private data class LibKey(val name: String, val file: String?)
+
+    /** §5.1.6: a digest in an allowlisted class is a cache key (with its reason), unless flow already gave a purpose. */
+    private fun cacheKey(f: RawFinding): RawFinding {
+        if (f !is AlgorithmUse || f.sinkApi != DIGEST_API || (f.purpose != null && f.purpose != Purpose.UNKNOWN)) return f
+        val cls = f.loc.symbol?.substringBefore("->")?.removePrefix("L")?.removeSuffix(";")?.replace('/', '.')
+        val hit = knowledge.hashAllowlist.firstOrNull { a -> listOfNotNull(cls, f.componentHint).any { it.startsWith(a.classPrefix) } } ?: return f
+        return f.copy(purpose = Purpose.CACHE_KEY, params = (f.params + (PURPOSE_REASON to ArgValue.Const(hit.reason))).toSortedMap())
+    }
+
+    public companion object {
+        /** Diagnostic counter for [AttributionResult.suppressedRuntimeCalls] (P08 owner decision 5). */
+        public const val SUPPRESSED_RUNTIME_CALLS: String = "SUPPRESSED_RUNTIME_CALLS"
+
+        /** Param holding the allowlist reason of a cache-key digest. */
+        public const val PURPOSE_REASON: String = "purposeReason"
+
+        /**
+         * Signal of DEX outside the ART chain (`DexAnalyzer.OFF_CHAIN` / `OFF_CHAIN_DETAIL` in `:analyzers`): A.15
+         * `DYNAMIC-LOAD` with this detail. Loader-call `DYNAMIC-LOAD` signals name the calling DEX and do not count.
+         */
+        private const val OFF_CHAIN = "DYNAMIC-LOAD"
+        private const val OFF_CHAIN_DETAIL = "DEX outside the ART chain"
+
+        /** Marker prefix of a Provider-subclass detection (`LibraryDetector.STRUCTURAL` in `:analyzers`). */
+        private const val STRUCTURAL = "provider:"
+
+        /** Marker prefix of a string detection (`LibraryDetector.STRING_MARKER` in `:analyzers`). */
+        private const val STRING_MARKER = "string:"
+
+        /** Maven metadata markers (`LibraryVersions` in `:analyzers`). */
+        private val METADATA = listOf("pom:", "version-file:")
+        private const val DIGEST_API = "MessageDigest.getInstance"
+        private const val SO = ".so"
+        private val CONFIG_HINTS = setOf("manifest", "signing")
+
+        private val LIB_KEY_ORDER: Comparator<LibKey> = compareBy<LibKey> { it.name }.thenBy(nullsFirst()) { it.file }
+        private const val NATIVE = "native"
+
+        /** A native-library path hint (`lib/arm64-v8a/libssl.so`), not a dotted class name. */
+        internal fun isPath(hint: String): Boolean = '/' in hint || hint.endsWith(SO)
+
+        /** The file name of a native-ecosystem [LibraryFound] found in a library file; null otherwise (§5.6 key). */
+        internal fun nativeFile(f: LibraryFound): String? =
+            f.componentHint?.takeIf { f.ecosystem == NATIVE && isPath(it) }?.substringAfterLast('/')
+
+        /** True if dotted class or package [hint] is [pkg] or inside it. */
+        internal fun under(hint: String, pkg: String): Boolean = hint == pkg || hint.startsWith("$pkg.")
+
+        /** A file-name glob: `*` is any run of characters except `/`; everything else is literal. */
+        internal fun glob(g: String): Regex = Regex(g.split('*').joinToString("[^/]*") { Regex.escape(it) })
+    }
+}

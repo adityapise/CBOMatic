@@ -1,0 +1,651 @@
+# compiler: R8
+# compiler_version: 9.5.29
+# min_api: 24
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: e9e9fe53a8c2aeb7cb3b31914763d156e191ba55e861b1914ab68b798b407f3e
+# pg_map_hash: SHA-256 e9e9fe53a8c2aeb7cb3b31914763d156e191ba55e861b1914ab68b798b407f3e
+kotlin.ExceptionsKt__ExceptionsKt -> R8$$REMOVED$$CLASS$$0:
+# {"id":"sourceFile","fileName":"Exceptions.kt"}
+kotlin.collections.ArraysKt___ArraysJvmKt -> R8$$REMOVED$$CLASS$$1:
+# {"id":"sourceFile","fileName":"_ArraysJvm.kt"}
+kotlin.collections.ArraysKt___ArraysKt -> R8$$REMOVED$$CLASS$$2:
+# {"id":"sourceFile","fileName":"_Arrays.kt"}
+kotlin.collections.ArraysUtilJVM -> R8$$REMOVED$$CLASS$$3:
+# {"id":"sourceFile","fileName":"ArraysUtilJVM.java"}
+kotlin.collections.CollectionsKt__CollectionsKt -> R8$$REMOVED$$CLASS$$4:
+# {"id":"sourceFile","fileName":"Collections.kt"}
+kotlin.collections.CollectionsKt___CollectionsKt -> R8$$REMOVED$$CLASS$$5:
+# {"id":"sourceFile","fileName":"_Collections.kt"}
+kotlin.collections.EmptyIterator -> f:
+# {"id":"sourceFile","fileName":"Collections.kt"}
+    kotlin.collections.EmptyIterator INSTANCE -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Lf;"}
+    3:5:void <init>():16:16 -> <clinit>
+    3:5:void <clinit>():0 -> <clinit>
+    6:8:void <clinit>():0:0 -> <clinit>
+    1:8:void add(java.lang.Object):0:0 -> add
+    1:2:boolean hasNext():17:17 -> hasNext
+    1:2:boolean hasPrevious():18:18 -> hasPrevious
+    1:6:java.lang.Void next():21:21 -> next
+    1:6:java.lang.Object next():16 -> next
+    1:2:int nextIndex():19:19 -> nextIndex
+    1:6:java.lang.Void previous():22:22 -> previous
+    1:6:java.lang.Object previous():16 -> previous
+    1:2:int previousIndex():20:20 -> previousIndex
+    1:8:void remove():0:0 -> remove
+    1:8:void set(java.lang.Object):0:0 -> set
+kotlin.collections.EmptyList -> g:
+# {"id":"sourceFile","fileName":"Collections.kt"}
+    kotlin.collections.EmptyList INSTANCE -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Lg;"}
+    3:5:void <init>():25:25 -> <clinit>
+    3:5:void <clinit>():0 -> <clinit>
+    6:8:void <clinit>():0:0 -> <clinit>
+    1:8:void add(int,java.lang.Object):0:0 -> add
+    9:9:boolean add(java.lang.Object):0:0 -> add
+    1:8:boolean addAll(int,java.util.Collection):0:0 -> addAll
+    9:9:boolean addAll(java.util.Collection):0:0 -> addAll
+    1:8:void clear():0:0 -> clear
+    1:2:boolean contains(java.lang.Object):25:25 -> contains
+    4:8:boolean containsAll(java.util.Collection):35:35 -> containsAll
+    1:16:boolean equals(java.lang.Object):28:28 -> equals
+    1:25:java.lang.Void get(int):37:37 -> get
+    1:25:java.lang.Object get(int):25 -> get
+    1:2:int hashCode():29:29 -> hashCode
+    1:2:int indexOf(java.lang.Object):25:25 -> indexOf
+    1:2:boolean isEmpty():33:33 -> isEmpty
+    1:3:java.util.Iterator iterator():41:41 -> iterator
+    1:2:int lastIndexOf(java.lang.Object):25:25 -> lastIndexOf
+    3:5:java.util.ListIterator listIterator(int):45:45 -> listIterator
+    6:25:java.util.ListIterator listIterator(int):44:44 -> listIterator
+    26:26:java.util.ListIterator listIterator():42:42 -> listIterator
+    1:8:java.lang.Object remove(int):0:0 -> remove
+    9:9:boolean remove(java.lang.Object):0:0 -> remove
+    1:8:boolean removeAll(java.util.Collection):0:0 -> removeAll
+    1:8:boolean retainAll(java.util.Collection):0:0 -> retainAll
+    1:8:java.lang.Object set(int,java.lang.Object):0:0 -> set
+    1:2:int getSize():32:32 -> size
+    1:2:int size():25 -> size
+    6:33:java.util.List subList(int,int):50:50 -> subList
+    1:3:java.lang.Object[] toArray(java.lang.Object[]):0:0 -> toArray
+    4:11:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):111:111 -> toArray
+    4:11:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    12:17:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):40:40 -> toArray
+    12:17:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    18:21:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):113:113 -> toArray
+    18:21:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    22:27:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):114:114 -> toArray
+    22:27:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    28:33:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):40:40 -> toArray
+    28:33:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    34:57:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):45:45 -> toArray
+    34:57:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    58:63:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):119:119 -> toArray
+    58:63:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    64:66:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):120:120 -> toArray
+    64:66:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    67:87:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):121:121 -> toArray
+    67:87:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    88:93:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):127:127 -> toArray
+    88:93:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    94:99:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):130:130 -> toArray
+    94:99:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    100:107:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):132:132 -> toArray
+    100:107:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    108:110:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):49:49 -> toArray
+    108:110:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    111:115:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection,java.lang.Object[]):52:52 -> toArray
+    111:115:java.lang.Object[] toArray(java.lang.Object[]):0 -> toArray
+    116:116:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):89:89 -> toArray
+    116:116:java.lang.Object[] toArray():0 -> toArray
+    117:118:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):91:92 -> toArray
+    117:118:java.lang.Object[] toArray():0 -> toArray
+    119:119:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):27:27 -> toArray
+    119:119:java.lang.Object[] toArray():0 -> toArray
+    120:120:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):25:25 -> toArray
+    120:120:java.lang.Object[] toArray():0 -> toArray
+    121:123:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):97:99 -> toArray
+    121:123:java.lang.Object[] toArray():0 -> toArray
+    124:124:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):105:105 -> toArray
+    124:124:java.lang.Object[] toArray():0 -> toArray
+    125:125:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):108:108 -> toArray
+    125:125:java.lang.Object[] toArray():0 -> toArray
+    126:126:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):110:110 -> toArray
+    126:126:java.lang.Object[] toArray():0 -> toArray
+    127:127:java.lang.Object[] kotlin.jvm.internal.CollectionToArray.toArray(java.util.Collection):26:26 -> toArray
+    127:127:java.lang.Object[] toArray():0 -> toArray
+    1:3:java.lang.String toString():30:30 -> toString
+kotlin.internal.PlatformImplementations -> R8$$REMOVED$$CLASS$$6:
+# {"id":"sourceFile","fileName":"PlatformImplementations.kt"}
+kotlin.internal.PlatformImplementations$ReflectThrowable -> l:
+# {"id":"sourceFile","fileName":"PlatformImplementations.kt"}
+    java.lang.reflect.Method addSuppressed -> a
+    1:6:void <clinit>():26:26 -> <clinit>
+    7:17:void <clinit>():27:27 -> <clinit>
+    18:36:void <clinit>():28:28 -> <clinit>
+    37:42:java.lang.Object kotlin.collections.ArraysKt___ArraysKt.singleOrNull(java.lang.Object[]):3252:3252 -> <clinit>
+    37:42:void <clinit>():28 -> <clinit>
+    43:53:void <clinit>():28:28 -> <clinit>
+    54:55:void <clinit>():27:27 -> <clinit>
+    56:77:void <clinit>():30:30 -> <clinit>
+kotlin.internal.jdk7.JDK7PlatformImplementations -> R8$$REMOVED$$CLASS$$7:
+# {"id":"sourceFile","fileName":"JDK7PlatformImplementations.kt"}
+kotlin.internal.jdk7.JDK7PlatformImplementations$ReflectSdkVersion -> h:
+# {"id":"sourceFile","fileName":"JDK7PlatformImplementations.kt"}
+    java.lang.Integer sdkVersion -> a
+    2:27:void <clinit>():16:16 -> <clinit>
+    28:37:void <clinit>():19:19 -> <clinit>
+kotlin.io.ByteStreamsKt -> R8$$REMOVED$$CLASS$$8:
+# {"id":"sourceFile","fileName":"IOStreams.kt"}
+kotlin.jvm.internal.CollectionToArray -> e:
+# {"id":"sourceFile","fileName":"CollectionToArray.kt"}
+    java.lang.Object[] EMPTY -> a
+    2:6:void <clinit>():14:14 -> <clinit>
+    9:13:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> a
+    5:8:void kotlin.io.CloseableKt.closeFinally(java.io.Closeable,java.lang.Throwable):47:47 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Ljava/io/InputStream;Ljava/lang/Throwable;)V"}
+    9:15:void kotlin.io.CloseableKt.closeFinally(java.io.Closeable,java.lang.Throwable):50:50 -> b
+    16:27:boolean kotlin.internal.jdk7.JDK7PlatformImplementations.sdkIsNullOrAtLeast(int):22:22 -> b
+    16:27:void kotlin.internal.jdk7.JDK7PlatformImplementations.addSuppressed(java.lang.Throwable,java.lang.Throwable):27 -> b
+    16:27:void kotlin.ExceptionsKt__ExceptionsKt.addSuppressed(java.lang.Throwable,java.lang.Throwable):70 -> b
+    16:27:void kotlin.io.CloseableKt.closeFinally(java.io.Closeable,java.lang.Throwable):52 -> b
+    28:39:void kotlin.internal.PlatformImplementations.addSuppressed(java.lang.Throwable,java.lang.Throwable):35:35 -> b
+    28:39:void kotlin.internal.jdk7.JDK7PlatformImplementations.addSuppressed(java.lang.Throwable,java.lang.Throwable):30 -> b
+    28:39:void kotlin.ExceptionsKt__ExceptionsKt.addSuppressed(java.lang.Throwable,java.lang.Throwable):70 -> b
+    28:39:void kotlin.io.CloseableKt.closeFinally(java.io.Closeable,java.lang.Throwable):52 -> b
+    40:43:void kotlin.internal.jdk7.JDK7PlatformImplementations.addSuppressed(java.lang.Throwable,java.lang.Throwable):28:28 -> b
+    40:43:void kotlin.ExceptionsKt__ExceptionsKt.addSuppressed(java.lang.Throwable,java.lang.Throwable):70 -> b
+    40:43:void kotlin.io.CloseableKt.closeFinally(java.io.Closeable,java.lang.Throwable):52 -> b
+kotlin.text.CharsKt__CharJVMKt -> R8$$REMOVED$$CLASS$$9:
+# {"id":"sourceFile","fileName":"CharJVM.kt"}
+kotlin.text.Charsets -> d:
+# {"id":"sourceFile","fileName":"Charsets.kt"}
+    java.nio.charset.Charset UTF_8 -> a
+    1:11:void <clinit>():29:29 -> <clinit>
+    12:20:void <clinit>():36:36 -> <clinit>
+    21:29:void <clinit>():42:42 -> <clinit>
+    30:38:void <clinit>():48:48 -> <clinit>
+    39:47:void <clinit>():55:55 -> <clinit>
+    48:57:void <clinit>():61:61 -> <clinit>
+kotlin.text.StringsKt__AppendableKt -> R8$$REMOVED$$CLASS$$10:
+# {"id":"sourceFile","fileName":"Appendable.kt"}
+kotlin.text.StringsKt__StringsKt -> R8$$REMOVED$$CLASS$$11:
+# {"id":"sourceFile","fileName":"Strings.kt"}
+okhttp3.internal.cache.ZooCacheKey -> R8$$REMOVED$$CLASS$$12:
+# {"id":"sourceFile","fileName":"ZooCacheKey.kt"}
+zoo.Case -> b:
+# {"id":"sourceFile","fileName":"Case.kt"}
+    void run(android.content.Context) -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lzoo/MainActivity;)V"}
+zoo.CaseRegistry -> c:
+# {"id":"sourceFile","fileName":"CaseRegistry.kt"}
+    java.util.List ALL -> a
+    1:1:void <clinit>():61:61 -> <clinit>
+    2:2:void zoo.cases.Kt001AesGcmConst.<init>():11:11 -> <clinit>
+    2:2:void <clinit>():61 -> <clinit>
+    3:3:void <clinit>():62:62 -> <clinit>
+    4:4:void zoo.cases.Kt002AesCbcConst.<init>():11:11 -> <clinit>
+    4:4:void <clinit>():62 -> <clinit>
+    5:5:void <clinit>():63:63 -> <clinit>
+    6:6:void zoo.cases.Kt003AesBare.<init>():10:10 -> <clinit>
+    6:6:void <clinit>():63 -> <clinit>
+    7:7:void <clinit>():64:64 -> <clinit>
+    8:8:void zoo.cases.Kt004ChaChaPoly.<init>():12:12 -> <clinit>
+    8:8:void <clinit>():64 -> <clinit>
+    9:9:void <clinit>():65:65 -> <clinit>
+    10:10:void zoo.cases.Kt005AesConcat.<init>():11:11 -> <clinit>
+    10:10:void <clinit>():65 -> <clinit>
+    11:11:void <clinit>():66:66 -> <clinit>
+    12:12:void zoo.cases.Kt006AesStringBuilder.<init>():11:11 -> <clinit>
+    12:12:void <clinit>():66 -> <clinit>
+    13:13:void <clinit>():67:67 -> <clinit>
+    14:14:void zoo.cases.Kt007AesStringConcat.<init>():11:11 -> <clinit>
+    14:14:void <clinit>():67 -> <clinit>
+    15:15:void <clinit>():68:68 -> <clinit>
+    16:16:void zoo.cases.Kt008ConstValOther.<init>():11:11 -> <clinit>
+    16:16:void <clinit>():68 -> <clinit>
+    17:17:void <clinit>():70:70 -> <clinit>
+    18:18:void zoo.cases.Kt010CompanionVal.<init>():11:11 -> <clinit>
+    18:18:void <clinit>():70 -> <clinit>
+    19:19:void <clinit>():71:71 -> <clinit>
+    20:20:void zoo.cases.Kt011StaticWrittenTwice.<init>():10:10 -> <clinit>
+    20:20:void <clinit>():71 -> <clinit>
+    21:21:void <clinit>():72:72 -> <clinit>
+    22:22:void zoo.cases.Kt012RsaKpg1024.<init>():9:9 -> <clinit>
+    22:22:void <clinit>():72 -> <clinit>
+    23:23:void <clinit>():73:73 -> <clinit>
+    24:24:void zoo.cases.Kt013EcKpgP256.<init>():10:10 -> <clinit>
+    24:24:void <clinit>():73 -> <clinit>
+    25:25:void <clinit>():74:74 -> <clinit>
+    26:26:void zoo.cases.Kt014HmacKeyGen.<init>():9:9 -> <clinit>
+    26:26:void <clinit>():74 -> <clinit>
+    27:27:void <clinit>():75:75 -> <clinit>
+    28:28:void zoo.cases.Kt015SigEcdsa.<init>():9:9 -> <clinit>
+    28:28:void <clinit>():75 -> <clinit>
+    29:29:void <clinit>():76:76 -> <clinit>
+    30:30:void zoo.cases.Kt016SigSha1Rsa.<init>():9:9 -> <clinit>
+    30:30:void <clinit>():76 -> <clinit>
+    31:31:void <clinit>():77:77 -> <clinit>
+    32:32:void zoo.cases.Kt017SigRsaPss.<init>():9:9 -> <clinit>
+    32:32:void <clinit>():77 -> <clinit>
+    33:33:void <clinit>():78:78 -> <clinit>
+    34:34:void zoo.cases.Kt018RsaOaepSha256.<init>():9:9 -> <clinit>
+    34:34:void <clinit>():78 -> <clinit>
+    35:35:void <clinit>():79:79 -> <clinit>
+    36:36:void zoo.cases.Kt019RsaOaep.<init>():9:9 -> <clinit>
+    36:36:void <clinit>():79 -> <clinit>
+    37:37:void <clinit>():80:80 -> <clinit>
+    38:38:void zoo.cases.Kt020RsaPkcs1Encrypt.<init>():10:10 -> <clinit>
+    38:38:void <clinit>():80 -> <clinit>
+    39:39:void <clinit>():81:81 -> <clinit>
+    40:40:void zoo.cases.Kt021RsaRaw.<init>():9:9 -> <clinit>
+    40:40:void <clinit>():81 -> <clinit>
+    41:41:void <clinit>():82:82 -> <clinit>
+    42:42:void zoo.cases.Kt022Sha384AsKdf.<init>():10:10 -> <clinit>
+    42:42:void <clinit>():82 -> <clinit>
+    43:43:void <clinit>():83:83 -> <clinit>
+    44:44:void zoo.cases.Kt023Sha1IntoMac.<init>():11:11 -> <clinit>
+    44:44:void <clinit>():83 -> <clinit>
+    45:45:void <clinit>():84:84 -> <clinit>
+    46:46:void zoo.cases.Kt024CacheKey.<init>():9:9 -> <clinit>
+    46:46:void <clinit>():84 -> <clinit>
+    47:47:void <clinit>():85:85 -> <clinit>
+    48:48:void zoo.cases.Kt025KeyLiteralLow.<init>():9:9 -> <clinit>
+    48:48:void <clinit>():85 -> <clinit>
+    49:49:void <clinit>():86:86 -> <clinit>
+    50:50:void zoo.cases.Kt026KeyLiteralHigh.<init>():9:9 -> <clinit>
+    50:50:void <clinit>():86 -> <clinit>
+    51:51:void <clinit>():87:87 -> <clinit>
+    52:52:void zoo.cases.Kt027KeyFromString.<init>():9:9 -> <clinit>
+    52:52:void <clinit>():87 -> <clinit>
+    53:53:void <clinit>():88:88 -> <clinit>
+    54:54:void zoo.cases.Kt028ZeroIvCbc.<init>():11:11 -> <clinit>
+    54:54:void <clinit>():88 -> <clinit>
+    55:55:void <clinit>():89:89 -> <clinit>
+    56:56:void zoo.cases.Kt029GcmConstIv.<init>():11:11 -> <clinit>
+    56:56:void <clinit>():89 -> <clinit>
+    57:57:void <clinit>():90:90 -> <clinit>
+    58:58:void zoo.cases.Kt030IvEqualsKey.<init>():11:11 -> <clinit>
+    58:58:void <clinit>():90 -> <clinit>
+    59:59:void <clinit>():91:91 -> <clinit>
+    60:60:void zoo.cases.Kt031GcmShortTag.<init>():11:11 -> <clinit>
+    60:60:void <clinit>():91 -> <clinit>
+    61:61:void <clinit>():92:92 -> <clinit>
+    62:62:void zoo.cases.Kt032Pbkdf2Sha1.<init>():10:10 -> <clinit>
+    62:62:void <clinit>():92 -> <clinit>
+    63:63:void <clinit>():93:93 -> <clinit>
+    64:64:void zoo.cases.Kt033PbeMd5Des.<init>():10:10 -> <clinit>
+    64:64:void <clinit>():93 -> <clinit>
+    65:65:void <clinit>():94:94 -> <clinit>
+    66:66:void zoo.cases.Kt034Sha1PrngSeed.<init>():9:9 -> <clinit>
+    66:66:void <clinit>():94 -> <clinit>
+    67:67:void <clinit>():95:95 -> <clinit>
+    68:68:void zoo.cases.Kt035SeededCtor.<init>():9:9 -> <clinit>
+    68:68:void <clinit>():95 -> <clinit>
+    69:69:void <clinit>():96:96 -> <clinit>
+    70:70:void zoo.cases.Kt036KeyStoreConstPw.<init>():10:10 -> <clinit>
+    70:70:void <clinit>():96 -> <clinit>
+    71:71:void <clinit>():97:97 -> <clinit>
+    72:72:void zoo.cases.Kt037KeystoreTemplate.<init>():12:12 -> <clinit>
+    72:72:void <clinit>():97 -> <clinit>
+    73:73:void <clinit>():98:98 -> <clinit>
+    74:74:void zoo.cases.Kt038KeystoreDefault.<init>():11:11 -> <clinit>
+    74:74:void <clinit>():98 -> <clinit>
+    75:75:void <clinit>():99:99 -> <clinit>
+    76:76:void zoo.cases.Kt039DeviceIdKey.<init>():11:11 -> <clinit>
+    76:76:void <clinit>():99 -> <clinit>
+    77:77:void <clinit>():100:100 -> <clinit>
+    78:78:void zoo.cases.Kt040OldTls.<init>():10:10 -> <clinit>
+    78:78:void <clinit>():100 -> <clinit>
+    79:79:void <clinit>():101:101 -> <clinit>
+    80:80:void zoo.cases.Kt041MissGetter.<init>():11:11 -> <clinit>
+    80:80:void <clinit>():101 -> <clinit>
+    81:81:void <clinit>():102:102 -> <clinit>
+    82:82:void zoo.cases.Kt042MissWrapperParam.<init>():9:9 -> <clinit>
+    82:82:void <clinit>():102 -> <clinit>
+    83:83:void <clinit>():103:103 -> <clinit>
+    84:84:void zoo.cases.Kt043MissEnum.<init>():9:9 -> <clinit>
+    84:84:void <clinit>():103 -> <clinit>
+    85:85:void <clinit>():104:104 -> <clinit>
+    86:86:void zoo.cases.Kt044MissInstanceField.<init>():9:9 -> <clinit>
+    86:86:void <clinit>():104 -> <clinit>
+    87:87:void <clinit>():105:105 -> <clinit>
+    88:88:void zoo.cases.Kt045TrustAll.<init>():10:10 -> <clinit>
+    88:88:void <clinit>():105 -> <clinit>
+    89:89:void <clinit>():106:106 -> <clinit>
+    90:90:void zoo.cases.Kt046DelegatingTrust.<init>():12:12 -> <clinit>
+    90:90:void <clinit>():106 -> <clinit>
+    91:91:void <clinit>():107:107 -> <clinit>
+    92:92:void zoo.cases.Kt047HostnameAll.<init>():9:9 -> <clinit>
+    92:92:void <clinit>():107 -> <clinit>
+    93:93:void <clinit>():108:108 -> <clinit>
+    94:94:void zoo.cases.Kt048ShadedBcProvider.<init>():10:10 -> <clinit>
+    94:94:void <clinit>():108 -> <clinit>
+    95:95:void <clinit>():109:109 -> <clinit>
+    96:96:void zoo.cases.Kt049TinkTypeUrl.<init>():8:8 -> <clinit>
+    96:96:void <clinit>():109 -> <clinit>
+    97:97:void <clinit>():110:110 -> <clinit>
+    98:98:void zoo.cases.Kt050NscReference.<init>():8:8 -> <clinit>
+    98:98:void <clinit>():110 -> <clinit>
+    99:99:void <clinit>():111:111 -> <clinit>
+    100:100:void zoo.cases.Kt051OkHttpPins.<init>():8:8 -> <clinit>
+    100:100:void <clinit>():111 -> <clinit>
+    101:101:void <clinit>():112:112 -> <clinit>
+    102:102:void zoo.cases.Kt052Material.<init>():14:14 -> <clinit>
+    102:102:void <clinit>():112 -> <clinit>
+    103:103:void <clinit>():113:113 -> <clinit>
+    104:104:void zoo.cases.Kt055SslTlsAliases.<init>():9:9 -> <clinit>
+    104:104:void <clinit>():113 -> <clinit>
+    105:105:void <clinit>():114:114 -> <clinit>
+    106:106:void zoo.cases.Kt056BlowfishDesede2Key.<init>():11:11 -> <clinit>
+    106:106:void <clinit>():114 -> <clinit>
+    107:107:void <clinit>():114:114 -> <clinit>
+    108:108:java.util.List kotlin.collections.ArraysUtilJVM.asList(java.lang.Object[]):13:13 -> <clinit>
+    108:108:java.util.List kotlin.collections.ArraysKt___ArraysJvmKt.asList(java.lang.Object[]):134 -> <clinit>
+    108:108:java.util.List kotlin.collections.CollectionsKt__CollectionsKt.listOf(java.lang.Object[]):81 -> <clinit>
+    108:108:void <clinit>():60 -> <clinit>
+    109:109:java.util.List kotlin.collections.ArraysKt___ArraysJvmKt.asList(java.lang.Object[]):134:134 -> <clinit>
+    109:109:java.util.List kotlin.collections.CollectionsKt__CollectionsKt.listOf(java.lang.Object[]):81 -> <clinit>
+    109:109:void <clinit>():60 -> <clinit>
+    110:110:void <clinit>():60:60 -> <clinit>
+zoo.MainActivity -> zoo.MainActivity:
+# {"id":"sourceFile","fileName":"MainActivity.kt"}
+    1:4:void <init>():8:8 -> <init>
+    1:3:void onCreate(android.os.Bundle):10:10 -> onCreate
+    4:22:void onCreate(android.os.Bundle):11:11 -> onCreate
+    23:24:java.util.List zoo.CaseRegistry.getALL():60:60 -> onCreate
+    23:24:void onCreate(android.os.Bundle):12 -> onCreate
+    25:27:void onCreate(android.os.Bundle):12:12 -> onCreate
+    28:36:java.util.List kotlin.collections.CollectionsKt___CollectionsKt.plus(java.util.Collection,java.lang.Iterable):3705:3705 -> onCreate
+    28:36:void onCreate(android.os.Bundle):12 -> onCreate
+    37:39:java.util.List kotlin.collections.CollectionsKt___CollectionsKt.plus(java.util.Collection,java.lang.Iterable):3706:3706 -> onCreate
+    37:39:void onCreate(android.os.Bundle):12 -> onCreate
+    40:44:java.util.List kotlin.collections.CollectionsKt___CollectionsKt.plus(java.util.Collection,java.lang.Iterable):3707:3707 -> onCreate
+    40:44:void onCreate(android.os.Bundle):12 -> onCreate
+    45:64:java.lang.Object kotlin.collections.CollectionsKt___CollectionsKt.find(java.lang.Iterable,kotlin.jvm.functions.Function1):2213:2213 -> onCreate
+    45:64:void onCreate(android.os.Bundle):13 -> onCreate
+    65:69:void onCreate(android.os.Bundle):15:15 -> onCreate
+    70:104:void onCreate(android.os.Bundle):17:17 -> onCreate
+    105:112:void kotlin.collections.CollectionsKt__CollectionsKt.throwIndexOverflow():507:507 -> onCreate
+    105:112:void onCreate(android.os.Bundle):25 -> onCreate
+    113:134:void onCreate(android.os.Bundle):20:20 -> onCreate
+zoo.Zoo -> m:
+# {"id":"sourceFile","fileName":"Zoo.kt"}
+    java.security.SecureRandom rng -> a
+    1:8:void <clinit>():8:8 -> <clinit>
+    1:5:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457:27457 -> a
+    1:5:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    1:5:java.lang.String hex(byte[]):21 -> a
+    6:10:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(byte[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27206:27206 -> a
+    6:10:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457 -> a
+    6:10:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    6:10:java.lang.String hex(byte[]):21 -> a
+    11:21:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(byte[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27208:27208 -> a
+    11:21:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457 -> a
+    11:21:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    11:21:java.lang.String hex(byte[]):21 -> a
+    22:24:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(byte[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27209:27209 -> a
+    22:24:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457 -> a
+    22:24:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    22:24:java.lang.String hex(byte[]):21 -> a
+    25:28:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(byte[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27212:27212 -> a
+    25:28:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457 -> a
+    25:28:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    25:28:java.lang.String hex(byte[]):21 -> a
+    29:42:java.lang.CharSequence hex$lambda$0(byte):21:21 -> a
+    29:42:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(byte[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27212 -> a
+    29:42:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457 -> a
+    29:42:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    29:42:java.lang.String hex(byte[]):21 -> a
+    43:48:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(byte[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27212:27212 -> a
+    43:48:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457 -> a
+    43:48:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    43:48:java.lang.String hex(byte[]):21 -> a
+    49:51:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(byte[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27218:27218 -> a
+    49:51:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457 -> a
+    49:51:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    49:51:java.lang.String hex(byte[]):21 -> a
+    52:56:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27457:27457 -> a
+    52:56:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(byte[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27456 -> a
+    52:56:java.lang.String hex(byte[]):21 -> a
+    1:23:void log(java.lang.String,java.lang.Object):17:17 -> b
+    1:8:byte[] rnd(int):12:12 -> c
+zoo.cases.Kt009ObjectVal -> i:
+# {"id":"sourceFile","fileName":"Kt009ObjectVal.kt"}
+    byte Kt009ObjectVal.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    zoo.cases.Kt009ObjectVal INSTANCE -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Li;"}
+    java.lang.String zoo.cases.Kt011StaticWrittenTwice.macAlg -> c
+    4:6:void <init>():11:11 -> <clinit>
+    4:6:void <clinit>():0 -> <clinit>
+    7:9:void <clinit>():0:0 -> <clinit>
+    1:6:void Kt009ObjectVal.<init>(byte):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void zoo.cases.Kt030IvEqualsKey.run(android.content.Context):13:16 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lzoo/MainActivity;)V"}
+    5:8:void zoo.cases.Kt029GcmConstIv.run(android.content.Context):13:16 -> a
+    9:11:void zoo.cases.Kt028ZeroIvCbc.run(android.content.Context):13:15 -> a
+    12:12:void zoo.cases.Kt027KeyFromString.run(android.content.Context):11:11 -> a
+    13:13:void zoo.cases.Kt026KeyLiteralHigh.run(android.content.Context):15:15 -> a
+    14:14:void zoo.cases.Kt026KeyLiteralHigh.run(android.content.Context):17:17 -> a
+    15:16:void zoo.cases.Kt025KeyLiteralLow.run(android.content.Context):11:12 -> a
+    17:17:java.lang.String okhttp3.internal.cache.ZooCacheKey.key(java.lang.String):9:9 -> a
+    17:17:void zoo.cases.Kt024CacheKey.run(android.content.Context):11 -> a
+    18:18:void zoo.cases.Kt024CacheKey.run(android.content.Context):11:11 -> a
+    19:23:void zoo.cases.Kt023Sha1IntoMac.run(android.content.Context):13:17 -> a
+    24:26:void zoo.cases.Kt022Sha384AsKdf.run(android.content.Context):12:14 -> a
+    27:28:void zoo.cases.Kt021RsaRaw.run(android.content.Context):11:12 -> a
+    29:34:void zoo.cases.Kt020RsaPkcs1Encrypt.run(android.content.Context):12:17 -> a
+    35:36:void zoo.cases.Kt019RsaOaep.run(android.content.Context):11:12 -> a
+    37:38:void zoo.cases.Kt018RsaOaepSha256.run(android.content.Context):11:12 -> a
+    39:40:void zoo.cases.Kt017SigRsaPss.run(android.content.Context):11:12 -> a
+    41:42:void zoo.cases.Kt016SigSha1Rsa.run(android.content.Context):11:12 -> a
+    43:44:void zoo.cases.Kt015SigEcdsa.run(android.content.Context):11:12 -> a
+    45:45:void zoo.cases.Kt014HmacKeyGen.run(android.content.Context):11:11 -> a
+    46:48:void zoo.cases.Kt013EcKpgP256.run(android.content.Context):12:14 -> a
+    49:51:void zoo.cases.Kt012RsaKpg1024.run(android.content.Context):11:13 -> a
+    52:52:void zoo.cases.Kt011StaticWrittenTwice.run(android.content.Context):12:12 -> a
+    53:53:void zoo.cases.Kt011StaticWrittenTwice$Companion.legacy(boolean):24:24 -> a
+    53:53:void zoo.cases.Kt011StaticWrittenTwice.run(android.content.Context):12 -> a
+    54:56:void zoo.cases.Kt011StaticWrittenTwice.run(android.content.Context):13:15 -> a
+    57:59:void zoo.cases.Kt010CompanionVal.run(android.content.Context):13:15 -> a
+    60:62:void zoo.cases.Kt008ConstValOther.run(android.content.Context):13:15 -> a
+    63:66:void zoo.cases.Kt007AesStringConcat.run(android.content.Context):14:17 -> a
+    67:70:void zoo.cases.Kt006AesStringBuilder.run(android.content.Context):13:16 -> a
+    71:71:java.lang.CharSequence kotlin.text.StringsKt__StringsKt.trim(java.lang.CharSequence):1773:1773 -> a
+    71:71:void zoo.cases.Kt005AesConcat.run(android.content.Context):14 -> a
+    72:72:java.lang.CharSequence kotlin.text.StringsKt__StringsKt.trim(java.lang.CharSequence):1775:1775 -> a
+    72:72:void zoo.cases.Kt005AesConcat.run(android.content.Context):14 -> a
+    73:73:boolean kotlin.text.CharsKt__CharJVMKt.isWhitespace(char):103:103 -> a
+    73:73:java.lang.CharSequence kotlin.text.StringsKt__StringsKt.trim(java.lang.CharSequence):175 -> a
+    73:73:void zoo.cases.Kt005AesConcat.run(android.content.Context):14 -> a
+    74:74:java.lang.CharSequence kotlin.text.StringsKt__StringsKt.trim(java.lang.CharSequence):1790:1790 -> a
+    74:74:void zoo.cases.Kt005AesConcat.run(android.content.Context):14 -> a
+    75:78:void zoo.cases.Kt005AesConcat.run(android.content.Context):14:17 -> a
+    79:80:void zoo.cases.Kt004ChaChaPoly.run(android.content.Context):14:15 -> a
+    81:83:void zoo.cases.Kt004ChaChaPoly.run(android.content.Context):18:20 -> a
+    84:86:void zoo.cases.Kt003AesBare.run(android.content.Context):12:14 -> a
+    87:89:void zoo.cases.Kt002AesCbcConst.run(android.content.Context):13:15 -> a
+    90:92:void zoo.cases.Kt001AesGcmConst.run(android.content.Context):13:15 -> a
+    93:95:void run(android.content.Context):15:17 -> a
+zoo.cases.Kt011StaticWrittenTwice$Companion -> R8$$REMOVED$$CLASS$$13:
+# {"id":"sourceFile","fileName":"Kt011StaticWrittenTwice.kt"}
+zoo.cases.Kt031GcmShortTag -> j:
+# {"id":"sourceFile","fileName":"Kt031GcmShortTag.kt"}
+    byte Kt031GcmShortTag.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void Kt031GcmShortTag.<init>(byte):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void zoo.cases.Kt056BlowfishDesede2Key.run(android.content.Context):13:18 -> a
+    1:6:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    7:9:void zoo.cases.Kt055SslTlsAliases.run(android.content.Context):11:13 -> a
+    7:9:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    10:12:void zoo.cases.Kt052Material.run(android.content.Context):16:18 -> a
+    10:12:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    13:13:byte[] kotlin.io.ByteStreamsKt.readBytes(java.io.InputStream):150:150 -> a
+    13:13:void zoo.cases.Kt052Material.run(android.content.Context):18 -> a
+    13:13:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    14:15:long kotlin.io.ByteStreamsKt.copyTo(java.io.InputStream,java.io.OutputStream,int):120:121 -> a
+    14:15:long kotlin.io.ByteStreamsKt.copyTo$default(java.io.InputStream,java.io.OutputStream,int,int,java.lang.Object):118 -> a
+    14:15:byte[] kotlin.io.ByteStreamsKt.readBytes(java.io.InputStream):151 -> a
+    14:15:void zoo.cases.Kt052Material.run(android.content.Context):18 -> a
+    14:15:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    16:16:long kotlin.io.ByteStreamsKt.copyTo(java.io.InputStream,java.io.OutputStream,int):123:123 -> a
+    16:16:long kotlin.io.ByteStreamsKt.copyTo$default(java.io.InputStream,java.io.OutputStream,int,int,java.lang.Object):118 -> a
+    16:16:byte[] kotlin.io.ByteStreamsKt.readBytes(java.io.InputStream):151 -> a
+    16:16:void zoo.cases.Kt052Material.run(android.content.Context):18 -> a
+    16:16:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    17:17:long kotlin.io.ByteStreamsKt.copyTo(java.io.InputStream,java.io.OutputStream,int):125:125 -> a
+    17:17:long kotlin.io.ByteStreamsKt.copyTo$default(java.io.InputStream,java.io.OutputStream,int,int,java.lang.Object):118 -> a
+    17:17:byte[] kotlin.io.ByteStreamsKt.readBytes(java.io.InputStream):151 -> a
+    17:17:void zoo.cases.Kt052Material.run(android.content.Context):18 -> a
+    17:17:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    18:18:byte[] kotlin.io.ByteStreamsKt.readBytes(java.io.InputStream):152:152 -> a
+    18:18:void zoo.cases.Kt052Material.run(android.content.Context):18 -> a
+    18:18:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    19:19:void kotlin.io.CloseableKt.closeFinally(java.io.Closeable,java.lang.Throwable):47:47 -> a
+    19:19:void zoo.cases.Kt052Material.run(android.content.Context):18 -> a
+    19:19:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    20:21:void zoo.cases.Kt052Material.run(android.content.Context):19:20 -> a
+    20:21:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    22:22:void zoo.cases.Kt052Material.run(android.content.Context):18:18 -> a
+    22:22:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    23:23:void zoo.cases.Kt052Material.run(android.content.Context):16:16 -> a
+    23:23:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    24:24:void zoo.cases.Kt051OkHttpPins.run(android.content.Context):10:10 -> a
+    24:24:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    25:25:void zoo.cases.Kt050NscReference.run(android.content.Context):10:10 -> a
+    25:25:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    26:26:void zoo.cases.Kt049TinkTypeUrl.run(android.content.Context):10:10 -> a
+    26:26:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    27:28:void zoo.cases.Kt048ShadedBcProvider.run(android.content.Context):12:13 -> a
+    27:28:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    29:29:void zoo.cases.Kt047HostnameAll.run(android.content.Context):12:12 -> a
+    29:29:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    30:32:void zoo.cases.Kt046DelegatingTrust.run(android.content.Context):20:22 -> a
+    30:32:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    33:33:void zoo.cases.Kt046DelegatingTrust.run(android.content.Context):26:26 -> a
+    33:33:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    34:34:void zoo.cases.Kt046DelegatingTrust.run(android.content.Context):36:36 -> a
+    34:34:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    35:35:void zoo.cases.Kt046DelegatingTrust.run(android.content.Context):38:38 -> a
+    35:35:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    36:36:void zoo.cases.Kt046DelegatingTrust$Delegating.<init>(javax.net.ssl.X509TrustManager):0:0 -> a
+    36:36:void zoo.cases.Kt046DelegatingTrust.run(android.content.Context):22 -> a
+    36:36:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    37:37:java.security.cert.X509Certificate[] zoo.cases.Kt046DelegatingTrust$Delegating.getAcceptedIssuers():16:16 -> a
+    37:37:void zoo.cases.Kt046DelegatingTrust.run(android.content.Context):22 -> a
+    37:37:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    38:38:void zoo.cases.Kt046DelegatingTrust.run(android.content.Context):22:22 -> a
+    38:38:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    39:39:void zoo.cases.Kt045TrustAll.run(android.content.Context):18:18 -> a
+    39:39:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    40:40:void zoo.cases.Kt044MissInstanceField.run(android.content.Context):13:13 -> a
+    40:40:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    41:41:java.lang.String zoo.cases.Kt043MissEnum$Hash.getJca():10:10 -> a
+    41:41:void zoo.cases.Kt043MissEnum.run(android.content.Context):13 -> a
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    41:41:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    42:42:void zoo.cases.Kt043MissEnum.run(android.content.Context):13:13 -> a
+    42:42:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    43:43:void zoo.cases.Kt042MissWrapperParam.run(android.content.Context):11:11 -> a
+    43:43:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    44:44:java.security.Signature zoo.cases.Kt042MissWrapperParam$Companion.signer(java.lang.String):16:16 -> a
+    44:44:void zoo.cases.Kt042MissWrapperParam.run(android.content.Context):11 -> a
+    44:44:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    45:45:void zoo.cases.Kt042MissWrapperParam.run(android.content.Context):11:11 -> a
+    45:45:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    46:46:java.lang.String zoo.cases.Kt041MissGetter.getTransformation():13:13 -> a
+    46:46:void zoo.cases.Kt041MissGetter.run(android.content.Context):16 -> a
+    46:46:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    47:49:void zoo.cases.Kt041MissGetter.run(android.content.Context):16:18 -> a
+    47:49:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    50:54:void zoo.cases.Kt040OldTls.run(android.content.Context):12:16 -> a
+    50:54:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    55:55:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27443:27443 -> a
+    55:55:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27442 -> a
+    55:55:void zoo.cases.Kt040OldTls.run(android.content.Context):16 -> a
+    55:55:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    56:56:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(java.lang.Object[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27179:27179 -> a
+    56:56:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27443 -> a
+    56:56:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27442 -> a
+    56:56:void zoo.cases.Kt040OldTls.run(android.content.Context):16 -> a
+    56:56:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    57:58:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(java.lang.Object[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27181:27182 -> a
+    57:58:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27443 -> a
+    57:58:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27442 -> a
+    57:58:void zoo.cases.Kt040OldTls.run(android.content.Context):16 -> a
+    57:58:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    59:59:void kotlin.text.StringsKt__AppendableKt.appendElement(java.lang.Appendable,java.lang.Object,kotlin.jvm.functions.Function1):93:93 -> a
+    59:59:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(java.lang.Object[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27184 -> a
+    59:59:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27443 -> a
+    59:59:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27442 -> a
+    59:59:void zoo.cases.Kt040OldTls.run(android.content.Context):16 -> a
+    59:59:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    60:60:java.lang.Appendable kotlin.collections.ArraysKt___ArraysKt.joinTo(java.lang.Object[],java.lang.Appendable,java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27188:27188 -> a
+    60:60:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27443 -> a
+    60:60:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27442 -> a
+    60:60:void zoo.cases.Kt040OldTls.run(android.content.Context):16 -> a
+    60:60:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    61:61:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1):27443:27443 -> a
+    61:61:java.lang.String kotlin.collections.ArraysKt___ArraysKt.joinToString$default(java.lang.Object[],java.lang.CharSequence,java.lang.CharSequence,java.lang.CharSequence,int,java.lang.CharSequence,kotlin.jvm.functions.Function1,int,java.lang.Object):27442 -> a
+    61:61:void zoo.cases.Kt040OldTls.run(android.content.Context):16 -> a
+    61:61:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    62:63:void zoo.cases.Kt040OldTls.run(android.content.Context):16:17 -> a
+    62:63:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    64:67:void zoo.cases.Kt039DeviceIdKey.run(android.content.Context):13:16 -> a
+    64:67:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    68:74:void zoo.cases.Kt038KeystoreDefault.run(android.content.Context):13:19 -> a
+    68:74:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    75:83:void zoo.cases.Kt037KeystoreTemplate.run(android.content.Context):14:22 -> a
+    75:83:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    84:84:void Kt031GcmShortTag.run(zoo.MainActivity):0:0 -> a
+    85:85:void zoo.cases.Kt036KeyStoreConstPw.run(android.content.Context):12:12 -> a
+    85:85:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    86:86:void zoo.cases.Kt036KeyStoreConstPw.run(android.content.Context):14:14 -> a
+    86:86:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    87:87:void zoo.cases.Kt036KeyStoreConstPw.run(android.content.Context):16:16 -> a
+    87:87:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    88:88:void zoo.cases.Kt036KeyStoreConstPw.run(android.content.Context):18:18 -> a
+    88:88:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    89:90:void zoo.cases.Kt035SeededCtor.run(android.content.Context):11:12 -> a
+    89:90:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    91:93:void zoo.cases.Kt034Sha1PrngSeed.run(android.content.Context):11:13 -> a
+    91:93:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    94:95:void zoo.cases.Kt033PbeMd5Des.run(android.content.Context):12:13 -> a
+    94:95:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    96:98:void zoo.cases.Kt032Pbkdf2Sha1.run(android.content.Context):12:14 -> a
+    96:98:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+    99:101:void run(android.content.Context):13:15 -> a
+    99:101:void Kt031GcmShortTag.run(zoo.MainActivity):0 -> a
+zoo.cases.Kt037KeystoreTemplate$$ExternalSyntheticApiModelOutline0 -> k:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:void Kt037KeystoreTemplate$$ExternalSyntheticApiModelOutline0.m(android.security.keystore.KeyGenParameterSpec$Builder):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+zoo.cases.Kt042MissWrapperParam$Companion -> R8$$REMOVED$$CLASS$$14:
+# {"id":"sourceFile","fileName":"Kt042MissWrapperParam.kt"}
+zoo.cases.Kt043MissEnum$Hash -> R8$$REMOVED$$CLASS$$15:
+# {"id":"sourceFile","fileName":"Kt043MissEnum.kt"}
+zoo.cases.Kt046DelegatingTrust$Delegating -> R8$$REMOVED$$CLASS$$16:
+# {"id":"sourceFile","fileName":"Kt046DelegatingTrust.kt"}
+zoo.feature.FeatureActivity -> zoo.feature.FeatureActivity:
+# {"id":"sourceFile","fileName":"FeatureActivity.kt"}
+    1:1:void <init>():8:8 -> <init>
+    1:2:void onCreate(android.os.Bundle):10:11 -> onCreate
+    3:5:void zoo.feature.Kt054HmacSha384.run(android.content.Context):12:14 -> onCreate
+    3:5:void onCreate(android.os.Bundle):13 -> onCreate
+    6:6:void onCreate(android.os.Bundle):15:15 -> onCreate
+zoo.feature.Kt054HmacSha384 -> R8$$REMOVED$$CLASS$$17:
+# {"id":"sourceFile","fileName":"Kt054HmacSha384.kt"}
+zoo.shade.bc.jcajce.provider.util.AlgorithmProvider -> R8$$REMOVED$$CLASS$$18:
+# {"id":"sourceFile","fileName":"AlgorithmProvider.kt"}
+zoo.shade.bc.jce.provider.BouncyCastleProvider -> a:
+# {"id":"sourceFile","fileName":"BouncyCastleProvider.kt"}
+    6:7:void <init>():12:12 -> <init>
+    8:12:void <init>():11:11 -> <init>
+    13:20:void zoo.shade.bc.jcajce.provider.util.AlgorithmProvider.configure(java.security.Provider):9:9 -> <init>
+    13:20:void <init>():14 -> <init>

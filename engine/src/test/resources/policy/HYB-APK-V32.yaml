@@ -1,0 +1,15 @@
+hit:
+  - case: "v3.2 hybrid pair: the ML-DSA signing algorithm is HYBRID"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { raw: "0x0501", base: MLDSA, family: ML-DSA, taxonomy: PQC, primitive: signature, paramSet: "65", flags: [APK_SIGNING] } }
+    input: { v32HybridPair: true }
+    expect: { status: HYBRID, quantumStatus: HYBRID, severity: INFO, actionOwner: none }
+noHit:
+  - case: "v3.2 block that is not a hybrid pair (ANOMALOUS-INPUT, no hybrid claim)"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { raw: "0x0501", base: MLDSA, family: ML-DSA, taxonomy: PQC, primitive: signature, flags: [APK_SIGNING] } }
+    input: { v32HybridPair: false }
+  - case: "the classical signer of the pair is not HYBRID"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { raw: SHA256withRSA, base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, flags: [APK_SIGNING] } }
+    input: { v32HybridPair: true }
+  - case: "ML-DSA in app code, not APK signing"
+    asset: { type: ALGORITHM, props: { base: MLDSA, family: ML-DSA, taxonomy: PQC, primitive: signature } }
+    input: { v32HybridPair: true }

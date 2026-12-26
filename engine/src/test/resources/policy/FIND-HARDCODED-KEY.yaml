@@ -1,0 +1,10 @@
+hit:
+  - case: "high-entropy constant SecretKeySpec key"
+    asset: { type: SECRET_KEY, props: { sha256IfHighEntropy: "1111111111111111111111111111111111111111111111111111111111111111" } }
+    expect: { status: WEAK_NOW, severity: HIGH, actionOwner: vendor-now }
+  - case: "low-entropy key: the message says guessable"
+    asset: { type: SECRET_KEY, props: { secret: { length: 16, printable: true, entropy: LOW } } }
+    expect: { messageContains: "low-entropy (guessable)" }
+noHit:
+  - case: "a key template (Keystore-generated) is not a hard-coded key"
+    asset: { type: KEY_TEMPLATE, props: { alias: app_key, size: 256 } }

@@ -1,0 +1,31 @@
+# Ground truth for zoo-packer.apk (DESIGN A.11, §10 #4 b): only the packer stub can be read. The zoo-java debug code is
+# encrypted in assets/classes2.dex.enc, so none of its cases may appear. MINIMAL: the activity is in no loaded DEX file
+# and only 2.29% of the code bytes are analysed.
+schemaVersion: 1
+artefact: zoo-packer.apk
+sha256: d2d05eb5a706d072cc8a5b3a69c05c62c00993db8fd72018d7f761f134bfac0d
+expect:
+  - case: packer-stub-cipher
+    asset: { type: ALGORITHM, name: AES-CTR }
+    fields: { primitive: block-cipher, mode: ctr, functions: [decrypt], flags: [CONST_IV] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    rules: [SYM-OK, WEAK-STATIC-IV]
+  - case: packer-stub-key
+    asset: { type: SECRET_KEY, name: AES-128-bit-hardcoded-key }
+    fields: { keySize: 128, entropy: LOW }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    rules: [FIND-HARDCODED-KEY]
+  - case: packer-signing-blocks
+    absent: { rule: UNKNOWN_SIGNING_BLOCK }
+allowExtraAssets:
+  - "cert:droidcbom-zoo-release-test-key:*"
+  - "key:rsa-3072-public-key:*"
+  - "alg:rsa-3072:*"
+  - "alg:rsa-pkcs1-1-5-sha-256-3072:*"
+coverage: { level: MINIMAL }

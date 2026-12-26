@@ -1,0 +1,7 @@
+hit:
+  - case: "self-signature of a self-signed trust anchor"
+    asset: { type: ALGORITHM, usage: CONFIG, analyzer: material, props: { raw: SHA1withRSA, base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, digest: SHA-1, flags: [SELF_SIGNATURE] } }
+    expect: { severity: INFO, actionOwner: none }
+noHit:
+  - case: "a relied-on signature"
+    asset: { type: ALGORITHM, props: { base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, digest: SHA-256, flags: [SIGNATURE_CONTEXT] } }

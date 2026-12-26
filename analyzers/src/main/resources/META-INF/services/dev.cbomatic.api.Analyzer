@@ -1,0 +1,8 @@
+dev.cbomatic.analyzers.dex.DexAnalyzer
+dev.cbomatic.analyzers.manifest.ManifestAnalyzer
+dev.cbomatic.analyzers.native.NativeAnalyzer
+dev.cbomatic.analyzers.tls.TlsAnalyzer
+dev.cbomatic.analyzers.signing.SigningAnalyzer
+dev.cbomatic.analyzers.material.MaterialAnalyzer
+dev.cbomatic.analyzers.material.StringResourceMaterialAnalyzer
+dev.cbomatic.analyzers.coverage.CoverageAnalyzer

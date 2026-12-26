@@ -1,0 +1,128 @@
+CBOMatic 0.1.0-dev - results for zoo-kotlin-r8.apk (SHA-256 c861a8e4e074b389c0542804cd15bb2353e2ad6dd8233278d450b09c51f70cdd)
+================================================================
+COVERAGE: REDUCED (100.00% of code bytes analysed)
+  CODE-SHARE: 100.00% of code bytes analysed (23544 of 23544)
+  MANIFEST-CLASSES-MISSING: 1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity
+  OBF-REFLECTION: 2 reflection call sites in 58 methods
+This inventory is a lower bound. Read 'Coverage' in internal/report.md.
+RESULT: exit 0 - OK: the scan finished and no check failed.
+
+WHAT TO SEND TO THE BANK (folder submission/)
+  submission.html          Print -> Save as PDF on your letterhead, sign the last page.
+  cbom.cdx.json            CycloneDX 1.7 CBOM (machine-readable).
+  certin-*.csv             CERT-In Table 9 field layout, one file per group, plus Table 8 product data.
+  sbi-appendix-t.csv       SBI Appendix-T form.
+KEEP INTERNAL (folder internal/)
+  report.html, report.md   Findings, what to do, coverage.  findings.csv: one row per rule hit.
+  summary.json             For CI.  scan.log: technical log (no app content).
+
+OPEN ITEMS TO FILL BEFORE SUBMITTING (93)
+  alg:3des:d78e295ca26a3657  3DES  Crypto Functions  [F2]
+  alg:3des:d78e295ca26a3657  3DES  Classical security level  [F2]
+  alg:3des-cbc:8bf0f77d1eb87258  3DES-CBC  Classical security level  [F2]
+  alg:3des-ecb:cb97504096ea622d  3DES-ECB  Classical security level  [F2]
+  alg:aes:0c70a96da5607a80  AES  Crypto Functions  [F2]
+  alg:aes:0c70a96da5607a80  AES  Classical security level  [F2]
+  alg:aes-256:3079453204441955  AES-256  Crypto Functions  [F2]
+  alg:aes-cbc:baab5e2222e9ce4e  AES-CBC  Classical security level  [F2]
+  alg:aes-cbc:bdb509939c0d4c69  AES-CBC  Classical security level  [F2]
+  alg:aes-cfb128:4ebb0a5ef82fb3cf  AES-CFB128  Classical security level  [F2]
+  alg:aes-ctr:b7164b192e835464  AES-CTR  Classical security level  [F2]
+  alg:aes-ecb:91d19c95a17fa604  AES-ECB  Classical security level  [F2]
+  alg:aes-gcm:908f024c75c58b64  AES-GCM  Classical security level  [F2]
+  alg:aes-ofb:882f4c0599585252  AES-OFB  Classical security level  [F2]
+  alg:blowfish:efad8ff15b6736f7  Blowfish  Crypto Functions  [F2]
+  alg:blowfish:efad8ff15b6736f7  Blowfish  Classical security level  [F2]
+  alg:blowfish-cbc:7da77f6fe815fed2  Blowfish-CBC  Classical security level  [F2]
+  alg:chacha20:adaed6bf6ea9ab54  ChaCha20  Crypto Functions  [F2]
+  alg:chacha20:adaed6bf6ea9ab54  ChaCha20  Classical security level  [F2]
+  alg:ec-p-384:e0af885185ef65d9  EC-P-384  Crypto Functions  [F2]
+  alg:ecdh:40acea44c4088c37  ECDH  Crypto Functions  [F2]
+  alg:ecdh:40acea44c4088c37  ECDH  Classical security level  [F2]
+  alg:ecdsa-p-384-sha-384:5e1a216375769e4b  ECDSA-P-384-SHA-384  Crypto Functions  [F2]
+  alg:ecdsa-sha-256:3ec1db58c66ff6eb  ECDSA-SHA-256  Crypto Functions  [F2]
+  alg:ecdsa-sha-256:3ec1db58c66ff6eb  ECDSA-SHA-256  Classical security level  [F2]
+  alg:ecdsa-sha-512:beef2b2896b7e591  ECDSA-SHA-512  Crypto Functions  [F2]
+  alg:ecdsa-sha-512:beef2b2896b7e591  ECDSA-SHA-512  Classical security level  [F2]
+  alg:hmac-sha-256:a26bc9d21ab4bf12  HMAC-SHA-256  Classical security level  [F2]
+  alg:hmac-sha-512:b03837f514877dae  HMAC-SHA-512  Classical security level  [F2]
+  alg:pbewithmd5anddes:4baf469a7c037c21  PBEWithMD5AndDES  Crypto Functions  [F2]
+  alg:pbewithmd5anddes:4baf469a7c037c21  PBEWithMD5AndDES  Classical security level  [F2]
+  alg:pbkdf2-sha-1:ff0cb7cd431512cd  PBKDF2-SHA-1  Crypto Functions  [F2]
+  alg:pbkdf2-sha-1:ff0cb7cd431512cd  PBKDF2-SHA-1  Classical security level  [F2]
+  alg:platform-default:c511c3e030b773cd  platform-default  Crypto Functions  [F2]
+  alg:platform-default:c511c3e030b773cd  platform-default  Classical security level  [F2]
+  alg:rsa:04041aa7bd43230c  RSA  Crypto Functions  [F2]
+  alg:rsa:04041aa7bd43230c  RSA  Classical security level  [F2]
+  alg:rsa:1f79fa0c1cd15cda  RSA  Crypto Functions  [F2]
+  alg:rsa:1f79fa0c1cd15cda  RSA  Classical security level  [F2]
+  alg:rsa-2048:1df1f75371fb69d4  RSA-2048  Crypto Functions  [F2]
+  alg:rsa-4096:74ef03ebd349319c  RSA-4096  Crypto Functions  [F2]
+  alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb  RSA-OAEP-SHA-1-MGF1-SHA-1  Crypto Functions  [F2]
+  alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb  RSA-OAEP-SHA-1-MGF1-SHA-1  Classical security level  [F2]
+  alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5  RSA-OAEP-SHA-256-MGF1-SHA-256  Crypto Functions  [F2]
+  alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5  RSA-OAEP-SHA-256-MGF1-SHA-256  Classical security level  [F2]
+  alg:rsa-pkcs1-1-5:12cb5ee87d18637b  RSA-PKCS1-1.5  Classical security level  [F2]
+  alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e  RSA-PKCS1-1.5-SHA-1  Crypto Functions  [F2]
+  alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e  RSA-PKCS1-1.5-SHA-1  Classical security level  [F2]
+  alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08  RSA-PKCS1-1.5-SHA-256-3072  Crypto Functions  [F2]
+  alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa  RSA-PSS-SHA-384-MGF1-SHA-384  Crypto Functions  [F2]
+  alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa  RSA-PSS-SHA-384-MGF1-SHA-384  Classical security level  [F2]
+  alg:runtime:33a59ce1ad5a152c  runtime  Classical security level  [F2]
+  alg:runtime:d95a1d62ff9b074a  runtime  Classical security level  [F2]
+  alg:sha-224:b1117f48243a71a1  SHA-224  Classical security level  [F2]
+  alg:sha1prng:c73e2728c3f2ea1f  SHA1PRNG  Crypto Functions  [F2]
+  alg:sha1prng:c73e2728c3f2ea1f  SHA1PRNG  Classical security level  [F2]
+  alg:x-509:1f71ff5c34721523  X.509  Crypto Functions  [F2]
+  alg:x-509:1f71ff5c34721523  X.509  Classical security level  [F2]
+  secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318  AES-128-bit-hardcoded-key  id  [F3]
+  secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318  AES-128-bit-hardcoded-key  state  [F3]
+  secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318  AES-128-bit-hardcoded-key  Creation Date  [F3]
+  secret:aes-128-bit-hardcoded-key:c6e0e4b33f03a318  AES-128-bit-hardcoded-key  Activation Date  [F3]
+  secret:aes-256-bit-hardcoded-key:b50750c441e56df7  AES-256-bit-hardcoded-key  id  [F3]
+  secret:aes-256-bit-hardcoded-key:b50750c441e56df7  AES-256-bit-hardcoded-key  state  [F3]
+  secret:aes-256-bit-hardcoded-key:b50750c441e56df7  AES-256-bit-hardcoded-key  Creation Date  [F3]
+  secret:aes-256-bit-hardcoded-key:b50750c441e56df7  AES-256-bit-hardcoded-key  Activation Date  [F3]
+  key:ec-384-public-key:cbac0c8e46040431  EC-384-public-key  id  [F3]
+  key:ec-384-public-key:cbac0c8e46040431  EC-384-public-key  state  [F3]
+  key:ec-384-public-key:cbac0c8e46040431  EC-384-public-key  Creation Date  [F3]
+  key:ec-384-public-key:cbac0c8e46040431  EC-384-public-key  Activation Date  [F3]
+  secret:hmacsha256-128-bit-hardcoded-key:1f6fec6f92ae611a  HmacSHA256-128-bit-hardcoded-key  id  [F3]
+  secret:hmacsha256-128-bit-hardcoded-key:1f6fec6f92ae611a  HmacSHA256-128-bit-hardcoded-key  state  [F3]
+  secret:hmacsha256-128-bit-hardcoded-key:1f6fec6f92ae611a  HmacSHA256-128-bit-hardcoded-key  Creation Date  [F3]
+  secret:hmacsha256-128-bit-hardcoded-key:1f6fec6f92ae611a  HmacSHA256-128-bit-hardcoded-key  Activation Date  [F3]
+  pin:sha1-pin:8b2db3399ca19614  pinned key sha1/Kw7VzxkK…  id  [F3]
+  pin:sha1-pin:8b2db3399ca19614  pinned key sha1/Kw7VzxkK…  state  [F3]
+  pin:sha1-pin:8b2db3399ca19614  pinned key sha1/Kw7VzxkK…  Creation Date  [F3]
+  pin:sha1-pin:8b2db3399ca19614  pinned key sha1/Kw7VzxkK…  Activation Date  [F3]
+  pin:sha256-pin:5b06309b16dfa54a  pinned key sha256/j3d0mD7Y…  id  [F3]
+  pin:sha256-pin:5b06309b16dfa54a  pinned key sha256/j3d0mD7Y…  state  [F3]
+  pin:sha256-pin:5b06309b16dfa54a  pinned key sha256/j3d0mD7Y…  Creation Date  [F3]
+  pin:sha256-pin:5b06309b16dfa54a  pinned key sha256/j3d0mD7Y…  Activation Date  [F3]
+  pin:sha256-pin:d2e30d6abde3b383  pinned key sha256/u7n6fnBR…  state  [F3]
+  pin:sha256-pin:d2e30d6abde3b383  pinned key sha256/u7n6fnBR…  Creation Date  [F3]
+  pin:sha256-pin:d2e30d6abde3b383  pinned key sha256/u7n6fnBR…  Activation Date  [F3]
+  key:rsa-3072-public-key:3529a6cb90282da4  RSA-3072-public-key  id  [F3]
+  key:rsa-3072-public-key:3529a6cb90282da4  RSA-3072-public-key  state  [F3]
+  key:rsa-3072-public-key:3529a6cb90282da4  RSA-3072-public-key  Creation Date  [F3]
+  key:rsa-3072-public-key:3529a6cb90282da4  RSA-3072-public-key  Activation Date  [F3]
+  key:rsa-4096-public-key:dd1b500f16a4d7c4  RSA-4096-public-key  id  [F3]
+  key:rsa-4096-public-key:dd1b500f16a4d7c4  RSA-4096-public-key  state  [F3]
+  key:rsa-4096-public-key:dd1b500f16a4d7c4  RSA-4096-public-key  Creation Date  [F3]
+  key:rsa-4096-public-key:dd1b500f16a4d7c4  RSA-4096-public-key  Activation Date  [F3]
+  [F3] items: add them to your supplement file (start from examples/supplement.example.yaml;
+  see docs/supplement.md), then re-run with --supplement FILE
+  [F2] items: computed at runtime; not visible in the app binary (see FOOTNOTES).
+ORPHANED SUPPLEMENT ENTRIES (0)
+
+FOOTNOTES
+  F1: n/a: CERT-In defines no value for this asset type
+  F2: Not visible in the app binary: the value is computed at runtime
+  F3: Not visible in the app binary: declare it in your supplement file (start from examples/supplement.example.yaml; see docs/supplement.md)
+  F4: Platform default: set by the device's Android version, not by the app
+  F5: Per device instance: the key is generated on each device at runtime
+  F6: The APK signing certificate sits in the APK Signing Block and has no file extension
+  F7: Only a hash of the pinned key is in the app; the key itself is on the server or CA
+
+Generated by CBOMatic 0.1.0-dev with rule pack 2026.12.0 on reproducible build, evaluated as of 2027-04-16, from static analysis of zoo-kotlin-r8.apk (SHA-256 c861a8e4e074b389c0542804cd15bb2353e2ad6dd8233278d450b09c51f70cdd). Coverage: REDUCED (100.00% of code bytes analysed). Artefact role: unknown. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
+Tell us if a bank accepted or rejected this CBOM: the usage form linked from the CBOMatic README (opens nothing automatically).

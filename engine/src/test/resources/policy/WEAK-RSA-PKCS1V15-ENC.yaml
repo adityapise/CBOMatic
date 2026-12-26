@@ -1,0 +1,15 @@
+hit:
+  - case: "RSA/ECB/PKCS1Padding encrypt"
+    asset: { type: ALGORITHM, props: { raw: RSA/ECB/PKCS1Padding, base: RSA, family: RSAES-PKCS1, taxonomy: RSA, primitive: pke, padding: pkcs1v15, keySize: 2048, functions: [encrypt] } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "RSA/ECB/PKCS1Padding wrap"
+    asset: { type: ALGORITHM, props: { raw: RSA/ECB/PKCS1Padding, base: RSA, family: RSAES-PKCS1, taxonomy: RSA, primitive: pke, padding: pkcs1v15, functions: [wrap] } }
+noHit:
+  - case: "decrypt only"
+    asset: { type: ALGORITHM, props: { base: RSA, family: RSAES-PKCS1, taxonomy: RSA, primitive: pke, padding: pkcs1v15, functions: [decrypt] } }
+  - case: "no observed function"
+    asset: { type: ALGORITHM, props: { base: RSA, family: RSAES-PKCS1, taxonomy: RSA, primitive: pke, padding: pkcs1v15 } }
+  - case: "PKCS#1 v1.5 signature"
+    asset: { type: ALGORITHM, props: { base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, padding: pkcs1v15, digest: SHA-256, functions: [sign] } }
+  - case: "OAEP"
+    asset: { type: ALGORITHM, props: { base: RSA, family: RSAES-OAEP, taxonomy: RSA, primitive: pke, padding: oaep, functions: [encrypt] } }

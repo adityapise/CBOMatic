@@ -1,0 +1,23 @@
+# Ground truth for zoo-media.apk (DESIGN A.11, §10 #4 and #5): 20 MiB of files with WebP, MP4 and TFLite headers and
+# random content, no protector. FULL. Its signing block holds verity padding and dependency info, both known.
+schemaVersion: 1
+artefact: zoo-media.apk
+sha256: 13c29ff5c56de6bc5e501febcd7da3c6ad1a1ac15622df749b6226c2735449c2
+expect:
+  - case: media-digest
+    asset: { type: ALGORITHM, name: SHA-256 }
+    fields: { primitive: hash, functions: [digest] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [HASH-OK]
+  - case: media-signing-blocks
+    absent: { rule: UNKNOWN_SIGNING_BLOCK }
+allowExtraAssets:
+  - "cert:droidcbom-zoo-release-test-key:*"
+  - "key:rsa-3072-public-key:*"
+  - "alg:rsa-3072:*"
+  - "alg:rsa-pkcs1-1-5-sha-256-3072:*"
+coverage: { level: FULL }

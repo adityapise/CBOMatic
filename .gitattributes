@@ -1,0 +1,21 @@
+# DESIGN §8.10, A.11
+* text=auto eol=lf
+*.csv -text
+*.golden.* -text
+fixtures/bin/** binary
+cli/src/test/resources/golden/** binary
+# Fuzz seeds and crash inputs (docs/fuzzing.md)
+*/src/test/resources/**/*FuzzTestInputs/** binary
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.jar binary
+*.apk binary
+*.aab binary
+*.apks binary
+*.dex binary
+*.so binary
+*.p12 binary
+*.pb binary
+*.zip binary
+*.png binary
+*.xlsx binary

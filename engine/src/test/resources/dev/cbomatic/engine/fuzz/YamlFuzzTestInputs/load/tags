@@ -1,0 +1,5 @@
+a: !!binary aGk=
+b: !x 1
+? [k]
+: |
+  text

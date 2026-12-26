@@ -1,0 +1,9 @@
+hit:
+  - case: "DSA APK signer: WEAK_NOW over QV-DSA (§7.1)"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { raw: SHA256withDSA, base: DSA, family: DSA, taxonomy: DSA, primitive: signature, digest: SHA-256, flags: [APK_SIGNING] } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_VULNERABLE, severity: MEDIUM, actionOwner: vendor-now }
+noHit:
+  - case: "DSA in app code (QV-DSA only)"
+    asset: { type: ALGORITHM, props: { base: DSA, family: DSA, taxonomy: DSA, primitive: signature } }
+  - case: "RSA APK signer"
+    asset: { type: ALGORITHM, analyzer: signing, usage: CONFIG, props: { base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, flags: [APK_SIGNING] } }

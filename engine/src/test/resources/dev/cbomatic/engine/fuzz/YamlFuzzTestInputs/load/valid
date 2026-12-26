@@ -1,0 +1,5 @@
+schemaVersion: 1
+pack: { id: t, version: "1", date: 2027-01-01, reviewBy: 2027-07-01 }
+params: { n: 3, r: 0.5 }
+rules:
+  - { id: WEAK-DES, match: { base: DES, keySize: { lt: $params.n } }, status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }

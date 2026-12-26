@@ -1,0 +1,7 @@
+hit:
+  - case: "ECIES"
+    asset: { type: ALGORITHM, props: { raw: ECIES, base: ECIES, family: ECIES, taxonomy: ECC, primitive: pke, curve: nist/P-256, hndl: YES } }
+    expect: { status: QUANTUM_VULNERABLE, severity: MEDIUM }
+noHit:
+  - case: "ECDH"
+    asset: { type: ALGORITHM, props: { base: ECDH, family: ECDH, taxonomy: ECC, primitive: key-agree } }

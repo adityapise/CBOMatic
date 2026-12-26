@@ -1,0 +1,4 @@
+Cipher.getInstance
+RSA/ECB/OAEPWithSHA-256AndMGF1Padding
+keySize=2048
+mgfDigest=SHA-1

@@ -1,0 +1,10 @@
+schemaVersion: 1
+pack: { id: t, version: "1", date: 2027-01-01, reviewBy: 2027-07-01 }
+rules:
+  - id: SYM-OK
+    match: { any: [ { base: [AES] }, { not: { mode: ecb } } ] }
+    severity: INFO
+    severityWhen:
+      - { if: { usage: any }, then: HIGH }
+    actionOwner: none
+    deadline: { deprecated_after: 2030 }

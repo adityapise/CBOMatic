@@ -1,0 +1,10 @@
+hit:
+  - case: "trust-all TrustManager on the platform stack stays vendor-now"
+    asset: { type: PROTOCOL, props: { stack: platform, codeFindings: [TRUST_ALL] } }
+    expect: { status: WEAK_NOW, severity: CRITICAL, actionOwner: vendor-now }
+  - case: "trust-all in a library: library-owner"
+    asset: { type: PROTOCOL, owner: LIBRARY, props: { stack: platform, codeFindings: [HOSTNAME_ALL, TRUST_ALL] } }
+    expect: { actionOwner: library-owner }
+noHit:
+  - case: "allow-all host names only"
+    asset: { type: PROTOCOL, props: { codeFindings: [HOSTNAME_ALL] } }

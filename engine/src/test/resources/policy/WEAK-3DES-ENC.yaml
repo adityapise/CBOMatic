@@ -1,0 +1,14 @@
+hit:
+  - case: "3-key DESede used to encrypt"
+    asset: { type: ALGORITHM, props: { raw: DESede/CBC/PKCS5Padding, base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 168, functions: [encrypt] } }
+    expect: { status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "3-key DESede with no observed function counts as encrypt"
+    asset: { type: ALGORITHM, props: { raw: DESede, base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, keySize: 168 } }
+  - case: "2-key DESede (keySize 112) even when only decrypting"
+    asset: { type: ALGORITHM, props: { raw: DESede, base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, keySize: 112, functions: [decrypt] } }
+    expect: { status: WEAK_NOW }
+noHit:
+  - case: "3-key DESede decrypt only (SYM-112)"
+    asset: { type: ALGORITHM, props: { base: DESEDE, family: 3DES, taxonomy: SYM, primitive: block-cipher, keySize: 168, functions: [decrypt] } }
+  - case: "AES"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128 } }

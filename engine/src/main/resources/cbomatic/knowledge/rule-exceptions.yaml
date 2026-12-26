@@ -1,0 +1,7 @@
+# Asset rules that give no hit when every occurrence of the asset lies in these classes (FIX06).
+# The asset stays in the inventory and every other rule still applies; only the named rule is skipped.
+- rule: WEAK-RSA-RAW
+  classPrefix: "org.conscrypt.CryptoUpcalls"
+  reason: "Conscrypt asks the key's own provider for RSA/ECB/NoPadding only for blocks BoringSSL has already padded (PKCS#1 or PSS), so this is not textbook RSA (TRI01-4)"
+  source: "own"
+  licence: own

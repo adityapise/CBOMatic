@@ -1,0 +1,827 @@
+# Ground truth for zoo-kotlin-debug.apk (DESIGN A.11, §10 #1/#5). Written by T01 from crypto-zoo/CASES.md; maintained by hand.
+# Match: type + name. Where a name is not unique (PROTOCOL "TLS", "<runtime>", "AES-CBC"), the listed fields are part of the match.
+# "<runtime>" = runtime-determined algorithm (no constant reached the sink); "<platform-default>" = the API takes no
+# algorithm argument. Rule IDs and statuses follow DESIGN §7.3 / A.4.
+# symbol is checked only for artefacts whose name contains "debug". sha256 is rewritten by regenerate.sh.
+# FIX04 (owner go 23 Dec 2026), see the cause table in fixtures/README.md:
+# - RBI-CYB-140 is an annotation (A.4: it adds a source to other hits, no hit of its own): never listed in `rules`.
+# - Quantum status comes only from QV-/PQC-/HYB-/-OK rules (§7.1, §7.3): SHA-1, MD5, PBKDF2-SHA-1, PBE, Blowfish,
+#   3DES and SECRET_KEY assets have no such rule and are UNKNOWN; SHA-224 has no HASH-OK either.
+# - Cipher key sizes: every case key comes from the helper Zoo.rnd(n). Return values of helpers are not tracked in v0.1
+#   (§5.1.2 rows 4-5) and Cipher.init gives only the observed functions (§5.1.2 follow-up calls), so "AES-128-GCM"
+#   is reported as "AES-GCM". The ground-truth entry stays, as a known miss; the `<case>-v01` entry asserts what v0.1
+#   reports. Cases with the same mode then share one asset (identity A.2 has no tag length or IV flags).
+schemaVersion: 1
+artefact: zoo-kotlin-debug.apk
+sha256: a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a
+expect:
+  - case: kt001
+    asset: { type: ALGORITHM, name: AES-128-GCM }
+    fields: { primitive: ae, mode: gcm, keySize: 128, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt001AesGcmConst;"
+  - case: kt001-v01
+    asset: { type: ALGORITHM, name: AES-GCM }
+    fields: { primitive: ae, mode: gcm, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK, WEAK-STATIC-IV, WEAK-GCM-TAG]
+    symbol: "Lzoo/cases/Kt001AesGcmConst;"
+    note: "one AES-GCM asset for cases 001, 029, 031 and 053; WEAK-STATIC-IV comes from 029, WEAK-GCM-TAG from 031"
+  - case: kt002
+    asset: { type: ALGORITHM, name: AES-192-CBC }
+    fields: { primitive: block-cipher, mode: cbc, padding: pkcs7, keySize: 192, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt002AesCbcConst;"
+  - case: kt002-v01
+    asset: { type: ALGORITHM, name: AES-CBC }
+    fields: { primitive: block-cipher, mode: cbc, padding: pkcs7, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt002AesCbcConst;"
+    note: "one AES/CBC/PKCS5Padding asset for cases 002, 010 and 030"
+  - case: kt003
+    asset: { type: ALGORITHM, name: AES-128-ECB }
+    fields: { primitive: block-cipher, mode: ecb, padding: pkcs7, keySize: 128, functions: [encrypt], flags: [DEFAULTED_MODE] }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [WEAK-AES-ECB, SYM-OK]
+    symbol: "Lzoo/cases/Kt003AesBare;"
+  - case: kt003-v01
+    asset: { type: ALGORITHM, name: AES-ECB }
+    fields: { primitive: block-cipher, mode: ecb, padding: pkcs7, keySize: runtime, functions: [encrypt], flags: [DEFAULTED_MODE] }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [WEAK-AES-ECB, SYM-OK]
+    symbol: "Lzoo/cases/Kt003AesBare;"
+    note: "SYM-OK on ECB too: the key is still quantum resistant (owner 20 Dec 2026, policy comment on SYM-OK)"
+  - case: kt004
+    asset: { type: ALGORITHM, name: ChaCha20-Poly1305 }
+    fields: { primitive: ae, keySize: 256, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt004ChaChaPoly;"
+  - case: kt005
+    asset: { type: ALGORITHM, name: AES-128-CTR }
+    fields: { primitive: block-cipher, mode: ctr, keySize: 128, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt005AesConcat;"
+  - case: kt005-v01
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: unknown, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: LOW
+    status: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    symbol: "Lzoo/cases/Kt005AesConcat;"
+    note: "the mode passes through String.trim(), which §5.1.2 row 1 does not track: a runtime-determined Cipher"
+  - case: kt006
+    asset: { type: ALGORITHM, name: AES-128-CFB128 }
+    fields: { primitive: block-cipher, mode: cfb, keySize: 128, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt006AesStringBuilder;"
+  - case: kt006-v01
+    asset: { type: ALGORITHM, name: AES-CFB128 }
+    fields: { primitive: block-cipher, mode: cfb, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt006AesStringBuilder;"
+  - case: kt007
+    asset: { type: ALGORITHM, name: AES-128-OFB }
+    fields: { primitive: block-cipher, mode: ofb, keySize: 128, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt007AesStringConcat;"
+  - case: kt007-v01
+    asset: { type: ALGORITHM, name: AES-OFB }
+    fields: { primitive: block-cipher, mode: ofb, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt007AesStringConcat;"
+  - case: kt008
+    asset: { type: ALGORITHM, name: AES-192-CTR }
+    fields: { primitive: block-cipher, mode: ctr, keySize: 192, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt008ConstValOther;"
+  - case: kt008-v01
+    asset: { type: ALGORITHM, name: AES-CTR }
+    fields: { primitive: block-cipher, mode: ctr, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt008ConstValOther;"
+    note: "one AES-CTR asset for cases 008 and 009 (005 stays runtime-determined, see kt005-v01)"
+  - case: kt009
+    asset: { type: ALGORITHM, name: AES-256-CTR }
+    fields: { primitive: block-cipher, mode: ctr, keySize: 256, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt009ObjectVal;"
+  - case: kt009-v01
+    asset: { type: ALGORITHM, name: AES-CTR }
+    sameAssetAs: kt008-v01
+    symbol: "Lzoo/cases/Kt009ObjectVal;"
+  - case: kt010
+    asset: { type: ALGORITHM, name: AES-128-CBC }
+    fields: { primitive: block-cipher, mode: cbc, padding: pkcs7, keySize: 128, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt010CompanionVal;"
+  - case: kt010-v01
+    asset: { type: ALGORITHM, name: AES-CBC }
+    sameAssetAs: kt002-v01
+    symbol: "Lzoo/cases/Kt010CompanionVal;"
+  - case: kt011
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: mac, keySize: runtime }
+    usage: CALLED
+    owner: APP
+    minConfidence: LOW
+    status: UNKNOWN
+    quantumStatus: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    symbol: "Lzoo/cases/Kt011StaticWrittenTwice;"
+  - case: kt012
+    asset: { type: ALGORITHM, name: RSA-1024 }
+    fields: { primitive: other, keySize: 1024 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA, WEAK-RSA-LT2048]
+    symbol: "Lzoo/cases/Kt012RsaKpg1024;"
+  - case: kt013
+    asset: { type: ALGORITHM, name: EC-P-256 }
+    fields: { primitive: other, keySize: 256, curve: nist/P-256 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-EC]
+    symbol: "Lzoo/cases/Kt013EcKpgP256;"
+  - case: kt014
+    asset: { type: ALGORITHM, name: HMAC-SHA-512 }
+    fields: { primitive: mac, digest: SHA-512 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [MAC-OK]
+    symbol: "Lzoo/cases/Kt014HmacKeyGen;"
+  - case: kt015
+    asset: { type: ALGORITHM, name: ECDSA-SHA-256 }
+    fields: { primitive: signature, digest: SHA-256 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-ECDSA]
+    symbol: "Lzoo/cases/Kt015SigEcdsa;"
+  - case: kt016
+    asset: { type: ALGORITHM, name: RSA-PKCS1-1.5-SHA-1 }
+    fields: { primitive: signature, padding: pkcs1v15, digest: SHA-1 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA, WEAK-SHA1-SIG]
+    symbol: "Lzoo/cases/Kt016SigSha1Rsa;"
+  - case: kt017
+    asset: { type: ALGORITHM, name: RSA-PSS-SHA-384-MGF1-SHA-384 }
+    fields: { primitive: signature, padding: other, digest: SHA-384 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA]
+    symbol: "Lzoo/cases/Kt017SigRsaPss;"
+  - case: kt018
+    asset: { type: ALGORITHM, name: RSA-OAEP-SHA-256-MGF1-SHA-256 }
+    fields: { primitive: pke, padding: oaep, digest: SHA-256 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA]
+    symbol: "Lzoo/cases/Kt018RsaOaepSha256;"
+  - case: kt019
+    asset: { type: ALGORITHM, name: RSA-OAEP-SHA-1-MGF1-SHA-1 }
+    fields: { primitive: pke, padding: oaep, digest: SHA-1 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA]
+    symbol: "Lzoo/cases/Kt019RsaOaep;"
+  - case: kt020
+    asset: { type: ALGORITHM, name: RSA-PKCS1-1.5 }
+    fields: { primitive: pke, padding: pkcs1v15, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA, WEAK-RSA-PKCS1V15-ENC]
+    symbol: "Lzoo/cases/Kt020RsaPkcs1Encrypt;"
+  - case: kt020
+    asset: { type: ALGORITHM, name: RSA-3072 }
+    fields: { primitive: other, keySize: 3072 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA]
+    symbol: "Lzoo/cases/Kt020RsaPkcs1Encrypt;"
+  - case: kt021
+    asset: { type: ALGORITHM, name: RSA }
+    fields: { primitive: pke, padding: raw }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA, WEAK-RSA-RAW]
+    symbol: "Lzoo/cases/Kt021RsaRaw;"
+  - case: kt022
+    asset: { type: ALGORITHM, name: SHA-384 }
+    fields: { primitive: hash, purpose: key-derivation, flags: [KDF_INPUT_CONST] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [HASH-OK, WEAK-DIGEST-AS-KDF]
+    ruleSeverity: { WEAK-DIGEST-AS-KDF: HIGH }
+    symbol: "Lzoo/cases/Kt022Sha384AsKdf;"
+  - case: kt023
+    asset: { type: ALGORITHM, name: SHA-1 }
+    fields: { primitive: hash, purpose: integrity }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: LEGACY
+    quantumStatus: UNKNOWN
+    rules: [LEGACY-SHA1-OTHER]
+    symbol: "Lzoo/cases/Kt023Sha1IntoMac;"
+  - case: kt023
+    asset: { type: ALGORITHM, name: HMAC-SHA-256 }
+    fields: { primitive: mac, digest: SHA-256 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [MAC-OK]
+    symbol: "Lzoo/cases/Kt023Sha1IntoMac;"
+  - case: kt024
+    asset: { type: ALGORITHM, name: MD5 }
+    fields: { primitive: hash, purpose: cache-key }
+    usage: CALLED
+    owner: LIBRARY
+    minConfidence: HIGH
+    status: LEGACY
+    quantumStatus: UNKNOWN
+    rules: [LEGACY-MD5-OTHER]
+    ruleSeverity: { LEGACY-MD5-OTHER: INFO }
+    symbol: "Lokhttp3/internal/cache/ZooCacheKey;"
+  - case: kt025
+    asset: { type: SECRET_KEY, name: AES-128-bit-hardcoded-key }
+    fields: { keySize: 128, entropy: LOW }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [FIND-HARDCODED-KEY]
+    symbol: "Lzoo/cases/Kt025KeyLiteralLow;"
+  - case: kt026
+    asset: { type: SECRET_KEY, name: AES-256-bit-hardcoded-key }
+    fields: { keySize: 256, entropy: HIGH, sha256: 4c19c5d689d73eb408f31fb9ef2f5e669762600f77cbffb43f704ba0a1a06587 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [FIND-HARDCODED-KEY]
+    symbol: "Lzoo/cases/Kt026KeyLiteralHigh;"
+  - case: kt027
+    asset: { type: SECRET_KEY, name: HmacSHA256-128-bit-hardcoded-key }
+    fields: { keySize: 128, entropy: LOW }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [FIND-HARDCODED-KEY]
+    symbol: "Lzoo/cases/Kt027KeyFromString;"
+  - case: kt028
+    asset: { type: ALGORITHM, name: AES-256-CBC }
+    fields: { primitive: block-cipher, mode: cbc, keySize: 256, functions: [encrypt], flags: [CONST_IV] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK, WEAK-STATIC-IV]
+    symbol: "Lzoo/cases/Kt028ZeroIvCbc;"
+  - case: kt028-v01
+    asset: { type: ALGORITHM, name: AES-CBC }
+    fields: { primitive: block-cipher, mode: cbc, keySize: runtime, functions: [encrypt], flags: [CONST_IV] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK, WEAK-STATIC-IV]
+    symbol: "Lzoo/cases/Kt028ZeroIvCbc;"
+    note: "AES/CBC/NoPadding is its own asset (padding differs from 002/010/030)"
+  - case: kt029
+    asset: { type: ALGORITHM, name: AES-192-GCM }
+    fields: { primitive: ae, mode: gcm, keySize: 192, tagLengthBits: 96, functions: [encrypt], flags: [CONST_IV] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK, WEAK-STATIC-IV, GCM-TAG-SHORT]
+    symbol: "Lzoo/cases/Kt029GcmConstIv;"
+  - case: kt029-v01
+    asset: { type: ALGORITHM, name: AES-GCM }
+    sameAssetAs: kt001-v01
+    fields: { flags: [CONST_IV] }
+    symbol: "Lzoo/cases/Kt029GcmConstIv;"
+  - case: kt030
+    asset: { type: ALGORITHM, name: AES-256-CBC }
+    fields: { primitive: block-cipher, mode: cbc, padding: pkcs7, keySize: 256, functions: [encrypt], flags: [IV_EQUALS_KEY] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK, WEAK-IV-EQUALS-KEY]
+    symbol: "Lzoo/cases/Kt030IvEqualsKey;"
+  - case: kt030-v01
+    asset: { type: ALGORITHM, name: AES-CBC }
+    sameAssetAs: kt002-v01
+    symbol: "Lzoo/cases/Kt030IvEqualsKey;"
+  - case: kt031
+    asset: { type: ALGORITHM, name: AES-256-GCM }
+    fields: { primitive: ae, mode: gcm, keySize: 256, tagLengthBits: 64, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK, WEAK-GCM-TAG]
+    symbol: "Lzoo/cases/Kt031GcmShortTag;"
+  - case: kt031-v01
+    asset: { type: ALGORITHM, name: AES-GCM }
+    sameAssetAs: kt001-v01
+    fields: { tagLengthBits: 64 }
+    symbol: "Lzoo/cases/Kt031GcmShortTag;"
+  - case: kt032
+    asset: { type: ALGORITHM, name: PBKDF2-SHA-1 }
+    fields: { primitive: kdf, digest: SHA-1, iterations: 1000 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [WEAK-PBKDF-ITER, LEGACY-SHA1-KDF]
+    symbol: "Lzoo/cases/Kt032Pbkdf2Sha1;"
+  - case: kt033
+    asset: { type: ALGORITHM, name: PBEWithMD5AndDES }
+    fields: { primitive: kdf, digest: MD5 }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [WEAK-DES]
+    symbol: "Lzoo/cases/Kt033PbeMd5Des;"
+  - case: kt034
+    asset: { type: ALGORITHM, name: SHA1PRNG }
+    fields: { primitive: drbg, flags: [CONST_SEED] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [RNG-OK, RNG-SEED-SUPPLEMENTAL]
+    symbol: "Lzoo/cases/Kt034Sha1PrngSeed;"
+  - case: kt035
+    asset: { type: ALGORITHM, name: "<platform-default>" }
+    fields: { primitive: drbg, flags: [CONST_SEED] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [RNG-OK, RNG-SEED-SUPPLEMENTAL]
+    symbol: "Lzoo/cases/Kt035SeededCtor;"
+  - case: kt036
+    componentNote: { rule: FIND-KEYSTORE-CONST-PW, component: APP }
+    symbol: "Lzoo/cases/Kt036KeyStoreConstPw;"
+  - case: kt037
+    asset: { type: KEY_TEMPLATE, name: zoo_auth }
+    fields: { algorithm: AES-256, keySize: 256, keySizeSource: observed, strongBox: true, userAuthenticationRequired: true, purposes: [ENCRYPT, DECRYPT], blockModes: [GCM] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: []
+    symbol: "Lzoo/cases/Kt037KeystoreTemplate;"
+    note: "algorithm is the related KeyGenerator asset (the mode is in blockModes); sizeSource is observed | default (Appendix C); purposes use the model spelling (FIX04)"
+  - case: kt037
+    asset: { type: ALGORITHM, name: AES-256 }
+    fields: { primitive: block-cipher, keySize: 256, provider: AndroidKeyStore }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_RESISTANT
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [SYM-OK]
+    symbol: "Lzoo/cases/Kt037KeystoreTemplate;"
+  - case: kt038
+    asset: { type: KEY_TEMPLATE, name: zoo_rsa_default }
+    fields: { algorithm: RSA-2048, keySize: 2048, keySizeSource: default, purposes: [DECRYPT] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: []
+    symbol: "Lzoo/cases/Kt038KeystoreDefault;"
+  - case: kt038
+    asset: { type: ALGORITHM, name: RSA-2048 }
+    fields: { primitive: other, keySize: 2048, provider: AndroidKeyStore }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA]
+    symbol: "Lzoo/cases/Kt038KeystoreDefault;"
+  - case: kt039
+    asset: { type: ALGORITHM, name: SHA-256 }
+    fields: { primitive: hash, purpose: key-derivation, flags: [KDF_INPUT_DEVICE_ID] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_RESISTANT
+    rules: [HASH-OK, WEAK-DIGEST-AS-KDF]
+    symbol: "Lzoo/cases/Kt039DeviceIdKey;"
+  - case: kt040
+    asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, versions: [TLSv1, TLSv1.1, TLSv1.2] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-TLS-KEX, WEAK-TLS-LT12]
+    symbol: "Lzoo/cases/Kt040OldTls;"
+  - case: kt040
+    asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, versions: [TLSv1, TLSv1.2] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-TLS-KEX, WEAK-TLS-LT12]
+    symbol: "Lzoo/cases/Kt040OldTls;"
+    note: "setEnabledProtocols on the socket is its own asset: the socket is not linked to the SSLContext in v0.1 (FIX04)"
+  - case: kt041
+    asset: { type: ALGORITHM, name: 3DES-168-CBC }
+    fields: { primitive: block-cipher, mode: cbc, padding: pkcs5, keySize: 168, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [WEAK-3DES-ENC]
+    symbol: "Lzoo/cases/Kt041MissGetter;"
+  - case: kt041
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: unknown, keySize: runtime }
+    usage: CALLED
+    owner: APP
+    minConfidence: LOW
+    status: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    note: "what v0.1 reports for the known miss: a runtime-determined Cipher"
+  - case: kt042
+    asset: { type: ALGORITHM, name: ECDSA-SHA-512 }
+    fields: { primitive: signature, digest: SHA-512 }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-ECDSA]
+    symbol: "Lzoo/cases/Kt042MissWrapperParam;"
+  - case: kt042
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: signature, keySize: runtime }
+    usage: CALLED
+    owner: APP
+    minConfidence: LOW
+    status: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    note: "what v0.1 reports for the known miss: a runtime-determined Signature"
+  - case: kt043
+    asset: { type: ALGORITHM, name: SHA-224 }
+    fields: { primitive: hash }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: UNKNOWN
+    quantumStatus: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    symbol: "Lzoo/cases/Kt043MissEnum;"
+  - case: kt043
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: hash, keySize: runtime }
+    usage: CALLED
+    owner: APP
+    minConfidence: LOW
+    status: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    note: "what v0.1 reports for the known miss: a runtime-determined MessageDigest"
+  - case: kt044
+    asset: { type: ALGORITHM, name: ECDH }
+    fields: { primitive: key-agree }
+    usage: CALLED
+    owner: APP
+    minConfidence: MEDIUM
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-ECDH]
+    symbol: "Lzoo/cases/Kt044MissInstanceField;"
+  - case: kt044
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: key-agree, keySize: runtime }
+    usage: CALLED
+    owner: APP
+    minConfidence: LOW
+    status: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    note: "what v0.1 reports for the known miss: a runtime-determined KeyAgreement"
+  - case: kt045
+    asset: { type: PROTOCOL, name: TLS }
+    sameAssetAs: kt055
+    finding: FIND-TRUST-ALL
+    symbol: "Lzoo/cases/Kt045TrustAll;"
+    note: "the anonymous object Kt045TrustAll$run$tm$1 is synthetic: the finding moves to its owning method run (§5.1.2 synthetic code, P12)"
+  - case: kt046
+    absent: { rule: FIND-TRUST-ALL, symbol: "Lzoo/cases/Kt046DelegatingTrust$Delegating;" }
+  - case: kt047
+    asset: { type: PROTOCOL, name: TLS }
+    sameAssetAs: kt055
+    finding: FIND-HOSTNAME-ALL
+    symbol: "Lzoo/cases/Kt047HostnameAll;"
+    note: "the lambda class Kt047HostnameAll$$ExternalSyntheticLambda0 is synthetic: the finding moves to its owning method run"
+  - case: kt048
+    component: { kind: LIBRARY, name: Bouncy Castle, detectedBy: provider-subclass }
+    note: "shaded 3-class stub under zoo.shade.bc; call sites inside it are suppressed (§5.1.3)"
+  - case: kt049
+    component: { kind: LIBRARY, name: Tink, detectedBy: type-url }
+    note: "the type URL names the component; it does not make zoo.cases a Tink subtree (§5.8, FIX04)"
+  - case: kt050
+    asset: { type: PIN, name: "u7n6fnBRmWnpSf9YC+tZ5xSTmcvw6W6VqUxkdenTesQ=" }
+    fields: { alg: sha256, source: nsc, expiration: 2027-05-01, pinSetSize: 1, appliesToStack: platform }
+    usage: CONFIG
+    minConfidence: HIGH
+    status: ACTION_REQUIRED
+    rules: [PIN-EXPIRY, PIN-NO-BACKUP]
+  - case: kt050-nsc
+    asset: { type: PROTOCOL, name: TLS }
+    sameAssetAs: kt055
+    fields: { source: nsc, cleartextPermitted: true, overridePins: true }
+    usage: CONFIG
+  - case: kt051
+    asset: { type: PIN, name: "j3d0mD7YECyg9RAVAt4lDbc48kkIQBTf0TVgyCH1FIk=" }
+    fields: { alg: sha256, source: okhttp, pinSetSize: 2 }
+    minConfidence: MEDIUM
+    status: UNKNOWN
+    rules: []
+    note: "both pins are in one method with no host: one pin set of 2 (§5.3 Pins), so no PIN-NO-BACKUP (FIX04)"
+  - case: kt051
+    asset: { type: PIN, name: "Kw7VzxkKgbhCVUza0jnBnGCIY3U=" }
+    fields: { alg: sha1, source: okhttp, pinSetSize: 2 }
+    minConfidence: MEDIUM
+    status: WEAK_NOW
+    rules: [PIN-SHA1]
+  - case: kt052
+    asset: { type: CERTIFICATE, name: droidcbom zoo expired test CA }
+    fields: { sha256: 40de0dde954dfbd31cd087053bd3ebadf0e26b257b026029579ebcbe8d426438, notAfter: "2020-01-01T18:30:00Z", roles: [EMBEDDED] }
+    minConfidence: HIGH
+    status: ACTION_REQUIRED
+    rules: [CERT-EXPIRED]
+  - case: kt052
+    asset: { type: KEY, name: RSA-4096-public-key }
+    fields: { keySize: 4096, spkiSha256: 10c1905064069fc3c6f6191035086941e61120eaa3ce83090dcba58072a4dfa1 }
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+  - case: kt052
+    asset: { type: ALGORITHM, name: RSA }
+    fields: { primitive: other }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: QUANTUM_VULNERABLE
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-RSA]
+    symbol: "Lzoo/cases/Kt052Material;"
+  - case: kt053
+    asset: { type: ALGORITHM, name: AES-128-GCM }
+    sameAssetAs: kt001
+    occurrences: { min: 2, in: [classes.dex, classes2.dex] }
+    symbol: "Lzoo/dup/Kt053AesGcmDup;"
+  - case: kt053-v01
+    asset: { type: ALGORITHM, name: AES-GCM }
+    sameAssetAs: kt001-v01
+    occurrences: { min: 2, in: [classes2.dex, classes5.dex] }
+    note: "this debug build puts zoo.dup in classes2.dex and zoo.cases in classes5.dex (FIX04: the T01 file list was classes.dex, classes2.dex)"
+    symbol: "Lzoo/dup/Kt053AesGcmDup;"
+  - case: kt055
+    asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, versions: platform-default, cipherSuites: platform-default }
+    usage: [CALLED, CONFIG]
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-TLS-KEX, NSC-CLEARTEXT, NSC-OVERRIDE-PINS, FIND-TRUST-ALL, FIND-HOSTNAME-ALL]
+    note: "ONE asset (identity proto|tls|platform|platform-default|platform-default) shared by cases 045, 047, 050 and 055; this entry asserts it in full, the others name it with sameAssetAs"
+  - case: kt055
+    absent: { rule: WEAK-TLS-LT12, asset: { type: PROTOCOL, name: TLS, versions: platform-default } }
+  - case: kt055
+    asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, versions: [SSLv3, TLSv1, TLSv1.1, TLSv1.2], sslContextName: SSL }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: QUANTUM_VULNERABLE
+    rules: [QV-TLS-KEX, WEAK-TLS-LT12]
+    symbol: "Lzoo/cases/Kt055SslTlsAliases;"
+    note: "\"SSL\" at minSdk 24 enables SSLv3 on API 24-25 (M0-10 F15; owner decision 19 Dec 2026): its own asset; \"TLS\" stays platform-default"
+  - case: kt056
+    asset: { type: ALGORITHM, name: Blowfish-CBC }
+    fields: { primitive: block-cipher, mode: cbc, padding: pkcs5, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [WEAK-BLOWFISH]
+    symbol: "Lzoo/cases/Kt056BlowfishDesede2Key;"
+  - case: kt056-3des
+    asset: { type: ALGORITHM, name: 3DES-112-ECB }
+    fields: { primitive: block-cipher, mode: ecb, padding: pkcs5, keySize: 112, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [WEAK-3DES-ENC]
+    symbol: "Lzoo/cases/Kt056BlowfishDesede2Key;"
+    note: "the DESede half of case 056, its own case so that its known miss does not cover the Blowfish entry (FIX04)"
+  - case: kt056-3des-v01
+    asset: { type: ALGORITHM, name: 3DES-ECB }
+    fields: { primitive: block-cipher, mode: ecb, padding: pkcs5, keySize: runtime, functions: [encrypt] }
+    usage: CALLED
+    owner: APP
+    minConfidence: HIGH
+    status: WEAK_NOW
+    quantumStatus: UNKNOWN
+    rules: [WEAK-3DES-ENC]
+    symbol: "Lzoo/cases/Kt056BlowfishDesede2Key;"
+knownMisses:
+  - { case: kt001, field: asset, reason: "key size not observable: Zoo.rnd(16) is a helper return value (§5.1.2 rows 4-5, v0.2) and Cipher.init gives functions only (§5.1.2); v0.1 reports AES-GCM (kt001-v01)" }
+  - { case: kt002, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC (kt002-v01)" }
+  - { case: kt003, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-ECB (kt003-v01)" }
+  - { case: kt005, field: asset, reason: "the mode string passes through String.trim(), not in the §5.1.2 row 1 list of tracked operations, so the Cipher is runtime-determined (kt005-v01); the key size is not observable either (Zoo.rnd return value)" }
+  - { case: kt006, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CFB128 (kt006-v01)" }
+  - { case: kt007, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-OFB (kt007-v01)" }
+  - { case: kt008, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CTR (kt008-v01)" }
+  - { case: kt009, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CTR (kt009-v01)" }
+  - { case: kt010, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC (kt010-v01)" }
+  - { case: kt028, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC with CONST_IV (kt028-v01)" }
+  - { case: kt029, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 merges it into AES-GCM (kt029-v01), whose tag length is that of case 031" }
+  - { case: kt030, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5); and IV_EQUALS_KEY needs value identity of a runtime array, while v0.1 compares constant values only (Appendix C value sets); v0.1 reports AES-CBC (kt030-v01)" }
+  - { case: kt031, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-GCM (kt031-v01)" }
+  - { case: kt036, field: symbol, reason: "ComponentNote carries no location in the Appendix C model" }
+  - { case: kt041, field: asset, reason: "getter tracking is v0.2 (§5.1.2 row 4)" }
+  - { case: kt042, field: asset, reason: "caller-argument propagation is v0.2 (§5.1.2 row 5)" }
+  - { case: kt043, field: asset, reason: "enum constructor tracking is v0.2 (§5.1.2 row 6)" }
+  - { case: kt044, field: asset, reason: "instance-field tracking is v0.2 (§5.1.2 row 3)" }
+  - { case: kt048, field: detectedBy, reason: "Component has no detectedBy field in the Appendix C model" }
+  - { case: kt049, field: detectedBy, reason: "Component has no detectedBy field in the Appendix C model" }
+  - { case: kt050, field: appliesToStack, reason: "PinProps has no appliesToStack field in the Appendix C model" }
+  - { case: kt050-nsc, field: source, reason: "ProtocolProps has no source field in the Appendix C model (the NSC half of case 050, its own case because the PIN entry has a mapped source field)" }
+  - { case: kt053, field: sameAssetAs, reason: "the kt001 asset AES-128-GCM is a known miss (key size, see kt001); kt053-v01 checks the duplicate class against AES-GCM" }
+  - { case: kt053, field: occurrences, reason: "the kt001 asset AES-128-GCM is a known miss (key size, see kt001); see kt053-v01" }
+  - { case: kt053, field: symbol, reason: "the kt001 asset AES-128-GCM is a known miss (key size, see kt001); see kt053-v01" }
+  - { case: kt056-3des, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports 3DES-ECB (kt056-3des-v01)" }
+allowExtraAssets:
+  - "cert:android-debug:*"
+  - "key:rsa-2048-public-key:*"
+  - "alg:rsa-pkcs1-1-5-sha-256*"
+  - "alg:sha256withrsa:*"
+  # FIX04: algorithms named by SecretKeySpec(key, alg) with a runtime key (§5.1.4 SecretKeySpec row): one asset per name.
+  - "alg:aes:*"
+  - "alg:3des:*"
+  - "alg:blowfish:*"
+  - "alg:chacha20:*"
+  # FIX04: key and signature algorithm of the certificate file assets/certs/ca.pem (case 052) and the key algorithm of
+  # res/raw/pub.der; the "X.509" type of CertificateFactory (material flow, §5.1.4) is an UNKNOWN algorithm asset.
+  - "key:ec-384-public-key:*"
+  - "alg:ec-p-384:*"
+  - "alg:ecdsa-p-384-sha-384:*"
+  - "alg:rsa-4096:*"
+  - "alg:x-509:*"
+# FULL (FIX04): the manifest names zoo.feature.FeatureActivity, an activity that only the AAB's dynamic feature
+# contains, so no DEX file of this APK defines it. Since the A.15 change of 23 Dec 2026 a missing class that is not
+# the application class or a launcher activity, with no other protector signal, is a note and keeps the level
+# (MANIFEST-CLASSES-MISSING; it was MINIMAL under the owner decision of 2026-12-22).
+coverage: { level: FULL }

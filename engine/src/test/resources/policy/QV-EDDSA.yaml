@@ -1,0 +1,7 @@
+hit:
+  - case: "Ed25519"
+    asset: { type: ALGORITHM, props: { raw: Ed25519, base: ED25519, family: EdDSA, taxonomy: ECC, primitive: signature, curve: other/Curve25519 } }
+    expect: { status: QUANTUM_VULNERABLE, severity: LOW }
+noHit:
+  - case: "ECDSA"
+    asset: { type: ALGORITHM, props: { base: ECDSA, family: ECDSA, taxonomy: ECC, primitive: signature } }

@@ -1,0 +1,21 @@
+hit:
+  - case: "AES-256-GCM"
+    asset: { type: ALGORITHM, props: { raw: AES/GCM/NoPadding, registryName: AES-256-GCM, base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256 } }
+    expect: { status: QUANTUM_RESISTANT, quantumStatus: QUANTUM_RESISTANT, severity: INFO, actionOwner: none }
+  - case: "ChaCha20-Poly1305"
+    asset: { type: ALGORITHM, props: { raw: ChaCha20-Poly1305, base: CHACHA20, family: ChaCha20, taxonomy: SYM, primitive: ae, keySize: 256 } }
+  - case: "AES-128-ECB: ECB is a classical weakness, the key is still quantum resistant"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: ecb, keySize: 128 } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_RESISTANT }
+  - case: "plain AES with unknown key size: AES has no key below 128 bits"
+    asset: { type: ALGORITHM, props: { raw: AES, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher } }
+    expect: { status: QUANTUM_RESISTANT, quantumStatus: QUANTUM_RESISTANT, severity: INFO, actionOwner: none }
+  - case: "AES/CBC with unknown key size: the same as plain AES"
+    asset: { type: ALGORITHM, props: { raw: AES/CBC/PKCS5Padding, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc } }
+    expect: { quantumStatus: QUANTUM_RESISTANT, severity: INFO, actionOwner: none }
+  - case: "AES/GCM with unknown key size: the same as plain AES"
+    asset: { type: ALGORITHM, props: { raw: AES/GCM/NoPadding, base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm } }
+    expect: { status: QUANTUM_RESISTANT, quantumStatus: QUANTUM_RESISTANT, severity: INFO, actionOwner: none }
+noHit:
+  - case: "DES"
+    asset: { type: ALGORITHM, props: { base: DES, family: DES, taxonomy: SYM, primitive: block-cipher, keySize: 56 } }

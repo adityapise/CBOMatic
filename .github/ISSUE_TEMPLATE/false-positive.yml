@@ -1,0 +1,97 @@
+name: Wrong or missing finding
+description: CBOMatic reports something that is not true, or it does not report cryptography that the app has.
+title: "Finding: "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at section 6 of `docs/reading-results.md` first. If something is missing, look at the known blind spots in `docs/validation/v0.1.md`.
+
+        **This issue is public.** Do not attach or paste app files, CBOMs, reports or logs. Never name an app or company that has a weakness.
+
+        Is it a real weakness in someone else's SDK or app? Do not report it here. Follow `SECURITY.md`.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - The finding is not true
+        - The finding is true, but the severity or the text is wrong
+        - An item has a wrong value (name, key size, mode, owner)
+        - Something is missing
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      description: For example WEAK-AES-ECB. It is in `internal/findings.csv`. Write "none" if something is missing.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What does CBOMatic say, and what is right?
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: A few lines of code that show it
+      description: Write a small example. Do not copy confidential code, and never paste a real key.
+      render: java
+    validations:
+      required: true
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Where is this code?
+      options:
+        - In the app's own code
+        - In a public library (please name it in the next field)
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: library
+    attributes:
+      label: Public library and version
+    validations:
+      required: false
+  - type: dropdown
+    id: build
+    attributes:
+      label: How was the app built?
+      options:
+        - Release build with R8
+        - Release build without R8
+        - Debug build
+        - With a third-party protector
+        - I do not know
+    validations:
+      required: true
+  - type: dropdown
+    id: coverage
+    attributes:
+      label: Coverage level of the scan
+      options:
+        - FULL
+        - REDUCED
+        - MINIMAL
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CBOMatic version and rule pack
+      description: The first two lines of `cbomatic version`.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not include confidential information, app files, CBOMs, reports, keys, or the name of an app or company with a weakness.
+          required: true

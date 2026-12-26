@@ -1,0 +1,17 @@
+hit:
+  - case: "Crypto provider with a constant seed, minSdk 28"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+    input: { minSdk: 28 }
+    expect: { severity: INFO, actionOwner: vendor-plan, messageContains: "removed in Android 9" }
+  - case: "Crypto provider without a seed, minSdk 30"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto } }
+    input: { minSdk: 30 }
+noHit:
+  - case: "Crypto provider, minSdk 27"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+    input: { minSdk: 27 }
+  - case: "Crypto provider, minSdk unknown"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto } }
+  - case: "default provider, minSdk 28"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg } }
+    input: { minSdk: 28 }

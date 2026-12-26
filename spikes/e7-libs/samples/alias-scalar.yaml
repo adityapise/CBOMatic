@@ -1,0 +1,3 @@
+schemaVersion: 1
+pack: { id: &x default, version: *x, date: "2027-04-16", reviewBy: "2027-10-16" }
+rules: []

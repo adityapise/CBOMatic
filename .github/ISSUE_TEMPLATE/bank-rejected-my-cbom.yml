@@ -1,0 +1,85 @@
+name: A bank rejected my CBOM
+description: A bank rejected or questioned a CBOM that you made with CBOMatic. This is the most useful report for us.
+title: "Bank feedback: "
+labels: ["bank-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Your report helps every supplier who gets the same question.
+
+        **This issue is public.** Do not attach or paste app files, CBOMs, reports, logs or letters. Do not name your company, your app or a person. You do not need to name the bank.
+  - type: textarea
+    id: reason
+    attributes:
+      label: The bank rejected my CBOM because ...
+      description: What did the reviewer ask for? Use your own words. Do not copy confidential text.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened?
+      options:
+        - Rejected
+        - The bank asked for changes
+        - The bank asked a question
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part was the problem?
+      multiple: true
+      options:
+        - CycloneDX file (cbom.cdx.json)
+        - CERT-In Table 9 CSV files
+        - Table 8 product data (certin-product.csv)
+        - SBI Appendix-T form
+        - submission.html or the signed PDF
+        - Coverage level (REDUCED or MINIMAL)
+        - Empty fields or footnotes (F1 to F7)
+        - A finding
+        - Another part, or I do not know
+    validations:
+      required: true
+  - type: dropdown
+    id: bank-type
+    attributes:
+      label: What kind of organisation checked it?
+      options:
+        - Public-sector bank
+        - Private bank
+        - Another regulated company
+        - An auditor
+        - I do not want to say
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Which format or value did the reviewer expect?
+      description: For example a field name, a file type (CSV, XLSX, signed PDF) or a CycloneDX version.
+    validations:
+      required: false
+  - type: input
+    id: public-document
+    attributes:
+      label: Public document that asks for this
+      description: Only if the tender or form is public. Give its number and the page.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: CBOMatic version
+      description: The first line of `cbomatic version`.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not include confidential information, app files, CBOMs, reports or names of people.
+          required: true

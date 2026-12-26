@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zoo.MainActivity is only in the encrypted DEX file: a manifest class missing from the loaded DEX files. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="zoo-packer"
+        android:allowBackup="false"
+        android:appComponentFactory="zoo.stub.StubFactory">
+        <activity android:name="zoo.MainActivity" android:exported="true" tools:ignore="MissingClass">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

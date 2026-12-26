@@ -1,0 +1,59 @@
+# SSLContext.getInstance(name) -> protocols enabled per device API level (DESIGN §5.3, A.16; M0-10 F15).
+# Measured on API 24, 28, 29, 34, 36, 37 (spikes/results/M0-10-android-F7-F15.md Table B); API 25-27 and 35 from the
+# Conscrypt OpenSSLProvider / NativeCrypto sources per tag (Table C, Table D). "N+" = that level and later.
+# On API 29-34 Conscrypt is a Mainline module: a newer module may already start at TLSv1.2 (F13 caveat).
+# A level not covered by `enables` means the name is not registered there (NoSuchAlgorithmException).
+schemaVersion: 1
+names:
+  - name: SSL
+    enables:
+      - { devices: "24-25", protocols: [SSLv3, TLSv1, TLSv1.1, TLSv1.2] }
+      - { devices: "26-28", protocols: [TLSv1, TLSv1.1, TLSv1.2] }
+      - { devices: "29-34", protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] }
+      - { devices: "35+",   protocols: [TLSv1.2, TLSv1.3] }
+    source: "M0-10 Table B (API 24/28/29/34/36/37) and Table C: android-7.x registers SSL -> OpenSSLContextImpl$SSLv3; 8.0+ alias of TLS"
+    licence: own
+  - name: SSLv3
+    enables:
+      - { devices: "24-25", protocols: [SSLv3, TLSv1, TLSv1.1, TLSv1.2] }
+    absentFrom: 26
+    source: "M0-10 Table B (API 24; NSAE on 28-37) and Table C: not registered from android-8.0.0_r1"
+    licence: own
+  - name: TLS
+    enables:
+      - { devices: "24-28", protocols: [TLSv1, TLSv1.1, TLSv1.2] }
+      - { devices: "29-34", protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] }
+      - { devices: "35+",   protocols: [TLSv1.2, TLSv1.3] }
+    source: "M0-10 Table B; Table D (DEFAULT_PROTOCOLS per Conscrypt tag)"
+    licence: own
+  - name: Default
+    enables:
+      - { devices: "24-28", protocols: [TLSv1, TLSv1.1, TLSv1.2] }
+      - { devices: "29-34", protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] }
+      - { devices: "35+",   protocols: [TLSv1.2, TLSv1.3] }
+    source: "M0-10 Table B; Table C (DefaultSSLContextImpl)"
+    licence: own
+  - name: TLSv1
+    enables:
+      - { devices: "24-34", protocols: [TLSv1, TLSv1.1, TLSv1.2] }
+      - { devices: "35+",   protocols: [TLSv1.2] }
+    source: "M0-10 Table B (TLS 1.0-1.2 on API 24-34, TLS 1.2 only on 36-37; 35 from android-15.0.0_r1 source)"
+    licence: own
+  - name: TLSv1.1
+    enables:
+      - { devices: "24-34", protocols: [TLSv1, TLSv1.1, TLSv1.2] }
+      - { devices: "35+",   protocols: [TLSv1.2] }
+    source: "M0-10 Table B (TLS 1.0-1.2 on API 24-34, TLS 1.2 only on 36-37; 35 from android-15.0.0_r1 source)"
+    licence: own
+  - name: TLSv1.2
+    enables:
+      - { devices: "24-34", protocols: [TLSv1, TLSv1.1, TLSv1.2] }
+      - { devices: "35+",   protocols: [TLSv1.2] }
+    source: "M0-10 Table B"
+    licence: own
+  - name: TLSv1.3
+    enables:
+      - { devices: "29-34", protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] }
+      - { devices: "35+",   protocols: [TLSv1.2, TLSv1.3] }
+    source: "M0-10 Table B (NSAE on API 24 and 28) and Table C: registered from android-10.0.0_r1"
+    licence: own

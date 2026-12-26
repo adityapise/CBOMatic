@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Case 050 (DESIGN A.11): one pin (expires 2027-05-01, within 90 days of the golden as-of 2027-04-16),
+     cleartext for one domain, overridePins with user CAs. The pin is a made-up hash (no pin-db match). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config>
+        <domain includeSubdomains="true">pinned.zoo.example</domain>
+        <pin-set expiration="2027-05-01">
+            <pin digest="SHA-256">u7n6fnBRmWnpSf9YC+tZ5xSTmcvw6W6VqUxkdenTesQ=</pin>
+        </pin-set>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" overridePins="true" />
+        </trust-anchors>
+    </domain-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">legacy.zoo.example</domain>
+    </domain-config>
+</network-security-config>

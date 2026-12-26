@@ -1,0 +1,23 @@
+# Crypto-zoo catalog (DESIGN A.11). Pins from spikes/results/M0-09-android-F2-F6.md.
+# Separate from the main repo catalog; the main build never sees these.
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+compileSdk = "36"
+targetSdk = "36"
+minSdk = "24"
+buildTools = "36.0.0"
+# zoo-strenc only (Apache-2.0). regenerate.sh copies the plugin version into fixtures.lock.
+stringfog = "5.2.0"
+stringfogXor = "5.0.0"
+
+[libraries]
+stringfog-plugin = { module = "com.github.megatronking.stringfog:gradle-plugin", version.ref = "stringfog" }
+stringfog-xor = { module = "com.github.megatronking.stringfog:xor", version.ref = "stringfogXor" }
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+android-dynamic-feature = { id = "com.android.dynamic-feature", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }  # classpath only: pins the KGP that AGP built-in Kotlin uses

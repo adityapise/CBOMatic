@@ -1,0 +1,15 @@
+hit:
+  - case: "RSA/ECB/OAEPWithSHA-256AndMGF1Padding in app code, hndl yes raises to MEDIUM"
+    asset: { type: ALGORITHM, props: { raw: "RSA/ECB/OAEPWithSHA-256AndMGF1Padding", base: RSA, family: RSAES-OAEP, taxonomy: RSA, primitive: pke, padding: oaep, keySize: 2048, hndl: YES, functions: [encrypt] } }
+    expect: { status: QUANTUM_VULNERABLE, quantumStatus: QUANTUM_VULNERABLE, severity: MEDIUM, actionOwner: vendor-plan, sourceContains: "Q-SAFE" }
+  - case: "SHA256withRSA signature, hndl no stays LOW"
+    asset: { type: ALGORITHM, props: { raw: SHA256withRSA, base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, padding: pkcs1v15, digest: SHA-256, hndl: NO } }
+    expect: { severity: LOW }
+  - case: "RSA in a library only: library-owner, no raise"
+    asset: { type: ALGORITHM, owner: LIBRARY, props: { base: RSA, taxonomy: RSA, primitive: pke, keySize: 2048, hndl: YES } }
+    expect: { severity: LOW, actionOwner: library-owner }
+noHit:
+  - case: "AES"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256 } }
+  - case: "an RSA certificate is not an ALGORITHM asset"
+    asset: { type: CERTIFICATE, props: { roles: [embedded] } }

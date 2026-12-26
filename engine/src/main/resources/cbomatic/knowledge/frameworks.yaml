@@ -1,0 +1,60 @@
+# Cross-platform frameworks for the coverage level (DESIGN §5.7, A.15, A.16; M0-11 Table F9-3).
+# Globs run on container-relative entry paths: "*" and "?" stay inside one folder, "**/" spans folders.
+# markers and classMarkers (class-name prefixes in the DEX files) detect a framework; codeEntries are its code-bearing
+# entries (counted as NOT analysed: strings only). A code entry also names its framework, except with labelRequiresMarker:
+# then it is code of no known framework until a marker is found (owner, 22 Dec 2026).
+# Per-ABI copies of one code entry (lib/<abi>/, also across config splits) count once, the largest copy (A.15).
+schemaVersion: 1
+frameworks:
+  - framework: FLUTTER
+    name: flutter
+    markers: ["lib/*/libflutter.so", "lib/*/libapp.so"]
+    codeEntries: ["lib/*/libapp.so"]
+    source: "DESIGN §5.7 (libflutter.so engine, libapp.so Dart AOT snapshot)"
+    licence: own
+  - framework: RN
+    name: react-native
+    markers: ["**/index.android.bundle", "lib/*/libhermes.so", "lib/*/libreactnativejni.so"]
+    codeEntries: ["**/index.android.bundle", "assets/**/*.hbc"]
+    source: "DESIGN §5.7 (index.android.bundle, Hermes .hbc); libraries.yaml react-native"
+    licence: own
+  - framework: DOTNET
+    name: dotnet
+    markers: ["lib/*/libmonodroid.so"]
+    source: "M0-11 Table F9-3 (libmonodroid.so runtime host); code entries in dotnetAssemblyStore"
+    licence: own
+  - framework: UNITY
+    name: unity
+    markers: ["lib/*/libil2cpp.so", "lib/*/libunity.so"]
+    codeEntries: ["lib/*/libil2cpp.so"]
+    source: "DESIGN §5.7 (libil2cpp.so); own observation (libunity.so engine)"
+    licence: own
+  - framework: CORDOVA
+    name: cordova
+    markers: ["assets/www/cordova.js", "assets/www/cordova_plugins.js"]
+    classMarkers: ["org.apache.cordova."]
+    codeEntries: ["assets/www/**/*.js"]
+    labelRequiresMarker: true
+    source: "DESIGN §5.7 (assets/www/**/*.js); package name of the Cordova Android runtime"
+    licence: own
+  - framework: CORDOVA
+    name: capacitor
+    markers: ["assets/capacitor.config.json"]
+    classMarkers: ["com.getcapacitor."]
+    codeEntries: ["assets/public/**/*.js"]
+    codeRequiresMarker: true
+    source: "own observation (Capacitor copies the web app to assets/public/ next to capacitor.config.json); package name of its Android runtime"
+    licence: own
+dotnetAssemblyStore:
+  magic: "XABA"                    # u32 LE 0x41424158
+  compressedMagic: "XALZ"          # u32 LE 0x5A4C4158 (LZ4-compressed assembly)
+  elfPayloadOffset: "0x4000"       # DSOWrapperGenerator payload offset (.NET 9, 10)
+  entries:
+    - { glob: "assemblies/assemblies*.blob",   container: raw,                  since: net8 }
+    - { glob: "lib/*/libassemblies.*.blob.so", container: elf-0x4000,           since: net9 }
+    - { glob: "lib/*/libassembly-store.so",    container: elf-0x4000-or-symbol, since: net10 }
+    - { glob: "lib/*/lib_*.dll.so",            container: discrete,             since: net9 }
+    - { glob: "lib/*/lib-*_*.dll.so",          container: discrete,             since: net9 }
+    - { glob: "assemblies/*.dll",              container: discrete,             since: xamarin }
+  source: "M0-11 Table F9-3 (dotnet/android tags 34.0.154, 35.0.105, 36.1.135, 37.2.65)"
+  licence: own

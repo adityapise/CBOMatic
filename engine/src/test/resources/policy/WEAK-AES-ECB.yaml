@@ -1,0 +1,12 @@
+hit:
+  - case: "AES/ECB/PKCS5Padding"
+    asset: { type: ALGORITHM, props: { raw: AES/ECB/PKCS5Padding, registryName: AES-128-ECB, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: ecb, padding: pkcs7, keySize: 128 } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_RESISTANT, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "bare AES: Android default ECB, message says so"
+    asset: { type: ALGORITHM, props: { raw: AES, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: ecb, padding: pkcs7, flags: [DEFAULTED_MODE] } }
+    expect: { messageContains: "(Android default for bare \"AES\")" }
+noHit:
+  - case: "RSA/ECB/PKCS1Padding: RSA never has mode ecb"
+    asset: { type: ALGORITHM, props: { raw: RSA/ECB/PKCS1Padding, base: RSA, family: RSAES-PKCS1, taxonomy: RSA, primitive: pke, padding: pkcs1v15 } }
+  - case: "AES/CBC"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 128 } }

@@ -1,0 +1,9 @@
+hit:
+  - case: "NSC pin set with one pin"
+    asset: { type: PIN, usage: CONFIG, analyzer: tls, props: { pinSetSize: 1 } }
+    expect: { status: ACTION_REQUIRED, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "OkHttp host with one pin"
+    asset: { type: PIN, props: { source: okhttp, pinSetId: "okhttp:api.example.com", pinSetSize: 1 } }
+noHit:
+  - case: "pin set with a backup pin"
+    asset: { type: PIN, usage: CONFIG, analyzer: tls, props: { pinSetSize: 2 } }

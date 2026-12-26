@@ -1,0 +1,21 @@
+CBOMatic: third-party notices
+
+CBOMatic itself is licensed under the Apache License, Version 2.0 (file LICENSE). This file lists the third-party
+software and data that come with it, followed by their licence texts and notices.
+
+1. Files and data inside the CBOMatic jars (sources and versions: file NOTICE)
+
+aapt2 protobuf definitions, The Android Open Source Project  -  Apache-2.0
+bundletool protobuf definitions, Google LLC  -  Apache-2.0
+CycloneDX specification files and JSON schemas, OWASP Foundation / CycloneDX  -  Apache-2.0
+Pin database, derived from the Common CA Database (CCADB)  -  CDLA-Permissive-2.0
+
+2. Java runtime (only in the windows-x64 and linux-x64 zips, folder runtime)
+
+Eclipse Temurin 25, built with jlink from the unmodified OpenJDK distribution of Eclipse Adoptium
+  -  GPL-2.0 with the Classpath Exception. Licence texts: runtime/legal. Notice: runtime/NOTICE.
+  The exact version is in runtime/release. Source code: https://github.com/adoptium/jdk25u
+
+3. Libraries (folder lib)
+
+JNA is available under LGPL-2.1-or-later or Apache-2.0; CBOMatic uses it under Apache-2.0. Its jar contains libffi (MIT).

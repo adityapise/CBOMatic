@@ -1,0 +1,11 @@
+hit:
+  - case: "GCM tag 96 bits"
+    asset: { type: ALGORITHM, props: { raw: AES/GCM/NoPadding, base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128, tagLengthBits: 96 } }
+    expect: { status: QUANTUM_RESISTANT, severity: INFO, actionOwner: none }
+  - case: "GCM tag 120 bits"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128, tagLengthBits: 120 } }
+noHit:
+  - case: "GCM tag 128 bits"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128, tagLengthBits: 128 } }
+  - case: "GCM tag 64 bits (WEAK-GCM-TAG)"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 128, tagLengthBits: 64 } }

@@ -1,0 +1,21 @@
+hit:
+  - case: "HKDF-SHA-256"
+    asset: { type: ALGORITHM, props: { raw: HKDF-SHA256, base: HKDF, family: HKDF, taxonomy: KDF, primitive: kdf, digest: SHA-256 } }
+    expect: { status: QUANTUM_RESISTANT, severity: INFO }
+  - case: "Argon2id"
+    asset: { type: ALGORITHM, props: { raw: Argon2id, base: ARGON2, family: Argon2, taxonomy: KDF, primitive: kdf } }
+  - case: "PBKDF2-SHA-256 at 600 000"
+    asset: { type: ALGORITHM, props: { raw: PBKDF2WithHmacSHA256, base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256, iterations: 600000 } }
+  - case: "PBKDF2-SHA-512 at 220 000 (OWASP per-PRF minimum)"
+    asset: { type: ALGORITHM, props: { raw: PBKDF2WithHmacSHA512, base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-512, iterations: 220000 } }
+  - case: "PBKDF2-SHA-256 with unknown iterations"
+    asset: { type: ALGORITHM, props: { raw: PBKDF2WithHmacSHA256, base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256 } }
+noHit:
+  - case: "PBKDF2-SHA-256 at 10 000"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256, iterations: 10000 } }
+  - case: "PBKDF2-SHA-512 at 219 999"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-512, iterations: 219999 } }
+  - case: "PBKDF2-SHA-1 at 2 000 000 (SHA-1 is LEGACY)"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-1, iterations: 2000000 } }
+  - case: "HKDF-SHA-1"
+    asset: { type: ALGORITHM, props: { base: HKDF, family: HKDF, taxonomy: KDF, primitive: kdf, digest: SHA-1 } }

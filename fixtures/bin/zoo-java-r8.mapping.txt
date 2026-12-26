@@ -1,0 +1,307 @@
+# compiler: R8
+# compiler_version: 9.5.29
+# min_api: 24
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: 3d0677dc888969236152575eaeff15b4e7f27080c33901250102d3266c7bbb36
+# pg_map_hash: SHA-256 3d0677dc888969236152575eaeff15b4e7f27080c33901250102d3266c7bbb36
+okhttp3.internal.cache.ZooCacheKey -> R8$$REMOVED$$CLASS$$0:
+# {"id":"sourceFile","fileName":"ZooCacheKey.java"}
+zoo.Case -> b:
+# {"id":"sourceFile","fileName":"Case.java"}
+    void run(android.content.Context) -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lzoo/MainActivity;)V"}
+zoo.CaseRegistry -> c:
+# {"id":"sourceFile","fileName":"CaseRegistry.java"}
+    java.util.List ALL -> a
+    1:1:void <clinit>():63:63 -> <clinit>
+    2:2:void zoo.cases.Jv001AesGcmConst.<init>():11:11 -> <clinit>
+    2:2:void <clinit>():63 -> <clinit>
+    3:3:void <clinit>():63:63 -> <clinit>
+    4:4:void zoo.cases.Jv002AesCbcConst.<init>():11:11 -> <clinit>
+    4:4:void <clinit>():63 -> <clinit>
+    5:5:void <clinit>():63:63 -> <clinit>
+    6:6:void zoo.cases.Jv003AesBare.<init>():10:10 -> <clinit>
+    6:6:void <clinit>():63 -> <clinit>
+    7:7:void <clinit>():63:63 -> <clinit>
+    8:8:void zoo.cases.Jv004ChaChaPoly.<init>():12:12 -> <clinit>
+    8:8:void <clinit>():63 -> <clinit>
+    9:9:void <clinit>():63:63 -> <clinit>
+    10:10:void zoo.cases.Jv005AesConcat.<init>():11:11 -> <clinit>
+    10:10:void <clinit>():63 -> <clinit>
+    11:11:void <clinit>():63:63 -> <clinit>
+    12:12:void zoo.cases.Jv006AesStringBuilder.<init>():11:11 -> <clinit>
+    12:12:void <clinit>():63 -> <clinit>
+    13:13:void <clinit>():63:63 -> <clinit>
+    14:14:void zoo.cases.Jv007AesStringConcat.<init>():11:11 -> <clinit>
+    14:14:void <clinit>():63 -> <clinit>
+    15:15:void <clinit>():63:63 -> <clinit>
+    16:16:void zoo.cases.Jv008StaticFinalOther.<init>():11:11 -> <clinit>
+    16:16:void <clinit>():63 -> <clinit>
+    17:17:void <clinit>():63:63 -> <clinit>
+    18:18:void zoo.cases.Jv009StaticClinit.<init>():11:11 -> <clinit>
+    18:18:void <clinit>():63 -> <clinit>
+    19:19:void <clinit>():63:63 -> <clinit>
+    20:20:void zoo.cases.Jv010StaticField.<init>():11:11 -> <clinit>
+    20:20:void <clinit>():63 -> <clinit>
+    21:21:void <clinit>():63:63 -> <clinit>
+    22:22:void zoo.cases.Jv011StaticWrittenTwice.<init>():10:10 -> <clinit>
+    22:22:void <clinit>():63 -> <clinit>
+    23:23:void <clinit>():63:63 -> <clinit>
+    24:24:void zoo.cases.Jv012RsaKpg1024.<init>():10:10 -> <clinit>
+    24:24:void <clinit>():63 -> <clinit>
+    25:25:void <clinit>():63:63 -> <clinit>
+    26:26:void zoo.cases.Jv013EcKpgP256.<init>():11:11 -> <clinit>
+    26:26:void <clinit>():63 -> <clinit>
+    27:27:void <clinit>():63:63 -> <clinit>
+    28:28:void zoo.cases.Jv014HmacKeyGen.<init>():9:9 -> <clinit>
+    28:28:void <clinit>():63 -> <clinit>
+    29:29:void <clinit>():63:63 -> <clinit>
+    30:30:void zoo.cases.Jv015SigEcdsa.<init>():9:9 -> <clinit>
+    30:30:void <clinit>():63 -> <clinit>
+    31:31:void <clinit>():63:63 -> <clinit>
+    32:32:void zoo.cases.Jv016SigSha1Rsa.<init>():9:9 -> <clinit>
+    32:32:void <clinit>():63 -> <clinit>
+    33:33:void <clinit>():63:63 -> <clinit>
+    34:34:void zoo.cases.Jv017SigRsaPss.<init>():9:9 -> <clinit>
+    34:34:void <clinit>():63 -> <clinit>
+    35:35:void <clinit>():63:63 -> <clinit>
+    36:36:void zoo.cases.Jv018RsaOaepSha256.<init>():9:9 -> <clinit>
+    36:36:void <clinit>():63 -> <clinit>
+    37:37:void <clinit>():63:63 -> <clinit>
+    38:38:void zoo.cases.Jv019RsaOaep.<init>():9:9 -> <clinit>
+    38:38:void <clinit>():63 -> <clinit>
+    39:39:void <clinit>():63:63 -> <clinit>
+    40:40:void zoo.cases.Jv020RsaPkcs1Encrypt.<init>():11:11 -> <clinit>
+    40:40:void <clinit>():63 -> <clinit>
+    41:41:void <clinit>():63:63 -> <clinit>
+    42:42:void zoo.cases.Jv021RsaRaw.<init>():9:9 -> <clinit>
+    42:42:void <clinit>():63 -> <clinit>
+    43:43:void <clinit>():63:63 -> <clinit>
+    44:44:void zoo.cases.Jv022Sha384AsKdf.<init>():11:11 -> <clinit>
+    44:44:void <clinit>():63 -> <clinit>
+    45:45:void <clinit>():63:63 -> <clinit>
+    46:46:void zoo.cases.Jv023Sha1IntoMac.<init>():11:11 -> <clinit>
+    46:46:void <clinit>():63 -> <clinit>
+    47:47:void <clinit>():63:63 -> <clinit>
+    48:48:void zoo.cases.Jv024CacheKey.<init>():9:9 -> <clinit>
+    48:48:void <clinit>():63 -> <clinit>
+    49:49:void <clinit>():63:63 -> <clinit>
+    50:50:void zoo.cases.Jv025KeyLiteralLow.<init>():9:9 -> <clinit>
+    50:50:void <clinit>():63 -> <clinit>
+    51:51:void <clinit>():63:63 -> <clinit>
+    52:52:void zoo.cases.Jv026KeyLiteralHigh.<init>():9:9 -> <clinit>
+    52:52:void <clinit>():63 -> <clinit>
+    53:53:void <clinit>():63:63 -> <clinit>
+    54:54:void zoo.cases.Jv027KeyFromString.<init>():10:10 -> <clinit>
+    54:54:void <clinit>():63 -> <clinit>
+    55:55:void <clinit>():63:63 -> <clinit>
+    56:56:void zoo.cases.Jv028ZeroIvCbc.<init>():11:11 -> <clinit>
+    56:56:void <clinit>():63 -> <clinit>
+    57:57:void <clinit>():63:63 -> <clinit>
+    58:58:void zoo.cases.Jv029GcmConstIv.<init>():11:11 -> <clinit>
+    58:58:void <clinit>():63 -> <clinit>
+    59:59:void <clinit>():63:63 -> <clinit>
+    60:60:void zoo.cases.Jv030IvEqualsKey.<init>():11:11 -> <clinit>
+    60:60:void <clinit>():63 -> <clinit>
+    61:61:void <clinit>():63:63 -> <clinit>
+    62:62:void zoo.cases.Jv031GcmShortTag.<init>():11:11 -> <clinit>
+    62:62:void <clinit>():63 -> <clinit>
+    63:63:void <clinit>() -> <clinit>
+    64:64:void zoo.cases.Jv032Pbkdf2Sha1.<init>():10:10 -> <clinit>
+    64:64:void <clinit>():63 -> <clinit>
+    65:65:void <clinit>():63:63 -> <clinit>
+    66:66:void zoo.cases.Jv033PbeMd5Des.<init>():10:10 -> <clinit>
+    66:66:void <clinit>():63 -> <clinit>
+    67:67:void <clinit>():63:63 -> <clinit>
+    68:68:void zoo.cases.Jv034Sha1PrngSeed.<init>():9:9 -> <clinit>
+    68:68:void <clinit>():63 -> <clinit>
+    69:69:void <clinit>():63:63 -> <clinit>
+    70:70:void zoo.cases.Jv035SeededCtor.<init>():10:10 -> <clinit>
+    70:70:void <clinit>():63 -> <clinit>
+    71:71:void <clinit>():63:63 -> <clinit>
+    72:72:void zoo.cases.Jv036KeyStoreConstPw.<init>():10:10 -> <clinit>
+    72:72:void <clinit>():63 -> <clinit>
+    73:73:void <clinit>():63:63 -> <clinit>
+    74:74:void zoo.cases.Jv037KeystoreTemplate.<init>():11:11 -> <clinit>
+    74:74:void <clinit>():63 -> <clinit>
+    75:75:void <clinit>():63:63 -> <clinit>
+    76:76:void zoo.cases.Jv038KeystoreDefault.<init>():11:11 -> <clinit>
+    76:76:void <clinit>():63 -> <clinit>
+    77:77:void <clinit>():63:63 -> <clinit>
+    78:78:void zoo.cases.Jv039DeviceIdKey.<init>():12:12 -> <clinit>
+    78:78:void <clinit>():63 -> <clinit>
+    79:79:void <clinit>():63:63 -> <clinit>
+    80:80:void zoo.cases.Jv040OldTls.<init>():10:10 -> <clinit>
+    80:80:void <clinit>():63 -> <clinit>
+    81:81:void <clinit>():63:63 -> <clinit>
+    82:82:void zoo.cases.Jv041MissGetter.<init>():11:11 -> <clinit>
+    82:82:void <clinit>():63 -> <clinit>
+    83:83:void <clinit>():63:63 -> <clinit>
+    84:84:void zoo.cases.Jv042MissWrapperParam.<init>():9:9 -> <clinit>
+    84:84:void <clinit>():63 -> <clinit>
+    85:85:void <clinit>():63:63 -> <clinit>
+    86:86:void zoo.cases.Jv043MissEnum.<init>():9:9 -> <clinit>
+    86:86:void <clinit>():63 -> <clinit>
+    87:87:void <clinit>():63:63 -> <clinit>
+    88:88:void zoo.cases.Jv044MissInstanceField.<init>():12:12 -> <clinit>
+    88:88:void <clinit>():63 -> <clinit>
+    89:89:void <clinit>():63:63 -> <clinit>
+    90:90:void zoo.cases.Jv045TrustAll.<init>():10:10 -> <clinit>
+    90:90:void <clinit>():63 -> <clinit>
+    91:91:void <clinit>():63:63 -> <clinit>
+    92:92:void zoo.cases.Jv046DelegatingTrust.<init>():14:14 -> <clinit>
+    92:92:void <clinit>():63 -> <clinit>
+    93:93:void <clinit>():63:63 -> <clinit>
+    94:94:void zoo.cases.Jv047HostnameAll.<init>():10:10 -> <clinit>
+    94:94:void <clinit>():63 -> <clinit>
+    95:95:void <clinit>():63:63 -> <clinit>
+    96:96:void zoo.cases.Jv048ShadedBcProvider.<init>():10:10 -> <clinit>
+    96:96:void <clinit>():63 -> <clinit>
+    97:97:void <clinit>():63:63 -> <clinit>
+    98:98:void zoo.cases.Jv049TinkTypeUrl.<init>():8:8 -> <clinit>
+    98:98:void <clinit>():63 -> <clinit>
+    99:99:void <clinit>():63:63 -> <clinit>
+    100:100:void zoo.cases.Jv050NscReference.<init>():8:8 -> <clinit>
+    100:100:void <clinit>():63 -> <clinit>
+    101:101:void <clinit>():63:63 -> <clinit>
+    102:102:void zoo.cases.Jv051OkHttpPins.<init>():8:8 -> <clinit>
+    102:102:void <clinit>():63 -> <clinit>
+    103:103:void <clinit>():63:63 -> <clinit>
+    104:104:void zoo.cases.Jv052Material.<init>():18:18 -> <clinit>
+    104:104:void <clinit>():63 -> <clinit>
+    105:105:void <clinit>():63:63 -> <clinit>
+    106:106:void zoo.cases.Jv055SslTlsAliases.<init>():9:9 -> <clinit>
+    106:106:void <clinit>():63 -> <clinit>
+    107:107:void <clinit>():63:63 -> <clinit>
+    108:108:void zoo.cases.Jv056BlowfishDesede2Key.<init>():11:11 -> <clinit>
+    108:108:void <clinit>():63 -> <clinit>
+    109:109:void <clinit>():63:63 -> <clinit>
+zoo.MainActivity -> zoo.MainActivity:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    1:4:void <init>():9:9 -> <init>
+    1:2:void onCreate(android.os.Bundle):12:13 -> onCreate
+    3:4:void onCreate(android.os.Bundle):16:17 -> onCreate
+    5:5:void onCreate(android.os.Bundle):19:19 -> onCreate
+    6:6:void onCreate(android.os.Bundle):21:21 -> onCreate
+    7:7:void onCreate(android.os.Bundle):24:24 -> onCreate
+zoo.Zoo -> g:
+# {"id":"sourceFile","fileName":"Zoo.java"}
+    java.security.SecureRandom RNG -> a
+    1:8:void <clinit>():8:8 -> <clinit>
+    1:3:java.lang.String hex(byte[]):26:28 -> a
+    4:4:java.lang.String hex(byte[]):30:30 -> a
+    1:1:void log(java.lang.String,java.lang.Object):22:22 -> b
+    1:2:byte[] rnd(int):15:15 -> c
+    3:8:byte[] rnd(int):16:16 -> c
+zoo.cases.Jv029GcmConstIv -> d:
+# {"id":"sourceFile","fileName":"Jv029GcmConstIv.java"}
+    byte Jv029GcmConstIv.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    byte[] IV -> b
+    java.lang.String zoo.cases.Jv011StaticWrittenTwice.macAlg -> c
+    3:10:void <clinit>():12:12 -> <clinit>
+    1:6:void Jv029GcmConstIv.<init>(byte):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void zoo.cases.Jv030IvEqualsKey.run(android.content.Context):14:17 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lzoo/MainActivity;)V"}
+    5:7:void zoo.cases.Jv028ZeroIvCbc.run(android.content.Context):14:16 -> a
+    8:9:void zoo.cases.Jv027KeyFromString.run(android.content.Context):13:14 -> a
+    10:10:void zoo.cases.Jv026KeyLiteralHigh.run(android.content.Context):12:12 -> a
+    11:12:void zoo.cases.Jv026KeyLiteralHigh.run(android.content.Context):18:19 -> a
+    13:15:void zoo.cases.Jv025KeyLiteralLow.run(android.content.Context):12:14 -> a
+    16:17:java.lang.String okhttp3.internal.cache.ZooCacheKey.key(java.lang.String):13:14 -> a
+    16:17:void zoo.cases.Jv024CacheKey.run(android.content.Context):12 -> a
+    18:18:void zoo.cases.Jv024CacheKey.run(android.content.Context):12:12 -> a
+    19:24:void zoo.cases.Jv023Sha1IntoMac.run(android.content.Context):14:19 -> a
+    25:28:void zoo.cases.Jv022Sha384AsKdf.run(android.content.Context):14:17 -> a
+    29:30:void zoo.cases.Jv021RsaRaw.run(android.content.Context):12:13 -> a
+    31:36:void zoo.cases.Jv020RsaPkcs1Encrypt.run(android.content.Context):14:19 -> a
+    37:38:void zoo.cases.Jv019RsaOaep.run(android.content.Context):12:13 -> a
+    39:40:void zoo.cases.Jv018RsaOaepSha256.run(android.content.Context):12:13 -> a
+    41:42:void zoo.cases.Jv017SigRsaPss.run(android.content.Context):12:13 -> a
+    43:44:void zoo.cases.Jv016SigSha1Rsa.run(android.content.Context):12:13 -> a
+    45:46:void zoo.cases.Jv015SigEcdsa.run(android.content.Context):12:13 -> a
+    47:48:void zoo.cases.Jv014HmacKeyGen.run(android.content.Context):12:13 -> a
+    49:52:void zoo.cases.Jv013EcKpgP256.run(android.content.Context):14:17 -> a
+    53:56:void zoo.cases.Jv012RsaKpg1024.run(android.content.Context):13:16 -> a
+    57:57:void zoo.cases.Jv011StaticWrittenTwice.run(android.content.Context):21:21 -> a
+    58:58:void zoo.cases.Jv011StaticWrittenTwice.legacy(boolean):15:15 -> a
+    58:58:void zoo.cases.Jv011StaticWrittenTwice.run(android.content.Context):21 -> a
+    59:61:void zoo.cases.Jv011StaticWrittenTwice.run(android.content.Context):22:24 -> a
+    62:64:void zoo.cases.Jv010StaticField.run(android.content.Context):16:18 -> a
+    65:67:void zoo.cases.Jv009StaticClinit.run(android.content.Context):20:22 -> a
+    68:70:void zoo.cases.Jv008StaticFinalOther.run(android.content.Context):14:16 -> a
+    71:73:void zoo.cases.Jv007AesStringConcat.run(android.content.Context):14:16 -> a
+    74:77:void zoo.cases.Jv006AesStringBuilder.run(android.content.Context):14:17 -> a
+    78:80:void zoo.cases.Jv005AesConcat.run(android.content.Context):15:17 -> a
+    81:82:void zoo.cases.Jv004ChaChaPoly.run(android.content.Context):15:16 -> a
+    83:85:void zoo.cases.Jv004ChaChaPoly.run(android.content.Context):19:21 -> a
+    86:88:void zoo.cases.Jv003AesBare.run(android.content.Context):13:15 -> a
+    89:91:void zoo.cases.Jv002AesCbcConst.run(android.content.Context):14:16 -> a
+    92:94:void zoo.cases.Jv001AesGcmConst.run(android.content.Context):14:16 -> a
+    95:97:void run(android.content.Context):16:18 -> a
+zoo.cases.Jv031GcmShortTag -> e:
+# {"id":"sourceFile","fileName":"Jv031GcmShortTag.java"}
+    byte Jv031GcmShortTag.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void Jv031GcmShortTag.<init>(byte):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void zoo.cases.Jv056BlowfishDesede2Key.run(android.content.Context):14:19 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lzoo/MainActivity;)V"}
+    7:9:void zoo.cases.Jv055SslTlsAliases.run(android.content.Context):12:14 -> a
+    10:18:void zoo.cases.Jv052Material.run(android.content.Context):22:30 -> a
+    19:21:void zoo.cases.Jv052Material.run(android.content.Context):32:34 -> a
+    22:22:void zoo.cases.Jv052Material.run(android.content.Context):27:27 -> a
+    23:23:void zoo.cases.Jv052Material.run(android.content.Context):22:22 -> a
+    24:24:void zoo.cases.Jv051OkHttpPins.run(android.content.Context):15:15 -> a
+    25:25:void zoo.cases.Jv050NscReference.run(android.content.Context):11:11 -> a
+    26:26:void zoo.cases.Jv049TinkTypeUrl.run(android.content.Context):13:13 -> a
+    27:29:void zoo.cases.Jv048ShadedBcProvider.run(android.content.Context):13:15 -> a
+    30:30:void zoo.cases.Jv047HostnameAll.run(android.content.Context):19:19 -> a
+    31:35:void zoo.cases.Jv046DelegatingTrust.run(android.content.Context):40:44 -> a
+    36:36:java.security.cert.X509Certificate[] zoo.cases.Jv046DelegatingTrust$Delegating.getAcceptedIssuers():34:34 -> a
+    36:36:void zoo.cases.Jv046DelegatingTrust.run(android.content.Context):44 -> a
+    37:37:void zoo.cases.Jv046DelegatingTrust.run(android.content.Context):44:44 -> a
+    38:38:void zoo.cases.Jv045TrustAll.run(android.content.Context):28:28 -> a
+    39:40:void zoo.cases.Jv044MissInstanceField.run(android.content.Context):18:19 -> a
+    41:42:void zoo.cases.Jv043MissEnum.run(android.content.Context):22:23 -> a
+    43:43:void zoo.cases.Jv042MissWrapperParam.run(android.content.Context):16:16 -> a
+    44:44:java.security.Signature zoo.cases.Jv042MissWrapperParam.signer(java.lang.String):11:11 -> a
+    44:44:void zoo.cases.Jv042MissWrapperParam.run(android.content.Context):16 -> a
+    45:45:void zoo.cases.Jv042MissWrapperParam.run(android.content.Context):17:17 -> a
+    46:46:java.lang.String zoo.cases.Jv041MissGetter.transformation():13:13 -> a
+    46:46:void zoo.cases.Jv041MissGetter.run(android.content.Context):18 -> a
+    47:49:void zoo.cases.Jv041MissGetter.run(android.content.Context):18:20 -> a
+    50:54:void zoo.cases.Jv040OldTls.run(android.content.Context):13:17 -> a
+    55:55:java.lang.String java.lang.String.join(java.lang.CharSequence,java.lang.CharSequence[]):0:0 -> a
+    55:55:void zoo.cases.Jv040OldTls.run(android.content.Context):17 -> a
+    56:57:void zoo.cases.Jv040OldTls.run(android.content.Context):17:18 -> a
+    58:61:void zoo.cases.Jv039DeviceIdKey.run(android.content.Context):15:18 -> a
+    62:68:void zoo.cases.Jv038KeystoreDefault.run(android.content.Context):14:20 -> a
+    69:69:void zoo.cases.Jv037KeystoreTemplate.run(android.content.Context):14:14 -> a
+    70:75:void zoo.cases.Jv037KeystoreTemplate.run(android.content.Context):16:21 -> a
+    76:78:void zoo.cases.Jv037KeystoreTemplate.run(android.content.Context):23:25 -> a
+    79:79:void zoo.cases.Jv036KeyStoreConstPw.run(android.content.Context):13:13 -> a
+    80:80:void zoo.cases.Jv036KeyStoreConstPw.run(android.content.Context):15:15 -> a
+    81:81:void zoo.cases.Jv036KeyStoreConstPw.run(android.content.Context):17:17 -> a
+    82:82:void zoo.cases.Jv036KeyStoreConstPw.run(android.content.Context):19:19 -> a
+    83:84:void zoo.cases.Jv035SeededCtor.run(android.content.Context):13:14 -> a
+    85:87:void zoo.cases.Jv034Sha1PrngSeed.run(android.content.Context):12:14 -> a
+    88:89:void zoo.cases.Jv033PbeMd5Des.run(android.content.Context):13:14 -> a
+    90:93:void zoo.cases.Jv032Pbkdf2Sha1.run(android.content.Context):13:16 -> a
+    94:96:void run(android.content.Context):14:16 -> a
+zoo.cases.Jv037KeystoreTemplate$$ExternalSyntheticApiModelOutline0 -> f:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:void Jv037KeystoreTemplate$$ExternalSyntheticApiModelOutline0.m(android.security.keystore.KeyGenParameterSpec$Builder):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+zoo.cases.Jv046DelegatingTrust$Delegating -> R8$$REMOVED$$CLASS$$1:
+# {"id":"sourceFile","fileName":"Jv046DelegatingTrust.java"}
+zoo.shade.bc.jcajce.provider.util.AlgorithmProvider -> R8$$REMOVED$$CLASS$$2:
+# {"id":"sourceFile","fileName":"AlgorithmProvider.java"}
+zoo.shade.bc.jce.provider.BouncyCastleProvider -> a:
+# {"id":"sourceFile","fileName":"BouncyCastleProvider.java"}
+    6:12:void <init>():17:17 -> <init>
+    13:20:void zoo.shade.bc.jcajce.provider.util.AlgorithmProvider.configure(java.security.Provider):11:11 -> <init>
+    13:20:void <init>():18 -> <init>

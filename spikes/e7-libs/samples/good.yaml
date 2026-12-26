@@ -1,0 +1,11 @@
+schemaVersion: 1
+pack: { id: default, version: 2027.04.0, date: 2027-04-16, reviewBy: 2027-10-16 }
+params: { pbkdf2MinIterations: 600000, pinExpiryWarnDays: 90 }
+rules:
+  - id: WEAK-STATIC-IV
+    severity: MEDIUM
+    cwe: [CWE-329]
+    status_of_source: reference
+  - id: QV-RSA
+    kind: asset
+    enabled: false

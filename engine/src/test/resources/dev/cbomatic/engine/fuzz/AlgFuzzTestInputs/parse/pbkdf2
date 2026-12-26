@@ -1,0 +1,3 @@
+SecretKeyFactory.getInstance
+PBKDF2WithHmacSHA1And8bit
+iterations=1000

@@ -1,0 +1,35 @@
+# Triage of element, im.vector.app_40106624.apk: every hit at MEDIUM or above.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM Baltimore CyberTrust Root; owner: libjingle_peerconnection_so.so
+#   lib/x86_64/libjingle_peerconnection_so.so DER @868880
+- { bomRef: "cert:baltimore-cybertrust-root:bdc16f2bfd3b94e3", ruleId: "CERT-EXPIRED", verdict: TP, note: "library-owned: WebRTC's built-in root list in libjingle_peerconnection_so.so; expired in May 2025" }
+# MEDIUM Entrust Root Certification Authority; owner: libjingle_peerconnection_so.so
+#   lib/x86_64/libjingle_peerconnection_so.so DER @869776
+- { bomRef: "cert:entrust-root-certification-authority:e5cb307d6df3f4e2", ruleId: "CERT-EXPIRED", verdict: TP, note: "library-owned: WebRTC's built-in root list; expired in November 2026" }
+# HIGH RSA-1024; owner: unattributed
+#   classes2.dex Lcom/dropbox/core/android/DbxOfficialAppConnector;-><clinit>()V @8; classes2.dex Lcom/dropbox/core/android/DbxOfficialAppConnector;-><clinit>()V @1...
+- { bomRef: "alg:rsa-1024:b292c97846d0f39b", ruleId: "WEAK-RSA-LT2048", verdict: TP, note: "library-owned: Dropbox SDK DbxOfficialAppConnector holds the official Dropbox app's 1024-bit signing certificates to check that app's signature; the owner name LinuxPRNG is wrong (TRI01-7)" }
+# MEDIUM RSA-PKCS1-1.5; owner: Element Classic; unattributed
+#   classes5.dex Lim/vector/app/features/pin/lockscreen/crypto/migrations/LegacyPinCodeMigrator;->getCipherL()Ljavax/crypto/Cipher; @13; classes7.dex Lorg/matrix/an...
+- { bomRef: "alg:rsa-pkcs1-1-5:12cb5ee87d18637b", ruleId: "QV-RSA", verdict: TP, note: "RSA/ECB/PKCS1Padding in LegacyPinCodeMigrator.getCipherL and Matrix SDK SecretStoringUtils (legacy Keystore path for old Android)" }
+# MEDIUM RSA-PKCS1-1.5; owner: Element Classic; unattributed
+#   classes5.dex Lim/vector/app/features/pin/lockscreen/crypto/migrations/LegacyPinCodeMigrator;->getCipherL()Ljavax/crypto/Cipher; @13; classes7.dex Lorg/matrix/an...
+- { bomRef: "alg:rsa-pkcs1-1-5:12cb5ee87d18637b", ruleId: "WEAK-RSA-PKCS1V15-ENC", verdict: TP, note: "Matrix SDK SecretStoringUtils.getEncryptCipher encrypts with RSA/ECB/PKCS1Padding (wraps a key on old Android); Element's migrator decrypts the same format" }
+# HIGH RSA-PKCS1-1.5-MD5-1024; owner: unattributed
+#   classes2.dex Lcom/dropbox/core/android/DbxOfficialAppConnector;-><clinit>()V @8
+- { bomRef: "alg:rsa-pkcs1-1-5-md5-1024:1e37db1ad930821b", ruleId: "WEAK-RSA-LT2048", verdict: TP, note: "library-owned: signature algorithm of one of the Dropbox app certificates in DbxOfficialAppConnector (1024-bit key)" }
+# HIGH RSA-PKCS1-1.5-SHA-1-1024; owner: unattributed
+#   classes2.dex Lcom/dropbox/core/android/DbxOfficialAppConnector;-><clinit>()V @10
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-1-1024:9f5c93b207cb8ffb", ruleId: "WEAK-RSA-LT2048", verdict: TP, note: "library-owned: signature algorithm of the other Dropbox app certificate (1024-bit key)" }
+# HIGH runtime-56-bit-hardcoded-key; owner: Element Classic
+#   classes4.dex Lim/vector/app/features/call/conference/jwt/JitsiJWTFactory;->create(Lorg/matrix/android/sdk/api/session/openid/OpenIdToken;Ljava/lang/String;Ljava...
+- { bomRef: "secret:runtime-56-bit-hardcoded-key:797d102312f8643f", ruleId: "FIND-HARDCODED-KEY", verdict: TP, note: "JitsiJWTFactory.create signs the Jitsi JWT again with HMAC (Mac.init @232) over a SecretKeySpec built from a constant string (@210-229); a hard-coded key as reported; whether the Jitsi server relies on it is outside the evidence" }
+# HIGH TLS; owner: React Native
+#   classes3.dex Lcom/facebook/react/modules/network/TLSSocketFactory;->enableTLSOnSocket(Ljava/net/Socket;)Ljava/net/Socket; @19
+- { bomRef: "proto:tls-platform:4c7d35e1d0bb55ac", ruleId: "WEAK-TLS-LT12", verdict: TP, note: "library-owned: React Native TLSSocketFactory.enableTLSOnSocket sets an explicit protocol list that includes versions below TLS 1.2 (old-Android helper)" }
+# MEDIUM TLS; owner: Element Classic; OkHttp; React Native; unattributed
+#   classes2.dex Lcom/dropbox/core/http/SSLConfig;->createSSLContext([Ljavax/net/ssl/TrustManager;)Ljavax/net/ssl/SSLContext; @2; classes3.dex Lcom/facebook/react/m...
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "NSC-CLEARTEXT", verdict: TP, note: "res/8G.xml (decoded from the APK): base-config off, a domain-config permits cleartext for localhost, 127.0.0.1, 10.0.2.2, onion and local-network names (home.arpa, local, lan, home, test, localdomain); real cleartext on the local network" }
+# Judged earlier, no longer reported:
+- { bomRef: "comp:unattributed:unattributed:bdae060d6c4006db", ruleId: "FIND-KEYSTORE-CONST-PW", verdict: FP, note: "the only KeyStore.load(stream, password) is Dropbox SDK SSLConfig.loadKeyStore @16: load(null, new char[0]) creates an empty in-memory store that is then filled with public CA certificates; nothing is opened or protected by a password (TRI01-6)" }

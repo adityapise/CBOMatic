@@ -1,0 +1,24 @@
+# CBOMatic supplement (schema version 1). Copy this file once, fill it in, and pass it on every scan:
+#   cbomatic scan app-release.aab --supplement supplement.yaml
+# Every field and allowed value: docs/supplement.md. Leave a value empty (or delete the line) if you do not know it.
+# Values on the command line win over this file (--supplier, --author, --origin, --license, --app-signing-cert-sha256,
+# --subject-name, --subject-version). A declared value never replaces one CBOMatic observed in the app.
+schemaVersion: 1
+
+product:
+  name: "PayKit"                          # Table 8 "Model Name" (default: the app label or package name)
+  version: "4.2.0"                        # Table 8 "Version" (default: versionName (versionCode))
+  supplier: "Example Fintech Pvt Ltd"     # CycloneDX metadata.supplier, Table 8 "Vendor & Origin Information"
+  origin: "India"                         # Table 8 "Vendor & Origin Information" (origin part)
+  license: "Proprietary"                  # Table 8 "License Information"
+  author: "Compliance team"               # CycloneDX metadata.authors, SBI "Author of CBOM data"
+  appSigningCertSha256:                   # Play app-signing certificate SHA-256 (64 hex characters, colons allowed)
+
+assets:
+  # One entry per key or certificate you can describe. Copy the bomRef from READ-ME-FIRST.txt
+  # ("OPEN ITEMS TO FILL BEFORE SUBMITTING") of your last scan.
+  - bomRef: "keydef:auth-key:3f9a0c1d2e4b5a69"
+    id: "auth_key"                        # your own name for the key
+    state: active                         # pre-activation, active, suspended, deactivated, compromised, destroyed
+    creationDate: 2026-11-01T00:00:00Z    # date-time with Z or an offset, e.g. 2026-11-01T05:30:00+05:30
+    activationDate: 2026-11-01T00:00:00Z

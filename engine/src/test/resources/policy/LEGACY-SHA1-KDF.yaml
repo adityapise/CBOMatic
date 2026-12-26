@@ -1,0 +1,14 @@
+hit:
+  - case: "HmacSHA1"
+    asset: { type: ALGORITHM, props: { raw: HmacSHA1, base: HMAC, family: HMAC, taxonomy: MAC, primitive: mac, digest: SHA-1 } }
+    expect: { status: LEGACY, severity: LOW, actionOwner: vendor-plan }
+  - case: "PBKDF2WithHmacSHA1 at 2 000 000 iterations"
+    asset: { type: ALGORITHM, props: { raw: PBKDF2WithHmacSHA1, base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-1, iterations: 2000000 } }
+    expect: { status: LEGACY }
+  - case: "HKDF-SHA-1"
+    asset: { type: ALGORITHM, props: { raw: HKDF-SHA1, base: HKDF, family: HKDF, taxonomy: KDF, primitive: kdf, digest: SHA-1 } }
+noHit:
+  - case: "HmacSHA256"
+    asset: { type: ALGORITHM, props: { base: HMAC, family: HMAC, taxonomy: MAC, primitive: mac, digest: SHA-256 } }
+  - case: "SHA1withRSA is a signature"
+    asset: { type: ALGORITHM, props: { base: RSA, family: RSASSA-PKCS1, taxonomy: RSA, primitive: signature, digest: SHA-1 } }

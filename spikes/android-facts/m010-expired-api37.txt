@@ -1,0 +1,7 @@
+AVD=Pixel_8 google/sdk_gphone16k_x86_64/emu64xa16k:17/CP21.260330.005/15181570:user/dev-keys date=Fri Dec 18 09:07:10 UTC 2026
+install app-expired.apk: Performing Incremental Install Performing Streamed Install Success 
+run app-expired.apk: 1 END line(s)
+dumpsys app-expired.apk:     apkSigningVersion=3     signatures=PackageSignatures{7f55b4e version:3, signatures:[1d1f169b], past signatures:[]} 
+install app-expired-v1.apk: Performing Streamed Install Success 
+run app-expired-v1.apk: 1 END line(s)
+dumpsys app-expired-v1.apk:     apkSigningVersion=1     signatures=PackageSignatures{b8254a8 version:1, signatures:[1d1f169b], past signatures:[]} 

@@ -1,0 +1,102 @@
+# PRE-FILLED FROM SOURCE (T11, 22 Dec 2026); CHECKED AGAINST THE SOURCE BY THE MAINTAINER'S AI AGENT (TRI01, 23 Dec 2026).
+# Aegis Authenticator 3.4.3 (82), source commit d6f4e5925a97e4e91593f1542085eae03432a759, module app, src/main only.
+# DESIGN A.11 format without case and symbol. The names are what the source asks for at that call (JCA name, or the
+# algorithm of a library class); a size that the source fixes elsewhere is in fields. Libraries are in allowExtraAssets.
+# The app has no internet permission, so there is no TLS entry.
+# The release build runs R8 with -dontobfuscate (app/proguard-rules.pro): names stay, but R8 merges classes, so in the
+# APK CryptoUtils sits in androidx.sqlite.SQLite and HOTP.getHash in kotlin.ExceptionsKt (see docs/validation/v0.1.md).
+# Four entries below are true in the source but outside what v0.1 looks for (FR-2: Bouncy Castle only through JCA;
+# §5.1.4 lists no plain `new SecureRandom()`): PBKDF2-SHA-512, scrypt, Argon2id and the platform-default DRBG. They
+# stay as ground truth and count as not found.
+# Not listed: info/guardianproject/trustedintents/ApkSignaturePin (SHA-256 / SHA1 fingerprints) is in the source tree
+# but R8 removed it from the APK (no getFingerprint method in the DEX).
+schemaVersion: 1
+artefact: com.beemdevelopment.aegis_82.apk
+sha256: 0eecec45de0da3ff1358004b51e2960d9178551643a6ed44f6496ea9ec999c19
+reviewed: "TRI01, 23 Dec 2026: checked against the release source by the maintainer's AI agent"
+expect:
+  - asset: { type: ALGORITHM, name: AES-GCM }
+    fields: { primitive: ae, mode: gcm, keySize: 256, functions: [encrypt, decrypt] }
+    usage: CALLED
+    owner: APP
+    note: "crypto/CryptoUtils.createCipher (vault, slots), crypto/KeyStoreHandle, importers Proton, Stratum, andOTP, 2FAS"
+  - asset: { type: ALGORITHM, name: AES-256 }
+    usage: CALLED
+    owner: APP
+    note: "crypto/CryptoUtils.generateKey: KeyGenerator AES, init(256); KeyStoreHandle.generateKey: setKeySize(256)"
+  - asset: { type: ALGORITHM, name: AES }
+    usage: CALLED
+    owner: APP
+    note: "SecretKeySpec(bytes, AES) in CryptoUtils, Slot, PBKDFTask, Argon2Task and the importers"
+  - asset: { type: KEY_TEMPLATE, name: anon }
+    fields: { keySize: 256, purposes: [encrypt, decrypt], blockModes: [GCM], paddings: [NoPadding], userAuthenticationRequired: true }
+    usage: CALLED
+    owner: APP
+    note: "crypto/KeyStoreHandle.generateKey: AndroidKeyStore key for the biometric slot; the alias is the slot's UUID"
+  - asset: { type: ALGORITHM, name: AES-CBC }
+    fields: { primitive: block-cipher, mode: cbc, keySize: 256, functions: [decrypt] }
+    usage: CALLED
+    owner: APP
+    note: "importers Authy, TOTP Authenticator, Stratum (legacy files); decrypt only, fixed IV in the first two"
+  - asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: unknown }
+    usage: CALLED
+    owner: APP
+    note: "importers/FreeOtpImporter: the cipher name comes from the backup file (AES/GCM/NoPadding is checked for the master key)"
+  - asset: { type: ALGORITHM, name: PBKDF2-SHA-1 }
+    fields: { primitive: kdf, iterations: 1000, keySize: 256 }
+    usage: CALLED
+    owner: APP
+    note: "AuthyImporter (1000 iterations); also Stratum legacy (64000), andOTP and FreeOTP (count from the file) through PBKDFTask"
+  - asset: { type: ALGORITHM, name: PBKDF2-SHA-256 }
+    fields: { primitive: kdf, iterations: 10000, keySize: 256 }
+    usage: CALLED
+    owner: APP
+    note: "importers/TwoFASImporter.deriveKey"
+  - asset: { type: ALGORITHM, name: PBKDF2-SHA-512 }
+    fields: { primitive: kdf, keySize: 256 }
+    usage: CALLED
+    owner: APP
+    note: "ui/tasks/PBKDFTask.java:41-45: Bouncy Castle PKCS5S2ParametersGenerator(SHA512Digest), not a JCA call; only for FreeOTP backups whose file names PBKDF2withHmacSHA512 (FreeOtpImporter.java:133, 150); outside v0.1 (FR-2)"
+  - asset: { type: ALGORITHM, name: scrypt }
+    fields: { primitive: kdf }
+    usage: CALLED
+    owner: APP
+    note: "crypto/bc/SCrypt (copy of the Bouncy Castle class) through CryptoUtils.deriveKey; N=32768, r=8, p=1; uses PBKDF2-HMAC-SHA-256 and Salsa20/8 inside; outside v0.1 (FR-2)"
+  - asset: { type: ALGORITHM, name: Argon2id }
+    fields: { primitive: kdf }
+    usage: CALLED
+    owner: APP
+    note: "ui/tasks/Argon2Task.java:30: Bouncy Castle Argon2BytesGenerator; importers Proton and Stratum; outside v0.1 (FR-2)"
+  - asset: { type: ALGORITHM, name: SHA-256 }
+    fields: { primitive: hash }
+    usage: CALLED
+    owner: APP
+    note: "YAOTP.java:41, VaultEntryIcon.java:104; as a key derived from the password (digest used as KDF) in AndOtpImporter.java:140 (old format) and TotpAuthenticatorImporter.java:125"
+  - asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: mac }
+    usage: CALLED
+    owner: APP
+    note: "crypto/otp/HOTP.java:41 Mac.getInstance(algo): Hmac + SHA1, SHA256 or SHA512, chosen per vault entry (in the APK: kotlin.ExceptionsKt.getHash, R8 class merging)"
+  - asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: hash }
+    usage: CALLED
+    owner: APP
+    note: "crypto/otp/MOTP.getDigest: MD5 (MotpInfo.ALGORITHM), passed as an argument"
+  - asset: { type: ALGORITHM, name: "<platform-default>" }
+    fields: { primitive: drbg }
+    usage: CALLED
+    owner: APP
+    note: "crypto/CryptoUtils.java:118 generateRandomBytes: new SecureRandom() without a seed; not a §5.1.4 sink, so outside v0.1"
+  - absent: { rule: FIND-TRUST-ALL }
+  - absent: { rule: FIND-HOSTNAME-ALL }
+  - absent: { rule: WEAK-AES-ECB }
+allowExtraAssets:
+  - "alg:rsa-*"              # F-Droid's APK signature
+  - "cert:fdroid:*"
+  - "key:rsa-2048-public-key:*"
+  - "alg:hmac-sha-1:*"       # zip4j MacBasedPRF (icon packs, encrypted Authenticator Plus backups)
+  - "alg:raw:*"              # HOTP SecretKeySpec(secret, "RAW"): a key type name, not an algorithm
+  - "alg:runtime:*"          # AndroidX, Glide
+  - "keydef:anon:*"          # androidx.biometric
+coverage: { level: FULL }

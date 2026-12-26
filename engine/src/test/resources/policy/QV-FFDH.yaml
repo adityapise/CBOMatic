@@ -1,0 +1,7 @@
+hit:
+  - case: "KeyAgreement DH"
+    asset: { type: ALGORITHM, props: { raw: DH, base: DH, family: FFDH, taxonomy: FFDH, primitive: key-agree, keySize: 2048, hndl: YES } }
+    expect: { status: QUANTUM_VULNERABLE, severity: MEDIUM, actionOwner: vendor-plan }
+noHit:
+  - case: "ECDH is not finite-field DH"
+    asset: { type: ALGORITHM, props: { base: ECDH, family: ECDH, taxonomy: ECC, primitive: key-agree } }

@@ -1,0 +1,89 @@
+# Triage of antennapod, de.danoeh.antennapod_3130095.apk: every hit.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM 3DES; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/DESEDESecretKeyFactory;->engineGenerateSecret(Ljava/security/spec/KeySpec;)Ljavax/crypto/SecretKey; @49; classes.dex Lorg/conscrypt/D...
+- { bomRef: "alg:3des:d78e295ca26a3657", ruleId: "WEAK-3DES-ENC", verdict: TP, note: "library-owned: Conscrypt's DESede key factory (provider implementation); AntennaPod's own code uses no 3DES" }
+# LOW EC-P-384; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @120
+- { bomRef: "alg:ec-p-384:e0af885185ef65d9", ruleId: "QV-EC", verdict: TP, note: "public key of BackportCaCerts.SECTIGO_ROOT_E46, loaded at BackportTrustManager.java:54" }
+# LOW ECDSA-SHA-384; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @120
+- { bomRef: "alg:ecdsa-sha-384:5d8c4969ebb7969e", ruleId: "QV-ECDSA", verdict: TP, note: "signature of BackportCaCerts.java:74 (the E46 copy cross-signed by USERTrust ECC); not a self-signature and the signer's curve is not in the file, so no curve and no SELF-SIG-INFO is right" }
+# LOW MD5; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/download/serviceinterface/FileNameGenerator;->md5(Ljava/lang/String;)Ljava/lang/String; @2; classes.dex Lde/danoeh/antenna...
+- { bomRef: "alg:md5:1282fea507fd8281", ruleId: "LEGACY-MD5-OTHER", verdict: TP, note: "FileNameGenerator.java:65 (shortens long file names) and OpmlBackupAgent.java:72/133 (backup change check); no security use" }
+# LOW RSA; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivateKey(Ljava/security/PrivateKey;II[B)[B @78; classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivat...
+- { bomRef: "alg:rsa:1f79fa0c1cd15cda", ruleId: "QV-RSA", verdict: TP, note: "library-owned: Conscrypt CryptoUpcalls RSA private-key operation" }
+# LOW RSA-2048; owner: AntennaPod
+#   APK Signing Block v2 signer 1 @16474132; APK Signing Block v3 signer 1 API 24-2147483647 @16475634; META-INF/697C4250.RSA v1 signer
+- { bomRef: "alg:rsa-2048:1df1f75371fb69d4", ruleId: "QV-RSA", verdict: TP, note: "APK signer key" }
+# LOW RSA-4096; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @24; classes.dex Lde/danoeh/antennapod/net/ssl/Backpor...
+- { bomRef: "alg:rsa-4096:74ef03ebd349319c", ruleId: "QV-RSA", verdict: TP, note: "public keys of the four RSA CAs in BackportCaCerts (COMODO RSA, USERTrust RSA, ISRG X1, GlobalSign R6), BackportTrustManager.java:46-53" }
+# LOW RSA-OAEP-SHA-1-MGF1-SHA-1; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivateKey(Ljava/security/PrivateKey;II[B)[B @78; classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivat...
+- { bomRef: "alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb", ruleId: "QV-RSA", verdict: TP, note: "library-owned: Conscrypt CryptoUpcalls OAEPPadding branch" }
+# LOW RSA-PKCS1-1.5; owner: Conscrypt
+#   classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivateKey(Ljava/security/PrivateKey;II[B)[B @78; classes.dex Lorg/conscrypt/CryptoUpcalls;->rsaOpWithPrivat...
+- { bomRef: "alg:rsa-pkcs1-1-5:12cb5ee87d18637b", ruleId: "QV-RSA", verdict: TP, note: "library-owned: Conscrypt CryptoUpcalls PKCS1Padding branch" }
+# LOW RSA-PKCS1-1.5-SHA-1-2048; owner: AntennaPod
+#   APK Signing Block v2 signer 1 @16474132; APK Signing Block v3 signer 1 API 24-2147483647 @16475634; META-INF/697C4250.RSA v1 signer
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-1-2048:608e353ce76ecfe7", ruleId: "QV-RSA", verdict: TP, note: "signature algorithm of the APK signer certificate (SHA1withRSA self-signature)" }
+# INFO RSA-PKCS1-1.5-SHA-1-2048; owner: AntennaPod
+#   APK Signing Block v2 signer 1 @16474132; APK Signing Block v3 signer 1 API 24-2147483647 @16475634; META-INF/697C4250.RSA v1 signer
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-1-2048:608e353ce76ecfe7", ruleId: "SELF-SIG-INFO", verdict: TP, note: "self-signature of the APK signer certificate; nothing relies on it" }
+# LOW RSA-PKCS1-1.5-SHA-256-2048; owner: AntennaPod
+#   APK Signing Block v2 signer 1, algorithm 0x0103 @16474132; APK Signing Block v3 signer 1 API 24-2147483647, algorithm 0x0103 @16475634; META-INF/697C4250.RSA v1...
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56", ruleId: "QV-RSA", verdict: TP, note: "APK signature algorithm 0x0103" }
+# LOW RSA-PKCS1-1.5-SHA-256-4096; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @72
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856", ruleId: "QV-RSA", verdict: TP, note: "self-signature of BackportCaCerts.LETSENCRYPT_ISRG (ISRG Root X1), BackportTrustManager.java:50" }
+# INFO RSA-PKCS1-1.5-SHA-256-4096; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @72
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856", ruleId: "SELF-SIG-INFO", verdict: TP, note: "ISRG Root X1 is self-signed" }
+# LOW RSA-PKCS1-1.5-SHA-384-4096; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @24; classes.dex Lde/danoeh/antennapod/net/ssl/Backpor...
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534", ruleId: "QV-RSA", verdict: TP, note: "signatures of the SHA-384 RSA roots in BackportCaCerts (COMODO RSA, USERTrust RSA, GlobalSign R6)" }
+# INFO RSA-PKCS1-1.5-SHA-384-4096; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @24; classes.dex Lde/danoeh/antennapod/net/ssl/Backpor...
+- { bomRef: "alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534", ruleId: "SELF-SIG-INFO", verdict: TP, note: "COMODO RSA, USERTrust RSA and GlobalSign R6 in BackportCaCerts are self-signed (subject = issuer in the CBOM)" }
+# INFO runtime; owner: OkHttp
+#   classes.dex Lokio/ByteString;->digest$okio(Ljava/lang/String;)Lokio/ByteString; @0; classes.dex Lokio/SegmentedByteString;->digest$okio(Ljava/lang/String;)Lokio...
+- { bomRef: "alg:runtime:cd06e3c414f283bc", ruleId: "UNKNOWN-ALG", verdict: TP, note: "library-owned: Okio ByteString.digest(name); the name is a parameter" }
+# LOW SHA-1; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher;->sha1(Ljava/lang/String;)Ljava/lang/String; @2
+- { bomRef: "alg:sha-1:5af4f07de95bf363", ruleId: "LEGACY-SHA1-OTHER", verdict: TP, note: "PodcastIndexPodcastSearcher.java:114: authorization header that the Podcast Index API defines; no collision resistance needed" }
+# INFO SHA-256; owner: Conscrypt; unattributed
+#   classes.dex Lcom/bumptech/glide/load/engine/cache/SafeKeyGenerator;-><init>()V @12; classes.dex Lorg/conscrypt/ct/CTLogInfo;-><init>(Ljava/security/PublicKey;Lj...
+- { bomRef: "alg:sha-256:93cc15dd4bec740c", ruleId: "HASH-OK", verdict: TP, note: "library-owned: Glide SafeKeyGenerator, Conscrypt CTLogInfo" }
+# MEDIUM TLS; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/AntennaPodSslSocketFactory;->configureSocket(Ljavax/net/ssl/SSLSocket;)V @8
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:0247a941521c9817", ruleId: "QV-TLS-KEX", verdict: TP, note: "AntennaPodSslSocketFactory.java:88 setEnabledProtocols TLSv1.3/TLSv1.2 on the bundled Conscrypt (SslProviderInstaller.java:11, free flavour); Conscrypt 2.5.3 offers no ML-KEM hybrid group" }
+# LOW TLS; owner: Conscrypt; OkHttp
+#   classes.dex Lokhttp3/internal/connection/ConnectionSpecSelector;->configureSecureSocket(Ljavax/net/ssl/SSLSocket;)Lokhttp3/ConnectionSpec; @231; classes.dex Lor...
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:19239b2dcc7cf4ed", ruleId: "QV-TLS-KEX", verdict: TP, note: "library-owned: OkHttp ConnectionSpecSelector on Conscrypt sockets" }
+# HIGH TLS; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/AntennaPodSslSocketFactory;->configureSocket(Ljavax/net/ssl/SSLSocket;)V @24
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:3df75ec3e4e26a21", ruleId: "WEAK-TLS-LT12", verdict: TP, note: "AntennaPodSslSocketFactory.java:93 setEnabledProtocols TLSv1.2, TLSv1.1, TLSv1: a fallback when the provider rejects TLSv1.3, but the app does ask for TLS 1.0/1.1 explicitly" }
+# MEDIUM TLS; owner: AntennaPod
+#   classes.dex Lde/danoeh/antennapod/net/ssl/AntennaPodSslSocketFactory;->configureSocket(Ljavax/net/ssl/SSLSocket;)V @24
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:3df75ec3e4e26a21", ruleId: "QV-TLS-KEX", verdict: TP, note: "AntennaPodSslSocketFactory.java:93 on the bundled Conscrypt; classical groups only" }
+# MEDIUM TLS; owner: AntennaPod; OkHttp
+#   classes.dex Lde/danoeh/antennapod/net/ssl/AntennaPodSslSocketFactory;-><init>(Ljavax/net/ssl/TrustManager;)V @5; classes.dex Lde/danoeh/antennapod/net/ssl/Anten...
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:940d731e82dc94a6", ruleId: "QV-TLS-KEX", verdict: TP, note: "AntennaPodSslSocketFactory.java:25/29 SSLContext TLSv1.3 (TLSv1.2 fallback) on the bundled Conscrypt; classical groups only" }
+# LOW TLS; owner: Conscrypt; OkHttp
+#   classes.dex Lokhttp3/internal/connection/ConnectionSpecSelector;->configureSecureSocket(Ljavax/net/ssl/SSLSocket;)Lokhttp3/ConnectionSpec; @220; classes.dex Lor...
+- { bomRef: "proto:tls-bundled-conscrypt-unknown:e911dcd9f901557b", ruleId: "QV-TLS-KEX", verdict: TP, note: "library-owned: OkHttp ConnectionSpecSelector on Conscrypt sockets" }
+# MEDIUM TLS; owner: AntennaPod
+#   res/8G.xml base-config
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "NSC-CLEARTEXT", verdict: TP, note: "app/src/main/res/xml/network_security_config.xml:3 base-config cleartextTrafficPermitted=true for every host (podcast feeds over HTTP)" }
+# LOW TLS; owner: AntennaPod
+#   res/8G.xml base-config
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "QV-TLS-KEX", verdict: TP, note: "platform TLS from network_security_config.xml; groups depend on the Android version" }
+# INFO X.509; owner: AntennaPod; OkHttp
+#   classes.dex Lde/danoeh/antennapod/net/ssl/BackportTrustManager;->create()Ljavax/net/ssl/X509TrustManager; @37; classes.dex Lde/danoeh/antennapod/net/ssl/Backpor...
+- { bomRef: "alg:x-509:1f71ff5c34721523", ruleId: "UNKNOWN-ALG", verdict: TP, note: "BackportTrustManager.java:45 CertificateFactory 'X.509'; an UNKNOWN asset by design (§5.1.4 material flow, as in the zoo)" }
+# Judged earlier, no longer reported:
+- { bomRef: "alg:rsa:1f79fa0c1cd15cda", ruleId: "WEAK-RSA-RAW", verdict: FP, note: "Conscrypt CryptoUpcalls.rsaOpWithPrivateKey: NoPadding only carries blocks BoringSSL has already padded (PKCS#1 or PSS) for a key of another provider, so there is no textbook RSA; the RSA asset is real and library-owned (TRI01-4)" }

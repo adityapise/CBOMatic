@@ -1,0 +1,161 @@
+# Test pack for the P16a policy engine tests. Not the default pack (P16b); match expressions follow A.4.
+schemaVersion: 1
+pack: { id: test, version: 2027.04.0, date: 2027-04-16, reviewBy: 2027-10-16 }
+params: { pbkdf2MinIterations: 600000, pinExpiryWarnDays: 90 }
+rules:
+  - id: QV-RSA
+    match: { assetType: ALGORITHM, taxonomy: RSA }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "RSA is broken by a large quantum computer."
+    whatToDo: "Plan a move to ML-KEM or ML-DSA."
+    cwe: [CWE-327]
+    source: ["NIST IR 8547"]
+    status_of_source: reference
+  - id: QV-ECDH
+    match: { taxonomy: ECC, family: ECDH }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    whatToDo: "Plan a hybrid key exchange."
+  - id: QV-EC
+    match: { taxonomy: ECC, family: { absent: true } }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+  - id: QV-TLS-KEX
+    match: { assetType: PROTOCOL, type: tls, not: { tlsGroups: { any: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024] } } }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+  - id: HYB-X25519MLKEM768
+    match: { any: [ { name: { glob: "X25519MLKEM768*" } }, { assetType: PROTOCOL, tlsGroups: { contains: X25519MLKEM768 } } ] }
+    status: HYBRID
+    severity: INFO
+    actionOwner: none
+  - id: SYM-OK
+    match: { base: [AES, CHACHA20], keySize: { gte: 128 }, not: { mode: ecb } }
+    status: QUANTUM_RESISTANT
+    severity: INFO
+    actionOwner: none
+  - id: HASH-OK
+    match: { taxonomy: HASH, base: [SHA256, SHA384, SHA512] }
+    status: QUANTUM_RESISTANT
+    severity: INFO
+    actionOwner: none
+  - id: WEAK-DES
+    match: { base: DES }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: WEAK-RSA-LT2048
+    match: { taxonomy: RSA, keySize: { lt: 2048 } }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+    cwe: [CWE-326]
+  - id: WEAK-AES-ECB
+    match: { base: AES, mode: ecb }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: WEAK-STATIC-IV
+    match: { flags: { contains: CONST_IV } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    severityWhen:
+      - { if: { any: [ { mode: [gcm, ctr] }, { base: CHACHA20 } ] }, then: HIGH }
+    actionOwner: vendor-now
+  - id: WEAK-PBKDF-ITER
+    match: { base: PBKDF2, iterations: { lt: $params.pbkdf2MinIterations } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: WEAK-SEEDED-RNG
+    match: { primitive: drbg, flags: { contains: CONST_SEED }, any: [ { provider: Crypto }, { base: SHA1PRNG, input.minSdk: { lt: 24 } } ] }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+  - id: RNG-SEED-SUPPLEMENTAL
+    match: { primitive: drbg, flags: { contains: CONST_SEED } }
+    suppressedBy: [WEAK-SEEDED-RNG]
+    severity: INFO
+    actionOwner: vendor-plan
+  - id: WEAK-TLS-LT12
+    match: { assetType: PROTOCOL, minExplicitVersion: { lt: "1.2" } }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+  - id: NSC-CLEARTEXT
+    match: { assetType: PROTOCOL, cleartextPermitted: true }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: FIND-TRUST-ALL
+    match: { assetType: PROTOCOL, codeFindings: { contains: TRUST_ALL } }
+    status: WEAK_NOW
+    severity: CRITICAL
+    actionOwner: vendor-now
+  - id: FIND-HARDCODED-KEY
+    match: { assetType: SECRET_KEY }
+    status: WEAK_NOW
+    severity: HIGH
+    actionOwner: vendor-now
+  - id: PIN-P256-PUBLIC-CA
+    match: { assetType: CERTIFICATE, caRole: [ROOT, INTERMEDIATE], publicKey.taxonomy: ECC, publicKey.curve: P-256, pinnedOrAnchored: true, inPublicRootStore: true }
+    status: ACTION_REQUIRED
+    severity: HIGH
+    actionOwner: vendor-now
+    effective: 2027-03-15
+    message: "Pinned public P-256 CA key."
+  - id: PIN-EXPIRY
+    match: { assetType: PIN, expiration: { withinDays: $params.pinExpiryWarnDays } }
+    severityWhen:
+      - { if: { expiration: { before: $asOf } }, then: HIGH }
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: CERT-EXPIRED
+    match: { assetType: CERTIFICATE, roles: { any: [EMBEDDED, TRUST_ANCHOR, PINNED] }, not: { roles: { contains: APK_SIGNER } }, notAfter: { before: $asOf } }
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: SELF-SIG-INFO
+    match: { flags: { contains: SELF_SIGNATURE } }
+    severity: INFO
+    actionOwner: none
+  - id: SIGN-DSA
+    match: { flags: { contains: APK_SIGNING }, taxonomy: DSA }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: SUPPLEMENT-CONFLICT
+    match: { provenanceConflict: true, usage: any }
+    severity: MEDIUM
+    actionOwner: vendor-now
+  - id: RBI-CYB-140
+    kind: annotation
+    annotates: { status: [WEAK_NOW], assetType: [ALGORITHM, PROTOCOL] }
+    source: ["RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract)"]
+    status_of_source: binding
+  - id: LIB-EOL-OPENSSL
+    kind: componentNote
+    match: { library: openssl, version: { glob: ["1.0.*", "1.1.1*"] } }
+    severity: MEDIUM
+    actionOwner: library-owner
+  - id: UNKNOWN-ALG
+    status: UNKNOWN
+    severity: INFO
+    actionOwner: none
+    message: "Algorithm not classified."
+  - id: DISABLED-ALL
+    enabled: false
+    match: { assetType: ALGORITHM }
+    status: WEAK_NOW
+    severity: CRITICAL
+    actionOwner: vendor-now

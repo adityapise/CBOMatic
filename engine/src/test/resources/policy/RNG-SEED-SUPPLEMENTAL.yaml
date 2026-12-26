@@ -1,0 +1,15 @@
+hit:
+  - case: "new SecureRandom(seed) on the default provider"
+    asset: { type: ALGORITHM, props: { raw: SecureRandom, base: UNKNOWN, taxonomy: OTHER, primitive: drbg, flags: [CONST_SEED] } }
+    expect: { status: QUANTUM_RESISTANT, severity: INFO, actionOwner: vendor-plan, messageContains: "ignores setSeed" }
+  - case: "SHA1PRNG without provider on minSdk 26"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, flags: [CONST_SEED] } }
+    input: { minSdk: 26 }
+noHit:
+  - case: "suppressed by WEAK-SEEDED-RNG (Crypto provider)"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+  - case: "suppressed by RNG-CRYPTO-PROVIDER-REMOVED (Crypto provider, minSdk 28)"
+    asset: { type: ALGORITHM, props: { raw: SHA1PRNG, base: SHA1PRNG, taxonomy: DRBG, primitive: drbg, provider: Crypto, flags: [CONST_SEED] } }
+    input: { minSdk: 28 }
+  - case: "no constant seed"
+    asset: { type: ALGORITHM, props: { raw: SecureRandom, base: UNKNOWN, taxonomy: OTHER, primitive: drbg } }

@@ -1,0 +1,13 @@
+hit:
+  - case: "OpenSSL 1.1.1w"
+    component: { kind: NATIVE_LIB, library: openssl, version: 1.1.1w, ecosystem: native }
+    expect: { severity: MEDIUM, actionOwner: library-owner }
+  - case: "OpenSSL 1.0.2u"
+    component: { kind: NATIVE_LIB, library: openssl, version: 1.0.2u, ecosystem: native }
+noHit:
+  - case: "OpenSSL 3.0.13"
+    component: { kind: NATIVE_LIB, library: openssl, version: 3.0.13, ecosystem: native }
+  - case: "OpenSSL version unknown"
+    component: { kind: NATIVE_LIB, library: openssl, ecosystem: native }
+  - case: "BoringSSL"
+    component: { kind: NATIVE_LIB, library: boringssl, version: 1.1.1, ecosystem: native }

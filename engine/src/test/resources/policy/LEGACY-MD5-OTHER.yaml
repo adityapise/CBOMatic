@@ -1,0 +1,12 @@
+hit:
+  - case: "MD5 with unknown purpose: LOW"
+    asset: { type: ALGORITHM, props: { raw: MD5, base: MD5, family: MD5, taxonomy: HASH, primitive: hash, purpose: unknown } }
+    expect: { status: LEGACY, severity: LOW }
+  - case: "MD5 as a cache key: INFO"
+    asset: { type: ALGORITHM, props: { raw: MD5, base: MD5, family: MD5, taxonomy: HASH, primitive: hash, purpose: cache-key } }
+    expect: { severity: INFO }
+noHit:
+  - case: "MD5 in a signature"
+    asset: { type: ALGORITHM, props: { base: MD5, family: MD5, taxonomy: HASH, primitive: hash, purpose: signature } }
+  - case: "SHA-1 with unknown purpose"
+    asset: { type: ALGORITHM, props: { base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash, purpose: unknown } }

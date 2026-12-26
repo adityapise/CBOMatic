@@ -1,0 +1,11 @@
+hit:
+  - case: "QV-RSA hit carries the proposed RBI Q-SAFE dates"
+    asset: { type: ALGORITHM, props: { raw: RSA, base: RSA, taxonomy: RSA, primitive: other, keySize: 3072 } }
+    expect: { status: QUANTUM_VULNERABLE, sourceContains: "not binding until RBI issues directions" }
+  - case: "platform TLS key exchange (QV-TLS-KEX)"
+    asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { stack: platform } }
+noHit:
+  - case: "AES-256-GCM"
+    asset: { type: ALGORITHM, props: { base: AES, family: AES, taxonomy: SYM, primitive: ae, mode: gcm, keySize: 256 } }
+  - case: "ML-KEM"
+    asset: { type: ALGORITHM, props: { base: MLKEM, family: ML-KEM, taxonomy: PQC, primitive: kem } }

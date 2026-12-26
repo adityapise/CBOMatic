@@ -1,0 +1,70 @@
+CBOMatic pin-db (cbomatic/pindb/pindb.jsonl)
+
+This data is derived from the Common CA Database (CCADB), https://www.ccadb.org/.
+Snapshot date: 2026-12-19.
+Records: 8310; certificates skipped: 15.
+
+Source reports (retrieved, SHA-256 of the file):
+- CCADB TLS server authentication roots
+  https://ccadb.my.salesforce-sites.com/ccadb/Report?Name=TLSServerAuthenticationCSV
+  retrieved 2026-12-19, sha256 e44031709eafb2d86dc25a25c92b4ae85410fdd96c1771086a9d3d89a84f1763
+- CCADB all certificate PEMs, NotBeforeDecade=1990
+  https://ccadb.my.salesforce-sites.com/ccadb/AllCertificatePEMsCSVFormat?NotBeforeDecade=1990
+  retrieved 2026-12-19, sha256 a1d2bbd5163b8eba74abe779246323fb266645fad65633fde8fcf05ff5570f14
+- CCADB all certificate PEMs, NotBeforeDecade=2000
+  https://ccadb.my.salesforce-sites.com/ccadb/AllCertificatePEMsCSVFormat?NotBeforeDecade=2000
+  retrieved 2026-12-19, sha256 e1bf4395fa670e77ecc3b81b0baec437bbf624304c0b08c0b3d7a1e2cdeb849b
+- CCADB all certificate PEMs, NotBeforeDecade=2010
+  https://ccadb.my.salesforce-sites.com/ccadb/AllCertificatePEMsCSVFormat?NotBeforeDecade=2010
+  retrieved 2026-12-19, sha256 6e5033a6154bae1c27a7d39f9c4cd5b5943305b49acdb978b1c3a0c2797cd156
+- CCADB all certificate PEMs, NotBeforeDecade=2020
+  https://ccadb.my.salesforce-sites.com/ccadb/AllCertificatePEMsCSVFormat?NotBeforeDecade=2020
+  retrieved 2026-12-19, sha256 bd7dc9ef6d04c6adda96d32e537994f19d68272091f9f61bed2a67b5f1ce68e9
+- CCADB all certificate records (V5)
+  https://ccadb.my.salesforce-sites.com/ccadb/AllCertificateRecordsCSVFormatV5
+  retrieved 2026-12-19, sha256 f73cc1bca711c5b3a1db1793a72f0ccf5311caff5c54e7f48bb587567327248e
+
+The CCADB data is made available under the Community Data License Agreement - Permissive,
+Version 2.0 (CDLA-Permissive-2.0): https://cdla.dev/permissive-2-0/
+Changes: the reports were reduced to CA public-key hashes, names, validity, root-store
+membership and revocation, and regrouped by public key.
+
+No endorsement by CCADB or its members is implied.
+
+---- CDLA-Permissive-2.0 ----
+
+Community Data License Agreement - Permissive - Version 2.0
+
+This is the Community Data License Agreement - Permissive, Version 2.0 (the "agreement"). Data Provider(s) and Data Recipient(s) agree as follows:
+
+1. Provision of the Data
+
+1.1. A Data Recipient may use, modify, and share the Data made available by Data Provider(s) under this agreement if that Data Recipient follows the terms of this agreement.
+
+1.2. This agreement does not impose any restriction on a Data Recipient's use, modification, or sharing of any portions of the Data that are in the public domain or that may be used, modified, or shared under any other legal exception or limitation.
+
+2. Conditions for Sharing Data
+
+2.1. A Data Recipient may share Data, with or without modifications, so long as the Data Recipient makes available the text of this agreement with the shared Data.
+
+3. No Restrictions on Results
+
+3.1. This agreement does not impose any restriction or obligations with respect to the use, modification, or sharing of Results.
+
+4. No Warranty; Limitation of Liability
+
+4.1. All Data Recipients receive the Data subject to the following terms:
+
+THE DATA IS PROVIDED ON AN "AS IS" BASIS, WITHOUT REPRESENTATIONS, WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED INCLUDING, WITHOUT LIMITATION, ANY WARRANTIES OR CONDITIONS OF TITLE, NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+
+NO DATA PROVIDER SHALL HAVE ANY LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING WITHOUT LIMITATION LOST PROFITS), HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE DATA OR RESULTS, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+5. Definitions
+
+5.1. "Data" means the material received by a Data Recipient under this agreement.
+
+5.2. "Data Provider" means any person who is the source of Data provided under this agreement and in reliance on a Data Recipient's agreement to its terms.
+
+5.3. "Data Recipient" means any person who receives Data directly or indirectly from a Data Provider and agrees to the terms of this agreement.
+
+5.4. "Results" means any outcome obtained by computational analysis of Data, including for example machine learning models and models' insights.

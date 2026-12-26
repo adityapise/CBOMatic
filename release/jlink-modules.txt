@@ -1,0 +1,8 @@
+# JDK modules of the bundled runtime (DESIGN A.17). The jlink tasks compare this list with jdeps and fail on a difference.
+java.base
+java.desktop
+java.management
+java.naming
+java.sql
+jdk.charsets       # not seen by jdeps: character sets are found as providers
+jdk.unsupported    # sun.misc.Unsafe

@@ -1,0 +1,21 @@
+# Triage of keepassdx, com.kunzisoft.keepass.libre_46200.apk: every hit at MEDIUM or above.
+# Owner: set verdict to TP (the finding is right), FP (it is wrong) or UNSURE. Written by :tools:corpusTriage, which
+# keeps the verdicts and notes; the comments come from the scan and are written again each time.
+# MEDIUM 3DES; owner: Bouncy Castle
+#   classes3.dex Lorg/bouncycastle/jcajce/provider/symmetric/DESede$KeyFactory;->engineGenerateSecret(Ljava/security/spec/KeySpec;)Ljavax/crypto/SecretKey; @14
+- { bomRef: "alg:3des:d78e295ca26a3657", ruleId: "WEAK-3DES-ENC", verdict: TP, note: "library-owned: Bouncy Castle provider's DESede key factory (provider implementation, not a use by the app)" }
+# MEDIUM AES-ECB; owner: unattributed
+#   classes.dex Lcom/kunzisoft/encrypt/aes/AESTransformer;->transformKeyInJVM-rhs9BDI([B[BLkotlin/ULong;)[B @2
+- { bomRef: "alg:aes-ecb:c4d15d0795d250e1", ruleId: "WEAK-AES-ECB", verdict: FP, note: "AESTransformer.transformKeyInJVM is the KeePass AES-KDF: AES/ECB/NoPadding run N rounds over the 32-byte key, then SHA-256; key stretching fixed by the KDBX format, not data encryption, so no plaintext patterns leak; owner name AESProvider is a Provider name (TRI01-7)" }
+# MEDIUM Blowfish; owner: KeePassDX
+#   classes2.dex Lcom/kunzisoft/keepass/database/element/binary/LoadedKey$Companion;->generateNewCipherKey()Lcom/kunzisoft/keepass/database/element/binary/LoadedKey...
+- { bomRef: "alg:blowfish:efad8ff15b6736f7", ruleId: "WEAK-BLOWFISH", verdict: TP, note: "LoadedKey.generateNewCipherKey: KeyGenerator 'Blowfish' for the attachment cache key; app code (package com.kunzisoft.keepass), shown unattributed because the application id is com.kunzisoft.keepass.libre (TRI01-7)" }
+# MEDIUM Blowfish-CBC; owner: KeePassDX
+#   classes2.dex Lcom/kunzisoft/keepass/database/element/binary/BinaryFile;-><init>(Landroid/os/Parcel;)V @10; classes2.dex Lcom/kunzisoft/keepass/database/element/...
+- { bomRef: "alg:blowfish-cbc:7da77f6fe815fed2", ruleId: "WEAK-BLOWFISH", verdict: TP, note: "BinaryFile constructors: Blowfish/CBC/PKCS5Padding encrypts the binary attachment cache (64-bit block); app code, unattributed for the same reason" }
+# MEDIUM DES; owner: Bouncy Castle
+#   classes3.dex Lorg/bouncycastle/jcajce/provider/symmetric/DES$KeyFactory;->engineGenerateSecret(Ljava/security/spec/KeySpec;)Ljavax/crypto/SecretKey; @14
+- { bomRef: "alg:des:5ba7337cb454e4a5", ruleId: "WEAK-DES", verdict: TP, note: "library-owned: Bouncy Castle provider's DES key factory (provider implementation)" }
+# CRITICAL TLS; owner: Bouncy Castle
+#   classes2.dex Lorg/bouncycastle/est/jcajce/JcaJceUtils;->getTrustAllTrustManager()Ljavax/net/ssl/X509TrustManager; @0; classes2.dex Lorg/bouncycastle/est/jcajce/...
+- { bomRef: "proto:tls-platform:58233fadcd79dedf", ruleId: "FIND-TRUST-ALL", verdict: TP, note: "library-owned: Bouncy Castle EST helper JcaJceUtils.getTrustAllTrustManager is shipped in the APK; no call from KeePassDX code was checked, so it may be unused" }

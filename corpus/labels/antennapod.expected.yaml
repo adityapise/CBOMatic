@@ -1,0 +1,75 @@
+# PRE-FILLED FROM SOURCE (T11, 22 Dec 2026); CHECKED AGAINST THE SOURCE BY THE MAINTAINER'S AI AGENT (TRI01, 23 Dec 2026).
+# AntennaPod 3.13.0 (3130095), source commit 01a0ae43ea8d0e472660d6525df34902820c7520, all modules, src/main and src/free
+# (F-Droid builds the free flavour). DESIGN A.11 format without case and symbol. Libraries (OkHttp, Conscrypt 2.5.3,
+# Glide, media3) are in allowExtraAssets.
+schemaVersion: 1
+artefact: de.danoeh.antennapod_3130095.apk
+sha256: 61ebc5e7fba80c671e227363dd43b62ee0a1b572a5dcb66593877a9131765b95
+reviewed: "TRI01, 23 Dec 2026: checked against the release source by the maintainer's AI agent"
+expect:
+  - asset: { type: ALGORITHM, name: SHA-1 }
+    fields: { primitive: hash }
+    usage: CALLED
+    owner: APP
+    note: "net/discovery PodcastIndexPodcastSearcher.sha1: request header that the Podcast Index API asks for"
+  - asset: { type: ALGORITHM, name: MD5 }
+    fields: { primitive: hash }
+    usage: CALLED
+    owner: APP
+    note: "FileNameGenerator.md5 (shortens long file names); OpmlBackupAgent (has the backup changed)"
+  - asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: "bundled:conscrypt", sslContextName: TLSv1.3 }
+    usage: CALLED
+    owner: APP
+    note: "net/ssl AntennaPodSslSocketFactory: SSLContext TLSv1.3; TLSv1.2 when that name is unknown"
+  - asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: "bundled:conscrypt", versions: [TLSv1.2, TLSv1.3] }
+    usage: CALLED
+    owner: APP
+    note: "AntennaPodSslSocketFactory.configureSocket: setEnabledProtocols"
+  - asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: "bundled:conscrypt", versions: [TLSv1, TLSv1.1, TLSv1.2] }
+    usage: CALLED
+    owner: APP
+    note: "configureSocket, catch branch: only when the provider rejects TLSv1.3; the comment names the play flavour"
+  - asset: { type: PROTOCOL, name: TLS }
+    fields: { stack: platform, cleartextPermitted: true }
+    usage: CONFIG
+    owner: APP
+    note: "res/xml/network_security_config.xml: cleartext on for every host (podcast feeds), system and user CAs trusted"
+  - asset: { type: CERTIFICATE, name: COMODO RSA Certification Authority }
+    usage: CONFIG
+    owner: APP
+    note: "net/ssl BackportCaCerts.COMODO, PEM text in the code; BackportTrustManager adds the five CAs to the system trust"
+  - asset: { type: CERTIFICATE, name: USERTrust RSA Certification Authority }
+    usage: CONFIG
+    owner: APP
+    note: "BackportCaCerts.SECTIGO_USER_TRUST"
+  - asset: { type: CERTIFICATE, name: Sectigo Public Server Authentication Root E46 }
+    usage: CONFIG
+    owner: APP
+    note: "BackportCaCerts.java:74 SECTIGO_ROOT_E46: the copy cross-signed by USERTrust ECC Certification Authority, not the self-signed root"
+  - asset: { type: CERTIFICATE, name: ISRG Root X1 }
+    usage: CONFIG
+    owner: APP
+    note: "BackportCaCerts.LETSENCRYPT_ISRG"
+  - asset: { type: CERTIFICATE, name: GlobalSign }
+    usage: CONFIG
+    owner: APP
+    note: "BackportCaCerts.GLOBALSIGN_R6 (root R6)"
+  - absent: { rule: FIND-TRUST-ALL }     # CompositeX509TrustManager throws when no trust manager accepts the chain
+  - absent: { rule: FIND-HOSTNAME-ALL }
+  - absent: { rule: FIND-HARDCODED-KEY }
+allowExtraAssets:
+  - "alg:rsa-*"              # F-Droid's APK signature and the five CA certificates
+  - "alg:ec-p-384:*"
+  - "alg:ecdsa-sha-384:*"
+  - "key:*"
+  - "cert:fdroid:*"
+  - "alg:3des:*"             # Conscrypt
+  - "alg:rsa:*"
+  - "alg:sha-256:*"          # Glide cache keys, Conscrypt
+  - "alg:runtime:*"          # Okio
+  - "alg:x-509:*"            # BackportTrustManager.java:45 CertificateFactory "X.509" (UNKNOWN asset by design, §5.1.4)
+  - "proto:tls-bundled-conscrypt-*"
+coverage: { level: FULL }

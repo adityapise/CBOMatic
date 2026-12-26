@@ -1,0 +1,65 @@
+title: "I submitted a CBOM: "
+labels: ["bank-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You sent a CBOM made with CBOMatic to a bank? Please tell us how it went. This form is voluntary. The tool itself never contacts anyone, so we only know what you tell us.
+
+        **This page is public.** Do not attach or paste app files, CBOMs or reports. Do not name your company, your app or a person. You do not need to name the bank.
+
+        Did the bank reject it? Please open the issue "A bank rejected my CBOM" instead.
+  - type: dropdown
+    id: result
+    attributes:
+      label: What did the bank say?
+      options:
+        - It took the CBOM without questions
+        - It took the CBOM after questions or changes
+        - No answer yet
+    validations:
+      required: true
+  - type: dropdown
+    id: files
+    attributes:
+      label: What did you send?
+      multiple: true
+      options:
+        - Signed PDF of submission.html
+        - CycloneDX file (cbom.cdx.json)
+        - CERT-In Table 9 CSV files
+        - SBI Appendix-T form
+        - Cover letter
+    validations:
+      required: true
+  - type: dropdown
+    id: bank-type
+    attributes:
+      label: What kind of organisation is it?
+      options:
+        - Public-sector bank
+        - Private bank
+        - Another regulated company
+        - I do not want to say
+    validations:
+      required: true
+  - type: textarea
+    id: missing
+    attributes:
+      label: What was difficult, or what did you add by hand?
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: CBOMatic version
+      description: The first line of `cbomatic version`.
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not include confidential information, app files, CBOMs, reports or names of people.
+          required: true

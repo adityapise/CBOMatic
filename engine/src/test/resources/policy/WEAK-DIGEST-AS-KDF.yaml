@@ -1,0 +1,15 @@
+hit:
+  - case: "SHA-256 of a runtime value used as a key: MEDIUM"
+    asset: { type: ALGORITHM, props: { raw: SHA-256, base: SHA256, family: SHA-2, taxonomy: HASH, primitive: hash, purpose: key-derivation } }
+    expect: { status: WEAK_NOW, quantumStatus: QUANTUM_RESISTANT, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "MD5 of a constant used as a key: HIGH"
+    asset: { type: ALGORITHM, props: { raw: MD5, base: MD5, family: MD5, taxonomy: HASH, primitive: hash, purpose: key-derivation, flags: [KDF_INPUT_CONST] } }
+    expect: { severity: HIGH }
+  - case: "SHA-1 of the device id used as a key: HIGH"
+    asset: { type: ALGORITHM, props: { raw: SHA-1, base: SHA1, family: SHA-1, taxonomy: HASH, primitive: hash, purpose: key-derivation, flags: [KDF_INPUT_DEVICE_ID] } }
+    expect: { severity: HIGH }
+noHit:
+  - case: "SHA-256 for integrity"
+    asset: { type: ALGORITHM, props: { base: SHA256, family: SHA-2, taxonomy: HASH, primitive: hash, purpose: integrity } }
+  - case: "PBKDF2 is a KDF, not a plain hash"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-256, purpose: key-derivation } }
