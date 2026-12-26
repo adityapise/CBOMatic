@@ -10,9 +10,6 @@ CBOM (Cryptographic Bill of Materials).
 **Offline, no telemetry.** CBOMatic makes no network connection. It has no telemetry, no update check and no crash
 upload. Your app and your results stay on your machine. How this is enforced: [docs/security-pack.md](docs/security-pack.md).
 
-> **Status (December 2026):** v0.1.0 is being prepared. The zips are not on the releases page yet; until then, build from
-> the source code.
-
 ## What you get
 
 | Folder | Files | For whom |
