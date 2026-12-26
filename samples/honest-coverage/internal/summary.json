@@ -19,7 +19,7 @@
   },
   "run": {
     "timestamp": null,
-    "asOf": "2027-04-16",
+    "asOf": "2026-12-26",
     "reproducible": true,
     "deterministic": true,
     "scanComplete": true,

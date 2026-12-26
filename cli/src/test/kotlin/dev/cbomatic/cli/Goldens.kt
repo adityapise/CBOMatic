@@ -38,13 +38,14 @@ object Goldens {
     fun scan(golden: Golden, cwd: Path, vararg extra: String, launcher: ChildLauncher = DefaultChildLauncher): Path =
         scan(golden.artefact, cwd, *options, *extra, launcher = launcher)
 
-    /** A `--reproducible --as-of 2027-04-16` scan of the fixture [artefact] in [cwd] by a tool of version [version]; returns the output folder. */
+    /** A `--reproducible --as-of` [asOf] scan of the fixture [artefact] in [cwd] by a tool of version [version]; returns the output folder. */
     fun scan(
         artefact: String,
         cwd: Path,
         vararg options: String,
         launcher: ChildLauncher = DefaultChildLauncher,
         version: String = TOOL_VERSION,
+        asOf: String = "2027-04-16",
     ): Path {
         val rec = CliFx.Recorded()
         val runner = ScanRunner { o, log, progress ->
@@ -52,7 +53,7 @@ object Goldens {
                 .run(o.copy(toolInfo = o.toolInfo.copy(version = version)))
         }
         val executor = DefaultScanExecutor(rec.console, CliFx.clock, cwd, runner)
-        val args = arrayOf("scan", ZooFixtures.bin.resolve(artefact).toString(), "-o", OUT, "--reproducible", "--as-of", "2027-04-16", *options)
+        val args = arrayOf("scan", ZooFixtures.bin.resolve(artefact).toString(), "-o", OUT, "--reproducible", "--as-of", asOf, *options)
         val code = Cli(rec.console, CliFx.clock, cwd, { null }, executor).run(args)
         // 0, or 5 for MINIMAL coverage (the --fail-on-coverage default, which A.18 keeps); the golden pins which one,
         // since summary.json records it.

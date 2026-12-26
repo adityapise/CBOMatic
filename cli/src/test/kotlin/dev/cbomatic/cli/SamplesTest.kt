@@ -82,7 +82,8 @@ class SamplesTest {
         for ((sample, extra) in options) {
             val cwd = Files.createDirectory(dir.resolve(sample))
             // The samples of a release have its version, a local build has another one (§8.10 rule 6).
-            val out = Goldens.scan(Golden.DEMO_BANK.artefact, cwd, *extra, version = summary(sample).text("tool", "version"))
+            val s = summary(sample)
+            val out = Goldens.scan(Golden.DEMO_BANK.artefact, cwd, *extra, version = s.text("tool", "version"), asOf = s.text("run", "asOf"))
             val committed = OutputTree.of(OutputTree.FILES.associateWith { tree.files.getValue("$sample/$it") })
             committed.difference(OutputTree.read(out))?.let { fail("samples/$sample is out of date; run samples/regenerate.ps1 or .sh\n$it") }
         }

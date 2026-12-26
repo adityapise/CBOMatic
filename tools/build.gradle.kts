@@ -96,7 +96,7 @@ val corpusScan = tasks.register<JavaExec>("corpusScan") {
 }
 
 // DESIGN §3.10 / REL04: the published samples. samples/regenerate.ps1 and .sh run this task. It writes into the source
-// tree, so it always runs. The date is that of the goldens (§10 #10).
+// tree, so it always runs. The date is the release date of v0.1.0.
 tasks.register<JavaExec>("samples") {
     group = "cbomatic"
     description = "Writes the sample outputs in samples/ (demo bank app, and the Flutter app from the corpus cache)."
@@ -105,7 +105,7 @@ tasks.register<JavaExec>("samples") {
     mainClass.set("dev.cbomatic.tools.samples.Samples")
     val work = layout.buildDirectory.dir("samples")
     argumentProviders += CommandLineArgumentProvider {
-        listOf(cliHome.asFile.path, repoRoot.asFile.path, corpusCache.get(), work.get().asFile.path, "2027-04-16")
+        listOf(cliHome.asFile.path, repoRoot.asFile.path, corpusCache.get(), work.get().asFile.path, "2026-12-26")
     }
 }
 

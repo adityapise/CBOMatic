@@ -8,7 +8,7 @@ folder.
 
 Example Fintech Pvt Ltd, 1 Example Road, Pune
 
-16 April 2027
+26 December 2026
 
 To: Example Bank Ltd, IT Procurement
 
@@ -31,7 +31,7 @@ Please find enclosed the Cryptographic Bill of Materials for the software named 
 | Artefact role | shipped |
 | SHA-256 of the app-signing certificate | 497aa10143a3c4ee864379671b3b86a01f3299129de8ff2fc361a43784781248 |
 | Tool and rule pack | CBOMatic 0.1.0, rule pack default 2026.12.0 |
-| Evaluation date | 2027-04-16 |
+| Evaluation date | 2026-12-26 |
 | Coverage level | REDUCED, 99.88% of code bytes analysed |
 
 The scanned file is the file that we deliver to you.
@@ -53,12 +53,12 @@ dates, so these two fields are open.
 
 | Item | Finding | Our action | Date |
 |---|---|---|---|
-| TLS | FIND-TRUST-ALL (CRITICAL): a TrustManager accepts every certificate | Remove it | version 0.2, 30 April 2027 |
-| AES-128-bit-hardcoded-key | FIND-HARDCODED-KEY (HIGH): the key is in the app code | Replace it with a key in the Android Keystore; stop using the old key | version 0.2, 30 April 2027 |
-| Amazon Root CA 3 | PIN-P256-PUBLIC-CA (HIGH): the app pins a public P-256 CA key | Pin our own server key and a backup key | version 0.2, 30 April 2027 |
-| pinned key | PIN-NO-BACKUP (MEDIUM): only one pin | Fixed together with the item above | version 0.2, 30 April 2027 |
-| AES-ECB | WEAK-AES-ECB (MEDIUM): the mode shows patterns of the data | Change to AES-GCM | version 0.2, 30 April 2027 |
-| RSA-PKCS1-1.5 | WEAK-RSA-PKCS1V15-ENC (MEDIUM): old padding | Change to RSA-OAEP with SHA-256 on the app and the server | version 0.3, 30 June 2027 |
+| TLS | FIND-TRUST-ALL (CRITICAL): a TrustManager accepts every certificate | Remove it | version 0.2, 31 January 2027 |
+| AES-128-bit-hardcoded-key | FIND-HARDCODED-KEY (HIGH): the key is in the app code | Replace it with a key in the Android Keystore; stop using the old key | version 0.2, 31 January 2027 |
+| Amazon Root CA 3 | PIN-P256-PUBLIC-CA (HIGH): the app pins a public P-256 CA key | Pin our own server key and a backup key | version 0.2, 31 January 2027 |
+| pinned key | PIN-NO-BACKUP (MEDIUM): only one pin | Fixed together with the item above | version 0.2, 31 January 2027 |
+| AES-ECB | WEAK-AES-ECB (MEDIUM): the mode shows patterns of the data | Change to AES-GCM | version 0.2, 31 January 2027 |
+| RSA-PKCS1-1.5 | WEAK-RSA-PKCS1V15-ENC (MEDIUM): old padding | Change to RSA-OAEP with SHA-256 on the app and the server | version 0.3, 31 March 2027 |
 | RSA and EC items | QUANTUM_VULNERABLE | Migration plan for key transport and signatures | plan by 31 December 2027 |
 
 **4. Changes since the last submission**
@@ -67,7 +67,7 @@ None: this is the first submission.
 
 **5. Next update**
 
-We will send the next update with version 0.2, by 15 May 2027, or within 15 days of a material change.
+We will send the next update with version 0.2, by 15 February 2027, or within 15 days of a material change.
 
 Enclosed: signed PDF of submission.html, cbom.cdx.json, certin-*.csv, sbi-appendix-t.csv
 
