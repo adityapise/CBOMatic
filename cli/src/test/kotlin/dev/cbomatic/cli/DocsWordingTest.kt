@@ -57,11 +57,23 @@ class DocsWordingTest {
     @Test
     fun `every page of the docs minimum set exists and the README links to it`() {
         val set = listOf(
-            "which-file", "sdk-in-host", "reading-results", "submitting-to-banks", "cover-letter-template", "field-mapping", "supplement",
+            "start-here", "which-file", "sdk-in-host", "reading-results", "submitting-to-banks", "cover-letter-template", "field-mapping", "supplement",
             "exit-codes", "faq-bank-reviewers", "security-pack", "validation/v0.1",
         ).map { "docs/$it.md" }
         for (file in set) assertTrue(file in pages && "]($file)" in page("README.md"), file)
         for (file in listOf("SECURITY.md", "CONTRIBUTING.md", "LICENSE", "NOTICE")) assertTrue("]($file)" in page("README.md"), file)
+    }
+
+    @Test
+    fun `the README and the beginner page name one version, and their download links fit it`() {
+        val version = Regex("\\\$version = '([0-9.]+)'").find(page("README.md"))!!.groupValues[1]
+        for (name in listOf("README.md", "docs/start-here.md")) {
+            val text = page(name)
+            val links = Regex("releases/download/v([0-9.]+)/(?:cbomatic-([0-9.]+)-(?:windows|linux)-x64\\.zip|SHA256SUMS\\.txt)\\)").findAll(text).toList()
+            assertTrue(links.size >= 2, name)
+            assertEquals(setOf(version), links.flatMap { it.groupValues.drop(1) }.filter { it.isNotEmpty() }.toSet(), name)
+            assertEquals(setOf(version), Regex("cbomatic-([0-9]+\\.[0-9]+\\.[0-9]+)-").findAll(text).map { it.groupValues[1] }.toSet(), name)
+        }
     }
 
     @Test

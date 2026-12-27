@@ -10,6 +10,17 @@ CBOM (Cryptographic Bill of Materials).
 **Offline, no telemetry.** CBOMatic makes no network connection. It has no telemetry, no update check and no crash
 upload. Your app and your results stay on your machine. How this is enforced: [docs/security-pack.md](docs/security-pack.md).
 
+## Start here
+
+**New to this? Follow the [step-by-step guide](docs/start-here.md).** It needs no technical knowledge: download, unzip, type
+one line, read the result. It takes about 10 minutes and has a practice app.
+
+| Download | For |
+|---|---|
+| [Windows](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-windows-x64.zip) (70 MB) | most people |
+| [Linux](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-linux-x64.zip) (75 MB) | Linux computers and build servers |
+| [Checksums: SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/SHA256SUMS.txt) | checking that a download is genuine |
+
 ## What you get
 
 | Folder | Files | For whom |
@@ -27,10 +38,12 @@ upload. Your app and your results stay on your machine. How this is enforced: [d
 
 ## Quickstart: Windows
 
+These steps are for people who use PowerShell. For everyone else: the [step-by-step guide](docs/start-here.md).
+
 You need Windows x64 and PowerShell. You do not need admin rights or Java.
 
-Download `cbomatic-0.1.0-windows-x64.zip` and `SHA256SUMS.txt` from the [releases page](../../releases) into the same
-folder. Open PowerShell in that folder and do steps 1 to 4 in the same window.
+Download [cbomatic-0.1.0-windows-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-windows-x64.zip) and
+[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/SHA256SUMS.txt) into the same folder. Open PowerShell in that folder and do steps 1 to 4 in the same window.
 
 **1. Check the download.** The last line must print `True`. If it prints `False`, delete the zip and download it again.
 
@@ -80,8 +93,9 @@ The results are in a new folder below `cbomatic-out`. Open `READ-ME-FIRST.txt` t
 
 ## Quickstart: Linux
 
-You need Linux x64. You do not need root or Java. Download `cbomatic-0.1.0-linux-x64.zip` and `SHA256SUMS.txt` into the
-same folder.
+You need Linux x64. You do not need root or Java. Download
+[cbomatic-0.1.0-linux-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-linux-x64.zip) and
+[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/SHA256SUMS.txt) into the same folder.
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS.txt
@@ -141,6 +155,7 @@ All codes: [docs/exit-codes.md](docs/exit-codes.md). All options: `cbomatic scan
 
 | Page | Question it answers |
 |---|---|
+| [Start here](docs/start-here.md) | How do I do my first scan, step by step? |
 | [Which file to scan](docs/which-file.md) | APK or AAB? Before or after the protector? |
 | [Scanning an SDK](docs/sdk-in-host.md) | How do I make a CBOM for an SDK in v0.1? |
 | [Reading your results](docs/reading-results.md) | What do the statuses and coverage levels mean? |
