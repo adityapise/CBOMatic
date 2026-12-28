@@ -1,0 +1,174 @@
+Bytecode File Information:
+  Bytecode version number: 98
+  Source hash: 25e05826208aba01df129e3d581cbe4da6a3b518
+  Function count: 7
+  String count: 24
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..6]: AES-CBC
+s1[ASCII, 7..12]: global
+s2[ASCII, 13..21]: jsencrypt
+s3[ASCII, 22..31]: node-forge
+i4[ASCII, 15..21] #4A9C5802: encrypt
+i5[ASCII, 27..31] #2D22732F: forge
+i6[ASCII, 30..44] #5A9F7A77: generateKeyPair
+i7[ASCII, 44..52] #BFAE7977: rsaNumber
+i8[ASCII, 52..61] #8A947241: rsaOptions
+i9[ASCII, 62..70] #CB84417D: JSEncrypt
+i10[ASCII, 71..74] #87751BE2: bits
+i11[ASCII, 74..85] #7F3D05C3: setPublicKey
+i12[ASCII, 86..91] #9F836EBF: cipher
+i13[ASCII, 86..98] #FF6BE9DB: cipherLiteral
+i14[ASCII, 99..113] #8B7A4BE9: cipherParameter
+i15[ASCII, 113..119] #EB75CA32: require
+i16[ASCII, 120..133] #D3D7CED1: cipherVariable
+i17[ASCII, 133..139] #C765D706: exports
+i18[ASCII, 140..151] #DA9E2F81: createCipher
+i19[ASCII, 151..153] #7F0B0F88: rsa
+i20[ASCII, 151..160] #CB6ACD0E: rsaEncrypt
+i21[ASCII, 161..176] #BCF21ED8: default_key_size
+i22[ASCII, 177..182] #2A322C6E: module
+i23[ASCII, 183..185] #FDF34EE1: pki
+
+Literal Value Buffer:
+[int 2048]
+Object Key Buffer:
+[String 10]
+[String 21]
+Object Shape Table:
+0[0, 1]
+1[3, 1]
+Function<global>(1 params, 14 registers, 0 numbers, 1 non-pointers):
+    DeclareGlobalVar  "forge"
+    DeclareGlobalVar  "JSEncrypt"
+    DeclareGlobalVar  "cipherLiteral"
+    DeclareGlobalVar  "cipherVariable"
+    DeclareGlobalVar  "cipherParameter"
+    DeclareGlobalVar  "rsaNumber"
+    DeclareGlobalVar  "rsaOptions"
+    DeclareGlobalVar  "rsaEncrypt"
+    GetGlobalObject   r3
+    LoadConstUndefined r0
+    CreateClosure     r1, r0, Function<cipherLiteral>
+    PutByIdLoose      r3, r1, 0, "cipherLiteral"
+    CreateClosure     r1, r0, Function<cipherVariable>
+    PutByIdLoose      r3, r1, 1, "cipherVariable"
+    CreateClosure     r1, r0, Function<cipherParameter>
+    PutByIdLoose      r3, r1, 2, "cipherParameter"
+    CreateClosure     r1, r0, Function<rsaNumber>
+    PutByIdLoose      r3, r1, 3, "rsaNumber"
+    CreateClosure     r1, r0, Function<rsaOptions>
+    PutByIdLoose      r3, r1, 4, "rsaOptions"
+    CreateClosure     r1, r0, Function<rsaEncrypt>
+    PutByIdLoose      r3, r1, 5, "rsaEncrypt"
+    TryGetById        r2, r3, 0, "require"
+    LoadConstString   r1, "node-forge"
+    Call2             r1, r2, r0, r1
+    PutByIdLoose      r3, r1, 6, "forge"
+    TryGetById        r2, r3, 0, "require"
+    LoadConstString   r1, "jsencrypt"
+    Call2             r1, r2, r0, r1
+    PutByIdLoose      r3, r1, 7, "JSEncrypt"
+    TryGetById        r2, r3, 1, "module"
+    GetByIdShort      r4, r3, 2, "cipherLiteral"
+    NewArray          r1, 6
+    DefineOwnInDenseArray r1, r4, 0
+    GetByIdShort      r4, r3, 3, "cipherVariable"
+    DefineOwnInDenseArray r1, r4, 1
+    GetByIdShort      r4, r3, 4, "cipherParameter"
+    DefineOwnInDenseArray r1, r4, 2
+    GetByIdShort      r4, r3, 5, "rsaNumber"
+    DefineOwnInDenseArray r1, r4, 3
+    GetByIdShort      r4, r3, 6, "rsaOptions"
+    DefineOwnInDenseArray r1, r4, 4
+    GetByIdShort      r3, r3, 7, "rsaEncrypt"
+    DefineOwnInDenseArray r1, r3, 5
+    PutByIdLoose      r2, r1, 8, "exports"
+    Ret               r1
+
+Function<cipherLiteral>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetGlobalObject   r0
+    GetByIdShort      r0, r0, 0, "forge"
+    GetByIdShort      r3, r0, 1, "cipher"
+    GetByIdShort      r2, r3, 2, "createCipher"
+    LoadConstString   r1, "AES-CBC"
+    LoadParam         r0, 1
+    Call3             r0, r2, r3, r1, r0
+    Ret               r0
+
+Function<cipherVariable>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetGlobalObject   r0
+    GetByIdShort      r0, r0, 0, "forge"
+    GetByIdShort      r3, r0, 1, "cipher"
+    GetByIdShort      r2, r3, 2, "createCipher"
+    LoadConstString   r1, "AES-CBC"
+    LoadParam         r0, 1
+    Call3             r0, r2, r3, r1, r0
+    Ret               r0
+
+Function<cipherParameter>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetGlobalObject   r0
+    GetByIdShort      r0, r0, 0, "forge"
+    GetByIdShort      r3, r0, 1, "cipher"
+    GetByIdShort      r2, r3, 2, "createCipher"
+    LoadParam         r1, 2
+    LoadParam         r0, 1
+    Call3             r0, r2, r3, r0, r1
+    Ret               r0
+
+Function<rsaNumber>(1 params, 12 registers, 1 numbers, 0 non-pointers):
+    GetGlobalObject   r1
+    GetByIdShort      r1, r1, 0, "forge"
+    GetByIdShort      r1, r1, 1, "pki"
+    GetByIdShort      r2, r1, 2, "rsa"
+    GetByIdShort      r1, r2, 3, "generateKeyPair"
+    LoadConstInt      r0, 2048
+    Call2             r1, r1, r2, r0
+    Ret               r1
+
+Function<rsaOptions>(1 params, 12 registers, 0 numbers, 0 non-pointers):
+    GetGlobalObject   r0
+    GetByIdShort      r0, r0, 0, "forge"
+    GetByIdShort      r0, r0, 1, "pki"
+    GetByIdShort      r2, r0, 2, "rsa"
+    GetByIdShort      r1, r2, 3, "generateKeyPair"
+    NewObjectWithBuffer r0, 0, 0
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<rsaEncrypt>(3 params, 12 registers, 0 numbers, 0 non-pointers):
+    GetGlobalObject   r0
+    GetByIdShort      r2, r0, 0, "JSEncrypt"
+    CreateThisForNew  r1, r2, 1
+    NewObjectWithBuffer r3, 1, 0
+    Mov               r4, r1
+    Construct         r0, r2, 2
+    SelectObject      r2, r1, r0
+    GetByIdShort      r1, r2, 2, "setPublicKey"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    GetByIdShort      r1, r2, 3, "encrypt"
+    LoadParam         r0, 2
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

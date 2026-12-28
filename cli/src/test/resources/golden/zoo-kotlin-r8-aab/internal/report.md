@@ -228,7 +228,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `base/dex/classes.dex Li;->a(Lzoo/MainActivity;)V @38; base/dex/classes.dex Li;->a(Lzoo/MainActivity;)V @87; base/dex/classes.dex Li;->a(Lzoo/MainActivity;)V @135 (+12 more)` |
+| Evidence | `base/dex/classes.dex Li;->a(Lzoo/MainActivity;)V @38; base/dex/classes.dex Li;->a(Lzoo/MainActivity;)V @87; base/dex/classes.dex Li;->a(Lzoo/MainActivity;)V @135 (+11 more)` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -243,7 +243,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `base/dex/classes.dex Lj;->a(Lzoo/MainActivity;)V @760; base/dex/classes.dex Lj;->a(Lzoo/MainActivity;)V @803` |
+| Evidence | `base/dex/classes.dex Lj;->a(Lzoo/MainActivity;)V @692; base/dex/classes.dex Lj;->a(Lzoo/MainActivity;)V @760; base/dex/classes.dex Lj;->a(Lzoo/MainActivity;)V @803` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.

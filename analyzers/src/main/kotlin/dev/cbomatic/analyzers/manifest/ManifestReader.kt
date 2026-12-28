@@ -23,12 +23,15 @@ public object ManifestReader {
             val name = e.attr(AndroidAttr.NAME)?.let { text(it.value) } ?: return@mapNotNull null
             ManifestComponent(kind, fullClass(pkg, name), bool(e.attr(AndroidAttr.ENABLED)) ?: true)
         }.orEmpty().sortedWith(compareBy<ManifestComponent> { it.kind }.thenBy { it.className }).distinct()
-        val launchers = app?.children.orEmpty().filter { it.name == "activity" || it.name == "activity-alias" }.filter { a ->
+        val launcherElements = app?.children.orEmpty().filter { it.name == "activity" || it.name == "activity-alias" }.filter { a ->
             a.children("intent-filter").any { f ->
                 f.children("action").any { it.attr(AndroidAttr.NAME)?.let { n -> text(n.value) } == MAIN } &&
                     f.children("category").any { it.attr(AndroidAttr.NAME)?.let { n -> text(n.value) } == LAUNCHER }
             }
-        }.mapNotNull { a -> a.attr(AndroidAttr.NAME)?.let { fullClass(pkg, text(it.value)) } }.distinct().sorted()
+        }
+        val launchers = launcherElements.mapNotNull { a -> a.attr(AndroidAttr.NAME)?.let { fullClass(pkg, text(it.value)) } }.distinct().sorted()
+        val aliasTargets = launcherElements.filter { it.name == "activity-alias" && bool(it.attr(AndroidAttr.ENABLED)) != false }
+            .mapNotNull { a -> a.attr(AndroidAttr.TARGET_ACTIVITY)?.let { fullClass(pkg, text(it.value)) } }.distinct().sorted()
         val permissions = (root.children("uses-permission") + root.children("uses-permission-sdk-23"))
             .mapNotNull { e -> e.attr(AndroidAttr.NAME)?.let { text(it.value) } }.distinct().sorted()
         val nscRef = (app?.attr(AndroidAttr.NETWORK_SECURITY_CONFIG)?.value as? AttrValue.Ref)?.let { ref ->
@@ -62,6 +65,7 @@ public object ManifestReader {
             playSplitsRequired = app?.children("meta-data").orEmpty().any { m ->
                 m.attr(AndroidAttr.NAME)?.let { text(it.value) } == PLAY_SPLITS_REQUIRED && bool(m.attr(AndroidAttr.VALUE)) == true
             },
+            launcherAliasTargets = aliasTargets,
         )
     }
 

@@ -24,7 +24,7 @@ public class OutputOptions : OptionGroup(name = "Output") {
     public val bundle: Boolean by option("--bundle", help = "Also write <appId>_<versionName>_cbom.zip of submission/").flag()
     public val format: List<String> by option(
         "--format", metavar = "LIST",
-        help = "cdx,csv,appendix-t,submission-html,report-html,report-md,findings,summary,all (default all); aliases md, html; repeatable",
+        help = "cdx,csv,appendix-t,submission-html,report-html,report-md,findings,summary,all (default all), rbi (not part of all); aliases md, html; repeatable",
     ).multiple()
     public val submissionColumns: String by option("--submission-columns", help = "Extra CBOMatic columns in submission CSVs (default table9)")
         .choice("table9", "full").default("table9")

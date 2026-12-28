@@ -1,6 +1,7 @@
 package dev.cbomatic.engine.coverage
 
 import dev.cbomatic.api.AnalyzerDiagnostic
+import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.Coverage
 import dev.cbomatic.api.CoverageEvidence
 import dev.cbomatic.api.CoverageLevel
@@ -49,12 +50,14 @@ public object CoverageCalculator {
     public const val SCAN_ABORTED: String = "SCAN-ABORTED"
     public const val FINDINGS_CAPPED: String = "FINDINGS-CAPPED"
 
+    private const val NO_BUNDLE = "no JavaScript bundle found; it may be renamed or downloaded"
     private const val PERCENT = 100L
     private const val PER_THOUSAND = 1000L
+    private const val FULL_SHARE_BP = 10_000L
     private const val GENERIC_MIN_SIGNALS = 2
 
-    /** Display limit for the class names in the note form of `MANIFEST-CLASSES-MISSING` (text only, no level effect). */
-    private const val MAX_NAMED_CLASSES = 10
+    /** Display limit for the names of missing classes and of DEX files with loader calls (text only, no level effect). */
+    private const val MAX_NAMED = 10
 
     private val FAILED = setOf(
         DiagnosticStatus.FAILED, DiagnosticStatus.BUDGET_EXCEEDED, DiagnosticStatus.TIMED_OUT, DiagnosticStatus.OOM, DiagnosticStatus.CRASHED,
@@ -77,6 +80,7 @@ public object CoverageCalculator {
             out += CoverageSignal(ANALYZER_FAILURE, "${failed.size} analyzer unit(s) failed or hit a budget", CoverageLevel.REDUCED,
                 failed.flatMap { it.affectedFiles }.sorted().distinct())
         }
+        out += notListed(input.diagnostics)
         if (input.findingsDropped > 0) {
             out += CoverageSignal(FINDINGS_CAPPED, "${input.findingsDropped} findings dropped above the findings cap", CoverageLevel.REDUCED, emptyList())
         }
@@ -89,6 +93,19 @@ public object CoverageCalculator {
         val signals = merge(out)
         return Coverage(level(signals, input.anomalousInput), analysed, total, signals, notAnalysed.toList())
     }
+
+    /**
+     * C14: keys or certificates skipped at a limit, in plain words. One INFO note per code (no level effect), naming each
+     * file once. File names stay raw here; every output escapes the detail.
+     */
+    private fun notListed(diagnostics: List<AnalyzerDiagnostic>): List<CoverageSignal> = diagnostics
+        .filter { it.status == DiagnosticStatus.SKIPPED && it.code in CodeMeanings.notListed }
+        .groupBy { it.code }
+        .map { (code, same) ->
+            val files = same.flatMap { it.affectedFiles }.distinct().sorted()
+            val label = if (files.size == 1) "File" else "Files"
+            CoverageSignal(code, "${CodeMeanings.of(code).text} $label: ${capped(files)}", null, files)
+        }
 
     /** MINIMAL conditions first, then REDUCED; `--force-anomalous` keeps the level below FULL. */
     public fun level(signals: List<CoverageSignal>, anomalousInput: Boolean = false): CoverageLevel {
@@ -111,8 +128,9 @@ public object CoverageCalculator {
         val named = e.protectorNames.isNotEmpty()
         val obf = e.obfuscation?.let { obfuscation(it, t) }.orEmpty()
         val decryptor = obf.any { it.code == OBF_DECRYPTOR }
-        if (missing) s += manifestClassesMissing(e, named || decryptor || loader || offChainDex)
-        if (loader) s += CoverageSignal(DYNAMIC_LOAD, "DexClassLoader / InMemoryDexClassLoader call sites", CoverageLevel.REDUCED, e.dexLoaderEntries)
+        if (missing) s += manifestClassesMissing(e, named || decryptor || loader || offChainDex, t)
+        if (loader) s += CoverageSignal(DYNAMIC_LOAD, "DexClassLoader / InMemoryDexClassLoader call sites in ${capped(e.dexLoaderEntries)}",
+            CoverageLevel.REDUCED, e.dexLoaderEntries)
         e.highEntropyAssets.forEach { a ->
             s += CoverageSignal(HIGH_ENTROPY_ASSET, "high-entropy asset with no known file magic (note only)", null, listOf(a.entry))
         }
@@ -125,47 +143,71 @@ public object CoverageCalculator {
         s += obf
         val generic = listOf(missing, e.highEntropyAssets.isNotEmpty() && loader, decryptor).count { it } >= GENERIC_MIN_SIGNALS
         val protectorLevel = if (e.calledNonLibrary < t.protectorMinCalled) CoverageLevel.MINIMAL else CoverageLevel.REDUCED
-        val calledNote = "${e.calledNonLibrary} CALLED occurrence(s) in non-library DEX"
+        val calledNote = called(e)
         e.protectorNames.forEach { n -> s += CoverageSignal(PROTECTOR_NAMED + n, "protector named by a knowledge rule; $calledNote", protectorLevel, emptyList()) }
         if (generic) s += CoverageSignal(PROTECTOR_GENERIC, "generic protector signals; $calledNote", protectorLevel, emptyList())
 
-        val dexTotal = (e.dexAnalysed + e.dexNotAnalysed).sumOf { it.bytes }
-        val analysed = e.dexAnalysed.sumOf { it.bytes }
+        val mainTotal = (e.codeAnalysed + e.codeNotAnalysed).sumOf { it.bytes }
+        val analysed = e.codeAnalysed.sumOf { it.bytes } + (e.codeNotAnalysed + e.runtimeCode).sumOf { it.analysedBytes }
         val byFramework = e.runtimeCode.filter { it.framework != null }.groupBy { it.framework }
         for (f in Framework.entries) {
             val code = byFramework[f].orEmpty()
             if (f !in e.frameworks && code.isEmpty()) continue
-            val bytes = code.sumOf { it.bytes }
+            val unread = code.sumOf { it.bytes - it.analysedBytes }
+            // React Native without a bundle: it has another name or is downloaded, so the share below says nothing about it.
+            val noBundle = f == Framework.RN && code.isEmpty()
             val detail = buildString {
-                append("${f.display}: ${f.notAnalysed} is not analysed ($bytes code bytes, DEX $dexTotal)")
+                append("${f.display}: ${f.notAnalysed} is not analysed ($unread code bytes, ${CoverageNotes.CODE_WORD} $mainTotal)")
+                if (noBundle) append("; $NO_BUNDLE")
                 if (f == Framework.FLUTTER) append("; ${CoverageNotes.FLUTTER_PLUGIN_DEX}")
             }
-            // A.15: MINIMAL if its code bytes exceed the DEX code bytes; otherwise the code share decides.
-            s += CoverageSignal(f.signal, detail, if (bytes > dexTotal) CoverageLevel.MINIMAL else null, code.map { it.entry }.sorted().distinct())
+            // A.15: MINIMAL if its code bytes that were not analysed exceed the main (DEX) code bytes; otherwise the code share decides.
+            val affects = when {
+                unread > mainTotal -> CoverageLevel.MINIMAL
+                noBundle -> CoverageLevel.REDUCED
+                else -> null
+            }
+            s += CoverageSignal(f.signal, detail, affects, code.map { it.entry }.sorted().distinct())
             notAnalysed += CoverageNotes.frameworkNotAnalysed(f)
         }
-        val total = dexTotal + e.runtimeCode.sumOf { it.bytes } + if (encrypted) e.highEntropyAssets.sumOf { it.bytes } else 0
+        // A high-entropy entry can be framework code too (Hermes magic): it counts once.
+        val counted = e.runtimeCode.mapTo(HashSet()) { it.entry }
+        val total = mainTotal + e.runtimeCode.sumOf { it.bytes } +
+            if (encrypted) e.highEntropyAssets.filter { it.entry !in counted }.sumOf { it.bytes } else 0
         s += share(e, analysed, total, t)
         return EvidenceResult(s, analysed, total, notAnalysed)
     }
 
     /**
-     * A.15 `MANIFEST-CLASSES-MISSING` (changed 23 Dec 2026): MINIMAL when the `Application` class or a launcher activity
-     * is missing, or another protector signal ([protector]: named protector, `OBF-DECRYPTOR`, `DYNAMIC-LOAD`) is present;
-     * otherwise a note that names the classes (leftover components of unpacked apps, e.g. K-9 Mail).
+     * A.15 `MANIFEST-CLASSES-MISSING` (changed 26 Dec 2026, C01). MINIMAL when the `Application` class or a launcher
+     * activity is missing, or more than `manifest-missing-minimal-above-bp` of the classes. With another protector signal
+     * ([protector]: named protector, `OBF-DECRYPTOR`, `DYNAMIC-LOAD`) MINIMAL when the code that was read calls almost no
+     * cryptography, else REDUCED. Without one a note (leftover components of unpacked apps, e.g. K-9 Mail). Every form
+     * names the classes, entry points first.
      */
-    private fun manifestClassesMissing(e: CoverageEvidence, protector: Boolean): CoverageSignal {
-        val n = e.manifestClassesMissing.size
-        if (e.manifestEntryPointsMissing.isNotEmpty() || protector) {
-            return CoverageSignal(MANIFEST_CLASSES_MISSING, "$n manifest class(es) not defined in any loaded DEX: code loaded at runtime / packed",
-                CoverageLevel.MINIMAL, e.manifestEntries)
+    private fun manifestClassesMissing(e: CoverageEvidence, protector: Boolean, t: CoverageThresholds): CoverageSignal {
+        val (level, why) = when {
+            e.manifestEntryPointsMissing.isNotEmpty() ->
+                CoverageLevel.MINIMAL to ", including the application class or a launcher activity: code loaded at runtime / packed"
+            e.manifestClassesMissing.size * FULL_SHARE_BP > e.manifestCodeClasses * t.manifestMissingMinimalAboveBp ->
+                CoverageLevel.MINIMAL to ", more than ${CoverageNotes.share(t.manifestMissingMinimalAboveBp)}% of them: code loaded at runtime / packed"
+            !protector -> null to ", not an entry point and no other protector signal (note only)"
+            e.calledNonLibrary < t.protectorMinCalled ->
+                CoverageLevel.MINIMAL to ", with code loading, a protector or string decryption, and only ${called(e)}: code loaded at runtime / packed"
+            else ->
+                CoverageLevel.REDUCED to ", with code loading, a protector or string decryption: this inventory is a lower bound"
         }
-        val shown = e.manifestClassesMissing.take(MAX_NAMED_CLASSES).joinToString(", ")
-        val more = if (n > MAX_NAMED_CLASSES) " and ${n - MAX_NAMED_CLASSES} more" else ""
+        val names = (e.manifestEntryPointsMissing + e.manifestClassesMissing).distinct()
         return CoverageSignal(MANIFEST_CLASSES_MISSING,
-            "$n manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): $shown$more",
-            null, e.manifestEntries)
+            "${e.manifestClassesMissing.size} of ${e.manifestCodeClasses} manifest class(es) not defined in any loaded ${CoverageNotes.CODE_WORD}$why: ${capped(names)}",
+            level, e.manifestEntries)
     }
+
+    private fun called(e: CoverageEvidence): String = "${e.calledNonLibrary} CALLED occurrence(s) in non-library ${CoverageNotes.CODE_WORD}"
+
+    /** At most [MAX_NAMED] names, then "and N more". */
+    private fun capped(names: List<String>): String =
+        names.take(MAX_NAMED).joinToString(", ") + if (names.size > MAX_NAMED) " and ${names.size - MAX_NAMED} more" else ""
 
     private fun share(e: CoverageEvidence, analysed: Long, total: Long, t: CoverageThresholds): CoverageSignal {
         if (total == 0L) {

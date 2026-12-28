@@ -1,11 +1,22 @@
 package dev.cbomatic.analyzers.coverage
 
+import dev.cbomatic.fixtures.android.FakeContext
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.apk
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.ascii
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.run
+import dev.cbomatic.analyzers.dex.DexAnalyzer
+import dev.cbomatic.analyzers.material.HermesFiles
+import dev.cbomatic.api.AnalyzerDiagnostic
+import dev.cbomatic.api.AnalyzerResult
+import dev.cbomatic.api.ArtifactView
 import dev.cbomatic.api.CoverageLevel
 import dev.cbomatic.api.CoverageNotes
+import dev.cbomatic.api.DiagnosticStatus
+import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.Framework
+import dev.cbomatic.engine.coverage.CoverageCalculator
+import java.io.IOException
+import java.io.InputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -41,6 +52,118 @@ class FrameworkDetectTest {
         assertEquals(listOf(Framework.RN), e.frameworks)
         assertEquals(listOf("assets/extra/chunk.hbc", "assets/index.android.bundle"), e.runtimeCode.map { it.entry })
         assertEquals(listOf(Framework.RN), code(mapOf("lib/x86/libreactnativejni.so" to ByteArray(10))).frameworks)
+    }
+
+    private val magic = byteArrayOf(0xC6.toByte(), 0x1F, 0xBC.toByte(), 0x03, 0xC1.toByte(), 0x03, 0x19, 0x1F)
+    private val deltaMagic = ByteArray(8) { (magic[it].toInt().inv()).toByte() }
+
+    @Test
+    fun `React Native - current library names are markers`() {
+        for (lib in listOf("libhermesvm.so", "libreactnative.so")) {
+            assertEquals(listOf(Framework.RN), code(mapOf("lib/arm64-v8a/$lib" to ByteArray(10))).frameworks, lib)
+        }
+    }
+
+    @Test
+    fun `a renamed Hermes bundle under assets or res raw is React Native code`() {
+        for (version in HermesFiles.VERSIONS) {
+            val bytes = HermesFiles.binary(version, "crypto")
+            for (name in listOf("assets/main.jsa", "res/raw/app", "assets/a/b/c.bin")) {
+                val e = code(mapOf(name to bytes))
+                assertEquals(listOf(Framework.RN), e.frameworks, "$version $name")
+                assertEquals(listOf(Triple(name, bytes.size.toLong(), Framework.RN)), e.runtimeCode.map { Triple(it.entry, it.bytes, it.framework) }, "$version $name")
+            }
+        }
+        assertEquals(listOf("assets/x"), code(mapOf("assets/x" to deltaMagic)).runtimeCode.map { it.entry }, "delta form, magic and nothing else")
+        // Capacitor's folder without its marker: the glob counts nothing there, so the magic decides.
+        assertEquals(listOf("assets/public/a.js"), code(mapOf("assets/public/a.js" to magic)).runtimeCode.map { it.entry })
+    }
+
+    @Test
+    fun `a counted bundle stays on the high-entropy list only if it looks encrypted, and is counted once`() {
+        val size = 2 * CoverageTestSupport.MIB
+        // Real Hermes code is about 6 bits per byte; the text filler keeps this one well under the limit.
+        val plain = magic + ascii("function render ").let { word -> ByteArray(size) { word[it % word.size] } }
+        val fake = CoverageTestSupport.random(size, head = magic)
+        val run = run(apk(mapOf(dex, "assets/fake.bin" to fake, "assets/plain.bin" to plain)))
+        assertEquals(listOf("assets/fake.bin", "assets/plain.bin"), run.evidence.runtimeCode.map { it.entry })
+        assertEquals(listOf("assets/fake.bin"), run.evidence.highEntropyAssets.map { it.entry })
+        assertEquals(1000L + fake.size + plain.size, run.coverage.codeBytesTotal)
+    }
+
+    @Test
+    fun `a packer payload behind the Hermes magic keeps PROTECTOR-GENERIC and MINIMAL`() {
+        val manifest = CoverageTestSupport.manifests("" to CoverageTestSupport.model(app = "com.example.app.Shell"))
+        val payload = CoverageTestSupport.random(2 * CoverageTestSupport.MIB, head = magic)
+        val run = run(
+            apk(mapOf(dex, "assets/p.bin" to payload)), manifests = manifest,
+            dex = listOf(CoverageTestSupport.facts("classes.dex", dexLoaders = 1, called = 0)),
+        )
+        assertEquals(CoverageLevel.MINIMAL, run.coverage.level)
+        val codes = run.coverage.signals.map { it.code }
+        assertTrue(CoverageCalculator.PROTECTOR_GENERIC in codes && CoverageCalculator.ENCRYPTED_CODE in codes, "$codes")
+        assertEquals(1000L + payload.size, run.coverage.codeBytesTotal, "counted once")
+    }
+
+    @Test
+    fun `entries that cannot be read are reported in one FAILED diagnostic, also ones no other analyzer reads`() {
+        val names = (10 until 40).map { "assets/bad$it" }
+        fun analyze(bad: List<String>): AnalyzerResult {
+            val view = apk(mapOf(dex, "assets/good" to magic) + bad.associateWith { magic })
+            val broken = object : ArtifactView by view {
+                override fun open(e: EntryRef): InputStream = if (e.path in bad) throw IOException("corrupt") else view.open(e)
+            }
+            val ctx = FakeContext(knowledge = CoverageTestSupport.knowledge)
+            ctx.publish(DexAnalyzer.DEX_FACTS, CoverageTestSupport.facts("classes.dex"))
+            val a = CoverageAnalyzer()
+            return a.analyze(a.units(broken, ctx).single(), broken, ctx)
+        }
+        val one = analyze(listOf("assets/x.sf"))
+        assertEquals(listOf("assets/good"), one.coverageEvidence!!.runtimeCode.map { it.entry })
+        assertEquals(
+            listOf(AnalyzerDiagnostic(CoverageAnalyzer.ID, "COVERAGE-UNREAD", DiagnosticStatus.FAILED, listOf("assets/x.sf"))),
+            one.diagnostics,
+        )
+        val all = analyze(names)
+        val many = all.diagnostics.single()
+        assertEquals("COVERAGE-UNREAD", many.code, "the same code for every app")
+        assertEquals(names.take(10), many.affectedFiles)
+        val signal = all.coverageSignals.single()
+        assertEquals("COVERAGE-UNREAD", signal.code)
+        assertEquals(CoverageLevel.REDUCED, signal.affects)
+        assertTrue(signal.detail.startsWith("30 file(s) under assets/ or res/raw/ could not be read"), signal.detail)
+        assertEquals(names.take(10), signal.entries)
+        assertEquals(emptyList(), analyze(emptyList()).diagnostics)
+    }
+
+    @Test
+    fun `an unreadable large asset does not lose the coverage measurement`() {
+        val view = apk(mapOf(dex, "assets/big.bin" to CoverageTestSupport.random(2 * CoverageTestSupport.MIB)))
+        val broken = object : ArtifactView by view {
+            override fun open(e: EntryRef): InputStream = if (e.path == "assets/big.bin") throw IOException("corrupt") else view.open(e)
+        }
+        val ctx = FakeContext(knowledge = CoverageTestSupport.knowledge)
+        ctx.publish(DexAnalyzer.DEX_FACTS, CoverageTestSupport.facts("classes.dex"))
+        assertEquals(emptyList(), CoverageAnalyzer().measure(broken, ctx).highEntropyAssets)
+    }
+
+    @Test
+    fun `no magic at offset 0, outside the two folders, or plain JS under another name - not counted`() {
+        val bundle = HermesFiles.binary(HermesFiles.VERSIONS.first(), "crypto")
+        val files = mapOf(
+            "assets/short" to magic.copyOf(7), "assets/empty" to ByteArray(0), "assets/late" to byteArrayOf(0) + magic,
+            "root.bin" to bundle, "res/drawable/x.png" to bundle, "assets/main.jsa" to ascii("var CryptoJS = require('crypto-js');"),
+            "assets/names.txt" to ascii("libhermesvm.so libreactnative.so index.android.bundle"),
+        )
+        val e = code(files)
+        assertEquals(emptyList(), e.frameworks)
+        assertEquals(emptyList(), e.runtimeCode)
+    }
+
+    @Test
+    fun `many small entries are all read`() {
+        val many = (0 until 20_000).associate { "assets/m/$it" to magic }
+        assertEquals(20_000, code(many).runtimeCode.size)
     }
 
     @Test

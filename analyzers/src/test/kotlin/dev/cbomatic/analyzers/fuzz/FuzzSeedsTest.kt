@@ -1,5 +1,7 @@
 package dev.cbomatic.analyzers.fuzz
 
+import dev.cbomatic.analyzers.hermes.HbcImage
+import dev.cbomatic.analyzers.material.HermesFiles
 import dev.cbomatic.analyzers.tls.TlsTestSupport
 import dev.cbomatic.fixtures.CertBuilder
 import dev.cbomatic.fixtures.ElfBuilder
@@ -106,6 +108,11 @@ class FuzzSeedsTest {
             "signers-v3" to v3,
         ))
     }
+
+    @Test
+    fun `HBC seeds are committed`() = check(HbcFuzzTest::class.java, "read", HermesFiles.VERSIONS.flatMap { v ->
+        listOf("flow$v" to HermesFiles.binary(v, "flow"), "built$v" to HbcImage(v).build())
+    }.toMap() + ("delta99" to HbcImage(99).build().also { b -> for (i in 0 until 8) b[i] = b[i].toInt().inv().toByte() }))
 
     @Test
     fun `JS seeds are committed`() = check(JsFuzzTest::class.java, "prepare", mapOf(

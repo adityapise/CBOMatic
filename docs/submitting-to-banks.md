@@ -57,6 +57,11 @@ With `--bundle`, the zip `<appId>_<versionName>_cbom.zip` holds the folder `subm
 
 **Keep the folder `internal/` in your company.** The report and `findings.csv` explain your weak points in detail.
 
+**Exception: the RBI drafts.** If a bank asks for the inventory or the vendor questions of the RBI Q-SAFE committee report,
+run the scan with `--format all,rbi`. Complete `internal/rbi-annex-iii.csv` and `internal/rbi-annex-v.csv`, have them
+checked, and send only those two files from `internal/`. They name weak algorithms and hard-coded keys, so treat them as
+confidential.
+
 **`submission/` is confidential too.** `cbom.cdx.json` holds the status of every item, the findings, and the class names
 where they were found. Send it only over the channel that the bank names, not by open e-mail.
 

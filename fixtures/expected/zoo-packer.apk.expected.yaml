@@ -6,8 +6,8 @@ artefact: zoo-packer.apk
 sha256: d2d05eb5a706d072cc8a5b3a69c05c62c00993db8fd72018d7f761f134bfac0d
 expect:
   - case: packer-stub-cipher
-    asset: { type: ALGORITHM, name: AES-CTR }
-    fields: { primitive: block-cipher, mode: ctr, functions: [decrypt], flags: [CONST_IV] }
+    asset: { type: ALGORITHM, name: AES-128-CTR } # C02: the key is a 16-character literal in the same method
+    fields: { primitive: block-cipher, mode: ctr, keySize: 128, functions: [decrypt], flags: [CONST_IV] }
     usage: CALLED
     owner: APP
     minConfidence: HIGH

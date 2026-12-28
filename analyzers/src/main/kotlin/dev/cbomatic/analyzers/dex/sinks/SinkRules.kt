@@ -59,7 +59,12 @@ public class SinkRules(
     private val attribution: Attribution = Attribution.NONE,
     /** `CALLED`; `CAPABILITY` for DEX outside the ART chain (§5.1.2, §5.1.3). */
     private val usage: Usage = Usage.CALLED,
+    /** Told, in plain words, where the code sets more than one key size or curve and which values (C17). */
+    private val onUncertain: (Uncertain) -> Unit = {},
 ) {
+
+    /** [what] the code sets at [place]; [mayBeWeak] when an RSA size below 2048 is possible and no size is shown. */
+    public data class Uncertain(val mayBeWeak: Boolean, val what: String, val place: String)
 
     public fun findings(sites: List<CallSite>): List<RawFinding> {
         val out = mutableListOf<RawFinding>()
@@ -156,6 +161,8 @@ public class SinkRules(
             val functions = sortedSetOf<String>()
             var purpose: Purpose? = null
             var deviceInput = false
+            // One entry per `initialize` / `init` call: what that call alone would set.
+            val generations = mutableListOf<Map<String, ArgValue>>()
             val algName = Args.text(alg)
             for (f in callsOn(g.instructionIndex)) {
                 val ps = params(f)
@@ -166,11 +173,11 @@ public class SinkRules(
                         "initVerify" -> functions += "verify"
                     }
                     KPG -> when (f.methodName) {
-                        "initialize" -> generatorInit(f, ps, algName, p)
+                        "initialize" -> generations += generatorInit(f, ps, algName)
                         "generateKeyPair", "genKeyPair" -> functions += "keygen"
                     }
                     KEYGEN -> when (f.methodName) {
-                        "init" -> generatorInit(f, ps, algName, p)
+                        "init" -> generations += generatorInit(f, ps, algName)
                         "generateKey" -> functions += "keygen"
                     }
                     MAC -> if (f.methodName == "init" || f.methodName == "doFinal") functions += "tag"
@@ -201,11 +208,13 @@ public class SinkRules(
                     }
                 }
             }
+            oneSetting(generations, algName, p, g.location)
             // Appendix C step 5: a device identifier hashed into a key.
             if (purpose == Purpose.KEY_DERIVATION && deviceInput) flags += AlgFlag.KDF_INPUT_DEVICE_ID
             if (g.ownerType == DIGEST && purpose == null) purpose = Purpose.UNKNOWN
             if (functions.isNotEmpty()) p["functions"] = ArgValue.Const(functions.joinToString(","))
             if (g.ownerType == CIPHER && algName != null) cipherDefaults(algName, p, flags)
+            if (g.ownerType == CIPHER && g.keyBits != null && keyLengthIsAesSize(alg)) p["keySize"] = ArgValue.Const(g.keyBits.toString())
             add(g, "${simpleName(g.ownerType)}.getInstance", alg, provider, p, flags, purpose)
         }
 
@@ -243,6 +252,16 @@ public class SinkRules(
             if (ivText != null && key != null && ivText == Args.text(arg(key, 1))) flags += AlgFlag.IV_EQUALS_KEY
         }
 
+        /** True when every possible transformation is AES in a mode that takes one AES key (XTS and SIV take a double-length key). */
+        private fun keyLengthIsAesSize(alg: ArgValue): Boolean {
+            val names = when (alg) {
+                is ArgValue.Const -> listOf(alg.v)
+                is ArgValue.Possible -> alg.values.map { it.v }
+                else -> return false
+            }.map { it.trim().uppercase(Locale.ROOT) }
+            return names.isNotEmpty() && names.all { AES_NAME.containsMatchIn(it) && it.split('/').getOrNull(1) !in DOUBLE_KEY_MODES }
+        }
+
         /** `GCMParameterSpec(tLen, iv)`: tag length and constant IV; returns the IV argument. */
         private fun gcm(spec: CallSite, p: MutableMap<String, ArgValue>, flags: MutableSet<AlgFlag>): ArgValue {
             p["tagLen"] = arg(spec, 1)
@@ -272,28 +291,92 @@ public class SinkRules(
             name != null && AES_NAME.containsMatchIn(name.trim().uppercase(Locale.ROOT))
         }
 
-        /** `KeyPairGenerator.initialize` / `KeyGenerator.init`: key size, curve or a Keystore template. */
-        private fun generatorInit(f: CallSite, ps: List<String>, alg: String?, p: MutableMap<String, ArgValue>) {
+        /**
+         * The key size and curve of all `initialize` / `init` calls on one generator (C17). Branches are not followed, so
+         * any call may be the one that runs: calls that differ, or one without a readable value, give `Runtime`.
+         */
+        private fun oneSetting(calls: List<Map<String, ArgValue>>, alg: String?, p: MutableMap<String, ArgValue>, loc: Location) {
+            val sizes = calls.map { it["keySize"] }
+            settle(sizes, alg)?.let { p["keySize"] = it }
+            oneValue(calls.map { it["curve"] })?.let { p["curve"] = it }
+            // A curve says more than the size next to it (a Keystore spec has both: the default size and the curve).
+            uncertain(calls.map { it["curve"] ?: it["keySize"] }, alg, loc, settled = p["keySize"])
+            // The source is known only for a determined size that every call got the same way.
+            if (p["keySize"] is ArgValue.Const) calls.map { it["keySizeSource"] }.distinct().singleOrNull()?.let { p["keySizeSource"] = it }
+        }
+
+        private fun readable(v: ArgValue?): List<String> = when (v) {
+            is ArgValue.Const -> listOf(v.v)
+            is ArgValue.Possible -> v.values.map { it.v }
+            else -> emptyList()
+        }
+
+        /**
+         * One size for all calls: the value they agree on. RSA sizes that are all readable and all below
+         * [RSA_WEAK_BELOW] give the largest: the key is weak whichever call runs, so the finding stays.
+         */
+        private fun settle(sizes: List<ArgValue?>, alg: String?): ArgValue? {
+            if (alg?.uppercase(Locale.ROOT)?.startsWith("RSA") == true && sizes.isNotEmpty()) {
+                val bits = sizes.map { v -> readable(v).map { it.toIntOrNull() } }
+                if (bits.all { b -> b.isNotEmpty() && b.all { it != null && it in 1 until RSA_WEAK_BELOW } }) {
+                    return ArgValue.Const(bits.flatten().maxOf { it!! }.toString())
+                }
+            }
+            return oneValue(sizes)
+        }
+
+        /**
+         * Says which values the code sets when there is more than one, so that no weak value is lost in silence.
+         * [values] has one entry per call; [settled] is the size the finding shows, if it shows one.
+         */
+        private fun uncertain(values: List<ArgValue?>, alg: String?, loc: Location, settled: ArgValue?) {
+            val found = values.flatMap { readable(it) }.distinct().sortedWith(compareBy<String>({ it.toIntOrNull() ?: Int.MAX_VALUE }, { it }))
+            val unreadable = values.any { readable(it).isEmpty() }
+            if (found.isEmpty() || found.size + (if (unreadable) 1 else 0) < 2) return
+            val noun = when {
+                found.all { it.toIntOrNull() != null } -> "key size"
+                found.none { it.toIntOrNull() != null } -> "curve"
+                else -> "key size or curve"
+            }
+            val name = alg?.uppercase(Locale.ROOT)?.let { "$it " }.orEmpty()
+            val list = found.joinToString(", ") + if (unreadable) ", and one that cannot be read" else ""
+            val shown = Args.int(settled)
+            val mayBeWeak = shown == null && alg?.uppercase(Locale.ROOT)?.startsWith("RSA") == true &&
+                found.any { v -> v.toIntOrNull()?.let { it in 1 until RSA_WEAK_BELOW } == true }
+            val end = if (shown == null) "" else ", but all are below $RSA_WEAK_BELOW bits, so the list shows $shown"
+            for (place in attribution.locate(loc)) {
+                val where = place.symbol?.substringBefore('(')?.replace(";->", ".")?.removePrefix("L")?.replace('/', '.') ?: place.file
+                onUncertain(Uncertain(mayBeWeak, "The code sets more than one $name$noun ($list); the scan cannot tell which one is used$end", where))
+            }
+        }
+
+        /** `KeyPairGenerator.initialize` / `KeyGenerator.init`: the key size, curve or Keystore template of one call. */
+        private fun generatorInit(f: CallSite, ps: List<String>, alg: String?): Map<String, ArgValue> {
+            val p = mutableMapOf<String, ArgValue>()
             when (ps.firstOrNull()) {
                 "I" -> p["keySize"] = arg(f, 1)
                 null -> Unit
                 else -> {
-                    val spec = made(f, 1) ?: return
+                    val spec = made(f, 1) ?: return p
                     when {
                         isCall(spec, EC_GEN_SPEC, "<init>") -> p["curve"] = arg(spec, 1)
                         isCall(spec, RSA_GEN_SPEC, "<init>") -> p["keySize"] = arg(spec, 1)
                         isCall(spec, KGPS_BUILDER, "build") -> {
-                            val t = template(spec.argOrigins.firstOrNull()?.let { root(it) }?.let { at[it] } ?: return)
+                            val t = template(spec.argOrigins.firstOrNull()?.let { root(it) }?.let { at[it] } ?: return p, alg)
                             t.curve?.let { p["curve"] = it }
-                            val size = t.keySize ?: alg?.let { defaults.keystoreKeySize[it.uppercase()] }?.let { ArgValue.Const(it.toString()) }
+                            // The platform default applies only when no size is set and the curve is not in doubt.
+                            val default = alg?.takeIf { t.curve == null || t.curve is ArgValue.Const }
+                                ?.let { defaults.keystoreKeySize[it.uppercase()] }
+                            val size = t.keySize ?: default?.let { ArgValue.Const(it.toString()) }
                             if (size != null) {
                                 p["keySize"] = size
-                                p["keySizeSource"] = ArgValue.Const(if (t.keySize != null) "observed" else "default")
+                                if (size is ArgValue.Const) p["keySizeSource"] = ArgValue.Const(if (t.keySize != null) "observed" else "default")
                             }
                         }
                     }
                 }
             }
+            return p
         }
 
         /**
@@ -380,7 +463,9 @@ public class SinkRules(
             } else if (key is ArgValue.Possible) {
                 out += SecretKeyFound(s.location, null, usage, Confidence.MEDIUM, ANALYZER, Args.text(alg) ?: RUNTIME, Args.secret(key, "[B") as ArgValue.Secret, null, "SecretKeySpec")
             } else {
-                add(s, "SecretKeySpec", alg, null)
+                // The size only on exactly `AES`: other names (HMAC, ChaCha20) keep their own rules.
+                val size = s.keyBits?.takeIf { alg == ArgValue.Const("AES") }
+                add(s, "SecretKeySpec", alg, null, size?.let { mapOf("keySize" to ArgValue.Const(it.toString())) }.orEmpty())
             }
         }
 
@@ -407,17 +492,32 @@ public class SinkRules(
 
         private inner class Template(val keySize: ArgValue?, val curve: ArgValue?)
 
-        private fun template(builder: CallSite): Template {
-            var size: ArgValue? = null
-            var curve: ArgValue? = null
-            for (f in callsOn(builder.instructionIndex)) {
-                when (f.methodName) {
-                    "setKeySize" -> size = arg(f, 1)
-                    "setAlgorithmParameterSpec" -> made(f, 1)?.takeIf { isCall(it, EC_GEN_SPEC, "<init>") }?.let { curve = arg(it, 1) }
-                }
-            }
-            return Template(size, curve)
+        private fun template(builder: CallSite, alg: String?): Template {
+            val calls = callsOn(builder.instructionIndex)
+            return Template(settle(builderSizes(calls, alg), alg), curve(calls))
         }
+
+        /**
+         * The sizes a builder sets: `setKeySize` wins; else, for RSA, the size of each `setAlgorithmParameterSpec`,
+         * `Runtime` where the spec cannot be read. Empty when the platform default applies.
+         */
+        private fun builderSizes(calls: List<CallSite>, alg: String?): List<ArgValue> {
+            val set = calls.filter { it.methodName == "setKeySize" }.map { arg(it, 1) }
+            if (set.isNotEmpty()) return set
+            val specs = calls.filter { it.methodName == "setAlgorithmParameterSpec" }.map { made(it, 1) }
+            val rsa = alg?.uppercase(Locale.ROOT)?.startsWith("RSA") == true || specs.any { isCall(it, RSA_GEN_SPEC, "<init>") }
+            if (!rsa) return emptyList()
+            return specs.map { s -> s?.takeIf { isCall(it, RSA_GEN_SPEC, "<init>") }?.let { arg(it, 1) } ?: ArgValue.Runtime }
+        }
+
+        /** The curve of each `setAlgorithmParameterSpec` call of the builder; null where it names none. */
+        private fun curves(calls: List<CallSite>): List<ArgValue?> = calls.filter { it.methodName == "setAlgorithmParameterSpec" }
+            .map { f -> made(f, 1)?.takeIf { isCall(it, EC_GEN_SPEC, "<init>") }?.let { arg(it, 1) } }
+
+        private fun curve(calls: List<CallSite>): ArgValue? = oneValue(curves(calls))
+
+        /** The value all calls agree on; `Runtime` when they differ. */
+        private fun oneValue(values: List<ArgValue?>): ArgValue? = values.distinct().let { if (it.size > 1) ArgValue.Runtime else it.singleOrNull() }
 
         /** A `KeyGenParameterSpec.Builder` chain → one Keystore key template (§5.1.4 row 2; sizes from M0-09 F4). */
         private fun keyTemplate(b: CallSite) {
@@ -427,21 +527,32 @@ public class SinkRules(
                 sites.firstOrNull { g -> (g.methodName == "initialize" || g.methodName == "init") && root(g.argOrigins.getOrNull(1)) == bd.instructionIndex }
             }?.let { receiver(it) }?.let { at[it] }
             val alg = generator?.let { Args.text(arg(it, 0)) }
-            fun last(name: String) = calls.lastOrNull { it.methodName == name }
-            val observed = last("setKeySize")?.let { Args.int(arg(it, 1)) }
-            val size = observed ?: alg?.let { defaults.keystoreKeySize[it.uppercase()] }
+            fun all(name: String) = calls.filter { it.methodName == name }
+            // A yes/no setting that the calls give differently is not known (C17).
+            fun flag(name: String) = all(name).map { Args.bool(arg(it, 1)) }.distinct().singleOrNull()
+            val sizes = builderSizes(calls, alg)
+            val observed = Args.int(settle(sizes, alg))
+            uncertain(sizes, alg, b.location, settled = observed?.let { ArgValue.Const(it.toString()) })
+            uncertain(curves(calls), alg, b.location, settled = null)
+            // A size that is set but not determined, or two curves, never get the platform default.
+            val curve = curve(calls)
+            val defaultAllowed = sizes.isEmpty() && (curve == null || curve is ArgValue.Const)
+            val size = observed ?: alg?.takeIf { defaultAllowed }?.let { defaults.keystoreKeySize[it.uppercase()] }
             val sizeSource = when {
                 observed != null -> "observed"
                 size != null -> "default"
                 else -> "unknown"
             }
-            fun list(name: String) = last(name)?.let { Args.strings(arg(it, 1)) ?: listOf(RUNTIME) }.orEmpty().sorted().distinct()
+            // Every value any call sets: which call runs is not known.
+            fun list(name: String) = all(name).flatMap { Args.strings(arg(it, 1)) ?: listOf(RUNTIME) }.sorted().distinct()
+            val auth = "setUserAuthenticationRequired"
+            val authDiffers = all(auth).map { Args.bool(arg(it, 1)) }.distinct().size > 1
             val alias = Args.text(arg(b, 1))
             val props = KeyTemplateProps(
                 alias, size, sizeSource, purposes(arg(b, 2)), list("setBlockModes"), (list("setEncryptionPaddings") + list("setSignaturePaddings")).sorted().distinct(),
-                list("setDigests"), last("setIsStrongBoxBacked")?.let { Args.bool(arg(it, 1)) },
-                (last("setUserAuthenticationRequired")?.let { Args.bool(arg(it, 1)) }) ?: last("setUserAuthenticationParameters")?.let { true },
-                last("setUnlockedDeviceRequired")?.let { Args.bool(arg(it, 1)) }, last("setAttestationChallenge")?.let { true },
+                list("setDigests"), flag("setIsStrongBoxBacked"),
+                if (authDiffers) null else flag(auth) ?: true.takeIf { all("setUserAuthenticationParameters").isNotEmpty() },
+                flag("setUnlockedDeviceRequired"), true.takeIf { all("setAttestationChallenge").isNotEmpty() },
             )
             out += KeyTemplateFound(b.location, null, usage, if (alg != null) Confidence.HIGH else Confidence.LOW, ANALYZER, alias, alg ?: RUNTIME, props)
         }
@@ -475,9 +586,12 @@ public class SinkRules(
         public const val TLS_STACK: String = "jsse"
         private const val STRING = "Ljava/lang/String;"
         private const val MAX_CHAIN = 64
+        /** RSA keys below this size are weak (`WEAK-RSA-LT2048`). */
+        private const val RSA_WEAK_BELOW = 2048
         private val PARAM_TYPE = Regex("\\[*(?:L[^;]+;|[ZBSCIJFDV])")
         private val OAEP = Regex("^OAEPWith(.+)AndMGF1Padding$", RegexOption.IGNORE_CASE)
         private val AES_NAME = Regex("^AES(_(128|192|256))?(/|$)")
+        private val DOUBLE_KEY_MODES = setOf("XTS", "SIV")
         private val TLS_OWNERS = setOf(SSL_PARAMETERS, SSL_SOCKET, SSL_ENGINE, SSL_SERVER_SOCKET)
         private val PROTOCOL_SETTERS = setOf("setProtocols", "setCipherSuites", "setEnabledProtocols", "setEnabledCipherSuites")
 

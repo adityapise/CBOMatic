@@ -16,9 +16,9 @@ class CoveragePlaces(private val out: Path, private val level: String, private v
     /** Checks every file and the stdout [line]. */
     fun assertEverywhere(line: String) {
         assertStdout(line)
-        checks.forEach { (file, check) -> check(file) }
+        written.forEach { (file, check) -> check(file) }
         // No output may also claim another level.
-        for (file in checks.keys + OutputFolder.SCAN_LOG) {
+        for (file in written.keys + OutputFolder.SCAN_LOG) {
             val claims = CLAIM.findAll(text(file)).map { it.groupValues[1] }.toSet()
             assertTrue(claims.all { it == level }, "$file claims $claims, the level is $level")
         }
@@ -30,6 +30,8 @@ class CoveragePlaces(private val out: Path, private val level: String, private v
     /** The check of each output file. */
     val checks: Map<String, (String) -> Unit> =
         CSV.associateWith { ::csv } + mapOf(
+            "internal/rbi-annex-iii.csv" to ::rbiInventory,
+            "internal/rbi-annex-v.csv" to ::rbiQuestions,
             "READ-ME-FIRST.txt" to { f -> assertEquals("COVERAGE: $level ($share% of code bytes analysed)", text(f).lines()[2], f) },
             "internal/report.html" to ::reportHtml,
             "internal/report.md" to { f -> assertEquals("> $reportLine", text(f).lines().first(), f) },
@@ -37,6 +39,9 @@ class CoveragePlaces(private val out: Path, private val level: String, private v
             "submission/cbom.cdx.json" to ::cbom,
             "submission/submission.html" to ::submissionHtml,
         )
+
+    /** The checks of a scan's files: an opt-in file only when the scan wrote it. */
+    val written: Map<String, (String) -> Unit> get() = checks.filterKeys { it !in OPT_IN || Files.exists(out.resolve(it)) }
 
     private val reportLine get() = "Coverage: $level ($share% of code bytes) · Confidential: contains security-sensitive information"
 
@@ -58,6 +63,26 @@ class CoveragePlaces(private val out: Path, private val level: String, private v
         val fixed = data.single { it[header.indexOf("Data Field")] == "Coverage of this inventory" }
         assertEquals("5.1", fixed.first(), file)
         assertTrue(fixed[header.indexOf("Details")].startsWith("$level, $share% of code bytes"), "$file: $fixed")
+    }
+
+    /** The level in the scope row and in every asset row. */
+    private fun rbiInventory(file: String) {
+        val rows = StrictCsv.parse(Files.readAllBytes(out.resolve(file)))
+        val scope = rows.single { it.firstOrNull() == "Inventory Scope" }[1]
+        assertTrue("Coverage: $level, $share% of code bytes analysed" in scope, "$file: $scope")
+        val header = rows.indexOfFirst { "[CBOMatic] Coverage" in it }
+        val column = rows[header].indexOf("[CBOMatic] Coverage")
+        val data = rows.drop(header + 1).takeWhile { it.isNotEmpty() }
+        assertTrue(data.isNotEmpty(), "$file has no data row")
+        data.forEach { assertEquals(level, it[column], "$file: $it") }
+    }
+
+    /** The questions with evidence from the scan name the level and the share. */
+    private fun rbiQuestions(file: String) {
+        val rows = StrictCsv.parse(Files.readAllBytes(out.resolve(file))).filter { it.size > 3 }
+        val answered = rows.filter { it[0] in setOf("1", "2", "3", "4", "5", "16") }
+        assertEquals(6, answered.size, file)
+        answered.forEach { assertTrue("$level, $share% of code bytes analysed" in it[3], "$file: $it") }
     }
 
     private fun summary(file: String) {
@@ -89,6 +114,8 @@ class CoveragePlaces(private val out: Path, private val level: String, private v
     }
 
     companion object {
+        /** Written only when `--format` names them. */
+        private val OPT_IN = setOf("internal/rbi-annex-iii.csv", "internal/rbi-annex-v.csv")
         private const val HEADER_ROW = 2
         private const val FINDINGS = "internal/findings.csv"
         private const val APPENDIX_T = "submission/sbi-appendix-t.csv"

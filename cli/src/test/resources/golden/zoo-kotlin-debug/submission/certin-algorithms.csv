@@ -4,6 +4,8 @@ Name,Asset Type,Primitive,Mode,Crypto Functions,Classical security level,OID,Lis
 3DES,algorithm,block-cipher,n/a [F1],not visible in the app binary [F2],not determined [F2],n/a [F1],zoo-kotlin,observed,FULL
 3DES-ECB,algorithm,block-cipher,ecb,encrypt,not determined [F2],n/a [F1],zoo-kotlin,observed,FULL
 AES,algorithm,block-cipher,n/a [F1],not visible in the app binary [F2],not determined [F2],n/a [F1],zoo-kotlin,observed,FULL
+AES-128,algorithm,block-cipher,n/a [F1],not visible in the app binary [F2],128,n/a [F1],zoo-kotlin,observed,FULL
+AES-128-GCM,algorithm,ae,gcm,encrypt,128,2.16.840.1.101.3.4.1.6,zoo-kotlin,observed,FULL
 AES-256,algorithm,block-cipher,n/a [F1],not visible in the app binary [F2],256,n/a [F1],zoo-kotlin,observed,FULL
 AES-CBC,algorithm,block-cipher,cbc,encrypt,not determined [F2],n/a [F1],zoo-kotlin,observed,FULL
 AES-CBC,algorithm,block-cipher,cbc,encrypt,not determined [F2],n/a [F1],zoo-kotlin,observed,FULL

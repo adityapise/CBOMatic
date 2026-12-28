@@ -1,6 +1,7 @@
 package dev.cbomatic.outputs.html
 
 import dev.cbomatic.api.CoverageLevel
+import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.api.exit
 import dev.cbomatic.outputs.Utf8Out
@@ -80,11 +81,11 @@ public object SubmissionHtml {
         doc.p(ResultLines.submission(inv.runInfo.exit), ResultLines.RESULT_CLASS)
         if (!inv.runInfo.scanComplete) doc.p("<strong>Partial scan:</strong> the scan did not complete; the tables below are incomplete.")
         if (c.level != CoverageLevel.FULL) doc.p("This inventory is a lower bound: parts of the code could not be analysed.")
-        val signals = c.signals.take(MAX_SIGNALS).map { s ->
-            HtmlDoc.code(s.code) + if (s.detail.isBlank()) "" else ": " + Sanitiser.htmlText(s.detail)
+        val signals = CoverageNotes.strongest(c.signals, MAX_SIGNALS).map { s ->
+            HtmlDoc.code(s.code) + if (s.detail.isBlank()) "" else ": " + Sanitiser.htmlText(CodeMeanings.labelled(s.detail))
         }
         val more = c.signals.size - MAX_SIGNALS
-        doc.list((if (more > 0) signals + "(+$more more)" else signals).asSequence())
+        doc.list((if (more > 0) signals + "(+$more more; the vendor's report lists all)" else signals).asSequence())
         CoverageNotes.frameworks(c).forEach { doc.p(HtmlDoc.own(CoverageNotes.crossPlatform(it))) }
         if (inv.subject.sdkSubject != null) doc.p(HtmlDoc.own(CoverageNotes.SDK_IN_HOST))
         doc.p("Artefact role: ${HtmlDoc.code(inv.subject.provenance.artefactRole)}")

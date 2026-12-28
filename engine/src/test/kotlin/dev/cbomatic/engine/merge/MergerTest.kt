@@ -37,6 +37,16 @@ class MergerTest {
     }
 
     @Test
+    fun `the same sized cipher in two DEX files - one asset, one bomRef, two occurrences`() {
+        // Same class, method and offset in both files: only the DEX file differs (C02; zoo case kt053 shows this no longer).
+        val one = call("com.example.app.Vault", "AES/GCM/NoPadding", params = mapOf("keySize" to "128"))
+        val r = Fx.merge(listOf("classes.dex", "classes2.dex").map { one.copy(loc = one.loc.copy(file = it)) })
+        val a = r.assets.single()
+        assertEquals("alg:aes-128-gcm:915ff7ffd8bfc486", a.bomRef)
+        assertEquals(listOf("classes.dex", "classes2.dex"), a.occurrences.map { it.loc.file })
+    }
+
+    @Test
     fun `output order - assets by bomRef, occurrences by file symbol offset, components by ref`() {
         val r = Fx.merge(
             listOf(

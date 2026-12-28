@@ -14,7 +14,7 @@
 | Evaluation date | 2026-12-26 |
 | Generated on | reproducible build |
 | Artefact role | `unknown` |
-| Tool | CBOMatic `0.1.0` |
+| Tool | CBOMatic `0.1.1` |
 | Rule pack | `default 2026.12.0` (2026-12-26) |
 | Pin-db date | 2026-12-19 |
 | Scan complete | yes |
@@ -31,7 +31,7 @@ Warnings:
 
 ### Counts by status, quantum status and severity
 
-Assets counted: 85 (CALLED/CONFIG only; protector findings are listed separately).
+Assets counted: 81 (CALLED/CONFIG only; protector findings are listed separately).
 
 | Status | Assets |
 |---|---|
@@ -41,14 +41,14 @@ Assets counted: 85 (CALLED/CONFIG only; protector findings are listed separately
 | LEGACY | 1 |
 | UNKNOWN | 8 |
 | HYBRID | 0 |
-| PQC | 4 |
+| PQC | 0 |
 | QUANTUM_RESISTANT | 9 |
 
 | Quantum status | Assets |
 |---|---|
 | QUANTUM_VULNERABLE | 63 |
 | QUANTUM_RESISTANT | 9 |
-| PQC | 4 |
+| PQC | 0 |
 | HYBRID | 0 |
 | UNKNOWN | 9 |
 
@@ -58,7 +58,7 @@ Assets counted: 85 (CALLED/CONFIG only; protector findings are listed separately
 | HIGH | 0 |
 | MEDIUM | 1 |
 | LOW | 15 |
-| INFO | 19 |
+| INFO | 18 |
 
 ### Fix before release
 
@@ -96,7 +96,6 @@ None.
 - INFO `SELF-SIG-INFO` on asset `ECDSA-P-256-SHA-256` (`alg:ecdsa-p-256-sha-256:a7bba9e278259919`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
 - INFO `SELF-SIG-INFO` on asset `ECDSA-P-384-SHA-384` (`alg:ecdsa-p-384-sha-384:5e1a216375769e4b`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
 - INFO `MAC-OK` on asset `HMAC-SHA-256` (`alg:hmac-sha-256:a26bc9d21ab4bf12`): HMAC with SHA-2 or SHA-3; no quantum action needed.
-- INFO `PQC-MLDSA` on asset `ML-DSA-44` (`alg:ml-dsa-44:32041424f854b019`): PQC algorithm (NIST FIPS 203/204/205). Keep crypto-agile.
 - INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
 - INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-256-4096` (`alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
 - INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-384-4096` (`alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
@@ -138,7 +137,7 @@ None.
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes.dex Lbe2;-><init>(Landroid/content/Context;Ljavax/crypto/Cipher;Lkl0;)V @53; classes.dex Lbe2;-><init>(Landroid/content/Context;Ljavax/crypto/Cipher;Lkl0;)V @66; classes.dex Lbe2;-><init>(Landroid/content/Context;Lv21;Lkl0;)V @67 (+4 more)` |
+| Evidence | `classes.dex Lbe2;-><init>(Landroid/content/Context;Ljavax/crypto/Cipher;Lkl0;)V @53; classes.dex Lm5;->j(Lyz;)J @14; classes.dex Loy;->s(Ljava/lang/String;[B)[B @327 (+2 more)` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -153,7 +152,7 @@ None.
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes.dex Ljt1;->k()Ljavax/crypto/SecretKey; @37; classes.dex Ljt1;->k()Ljavax/crypto/SecretKey; @44` |
+| Evidence | `classes.dex Lbe2;-><init>(Landroid/content/Context;Lv21;Lkl0;)V @67; classes.dex Ljt1;->k()Ljavax/crypto/SecretKey; @37; classes.dex Ljt1;->k()Ljavax/crypto/SecretKey; @44` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -168,7 +167,7 @@ None.
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes.dex Lx21;->b()V @6; classes.dex Lx21;->b()V @64; classes.dex Lx21;->b()V @200` |
+| Evidence | `classes.dex Lbe2;-><init>(Landroid/content/Context;Ljavax/crypto/Cipher;Lkl0;)V @66; classes.dex Lx21;->b()V @6; classes.dex Lx21;->b()V @64 (+1 more)` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -324,21 +323,6 @@ None.
 | Source | observed |
 
 - LOW `LEGACY-MD5-OTHER` (Plan (dated)): MD5 outside signatures and key derivation; acceptable only where collision resistance is not needed. What to do: Check that this use does not need collision resistance, and plan a move to SHA-256. CWE: `CWE-328`. Sources: NIST IR 8547 (final, Oct 2026).
-
-### Algorithms: `ML-DSA-44` (`alg:ml-dsa-44:32041424f854b019`)
-
-| Field | Value |
-|---|---|
-| Status | PQC |
-| Quantum status | PQC |
-| Highest severity | INFO |
-| Owner | `SQLCipher (libsqlcipher.so)` |
-| Usage | CAPABILITY, CONFIG |
-| Confidence | MEDIUM |
-| Evidence | `lib/arm64-v8a/libflutter.so @1962600; lib/arm64-v8a/libjingle_peerconnection_so.so @247688; lib/arm64-v8a/libsqlcipher.so @943713 (+13 more)` |
-| Source | observed |
-
-- INFO `PQC-MLDSA` (Information): PQC algorithm (NIST FIPS 203/204/205). Keep crypto-agile. What to do: No action needed now; keep the algorithm choice configurable. Sources: NIST FIPS 204.
 
 ### Algorithms: `RSA` (`alg:rsa:04041aa7bd43230c`)
 
@@ -741,54 +725,6 @@ None.
 | Usage | CONFIG |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @593552; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @747676; lib/x86/libjingle_peerconnection_so.so DER @562984 (+1 more)` |
-| Source | observed |
-
-- No rule hits.
-
-### Keys: `MLDSA-public-key` (`key:ml-dsa-44-public-key:4b3daf2e05fb4b53`)
-
-| Field | Value |
-|---|---|
-| Status | PQC |
-| Quantum status | PQC |
-| Status inherited from | `alg:ml-dsa-44:32041424f854b019` |
-| Highest severity | none |
-| Owner | `SQLCipher (libsqlcipher.so)` |
-| Usage | CONFIG |
-| Confidence | MEDIUM |
-| Evidence | `lib/x86_64/libsqlcipher.so DER @1183840` |
-| Source | observed |
-
-- No rule hits.
-
-### Keys: `MLDSA-public-key` (`key:ml-dsa-44-public-key:8f5f2ed98d3d7e7b`)
-
-| Field | Value |
-|---|---|
-| Status | PQC |
-| Quantum status | PQC |
-| Status inherited from | `alg:ml-dsa-44:32041424f854b019` |
-| Highest severity | none |
-| Owner | `SQLCipher (libsqlcipher.so)` |
-| Usage | CONFIG |
-| Confidence | MEDIUM |
-| Evidence | `lib/armeabi-v7a/libsqlcipher.so DER @755748` |
-| Source | observed |
-
-- No rule hits.
-
-### Keys: `MLDSA-public-key` (`key:ml-dsa-44-public-key:c2591deff5bdc01a`)
-
-| Field | Value |
-|---|---|
-| Status | PQC |
-| Quantum status | PQC |
-| Status inherited from | `alg:ml-dsa-44:32041424f854b019` |
-| Highest severity | none |
-| Owner | `SQLCipher (libsqlcipher.so)` |
-| Usage | CONFIG |
-| Confidence | MEDIUM |
-| Evidence | `lib/arm64-v8a/libsqlcipher.so DER @1144716` |
 | Source | observed |
 
 - No rule hits.
@@ -1464,10 +1400,10 @@ None.
 
 ## Library capabilities (not evidence of use)
 
-- `Flutter (libflutter.so)` contains `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (dart)`, `X25519MLKEM768`
-- `SQLCipher (libsqlcipher.so)` contains `2.16.840.1.101.3.4.3.13`, `2.16.840.1.101.3.4.3.14`, `2.16.840.1.101.3.4.3.15`, `2.16.840.1.101.3.4.3.16`, `2.16.840.1.101.3.4.3.17`, `2.16.840.1.101.3.4.3.18`, `2.16.840.1.101.3.4.3.19`, `2.16.840.1.101.3.4.4.1`, `2.16.840.1.101.3.4.4.2`, `2.16.840.1.101.3.4.4.3`, `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (bundled:openssl@3.6.2)`
-- `libjingle_peerconnection_so.so` contains `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (bundled:boringssl@unknown)`, `X25519MLKEM768`
-- `libwebcrypto.so` contains `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (bundled:boringssl@unknown)`, `X25519MLKEM768`
+- `Flutter (libflutter.so)` contains `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (dart)`, `X25519MLKEM768`
+- `SQLCipher (libsqlcipher.so)` contains `2.16.840.1.101.3.4.3.13`, `2.16.840.1.101.3.4.3.14`, `2.16.840.1.101.3.4.3.15`, `2.16.840.1.101.3.4.3.16`, `2.16.840.1.101.3.4.3.17`, `2.16.840.1.101.3.4.3.18`, `2.16.840.1.101.3.4.3.19`, `2.16.840.1.101.3.4.4.1`, `2.16.840.1.101.3.4.4.2`, `2.16.840.1.101.3.4.4.3`, `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (bundled:openssl@3.6.2)`
+- `libjingle_peerconnection_so.so` contains `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (bundled:boringssl@unknown)`, `X25519MLKEM768`
+- `libwebcrypto.so` contains `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, `ML-KEM-768`, `TLS (bundled:boringssl@unknown)`, `X25519MLKEM768`
 
 ## Protector findings
 
@@ -1483,7 +1419,7 @@ This inventory is a lower bound.
 |---|---|---|
 | `CODE-SHARE` | MINIMAL | `16.57% of code bytes analysed (5981448 of 36095824)` |
 | `FRAMEWORK-FLUTTER` | MINIMAL | `Flutter: Dart code is not analysed (30114376 code bytes, DEX 5981448); Flutter plugin DEX is analysed.` |
-| `MANIFEST-CLASSES-MISSING` | note | `1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): chat.fluffy.fluffychat.FcmPushService` |
+| `MANIFEST-CLASSES-MISSING` | note | `1 of 27 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): chat.fluffy.fluffychat.FcmPushService` |
 | `NSC-STACK-SCOPE` | note | ``NSC pins apply only to platform HTTP stacks (OkHttp, HttpsURLConnection, cronet_http). Dart `dart:io` traffic ignores the NSC; its pinning and trust settings are not analysed.`` |
 
 Not analysed:
@@ -1512,4 +1448,4 @@ Method and limits, text version 1.
 
 ## Disclaimer
 
-Generated by CBOMatic `0.1.0` with rule pack `2026.12.0` on reproducible build, evaluated as of 2026-12-26, from static analysis of `chat.fluffy.fluffychat_3580.apk` (SHA-256 `d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d`). Coverage: MINIMAL (16.57% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
+Generated by CBOMatic `0.1.1` with rule pack `2026.12.0` on reproducible build, evaluated as of 2026-12-26, from static analysis of `chat.fluffy.fluffychat_3580.apk` (SHA-256 `d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d`). Coverage: MINIMAL (16.57% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.

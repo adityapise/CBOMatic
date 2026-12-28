@@ -258,7 +258,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         } else {
             m.table(
                 listOf("Signal", "Affects", "Detail"),
-                c.signals.map { s -> listOf(cell(s.code), s.affects?.name ?: "note", if (s.detail.isBlank()) "" else cell(s.detail)) },
+                c.signals.map { s -> listOf(cell(s.code), s.affects?.name ?: "note", if (s.detail.isBlank()) "" else cell(CodeMeanings.labelled(s.detail))) },
             )
         }
         m.gap()

@@ -17,9 +17,9 @@ one line, read the result. It takes about 10 minutes and has a practice app.
 
 | Download | For |
 |---|---|
-| [Windows](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-windows-x64.zip) (70 MB) | most people |
-| [Linux](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-linux-x64.zip) (75 MB) | Linux computers and build servers |
-| [Checksums: SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/SHA256SUMS.txt) | checking that a download is genuine |
+| [Windows](https://github.com/adityapise/CBOMatic/releases/download/v0.1.1/cbomatic-0.1.1-windows-x64.zip) (70 MB) | most people |
+| [Linux](https://github.com/adityapise/CBOMatic/releases/download/v0.1.1/cbomatic-0.1.1-linux-x64.zip) (75 MB) | Linux computers and build servers |
+| [Checksums: SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.1/SHA256SUMS.txt) | checking that a download is genuine |
 
 ## What you get
 
@@ -28,6 +28,10 @@ one line, read the result. It takes about 10 minutes and has a practice app.
 | `submission/` | CycloneDX 1.7 CBOM, CSV files in the CERT-In Table 9 field layout, Table 8 product CSV, SBI Appendix-T CSV, printable `submission.html` | the bank |
 | `internal/` | report (HTML and Markdown), `findings.csv`, `summary.json`, `scan.log` | your own team |
 | top level | `READ-ME-FIRST.txt`: what to send, what to fill in, what the scan could not see | start here |
+
+Optional: `--format all,rbi` also writes two drafts to `internal/`, based on Annex III (inventory) and Annex V (vendor
+questions) of an RBI committee report. They help you prepare. They are not an RBI form, and most answers must come from you:
+the scan gives evidence for 6 of the 18 questions and answers none of them.
 
 | CBOMatic is | CBOMatic is not |
 |---|---|
@@ -42,13 +46,13 @@ These steps are for people who use PowerShell. For everyone else: the [step-by-s
 
 You need Windows x64 and PowerShell. You do not need admin rights or Java.
 
-Download [cbomatic-0.1.0-windows-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-windows-x64.zip) and
-[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/SHA256SUMS.txt) into the same folder. Open PowerShell in that folder and do steps 1 to 4 in the same window.
+Download [cbomatic-0.1.1-windows-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.1/cbomatic-0.1.1-windows-x64.zip) and
+[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.1/SHA256SUMS.txt) into the same folder. Open PowerShell in that folder and do steps 1 to 4 in the same window.
 
 **1. Check the download.** The last line must print `True`. If it prints `False`, delete the zip and download it again.
 
 ```powershell
-$version = '0.1.0'
+$version = '0.1.1'
 $zip = "cbomatic-$version-windows-x64.zip"
 $expected = (Select-String -Path SHA256SUMS.txt -SimpleMatch $zip).Line.Split(' ')[0]
 (Get-FileHash -Algorithm SHA256 $zip).Hash -eq $expected
@@ -94,14 +98,14 @@ The results are in a new folder below `cbomatic-out`. Open `READ-ME-FIRST.txt` t
 ## Quickstart: Linux
 
 You need Linux x64. You do not need root or Java. Download
-[cbomatic-0.1.0-linux-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/cbomatic-0.1.0-linux-x64.zip) and
-[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.0/SHA256SUMS.txt) into the same folder.
+[cbomatic-0.1.1-linux-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.1/cbomatic-0.1.1-linux-x64.zip) and
+[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.1/SHA256SUMS.txt) into the same folder.
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS.txt
 mkdir -p ~/.local/opt
-unzip cbomatic-0.1.0-linux-x64.zip -d ~/.local/opt
-export PATH="$PATH:$HOME/.local/opt/cbomatic-0.1.0-linux-x64/bin"
+unzip cbomatic-0.1.1-linux-x64.zip -d ~/.local/opt
+export PATH="$PATH:$HOME/.local/opt/cbomatic-0.1.1-linux-x64/bin"
 cbomatic version
 cbomatic scan app-release.apk
 ```
@@ -109,7 +113,7 @@ cbomatic scan app-release.apk
 Add the `export` line to your shell profile to keep it. Do not make a symbolic link to the launcher: it finds its files
 from its own folder.
 
-**Other systems:** `cbomatic-0.1.0-jvm.zip` has no Java inside and needs Java 17 or newer. macOS is untested in v0.1.
+**Other systems:** `cbomatic-0.1.1-jvm.zip` has no Java inside and needs Java 17 or newer. macOS is untested in v0.1.
 
 ## Flutter, React Native and .NET apps: MINIMAL and exit 5 are expected
 
@@ -121,7 +125,7 @@ MINIMAL and the exit code is 5. This is not a fault in your app or in the scan. 
 > you have read the coverage section.
 
 For React Native, v0.1 recognises the framework and searches the JavaScript bundle for strings and known library names.
-It does not read the bundle's code.
+It does not read the bundle's code. A library that is not listed may still be present.
 
 ## Fill in what an app cannot show
 

@@ -3,6 +3,7 @@ package dev.cbomatic.outputs.csv
 import dev.cbomatic.outputs.Utf8Out
 import dev.cbomatic.outputs.appendixt.AppendixTCsv
 import dev.cbomatic.outputs.findings.FindingsCsv
+import dev.cbomatic.outputs.rbi.RbiCsv
 import java.io.OutputStream
 import java.util.SortedMap
 
@@ -30,7 +31,14 @@ public object CsvOutputs {
     public fun findings(ctx: OutputContext, rows: Table9Rows = Table9Rows(ctx)): SortedMap<String, (OutputStream) -> Unit> =
         sortedMapOf("$INTERNAL/${FindingsCsv.FILE_NAME}" to { out: OutputStream -> FindingsCsv.write(ctx, rows, out) })
 
-    /** The bytes of every CSV file. */
+    /** `--format rbi` (opt-in, not part of `all`): the Annex III and Annex V drafts. */
+    public fun rbi(ctx: OutputContext, cbomSerial: String?, rows: Table9Rows = Table9Rows(ctx)): SortedMap<String, (OutputStream) -> Unit> =
+        sortedMapOf(
+            "$INTERNAL/${RbiCsv.ANNEX_III}" to { out: OutputStream -> RbiCsv.writeAnnexIII(ctx, rows, cbomSerial, out) },
+            "$INTERNAL/${RbiCsv.ANNEX_V}" to { out: OutputStream -> RbiCsv.writeAnnexV(ctx, rows, out) },
+        )
+
+    /** The bytes of every CSV file of `all`. */
     public fun all(ctx: OutputContext): SortedMap<String, ByteArray> {
         val rows = Table9Rows(ctx)
         return (table9(ctx, rows) + appendixT(ctx, rows) + findings(ctx, rows)).mapValues { Utf8Out.bytes(it.value) }.toSortedMap()

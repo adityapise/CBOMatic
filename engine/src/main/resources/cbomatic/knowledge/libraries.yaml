@@ -96,7 +96,8 @@
   kind: LIBRARY
   ecosystem: android
   packagePrefixes: ["com.facebook.react."]
-  nativeLibs: ["libhermes.so"]
+  # libreactnative.so: own observation; libhermesvm.so: not yet seen in an app here
+  nativeLibs: ["libhermes.so", "libhermesvm.so", "libreactnative.so"]
   source: "own"
   licence: own
 - name: cronet

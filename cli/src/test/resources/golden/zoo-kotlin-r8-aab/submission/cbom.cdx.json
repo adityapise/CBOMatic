@@ -390,11 +390,21 @@
                 "technique": "binary-analysis",
                 "confidence": 0.9,
                 "value": "KeyGenerator.getInstance"
+              },
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9,
+                "value": "SecretKeySpec"
               }
             ]
           }
         ],
         "occurrences": [
+          {
+            "location": "base/dex/classes.dex",
+            "symbol": "Lj;->a(Lzoo/MainActivity;)V",
+            "offset": 692
+          },
           {
             "location": "base/dex/classes.dex",
             "symbol": "Lj;->a(Lzoo/MainActivity;)V",
@@ -1163,11 +1173,6 @@
             "location": "base/dex/classes.dex",
             "symbol": "Li;->a(Lzoo/MainActivity;)V",
             "offset": 1339
-          },
-          {
-            "location": "base/dex/classes.dex",
-            "symbol": "Lj;->a(Lzoo/MainActivity;)V",
-            "offset": 692
           },
           {
             "location": "base/dex/classes.dex",

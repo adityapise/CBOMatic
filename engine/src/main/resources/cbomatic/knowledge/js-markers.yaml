@@ -1,5 +1,8 @@
 # JS crypto library markers (DESIGN A.16, §5.5). A marker counts only inside a string or identifier token;
 # in Hermes bundles (strings stored end to end) a marker of 8+ characters also counts glued to other text.
+# Not proven against the real libraries (26 Dec 2026, no copy to check): Salted__, nacl.box, elliptic.ec, forge.pki.
+# Hermes bytecode splits a property access (app code forge.pki.rsa is stored as "forge" and "pki"), so a dotted
+# marker can only match there if the text is one string literal.
 - { library: crypto-js, markers: ["CryptoJS", "Salted__", "EvpKDF"], notes: [JS-CRYPTOJS-PASSPHRASE], source: "own", licence: own }
 - { library: jsencrypt, markers: ["JSEncrypt"], source: "own", licence: own }
 - { library: node-forge, markers: ["forge.pki", "pkcs5.pbkdf2"], source: "own", licence: own }

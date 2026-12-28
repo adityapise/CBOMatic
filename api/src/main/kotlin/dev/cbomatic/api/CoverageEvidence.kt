@@ -16,9 +16,17 @@ public enum class Framework(public val code: String, public val display: String,
     public val signal: String get() = "FRAMEWORK-$code"
 }
 
-/** One code-bearing entry and its size; [framework] is null for DEX, suspected encrypted assets and JS of no known framework. */
+/**
+ * One code-bearing entry and its size; [framework] is null for DEX, suspected encrypted assets and JS of no known framework.
+ * [analysedBytes] is the part an analyzer read as code. It counts in [CoverageEvidence.codeNotAnalysed] and
+ * [CoverageEvidence.runtimeCode]; an entry of [CoverageEvidence.codeAnalysed] is analysed as a whole.
+ */
 @Serializable
-public data class CodeEntry(val entry: String, val bytes: Long, val framework: Framework? = null)
+public data class CodeEntry(val entry: String, val bytes: Long, val framework: Framework? = null, val analysedBytes: Long = 0) {
+    init {
+        require(analysedBytes in 0..bytes) { "analysedBytes $analysedBytes is not between 0 and $bytes" }
+    }
+}
 
 /** Non-library DEX counts behind the A.15 obfuscation indicators (cut item 13), summed over the ART-chain DEX files. */
 @Serializable
@@ -47,11 +55,11 @@ public data class ObfuscationEvidence(
  */
 @Serializable
 public data class CoverageEvidence(
-    /** ART-chain DEX files whose unit published facts. */
-    val dexAnalysed: List<CodeEntry>,
-    /** ART-chain DEX files whose unit failed or hit a limit: code, but not analysed. */
-    val dexNotAnalysed: List<CodeEntry>,
-    /** JS, Hermes, Dart, .NET and IL2CPP code entries (not analysed; strings only). */
+    /** The main code of the input that was analysed; for Android the ART-chain DEX files whose unit published facts. */
+    val codeAnalysed: List<CodeEntry>,
+    /** Main code that was not analysed; for Android the ART-chain DEX files whose unit failed or hit a limit. */
+    val codeNotAnalysed: List<CodeEntry>,
+    /** JS, Hermes, Dart, .NET and IL2CPP code entries (strings only, apart from their [CodeEntry.analysedBytes]). */
     val runtimeCode: List<CodeEntry>,
     /** Frameworks detected by marker files, runtime classes or code entries. */
     val frameworks: List<Framework>,
@@ -73,12 +81,12 @@ public data class CoverageEvidence(
     val dexLoaderEntries: List<String>,
     /** Null when the obfuscation indicators are not computed (cut item 13). */
     val obfuscation: ObfuscationEvidence?,
-    /** Of [manifestClassesMissing], the `Application` class and launcher activities (A.15, changed 23 Dec 2026). */
+    /** Of [manifestClassesMissing], the `Application` class, launcher activities and launcher-alias targets (A.15, changed 26 Dec 2026). */
     val manifestEntryPointsMissing: List<String> = emptyList(),
 ) {
     init {
-        requireSortedDistinct(dexAnalysed.map { it.entry }, "dexAnalysed")
-        requireSortedDistinct(dexNotAnalysed.map { it.entry }, "dexNotAnalysed")
+        requireSortedDistinct(codeAnalysed.map { it.entry }, "codeAnalysed")
+        requireSortedDistinct(codeNotAnalysed.map { it.entry }, "codeNotAnalysed")
         requireSortedDistinct(runtimeCode.map { it.entry }, "runtimeCode")
         requireSortedDistinct(frameworks, "frameworks")
         requireSortedDistinct(highEntropyAssets.map { it.entry }, "highEntropyAssets")

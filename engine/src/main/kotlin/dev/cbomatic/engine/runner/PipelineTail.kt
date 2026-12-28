@@ -22,7 +22,6 @@ import dev.cbomatic.api.ModelOrder.sortedDistinct
 import dev.cbomatic.api.ObjectLimits
 import dev.cbomatic.api.OutputRequest
 import dev.cbomatic.api.OutputSuite
-import dev.cbomatic.api.Platform
 import dev.cbomatic.api.ProductFacts
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.RuleDeadline
@@ -297,11 +296,12 @@ public class OutputPipelineTail(
             caps.forEach { add(capWarning(it.dropped.toLong(), it.noun)) }
         }
         val warnings = (runWarnings + out.warnings).distinct().sorted()
+        val kind = input.inputKind ?: InputKind.APK
         val subject = ScanSubject(
             fileName = input.fileName,
             sha256 = input.inputSha256,
-            kind = input.inputKind ?: InputKind.APK,
-            platform = Platform.ANDROID,
+            kind = kind,
+            platform = kind.platform,
             appId = product?.appId,
             versionName = product?.versionName,
             versionCode = product?.versionCode,

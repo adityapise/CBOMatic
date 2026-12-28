@@ -121,10 +121,10 @@ public object SummaryJson {
         put("affectedFiles", strings(files))
     }
 
-    /** `code`, and next to it the `meaning` of a `CBM-` code. */
+    /** `code`, and next to it its `meaning`. */
     private fun JsonObjectBuilder.code(code: String) {
         put("code", s(code))
-        CodeMeanings.codes[code]?.let { put("meaning", it.text) }
+        CodeMeanings.find(code)?.let { put("meaning", it.text) }
     }
 
     /** Distinct `CBM-…` codes of the warning lines, sorted (A.9 lists codes and meanings; the details are in the report). */

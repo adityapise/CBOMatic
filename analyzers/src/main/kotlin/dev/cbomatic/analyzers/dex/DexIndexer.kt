@@ -174,6 +174,7 @@ public object DexIndexer {
         val bodies = sortedMapOf<String, MethodBody>()
         val fieldReads = mutableListOf<FieldRead>()
         val lambdaSites = mutableListOf<LambdaSite>()
+        private val callSiteGuard = CallSiteGuard()
         val longStrings = mutableListOf<StringUse>()
         val pinMethodStrings = mutableListOf<StringUse>()
         val classStats = sortedMapOf<String, ClassCodeStats>()
@@ -336,14 +337,20 @@ public object DexIndexer {
             for (p in sectionStart until callSites.size) callSites[p].let { position[it.location.symbol!! to it.instructionIndex] = p }
             for ((symbol, impl) in tracked) {
                 var failed = false
-                val resolved = guarded(symbol, { failed = true }) { tracked(impl, statics, onInstructions, track) }
+                var keyBits: Map<Int, Int> = emptyMap()
+                val resolved = guarded(symbol, { failed = true }) {
+                    tracked(impl, statics, onInstructions) { t ->
+                        // Same step budget as the tracker; when it runs out or fails, the key sizes stay unknown.
+                        track(t)?.also { calls -> keyBits = guarded(symbol) { KeySizePass(t, calls).run() }.orEmpty() }
+                    }
+                }
                 if (resolved == null) {
                     if (!failed) onConstBudget(symbol)
                     continue
                 }
                 for ((index, call) in resolved) {
                     val p = position[symbol to index] ?: continue
-                    callSites[p] = callSites[p].copy(resolvedArgs = call.args, argSources = call.sources)
+                    callSites[p] = callSites[p].copy(resolvedArgs = call.args, argSources = call.sources, keyBits = keyBits[index])
                 }
             }
         }
@@ -419,6 +426,7 @@ public object DexIndexer {
                     )
                 }
                 is CallSiteReference -> {
+                    callSiteGuard.check(ref)
                     val params = ref.methodProto.parameterTypes.map { it.toString() }
                     if ((ref.methodHandle.memberReference as? MethodReference)?.definingClass == LAMBDA_METAFACTORY) {
                         val impl = ((ref.extraArguments.getOrNull(1) as? MethodHandleEncodedValue)?.value?.memberReference as? MethodReference)

@@ -30,6 +30,16 @@ public value class InputKind(public val id: String) {
 
     /** `.apks` and installed split sets: every APK is a container of its own, the top level holds no app files. */
     public val hasApkContainers: Boolean get() = this == APKS || this == SPLIT_SET
+
+    /** A whole Android app, which the Android app analyzers accept; not a library (`.aar`, `.jar`). */
+    public val isAndroidApp: Boolean get() = this == APK || this == APKS || this == AAB || this == SPLIT_SET
+
+    /** The platform this kind belongs to. A kind not listed here is an error, never Android by default. */
+    public val platform: Platform
+        get() = when (this) {
+            APK, APKS, AAB, SPLIT_SET, AAR, JAR -> Platform.ANDROID
+            else -> error("no platform is defined for input kind '$id'")
+        }
 }
 
 /** Path of a field inside an asset, used as a key for field provenance, e.g. `relatedCryptoMaterialProperties.state`. */

@@ -38,6 +38,15 @@ class JsMarkerTest {
     }
 
     @Test
+    fun `in real Hermes bytecode a property path is split, so forge_pki in app code does not match`() {
+        // libs.js calls forge.pki.rsa: the string table holds "forge" and "pki" apart. JSEncrypt is one identifier.
+        for (version in HermesFiles.VERSIONS) {
+            val run = scanApk(mapOf("assets/index.android.bundle" to HermesFiles.binary(version, "libs")), FakeContext(knowledge = knowledge))
+            assertEquals(listOf("jsencrypt"), run.all<LibraryFound>().map { it.name }, version.toString())
+        }
+    }
+
+    @Test
     fun `a marker with a letter or digit next to it does not count`() {
         assertTrue(libs("assets/index.android.bundle", "var MyCryptoJSX = 1; KJUR2 = 0; aRNRSA;").isEmpty())
     }

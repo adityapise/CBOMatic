@@ -1,0 +1,18 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: 33b6a2257cea64144351f3c71c806398cc5a0895
+  Function count: 2
+  String count: 66005
+  BigInt count: 0
+  String Kind Entry count: 4
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 0
+  Value buffer size (bytes): 0
+  Shape table count: 0
+[extract: first use of each string opcode]
+    TryGetById        r2, r1, 0, "module"
+    GetByIdShort      r1, r1, 1, "read"
+    LoadConstString   r1, "s00000"
+    LoadConstStringLongIndex r1, "s65532"
+    GetByIdLong       r1, r1, 0, "last"

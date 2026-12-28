@@ -132,6 +132,27 @@ four Table 9 groups with the same field names, so the tables above apply.
 - Group 5, "Inventory information", is added by CBOMatic too: coverage, artefact role, SHA-256, author, tool version. Set the
   author with `--author` or the **supplement** field `product.author`.
 
+## RBI committee report, Annex III and V (`--format rbi`)
+
+The layout is based on the report of the RBI expert committee on quantum-secure finance (Q-SAFE). These are
+recommendations: the files are drafts, not an RBI form.
+
+| Cell text | Meaning |
+|---|---|
+| a value | seen by the scan, or marked `(declared)` when you gave it |
+| Vendor to confirm | you must fill this in |
+| Not determined by the scan; vendor to confirm | the app uses something here, or the scan found nothing, and the value could not be read |
+| Bank to complete | only the bank knows this |
+| Not visible in an app | no app file can show this |
+
+- **CBOM Reference ID** is the `serialNumber` of the `cbom.cdx.json` written in the same run.
+- **PQC seen:** "by the app" means the app's own code, configuration or signature. PQC that is only contained in bundled or
+  unattributed code is listed apart, because use by the app was not seen.
+- **Quantum status:** the report also has "quantum-weakened". CBOMatic does not use it and lists AES of every key size as
+  quantum-resistant.
+- **Annex V** has 18 questions, numbered 1-8 and 10-19 as in the report. Questions 1-5 and 16 get evidence from the scan. No
+  question is answered for you. The contract clauses of Annex V are not included.
+
 ## What no app file can show
 
 These things are outside a CBOM made from an app. If the bank asks for them, answer separately:

@@ -226,7 +226,7 @@ Assets counted: 65 (CALLED/CONFIG only; protector findings are listed separately
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes.dex Li;->a(Lzoo/MainActivity;)V @38; classes.dex Li;->a(Lzoo/MainActivity;)V @87; classes.dex Li;->a(Lzoo/MainActivity;)V @135 (+12 more)` |
+| Evidence | `classes.dex Li;->a(Lzoo/MainActivity;)V @38; classes.dex Li;->a(Lzoo/MainActivity;)V @87; classes.dex Li;->a(Lzoo/MainActivity;)V @135 (+11 more)` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -241,7 +241,7 @@ Assets counted: 65 (CALLED/CONFIG only; protector findings are listed separately
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes.dex Lj;->a(Lzoo/MainActivity;)V @760; classes.dex Lj;->a(Lzoo/MainActivity;)V @803` |
+| Evidence | `classes.dex Lj;->a(Lzoo/MainActivity;)V @692; classes.dex Lj;->a(Lzoo/MainActivity;)V @760; classes.dex Lj;->a(Lzoo/MainActivity;)V @803` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -1191,7 +1191,7 @@ This inventory is a lower bound.
 | Signal | Affects | Detail |
 |---|---|---|
 | `CODE-SHARE` | note | `100.00% of code bytes analysed (23544 of 23544)` |
-| `MANIFEST-CLASSES-MISSING` | note | `1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity` |
+| `MANIFEST-CLASSES-MISSING` | note | `1 of 2 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity` |
 | `OBF-REFLECTION` | REDUCED | `2 reflection call sites in 58 methods` |
 
 Not analysed:

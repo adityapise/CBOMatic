@@ -13,10 +13,10 @@ import dev.cbomatic.api.AnalyzerResult
 import dev.cbomatic.api.ArtifactView
 import dev.cbomatic.api.BudgetKind
 import dev.cbomatic.api.CoverageLevel
+import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.FactKey
-import dev.cbomatic.api.InputKind
 import dev.cbomatic.api.LibraryFound
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.ProtocolConfigFound
@@ -36,7 +36,7 @@ public class DexAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = emptySet()
     override val produces: Set<FactKey<*>> = setOf(DEX_FACTS)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind in KINDS
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val plan = DexSet.plan(a.entries())
@@ -83,7 +83,9 @@ public class DexAnalyzer : Analyzer {
         val built = DexFactsBuilder.build(index, offChain, ctx.thresholds.stringHighEntropyBits, ctx.thresholds.stringStatsMinLength)
         if (built.debuggableHints) signals += CoverageSignal(UNSHRUNK, UNSHRUNK_NOTE, null, listOf(shown))
         val usage = if (offChain) Usage.CAPABILITY else Usage.CALLED
-        val calls = SinkRules(ctx.thresholds.android, Attribution.of(index), usage).findings(index.callSites)
+        val uncertain = mutableSetOf<SinkRules.Uncertain>()
+        val calls = SinkRules(ctx.thresholds.android, Attribution.of(index), usage) { uncertain += it }.findings(index.callSites)
+        signals += uncertainNotes(uncertain, shown)
         val libs = libraries.findings(index)
         val (tls, other) = calls.partition { it is ProtocolConfigFound }
         val subtrees = librarySubtrees(libs, ctx)
@@ -103,6 +105,25 @@ public class DexAnalyzer : Analyzer {
         val diagnostics = problems.distinct().sorted().map { AnalyzerDiagnostic(id, it, DiagnosticStatus.SKIPPED, listOf(shown)) }
         ctx.publish(DEX_FACTS, facts)
         return AnalyzerResult(findings, signals.sortedBy { it.code }, diagnostics)
+    }
+
+    /**
+     * C17: notes, not a level change. One per value list, the values first and a few places (a detail is cut at 512
+     * characters). Lists with a possibly weak RSA size come first, then other RSA lists, so the cap drops them last.
+     */
+    private fun uncertainNotes(uncertain: Set<SinkRules.Uncertain>, shown: String): List<CoverageSignal> {
+        val lists = uncertain.groupBy { it.mayBeWeak to it.what }.entries
+            .sortedWith(compareBy({ !it.key.first }, { " RSA " !in it.key.second }, { it.key.second }))
+        val dropped = lists.size - UNCERTAIN_SHOWN
+        return lists.take(UNCERTAIN_SHOWN).mapIndexed { i, (key, same) ->
+            val places = same.map { it.place }.distinct().sorted()
+            val label = if (places.size == 1) "Check this place" else "Check these places"
+            val morePlaces = if (places.size > PLACES_SHOWN) " (+${places.size - PLACES_SHOWN} more)" else ""
+            val rest = if (dropped > 0 && i == UNCERTAIN_SHOWN - 1) " (+$dropped more notes in this file)" else ""
+            val detail = "${key.second}. $label: ${places.take(PLACES_SHOWN).joinToString(", ")}$morePlaces$rest"
+            val code = if (key.first) CoverageNotes.RSA_SIZE_MAY_BE_WEAK else CoverageNotes.KEY_SIZE_NOT_CERTAIN
+            CoverageSignal(code, detail, null, listOf(shown))
+        }
     }
 
     /**
@@ -138,9 +159,11 @@ public class DexAnalyzer : Analyzer {
         /** Coverage note for debuggable input (§5.1.3); no level change. The manifest analyzer uses the same code. */
         public const val UNSHRUNK: String = "UNSHRUNK-BUILD"
 
+        private const val UNCERTAIN_SHOWN = 20
+        private const val PLACES_SHOWN = 3
+
         /** Counter: one per method whose constant tracking ran out of steps (A.5). */
         public const val CONST_BUDGET_METHODS: String = "CONST_BUDGET_METHODS"
         public const val UNSHRUNK_NOTE: String = "unshrunk build: library code that is never called is included"
-        private val KINDS = setOf(InputKind.APK, InputKind.APKS, InputKind.AAB, InputKind.SPLIT_SET)
     }
 }

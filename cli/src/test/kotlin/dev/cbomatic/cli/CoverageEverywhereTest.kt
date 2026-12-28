@@ -30,7 +30,7 @@ class CoverageEverywhereTest {
     /** Scans the app of [level] into [out]; returns the stdout line. */
     private fun scan(level: Level, vararg options: String): String {
         Files.write(dir.resolve(level.app.fileName), level.app.build())
-        val run = InstalledCli(dir).run("scan", level.app.fileName, "-o", "out", *options)
+        val run = InstalledCli(dir).run("scan", level.app.fileName, "-o", "out", "--format", "all,rbi", *options)
         assertEquals(level.exit, run.code, run.stderr)
         return run.resultLine()
     }
@@ -46,6 +46,7 @@ class CoverageEverywhereTest {
         assertEquals(level.signals, s.signals)
         assertEquals(level != Level.FULL, "CBM-W003" in s.warnings)
         CoveragePlaces(out, level.name, s.codeBytesShare).assertEverywhere(line)
+        assertTrue(Files.exists(out.resolve("internal/rbi-annex-v.csv")), "the opt-in files are in this scan")
     }
 
     /** The other two CSV layouts have their own columns and rows. */

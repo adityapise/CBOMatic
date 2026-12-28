@@ -33,7 +33,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li><code>CODE-SHARE</code>: 16.57% of code bytes analysed &#40;5981448 of 36095824)</li>
 <li><code>FRAMEWORK-FLUTTER</code>: Flutter: Dart code is not analysed &#40;30114376 code bytes, DEX 5981448); Flutter plugin DEX is analysed.</li>
-<li><code>MANIFEST-CLASSES-MISSING</code>: 1 manifest component class&#40;es) not defined in any loaded DEX, not an entry point and no other protector signal &#40;note only): chat.fluffy.fluffychat.FcmPushService</li>
+<li><code>MANIFEST-CLASSES-MISSING</code>: 1 of 27 manifest class&#40;es) not defined in any loaded DEX, not an entry point and no other protector signal &#40;note only): chat.fluffy.fluffychat.FcmPushService</li>
 <li><code>NSC-STACK-SCOPE</code>: NSC pins apply only to platform HTTP stacks &#40;OkHttp, HttpsURLConnection, cronet_http). Dart `dart:io` traffic ignores the NSC; its pinning and trust settings are not analysed.</li>
 </ul>
 <p>Flutter app: Dart code is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, signing and files show. Exit 5 &#40;coverage too low) is the default for MINIMAL coverage; use <code>--fail-on-coverage none</code> in CI once you have read the coverage section.</p>
@@ -50,14 +50,14 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>Version</td><td>2.11.6 &#40;3580)</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>Vendor &amp; Origin Information</td><td>not visible in the app binary [F3]</td><td></td><td>MINIMAL</td></tr>
 <tr><td>License Information</td><td>not visible in the app binary [F3]</td><td></td><td>MINIMAL</td></tr>
-<tr><td>Cryptographic Asset</td><td>Algorithms: 28; Keys: 30; Protocols: 3; Certificates: 24 &#40;see certin-*.csv)</td><td>observed</td><td>MINIMAL</td></tr>
+<tr><td>Cryptographic Asset</td><td>Algorithms: 27; Keys: 27; Protocols: 3; Certificates: 24 &#40;see certin-*.csv)</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>Communication Protocol</td><td>TLS &#40;platform): runtime; TLS &#40;platform): platform default &#40;Android API 24–36: TLS 1.0–1.2 on API 24–28, 1.0–1.3 on API 29–34, 1.2–1.3 on API 35+; on API 29–34 the minimum can be 1.2 with an updated Conscrypt module) [F4]; TLS &#40;platform): platform default &#40;Android API 24–36: TLS 1.0–1.2 on API 24–28, 1.0–1.3 on API 29–34, 1.2–1.3 on API 35+; on API 29–34 the minimum can be 1.2 with an updated Conscrypt module) [F4]</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>Hardware</td><td>Not applicable: software artefact &#40;no quantum hardware)</td><td></td><td>MINIMAL</td></tr>
 <tr><td>Software Dependencies</td><td>boringssl; Flutter; Flutter &#40;libapp.so); Flutter &#40;libflutter.so); libflutter.so; libjingle_peerconnection_so.so; libwebcrypto.so; OkHttp; openssl 3.6.2; SQLCipher &#40;libapp.so); SQLCipher &#40;libsqlcipher.so)</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>Environmental Impact</td><td>Not applicable: software artefact</td><td></td><td>MINIMAL</td></tr>
 <tr><td>Vulnerabilities</td><td>Not assessed by CBOMatic &#40;see vendor SBOM/VEX)</td><td></td><td>MINIMAL</td></tr>
 <tr><td>Attestations</td><td>See signed cover letter</td><td></td><td>MINIMAL</td></tr>
-<tr><td>List</td><td>AES &#40;QUANTUM_RESISTANT), AES-128 &#40;QUANTUM_RESISTANT), AES-256 &#40;QUANTUM_RESISTANT), AES-CBC &#40;QUANTUM_RESISTANT), AES-GCM &#40;QUANTUM_RESISTANT), EC &#40;QUANTUM_VULNERABLE), EC-P-256 &#40;QUANTUM_VULNERABLE), EC-P-384 &#40;QUANTUM_VULNERABLE), ECDSA-P-256-SHA-256 &#40;QUANTUM_VULNERABLE), ECDSA-P-384-SHA-384 &#40;QUANTUM_VULNERABLE), GCM &#40;UNKNOWN), HMAC-SHA-256 &#40;QUANTUM_RESISTANT), MD5 &#40;LEGACY; UNKNOWN), ML-DSA-44 &#40;PQC), RSA &#40;QUANTUM_VULNERABLE), RSA-2048 &#40;QUANTUM_VULNERABLE), RSA-4096 &#40;QUANTUM_VULNERABLE), RSA-OAEP &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-2048 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-4096 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-384-4096 &#40;QUANTUM_VULNERABLE), runtime &#40;UNKNOWN), SHA-256 &#40;QUANTUM_RESISTANT), X.509 &#40;UNKNOWN)</td><td>observed</td><td>MINIMAL</td></tr>
+<tr><td>List</td><td>AES &#40;QUANTUM_RESISTANT), AES-128 &#40;QUANTUM_RESISTANT), AES-256 &#40;QUANTUM_RESISTANT), AES-CBC &#40;QUANTUM_RESISTANT), AES-GCM &#40;QUANTUM_RESISTANT), EC &#40;QUANTUM_VULNERABLE), EC-P-256 &#40;QUANTUM_VULNERABLE), EC-P-384 &#40;QUANTUM_VULNERABLE), ECDSA-P-256-SHA-256 &#40;QUANTUM_VULNERABLE), ECDSA-P-384-SHA-384 &#40;QUANTUM_VULNERABLE), GCM &#40;UNKNOWN), HMAC-SHA-256 &#40;QUANTUM_RESISTANT), MD5 &#40;LEGACY; UNKNOWN), RSA &#40;QUANTUM_VULNERABLE), RSA-2048 &#40;QUANTUM_VULNERABLE), RSA-4096 &#40;QUANTUM_VULNERABLE), RSA-OAEP &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-2048 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-4096 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-384-4096 &#40;QUANTUM_VULNERABLE), runtime &#40;UNKNOWN), SHA-256 &#40;QUANTUM_RESISTANT), X.509 &#40;UNKNOWN)</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>[CBOMatic] Package name</td><td>chat.fluffy.fluffychat</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>[CBOMatic] versionName</td><td>2.11.6</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>[CBOMatic] versionCode</td><td>3580</td><td>observed</td><td>MINIMAL</td></tr>
@@ -75,22 +75,22 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <thead><tr><th>Sr.</th><th>Cryptographic Asset Type</th><th>Data Field</th><th>Details</th><th>[CBOMatic] Coverage</th></tr></thead>
 <tbody>
 <tr><td>1.</td><td>Algorithms</td><td></td><td></td><td>MINIMAL</td></tr>
-<tr><td>1.1</td><td></td><td>Name</td><td>24 distinct: AES; AES-128; AES-256; AES-CBC; AES-GCM; EC; EC-P-256; EC-P-384; ECDSA-P-256-SHA-256; ECDSA-P-384-SHA-384; … &#40;+14 more) See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
+<tr><td>1.1</td><td></td><td>Name</td><td>23 distinct: AES; AES-128; AES-256; AES-CBC; AES-GCM; EC; EC-P-256; EC-P-384; ECDSA-P-256-SHA-256; ECDSA-P-384-SHA-384; … &#40;+13 more) See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
 <tr><td>1.2</td><td></td><td>Asset Type</td><td>1 distinct: algorithm See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
 <tr><td>1.3</td><td></td><td>Primitive</td><td>9 distinct: ae; block-cipher; hash; key-agree; mac; other; pke; signature; unknown See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
 <tr><td>1.4</td><td></td><td>Mode</td><td>3 distinct: cbc; gcm; n/a [F1] See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
 <tr><td>1.5</td><td></td><td>Crypto Functions</td><td>5 distinct: decrypt; encrypt; digest; keygen; not visible in the app binary [F2]; unwrap; wrap See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
 <tr><td>1.6</td><td></td><td>Classical security level</td><td>6 distinct: 0; 112; 128; 192; 256; not determined [F2] See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
-<tr><td>1.7</td><td></td><td>OID</td><td>12 distinct: 1.2.840.10045.2.1; 1.2.840.10045.4.3.2; 1.2.840.10045.4.3.3; 1.2.840.113549.1.1.1; 1.2.840.113549.1.1.11; 1.2.840.113549.1.1.12; 1.2.840.113549.1.1.7; 1.2.840.113549.2.5; 1.2.840.113549.2.9; 2.16.840.1.101.3.4.2.1; … &#40;+2 more) See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
-<tr><td>1.8</td><td></td><td>List</td><td>6 distinct: FluffyChat; libjingle_peerconnection_so.so; Flutter &#40;libapp.so); libjingle_peerconnection_so.so; libjingle_peerconnection_so.so; libjingle_peerconnection_so.so; unattributed; SQLCipher &#40;libsqlcipher.so); unattributed See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
+<tr><td>1.7</td><td></td><td>OID</td><td>11 distinct: 1.2.840.10045.2.1; 1.2.840.10045.4.3.2; 1.2.840.10045.4.3.3; 1.2.840.113549.1.1.1; 1.2.840.113549.1.1.11; 1.2.840.113549.1.1.12; 1.2.840.113549.1.1.7; 1.2.840.113549.2.5; 1.2.840.113549.2.9; 2.16.840.1.101.3.4.2.1; … &#40;+1 more) See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
+<tr><td>1.8</td><td></td><td>List</td><td>5 distinct: FluffyChat; libjingle_peerconnection_so.so; Flutter &#40;libapp.so); libjingle_peerconnection_so.so; libjingle_peerconnection_so.so; libjingle_peerconnection_so.so; unattributed; unattributed See submission.html section &quot;Algorithms&quot; and certin-algorithms.csv.</td><td>MINIMAL</td></tr>
 <tr><td>2.</td><td>Keys</td><td></td><td></td><td>MINIMAL</td></tr>
-<tr><td>2.1</td><td></td><td>Name</td><td>7 distinct: anon; EC-256-public-key; EC-384-public-key; MLDSA-public-key; RSA-2048-public-key; RSA-4096-public-key; UnifiedPush See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>MINIMAL</td></tr>
+<tr><td>2.1</td><td></td><td>Name</td><td>6 distinct: anon; EC-256-public-key; EC-384-public-key; RSA-2048-public-key; RSA-4096-public-key; UnifiedPush See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>MINIMAL</td></tr>
 <tr><td>2.2</td><td></td><td>Asset Type</td><td>1 distinct: key See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>MINIMAL</td></tr>
 <tr><td>2.3</td><td></td><td>id</td><td>2 distinct: not visible in the app binary [F3]; UnifiedPush See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>MINIMAL</td></tr>
-<tr><td>2.4</td><td></td><td>state</td><td>not visible in the app binary [F3] for all 30 assets</td><td>MINIMAL</td></tr>
+<tr><td>2.4</td><td></td><td>state</td><td>not visible in the app binary [F3] for all 27 assets</td><td>MINIMAL</td></tr>
 <tr><td>2.5</td><td></td><td>size</td><td>6 distinct: 128; 2048; 256; 384; 4096; not visible in the app binary [F2] See submission.html section &quot;Keys&quot; and certin-keys.csv.</td><td>MINIMAL</td></tr>
-<tr><td>2.6</td><td></td><td>Creation Date</td><td>not visible in the app binary [F3] for all 30 assets</td><td>MINIMAL</td></tr>
-<tr><td>2.7</td><td></td><td>Activation Date</td><td>not visible in the app binary [F3] for all 30 assets</td><td>MINIMAL</td></tr>
+<tr><td>2.6</td><td></td><td>Creation Date</td><td>not visible in the app binary [F3] for all 27 assets</td><td>MINIMAL</td></tr>
+<tr><td>2.7</td><td></td><td>Activation Date</td><td>not visible in the app binary [F3] for all 27 assets</td><td>MINIMAL</td></tr>
 <tr><td>3.</td><td>Protocols</td><td></td><td></td><td>MINIMAL</td></tr>
 <tr><td>3.1</td><td></td><td>Name</td><td>1 distinct: TLS See submission.html section &quot;Protocols&quot; and certin-protocols.csv.</td><td>MINIMAL</td></tr>
 <tr><td>3.2</td><td></td><td>Asset Type</td><td>1 distinct: protocol See submission.html section &quot;Protocols&quot; and certin-protocols.csv.</td><td>MINIMAL</td></tr>
@@ -113,7 +113,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>5.2</td><td></td><td>Artefact role</td><td>unknown</td><td>MINIMAL</td></tr>
 <tr><td>5.3</td><td></td><td>Scanned artefact SHA-256</td><td>d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d</td><td>MINIMAL</td></tr>
 <tr><td>5.4</td><td></td><td>Author of CBOM data</td><td>not visible in the app binary [F3]</td><td>MINIMAL</td></tr>
-<tr><td>5.5</td><td></td><td>Tool and rule pack</td><td>CBOMatic 0.1.0; rule pack default 2026.12.0 &#40;2026-12-26)</td><td>MINIMAL</td></tr>
+<tr><td>5.5</td><td></td><td>Tool and rule pack</td><td>CBOMatic 0.1.1; rule pack default 2026.12.0 &#40;2026-12-26)</td><td>MINIMAL</td></tr>
 </tbody>
 </table>
 </section>
@@ -136,7 +136,6 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>GCM</td><td>algorithm</td><td>ae</td><td>gcm</td><td>not visible in the app binary [F2]</td><td>not determined [F2]</td><td>n/a [F1]</td><td>unattributed</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>HMAC-SHA-256</td><td>algorithm</td><td>mac</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>not determined [F2]</td><td>1.2.840.113549.2.9</td><td>unattributed</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>MD5</td><td>algorithm</td><td>hash</td><td>n/a [F1]</td><td>digest</td><td>0</td><td>1.2.840.113549.2.5</td><td>unattributed</td><td>observed</td><td>MINIMAL</td></tr>
-<tr><td>ML-DSA-44</td><td>algorithm</td><td>signature</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>not determined [F2]</td><td>2.16.840.1.101.3.4.3.17</td><td>SQLCipher &#40;libsqlcipher.so)</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>RSA</td><td>algorithm</td><td>other</td><td>n/a [F1]</td><td>keygen</td><td>not determined [F2]</td><td>1.2.840.113549.1.1.1</td><td>unattributed</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>RSA-2048</td><td>algorithm</td><td>other</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>112</td><td>1.2.840.113549.1.1.1</td><td>FluffyChat; libjingle_peerconnection_so.so</td><td>observed</td><td>MINIMAL</td></tr>
 <tr><td>RSA-4096</td><td>algorithm</td><td>other</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>128</td><td>1.2.840.113549.1.1.1</td><td>Flutter &#40;libapp.so); libjingle_peerconnection_so.so</td><td>observed</td><td>MINIMAL</td></tr>
@@ -172,9 +171,6 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>EC-384-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>384</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
 <tr><td>EC-384-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>384</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
 <tr><td>EC-384-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>384</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
-<tr><td>MLDSA-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F2]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
-<tr><td>MLDSA-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F2]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
-<tr><td>MLDSA-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F2]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
 <tr><td>RSA-2048-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>2048</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
 <tr><td>RSA-2048-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>2048</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
 <tr><td>RSA-2048-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>2048</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>MINIMAL</td><td>embedded</td></tr>
@@ -251,12 +247,12 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <li>[F7] Only a hash of the pinned key is in the app; the key itself is on the server or CA</li>
 </ul>
 <h3>Disclaimer</h3>
-<p>Generated by CBOMatic 0.1.0 with rule pack 2026.12.0 on reproducible build, evaluated as of 2026-12-26, from static analysis of chat.fluffy.fluffychat_3580.apk &#40;SHA-256 d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d). Coverage: MINIMAL &#40;16.57% of code bytes analysed). Artefact role: unknown. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked &#39;declared&#39; are the vendor&#39;s statements.</p>
+<p>Generated by CBOMatic 0.1.1 with rule pack 2026.12.0 on reproducible build, evaluated as of 2026-12-26, from static analysis of chat.fluffy.fluffychat_3580.apk &#40;SHA-256 d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d). Coverage: MINIMAL &#40;16.57% of code bytes analysed). Artefact role: unknown. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked &#39;declared&#39; are the vendor&#39;s statements.</p>
 <h3>Tool, rule pack and artefact</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Tool</td><td>CBOMatic <code>0.1.0</code></td></tr>
+<tr><td>Tool</td><td>CBOMatic <code>0.1.1</code></td></tr>
 <tr><td>Rule pack</td><td><code>default 2026.12.0</code> (2026-12-26)</td></tr>
 <tr><td>Pin-db date</td><td>2026-12-19</td></tr>
 <tr><td>Evaluation date</td><td>2026-12-26</td></tr>

@@ -29,6 +29,12 @@ public data class CallSite(
     val argOrigins: List<Int?> = emptyList(),
     /** Per argument: a value-source marker such as `device-id` (Appendix C step 5), or null. */
     val argSources: List<String?> = emptyList(),
+    /**
+     * A key size in bits proven by [KeySizePass]: on a `Cipher.getInstance` call, what every `Cipher.init` on that
+     * cipher in this method gets; on a `SecretKeySpec.<init>` call, the length of its key. Null when it is not proven
+     * or paths differ. A size only, never key bytes (§5.5).
+     */
+    val keyBits: Int? = null,
 )
 
 /** A string constant (`const-string`) in a method of [classType] that contains one of the knowledge marker strings. */

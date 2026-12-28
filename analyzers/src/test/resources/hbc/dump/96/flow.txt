@@ -1,0 +1,111 @@
+Bytecode File Information:
+  Bytecode version number: 96
+  Source hash: b755f55a5ad27aa0b5c57d95b16ea68899e082bd
+  Function count: 4
+  String count: 10
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..5]: global
+s2[UTF-16, 48..73]: \x15\x09\x42\x09\x1F\x09\x32\x09\x47\x09\x16\x09\x28\x09\x20\x00\x75\x00\x74\x00\x66\x00\x31\x00\x36\x00
+i3[ASCII, 6..9] #971CE5C7: JSON
+i4[ASCII, 10..15] #F17596DE: choose
+i5[ASCII, 15..21] #C765D706: exports
+i6[ASCII, 22..28] #B9F959B1: counter
+i7[ASCII, 29..35] #63D87C1C: message
+i8[ASCII, 36..41] #2A322C6E: module
+i9[ASCII, 42..46] #958EDB02: parse
+
+Function<global>(1 params, 3 registers, 0 symbols):
+    DeclareGlobalVar  "counter"
+    DeclareGlobalVar  "choose"
+    CreateEnvironment r1
+    CreateClosure     r2, r1, Function<counter>
+    GetGlobalObject   r0
+    PutById           r0, r2, 1, "counter"
+    CreateClosure     r1, r1, Function<choose>
+    PutById           r0, r1, 2, "choose"
+    TryGetById        r1, r0, 1, "module"
+    GetByIdShort      r0, r0, 2, "choose"
+    PutById           r1, r0, 3, "exports"
+    Ret               r0
+
+Function<counter>(2 params, 2 registers, 1 symbols):
+    CreateEnvironment r0
+    LoadParam         r1, 1
+    StoreToEnvironment r0, 0, r1
+    CreateClosure     r0, r0, Function<>
+    Ret               r0
+
+Function<>(1 params, 3 registers, 0 symbols):
+    GetEnvironment    r1, 0
+    LoadFromEnvironment r2, r1, 0
+    LoadConstUInt8    r0, 1
+    Add               r0, r2, r0
+    StoreToEnvironment r1, 0, r0
+    Ret               r0
+
+Function<choose>(3 params, 16 registers, 0 symbols):
+    LoadParam         r4, 1
+    Mov               r1, r4
+    LoadParam         r2, 2
+    LoadConstUndefined r3
+    LoadConstUndefined r0
+    GetGlobalObject   r5
+    GetByIdShort      r7, r5, 1, "counter"
+    LoadConstUInt8    r6, 10
+    Call2             r0, r7, r3, r6
+    Mov               r6, r2
+    JmpTrue           L1, r4
+    LoadConstString   r4, "\u0915\u0942\u091f"...
+    Call2             r4, r6, r3, r4
+    Jmp               L2
+L1:
+    Mov               r4, r0
+    Call1             r4, r4, r3
+    Call2             r4, r6, r3, r4
+L2:
+    Mov               r4, r2
+    TryGetById        r6, r5, 2, "JSON"
+    GetByIdShort      r5, r6, 3, "parse"
+    Call2             r1, r5, r6, r1
+    Call2             r1, r4, r3, r1
+L6:
+    Jmp               L4
+L3:
+    Catch             r1
+    GetByIdShort      r1, r1, 4, "message"
+    Call2             r1, r2, r3, r1
+L4:
+    Ret               r0
+
+Exception Handlers:
+0: start = L2, end = L6, target = L3
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+
+Debug scope descriptor table:
+  0x0000  end of debug scope descriptor table
+
+Textified callees table:
+  0x0000  end of textified callees table
+
+Debug string table:
+  0x0000  end of debug string table

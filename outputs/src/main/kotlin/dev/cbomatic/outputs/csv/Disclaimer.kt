@@ -11,6 +11,11 @@ public object Disclaimer {
     private const val CUSTOM_PACK = "custom policy"
     private const val NONE = "none"
 
+    /** The layout sentence of every file but the RBI drafts. */
+    public const val CERT_IN_LAYOUT: String = "Field layout follows CERT-In Technical " +
+        "Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, " +
+        "SBI or any bank."
+
     /**
      * The §7.6 text. Input-derived parts (file name, options) are capped here; the caller applies its target's
      * escaping to the whole text.
@@ -21,7 +26,7 @@ public object Disclaimer {
      * The §7.6 text with every input-derived part passed through [part] (the Markdown report puts them in code spans,
      * P19a); [part] must cap its value. The option list (each option already capped) goes through [listPart].
      */
-    public fun text(ctx: OutputContext, part: (String) -> String, listPart: (String) -> String = part): String {
+    public fun text(ctx: OutputContext, part: (String) -> String, listPart: (String) -> String = part, layout: String = CERT_IN_LAYOUT): String {
         val inv = ctx.inventory
         val tool = inv.toolInfo
         val pack = if (tool.rulePack.custom) CUSTOM_PACK else tool.rulePack.version
@@ -31,9 +36,7 @@ public object Disclaimer {
             "evaluated as of ${inv.runInfo.asOf}, from static analysis of ${part(inv.subject.fileName)} " +
             "(SHA-256 ${part(inv.subject.sha256)}). Coverage: ${inv.coverage.level} (${share(inv)}% of code bytes analysed). " +
             "Artefact role: ${part(inv.subject.provenance.artefactRole)}. Non-default options: ${if (options.isEmpty()) NONE else listPart(options)}. " +
-            "This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical " +
-            "Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, " +
-            "SBI or any bank. Fields marked 'declared' are the vendor's statements."
+            "This is an inventory aid, not an audit opinion or a certification. $layout Fields marked 'declared' are the vendor's statements."
     }
 
     /** `<list|none>`: non-default options joined with `; ` (already sorted in [dev.cbomatic.api.RunInfo]). */
@@ -44,7 +47,8 @@ public object Disclaimer {
     public fun share(inv: Inventory): String = CoverageNotes.share(CoverageNotes.basisPoints(inv.coverage))
 
     /** A.7 row 1: `# <disclaimer>`. */
-    public fun row1(ctx: OutputContext): String = "# ${text(ctx)}"
+    public fun row1(ctx: OutputContext, layout: String = CERT_IN_LAYOUT): String =
+        "# ${text(ctx, { Sanitiser.cap(it) }, { it }, layout)}"
 
     /** A.7 row 2: `# Non-default options: <list|none>. Evaluation date: <asOf>.` */
     public fun row2(ctx: OutputContext): String =

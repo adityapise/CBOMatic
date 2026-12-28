@@ -19,3 +19,7 @@ cli/src/test/resources/golden/** binary
 *.zip binary
 *.png binary
 *.xlsx binary
+# Real Hermes test files
+*.hbc binary
+*.hbc.gz binary
+analyzers/src/test/resources/hbc/dump/** text eol=lf

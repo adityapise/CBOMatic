@@ -61,6 +61,9 @@ and `:tools:corpusReport` rewrote `v0.1.md`.
 - **Change (A.15 as changed by the owner on 23 Dec 2026):** MINIMAL only when the application class or a launcher
   activity is missing, or when another protector signal is present (named protector, decryptor, dynamic loading,
   DEX outside the chain). Otherwise the signal is a note that names the classes (at most 10, then "and N more").
+- **Changed again 26 Dec 2026 (C01):** the target of a launcher alias also counts as a launcher activity. More than half of
+  the manifest classes missing is MINIMAL too. With another protector signal the level is now REDUCED, and MINIMAL only
+  when fewer than 5 crypto calls were found in the app's own code. The text gives the count, for example "1 of 27".
 - **Result:** K-9 Mail is FULL. FluffyChat stays MINIMAL through its Flutter and code-share signals; the packer fixture
   stays MINIMAL (its missing class is the launcher activity). zoo-kotlin-debug.apk became FULL and zoo-kotlin-r8.apk
   REDUCED (from OBF-REFLECTION); their only missing class is the AAB feature activity. Tests: a leftover non-launcher

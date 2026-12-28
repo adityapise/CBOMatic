@@ -49,7 +49,7 @@ expect:
     status: WEAK_NOW
     quantumStatus: QUANTUM_RESISTANT
     rules: [WEAK-AES-ECB, SYM-OK]
-    note: "what v0.1 reports for the known miss bank-aes-ecb: the key size is not linked to the Cipher"
+    note: "what v0.1 reports for the known miss bank-aes-ecb: the key bytes are in a static field; v0.1 proves a size only for AES keys made in the same method"
   - case: bank-rsa-pkcs1
     asset: { type: ALGORITHM, name: RSA-PKCS1-1.5 }
     fields: { primitive: pke, padding: pkcs1v15, functions: [encrypt] }
@@ -121,7 +121,7 @@ expect:
     component: { kind: LIBRARY, name: Retrofit }
 knownMisses:
   - { case: bank-pin, field: host, reason: "R8 inlined CertificatePinner.Builder.add and dropped the host pattern: no host string is left beside the pin, and §5.3 pairs pins with hosts by text only" }
-  - { case: bank-aes-ecb, field: asset, reason: "the key size is not linked to the Cipher in v0.1: Cipher.init gives the observed functions only (§5.1.2 follow-up calls), so the asset is AES-ECB (bank-aes-ecb-v01)" }
+  - { case: bank-aes-ecb, field: asset, reason: "the key bytes are in a static field; v0.1 proves a size only for AES keys made in the same method (§5.1.2 follow-up calls), so the asset is AES-ECB (bank-aes-ecb-v01)" }
   - { case: bank-strongbox, field: strongBox, reason: "R8 outlined setIsStrongBoxBacked into a renamed API-model outline class (g2): R8-outlined code may stay unresolved in v0.1 (§5.1.2)" }
   - { case: bank-sqlcipher, field: version, reason: "no §5.8 version source in this bundle: no META-INF version file or pom.properties for SQLCipher, and no version constant" }
   - { case: bank-okhttp, field: component, reason: "R8 renamed okhttp3: v0.1 finds libraries by package prefix and Provider structure only (§5.8)" }

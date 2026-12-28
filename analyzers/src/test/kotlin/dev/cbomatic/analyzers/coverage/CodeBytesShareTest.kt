@@ -73,7 +73,7 @@ class CodeBytesShareTest {
     fun `a chain DEX file without facts is code but not analysed - off-chain DEX is outside the share`() {
         val view = apk(mapOf("classes.dex" to ByteArray(3000), "classes2.dex" to ByteArray(1000), "assets/plugin.dex" to ByteArray(9000)))
         val r = run(view, dex = listOf(facts("classes.dex"), facts("assets/plugin.dex", offChain = true)))
-        assertEquals(listOf("classes2.dex"), r.evidence.dexNotAnalysed.map { it.entry })
+        assertEquals(listOf("classes2.dex"), r.evidence.codeNotAnalysed.map { it.entry })
         assertEquals(3000L to 4000L, r.coverage.codeBytesAnalysed to r.coverage.codeBytesTotal)
         assertEquals(CoverageLevel.REDUCED, r.coverage.level)
     }

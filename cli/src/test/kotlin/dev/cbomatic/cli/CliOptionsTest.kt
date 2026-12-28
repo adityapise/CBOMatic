@@ -1,5 +1,7 @@
 package dev.cbomatic.cli
 
+import dev.cbomatic.engine.runner.OptionKeys
+import dev.cbomatic.outputs.DefaultOutputSuite
 import dev.cbomatic.api.ProductOptionKeys
 import dev.cbomatic.api.Severity
 import dev.cbomatic.engine.runner.FailOnCoverage
@@ -52,6 +54,14 @@ class CliOptionsTest {
         assertNull(plan("--format", "cdx,all").formats)
         assertEquals("all", plan().effectiveOptions["format"])
         assertEquals(setOf("report-html"), plan("--format", "html").formats)
+    }
+
+    @Test
+    fun `rbi is opt-in, and all,rbi adds it to the full list`() {
+        assertEquals(setOf("rbi"), plan("--format", "rbi").formats)
+        val both = plan("--format", "all,rbi")
+        assertEquals(DefaultOutputSuite.FORMATS + DefaultOutputSuite.RBI, both.formats)
+        assertEquals(both.formats, OptionKeys.formats(both.effectiveOptions["format"]), "the child reads the same list")
     }
 
     @Test

@@ -50,7 +50,7 @@ public class SigningAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = emptySet()
     override val produces: Set<FactKey<*>> = setOf(SIGNING_FACTS)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind in KINDS
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val containers = if (a.kind.hasApkContainers) a.containers.filter { it.isNotEmpty() && a.rawSize(it) != null } else listOf("")
@@ -286,7 +286,6 @@ public class SigningAnalyzer : Analyzer {
         public const val AAB_PQ_TEXT: String = SigningNotes.AAB_PQ
 
         private const val TOP = "*"
-        private val KINDS = setOf(InputKind.APK, InputKind.APKS, InputKind.AAB, InputKind.SPLIT_SET)
 
         private fun b64(b: ByteArray): String = Base64.getEncoder().encodeToString(b)
     }

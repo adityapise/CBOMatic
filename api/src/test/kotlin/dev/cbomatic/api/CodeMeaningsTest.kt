@@ -22,13 +22,27 @@ class CodeMeaningsTest {
     }
 
     @Test
+    fun `the second table is short, plain and apart from the CBM list`() {
+        assertTrue(CodeMeanings.other.keys.none { it.startsWith("CBM-") })
+        for (m in CodeMeanings.other.values) {
+            assertTrue(m.meaning.isNotBlank() && !m.meaning.endsWith('.'), m.meaning)
+            assertTrue(m.whatToDo?.endsWith('.') ?: true, m.text)
+            assertTrue(m.text.length <= MAX_LENGTH, "too long: ${m.text}")
+            assertFalse(BANNED.containsMatchIn(m.text) || Regex("(?i)\\bsafe\\b").containsMatchIn(m.text), m.text)
+        }
+        assertEquals(CodeMeanings.other.size, CodeMeanings.other.values.map { it.meaning }.toSet().size, "each meaning is its own")
+        assertEquals(emptySet(), CodeMeanings.notListed - CodeMeanings.other.keys)
+    }
+
+    @Test
     fun `lines put the detail between the meaning and what to do`() {
         assertEquals("CBM-E004 - the app file is encrypted. Pass the unencrypted build.", CodeMeanings.line("CBM-E004"))
         assertEquals("CBM-E004 - the app file is encrypted: ZIP-X. Pass the unencrypted build.", CodeMeanings.line("CBM-E004", "ZIP-X."))
         assertEquals("CBM-E004 - the app file is encrypted: \ta.apk. Pass the unencrypted build.", CodeMeanings.line("CBM-E004", "\ta.apk"), "a file name is not trimmed")
         assertEquals("CBM-E004 - the app file is encrypted. Pass the unencrypted build.", CodeMeanings.line("CBM-E004", ""))
         assertEquals("CBM-E004 - the app file is encrypted", CodeMeanings.labelled("CBM-E004"))
-        assertEquals("ASSET-CAP", CodeMeanings.labelled("ASSET-CAP"))
+        assertEquals("ASSET-CAP - ${CodeMeanings.of("ASSET-CAP").meaning}", CodeMeanings.labelled("ASSET-CAP"))
+        assertEquals("NOT-A-CODE", CodeMeanings.labelled("NOT-A-CODE"))
     }
 
     @Test

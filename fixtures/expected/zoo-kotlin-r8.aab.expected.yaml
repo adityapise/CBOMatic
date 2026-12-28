@@ -687,26 +687,26 @@ expect:
     quantumStatus: UNKNOWN
     rules: [WEAK-3DES-ENC]
 knownMisses:
-  - { case: kt001, field: asset, reason: "key size not observable: Zoo.rnd(16) is a helper return value (§5.1.2 rows 4-5, v0.2) and Cipher.init gives functions only (§5.1.2); v0.1 reports AES-GCM (kt001-v01)" }
-  - { case: kt002, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC (kt002-v01)" }
-  - { case: kt003, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-ECB (kt003-v01)" }
+  - { case: kt001, field: asset, reason: "key size not observable: Zoo.rnd(16) is a helper return value (§5.1.2 rows 4-5, v0.2) and only AES keys made in the same method give a size (§5.1.2); v0.1 reports AES-GCM (kt001-v01)" }
+  - { case: kt002, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC (kt002-v01)" }
+  - { case: kt003, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-ECB (kt003-v01)" }
   - { case: kt005, field: asset, reason: "the mode string passes through String.trim(), not in the §5.1.2 row 1 list of tracked operations, so the Cipher is runtime-determined (kt005-v01); the key size is not observable either (Zoo.rnd return value)" }
-  - { case: kt006, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CFB128 (kt006-v01)" }
-  - { case: kt007, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-OFB (kt007-v01)" }
-  - { case: kt008, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CTR (kt008-v01)" }
-  - { case: kt009, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CTR (kt009-v01)" }
-  - { case: kt010, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC (kt010-v01)" }
-  - { case: kt028, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC with CONST_IV (kt028-v01)" }
-  - { case: kt029, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 merges it into AES-GCM (kt029-v01), whose tag length is that of case 031" }
+  - { case: kt006, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CFB128 (kt006-v01)" }
+  - { case: kt007, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-OFB (kt007-v01)" }
+  - { case: kt008, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CTR (kt008-v01)" }
+  - { case: kt009, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CTR (kt009-v01)" }
+  - { case: kt010, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC (kt010-v01)" }
+  - { case: kt028, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC with CONST_IV (kt028-v01)" }
+  - { case: kt029, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 merges it into AES-GCM (kt029-v01), whose tag length is that of case 031" }
   - { case: kt030, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5); and IV_EQUALS_KEY needs value identity of a runtime array, while v0.1 compares constant values only (Appendix C value sets); v0.1 reports AES-CBC (kt030-v01)" }
-  - { case: kt031, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-GCM (kt031-v01)" }
+  - { case: kt031, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-GCM (kt031-v01)" }
   - { case: kt037, field: strongBox, reason: "R8 outlines setIsStrongBoxBacked(true) into a helper method; argument values of helper calls are not tracked in v0.1 (§5.1.2 rows 4-5)" }
-  - { case: kt041, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports 3DES-CBC (kt041-v01)" }
+  - { case: kt041, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports 3DES-CBC (kt041-v01)" }
   - { case: kt048, field: detectedBy, reason: "Component has no detectedBy field in the Appendix C model" }
   - { case: kt049, field: detectedBy, reason: "Component has no detectedBy field in the Appendix C model" }
   - { case: kt050, field: appliesToStack, reason: "PinProps has no appliesToStack field in the Appendix C model" }
   - { case: kt050-nsc, field: source, reason: "ProtocolProps has no source field in the Appendix C model (the NSC half of case 050, its own case because the PIN entry has a mapped source field)" }
-  - { case: kt056-3des, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports 3DES-ECB (kt056-3des-v01)" }
+  - { case: kt056-3des, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports 3DES-ECB (kt056-3des-v01)" }
 allowExtraAssets:
   - "cert:droidcbom-zoo-release-test-key:*"
   - "key:rsa-3072-public-key:*"

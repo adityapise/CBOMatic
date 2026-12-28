@@ -9,7 +9,8 @@ public data class CodeMeaning(val meaning: String, val whatToDo: String? = null)
 }
 
 /**
- * The one table of meanings (§4.5, owner 22 Dec 2026): every exit code and every `CBM-E` / `CBM-W` code. No output shows
+ * The tables of meanings (§4.5, owner 22 Dec 2026): every exit code, every `CBM-E` / `CBM-W` code, and in [other] the
+ * diagnostic codes without that prefix. No output shows
  * a code without the text from here, so every place that prints a code builds its text with [line], [labelled] or [RunExit].
  */
 public object CodeMeanings {
@@ -74,10 +75,99 @@ public object CodeMeanings {
         ),
     )
 
+    private const val BY_HAND = "The vendor should check that file by hand."
+    private const val CHECK_BUILD = "Check the build."
+    private const val REPORT_IT = "Please report it."
+
+    /**
+     * The codes without a `CBM-` prefix that a diagnostic can carry (C14). A second table: the `CBM-` list and its
+     * documents stay as they are. `ErrorCatalogueTest` checks that no source has such a code without a line here.
+     */
+    public val other: SortedMap<String, CodeMeaning> = sortedMapOf(
+        // keys and certificates in files
+        "MATERIAL-TOO-MANY" to CodeMeaning("the file holds more keys and certificates than the limit; the rest were not listed", BY_HAND),
+        "MATERIAL-TOO-LARGE" to CodeMeaning("a key in the file is larger than the limit and was not listed", BY_HAND),
+        "CERT-TOO-MANY" to CodeMeaning("the file holds more certificates than the limit; the rest were not listed", BY_HAND),
+        "CERT-TOO-LARGE" to CodeMeaning("a certificate in the file is larger than the limit and was not listed", BY_HAND),
+        "CERT-TOO-MANY-EXTENSIONS" to CodeMeaning("a certificate has more extra fields than the limit and was not listed", BY_HAND),
+        "ASN1-BUDGET" to CodeMeaning("a key or certificate is too complex to read and may not be listed", BY_HAND),
+        "ASN1-TOO-DEEP" to CodeMeaning("a key or certificate is nested deeper than the limit and may not be listed", BY_HAND),
+        "ASN1-MALFORMED" to CodeMeaning("the data looks like a key or certificate but is not a valid one"),
+        "PEM-MALFORMED" to CodeMeaning("a text block that should hold a key or certificate cannot be decoded"),
+        "CERT-MALFORMED" to CodeMeaning("the data is labelled as a certificate but is not a valid one"),
+        "CERT-NONE" to CodeMeaning("no certificate was found where one was expected"),
+        "KEY-UNSUPPORTED" to CodeMeaning("a key has a type or size that this tool cannot handle and may not be listed", BY_HAND),
+        // signing information
+        "SIGNING-BLOCK-MALFORMED" to CodeMeaning("the signing data of the app file is damaged and was not read", CHECK_BUILD),
+        "SIGNING-SIGNER-MALFORMED" to CodeMeaning("the details of one signer are damaged and were not read", CHECK_BUILD),
+        "SIGNING-BLOCK-TOO-LARGE" to CodeMeaning("the signing data is larger than the limit and was not read"),
+        "SIGNING-ZIP64-UNSUPPORTED" to CodeMeaning("the app file uses a format for very large files, so its signing data was not read"),
+        "SIGNING-KEY-UNSUPPORTED" to CodeMeaning("a signing key or certificate has a type or size that this tool cannot handle and was not listed"),
+        // code, manifest and native libraries
+        "DEX-MALFORMED" to CodeMeaning("a code file is damaged and was not read", CHECK_BUILD),
+        "DEX-CHAIN-BROKEN" to CodeMeaning("a main code file is damaged and was not read; Android may refuse to run the app", CHECK_BUILD),
+        "DEX-CONTAINER-BAD-SECTION" to CodeMeaning("a code file has a damaged part and was not read", CHECK_BUILD),
+        "DEX-CONST-TRACKING-FAILED" to CodeMeaning("some values in the code could not be worked out, so a few entries may show less detail"),
+        "RSA-SIZE-MAY-BE-WEAK" to CodeMeaning("the code can set an RSA key below 2048 bits, and the list does not show which size is used", "Check that place in the code."),
+        "KEY-SIZE-NOT-CERTAIN" to CodeMeaning("the code sets more than one key size or curve, so the list may not show the one in use", "Check that place in the code."),
+        "MANIFEST-MALFORMED" to CodeMeaning("an app settings file is damaged and was not read", CHECK_BUILD),
+        "ELF-NOT-ELF" to CodeMeaning("a file named as a native library is not one"),
+        "ELF-HEADER-TRUNCATED" to CodeMeaning("a native library is cut off at the start and was not read", CHECK_BUILD),
+        "ELF-BAD-IDENT" to CodeMeaning("a native library is of an unknown kind and was not read"),
+        "ELF-BAD-PHENTSIZE" to CodeMeaning("a native library has a damaged table of parts and was not read", CHECK_BUILD),
+        "ELF-PHDR-TRUNCATED" to CodeMeaning("a native library has a cut-off table of parts and was not read", CHECK_BUILD),
+        "ELF-PHNUM-EXTENDED" to CodeMeaning("a native library has more parts than this tool can read and was not read"),
+        "COVERAGE-UNREAD" to CodeMeaning("some files could not be read when coverage was measured"),
+        // size and time limits
+        "LIMIT-BYTES" to CodeMeaning("a file is larger than the limit and was not scanned"),
+        "LIMIT-DEX" to CodeMeaning("a code file is larger than the limit and was not scanned"),
+        "LIMIT-ENTRY" to CodeMeaning("a file inside the app is larger than the limit and was not scanned"),
+        "LIMIT-ENTRIES" to CodeMeaning("the app holds more files than the limit; the rest were not scanned"),
+        "LIMIT-INFLATED" to CodeMeaning("the unpacked app is larger than the limit; the rest was not scanned"),
+        "LIMIT-RATIO" to CodeMeaning("a file unpacks to far more than its packed size and was not scanned"),
+        "LIMIT-NESTED" to CodeMeaning("the app holds more packed files inside packed files than the limit; the rest were not scanned"),
+        "LIMIT-DEPTH" to CodeMeaning("files are packed inside each other too deeply; the inner ones were not scanned"),
+        "LIMIT-PB-MESSAGES" to CodeMeaning("a settings file has more records than the limit and was not fully read"),
+        "LIMIT-POOL-STRINGS" to CodeMeaning("a file has more text entries than the limit and was not read"),
+        "BUDGET-DEX-INSTRUCTIONS" to CodeMeaning("a code file has more instructions than the limit and was not fully scanned"),
+        "BUDGET-ASN1-NODES" to CodeMeaning("the keys and certificates in a file are too complex to read within the limit"),
+        "BUDGET-PB-MESSAGES" to CodeMeaning("a settings file needs more work than the limit allows and was not scanned"),
+        "BUDGET-POOL-STRINGS" to CodeMeaning("a code file has more text entries than the limit and was not scanned"),
+        "BUDGET-RAW-FINDINGS" to CodeMeaning("a file gave more results than the limit, so none of its results were kept"),
+        "SPOOL-CAP" to CodeMeaning("temporary result storage reached its limit; the remaining files were not scanned"),
+        "ASSET-CAP" to CodeMeaning("the list reached its limit; some keys, certificates or algorithms were left out"),
+        "COMPONENT-CAP" to CodeMeaning("the list reached its limit; some libraries were left out"),
+        // damaged files in the app file
+        "ZIP-ENCRYPTED-ENTRY" to CodeMeaning("a file inside the app is password protected and was not read"),
+        "ZIP-UNKNOWN-METHOD" to CodeMeaning("a file inside the app is packed in an unknown way and was not read"),
+        "ZIP-DD-MISMATCH" to CodeMeaning("a file inside the app has two sizes that disagree and was not read", CHECK_BUILD),
+        "ZIP-SIZE-MISMATCH" to CodeMeaning("a file inside the app does not have its stated size and was not read", CHECK_BUILD),
+        "ZIP-CRC-MISMATCH" to CodeMeaning("a file inside the app has a wrong checksum and was not read", CHECK_BUILD),
+        "ZIP-INFLATE-ERROR" to CodeMeaning("a file inside the app cannot be unpacked and was not read", CHECK_BUILD),
+        // the scan itself
+        "UNIT-FAILED" to CodeMeaning("the tool failed on a file, so its results are missing", REPORT_IT),
+        "UNIT-STACK-OVERFLOW" to CodeMeaning("a file is nested too deeply for the tool, so its results are missing", REPORT_IT),
+        "CHILD-OOM" to CodeMeaning("the scan ran out of memory before it finished", "Set CBOMATIC_HEAP to more than 2g and run again."),
+        "CHILD-TIMEOUT" to CodeMeaning("the scan ran out of time before it finished", "Run again with a longer --timeout."),
+        "CHILD-CRASHED" to CodeMeaning("the scan stopped suddenly before it finished", REPORT_IT),
+    )
+
+    /**
+     * Skipped-diagnostic codes where a real key or certificate may be missing from the list: coverage names each of them
+     * in an INFO signal (no level effect). Codes that only say "not a valid key" are not here.
+     */
+    public val notListed: Set<String> = setOf(
+        "ASN1-BUDGET", "ASN1-TOO-DEEP", "CERT-TOO-LARGE", "CERT-TOO-MANY", "CERT-TOO-MANY-EXTENSIONS", "KEY-UNSUPPORTED", "MATERIAL-TOO-LARGE",
+        "MATERIAL-TOO-MANY", "SIGNING-KEY-UNSUPPORTED",
+    )
+
     private const val PARTIAL = "PARTIAL"
 
+    /** The meaning of [code] from either table, or null. */
+    public fun find(code: String): CodeMeaning? = codes[code] ?: other[code]
+
     /** The meaning of [code]; a code without one is a bug that `CodeMeaningsTest` finds. */
-    public fun of(code: String): CodeMeaning = codes.getValue(code)
+    public fun of(code: String): CodeMeaning = requireNotNull(find(code)) { "no meaning for $code" }
 
     /** `<code> - <meaning>[: <detail>]. <what to do>`: a message or warning line. Spaces in [detail] stay: it may be a file name. */
     public fun line(code: String, detail: String? = null): String {
@@ -86,8 +176,8 @@ public object CodeMeanings {
         return "$code - " + (if (d == null) m else m.copy(meaning = "${m.meaning}: $d")).text
     }
 
-    /** `<code> - <meaning>` for a `CBM-` code; any other code (`ASSET-CAP`, …) unchanged. */
-    public fun labelled(code: String): String = codes[code]?.let { "$code - ${it.meaning}" } ?: code
+    /** `<code> - <meaning>` for a code of either table; any other text unchanged. */
+    public fun labelled(code: String): String = find(code)?.let { "$code - ${it.meaning}" } ?: code
 
     /** The two or three words for exit [code], for running text and the help. */
     public fun exitLabel(code: Int): String = exits.getValue(code).label

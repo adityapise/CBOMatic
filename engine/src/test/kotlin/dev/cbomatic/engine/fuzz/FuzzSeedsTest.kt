@@ -1,5 +1,6 @@
 package dev.cbomatic.engine.fuzz
 
+import dev.cbomatic.engine.ingest.HiddenClassJars
 import dev.cbomatic.fixtures.FuzzSeeds
 import dev.cbomatic.fixtures.ZipBuilder
 import kotlin.test.Test
@@ -15,6 +16,29 @@ class FuzzSeedsTest {
 
     @Test
     fun `YAML seeds are committed`() = assertEquals(emptyList(), FuzzSeeds.sync(YamlFuzzTest::class.java, "load", packs()))
+
+    @Test
+    fun `library seeds are committed`() = assertEquals(emptyList(), FuzzSeeds.sync(LibraryFuzzTest::class.java, "open", libraries()))
+
+    private fun libraries(): Map<String, ByteArray> {
+        val klass = byteArrayOf(0xCA.toByte(), 0xFE.toByte(), 0xBA.toByte(), 0xBE.toByte(), 0, 0, 0, 61)
+        fun jar(vararg names: String) = ZipBuilder().apply { names.forEach { add(it, klass) } }
+        fun aar() = ZipBuilder().add("AndroidManifest.xml", "<manifest/>".toByteArray()).add("classes.jar", jar("a/A.class").build())
+        return mapOf(
+            "jar" to jar("a/A.class", "module-info.class", "META-INF/versions/9/a/A.class").build(),
+            "aar" to aar().add("libs/b.jar", jar("b/B.class").build()).add("assets/c.jar", jar("c/C.class").build()).build(),
+            "duplicate-class" to aar().add("libs/a.jar", jar("a/A.class").build()).build(),
+            "not-a-class" to jar("a/A.class").add("b/B.class", ByteArray(0)).add("c/C.class", klass.copyOf(2)).build(),
+            "bad-jar" to aar().add("libs/x.jar", "not a zip".toByteArray()).build(),
+            "names" to jar("../A.class", "/B.class").add("d.txt", klass).add("d.txt", klass).build(),
+            "web" to jar("WEB-INF/classes/a/A.class").build(),
+            "low-count" to HiddenClassJars.lowCount(),
+            "cd-gap" to HiddenClassJars.gap(),
+            "trailing-eocd" to HiddenClassJars.trailing(),
+            "zip64-conflict" to HiddenClassJars.zip64(),
+            "zip64-full-extra" to HiddenClassJars.fullExtra(),
+        )
+    }
 
     private fun zips(): Map<String, ByteArray> {
         val text = "hello hello hello".toByteArray()

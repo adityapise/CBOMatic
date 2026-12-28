@@ -26,6 +26,9 @@ public interface ManifestModel {
     public val launcherActivities: List<String>
     public val components: List<ManifestComponent>
 
+    /** Activities that enabled MAIN/LAUNCHER aliases start (`targetActivity`), sorted; only for the entry points of A.15. */
+    public val launcherAliasTargets: List<String>
+
     /** `uses-permission` and `uses-permission-sdk-23` names, sorted (P05 decision 5). */
     public val permissions: List<String>
     public val split: String?
@@ -64,6 +67,7 @@ public data class ManifestData(
     override val requiredSplitTypes: List<String> = emptyList(),
     override val splitTypes: List<String> = emptyList(),
     override val playSplitsRequired: Boolean = false,
+    override val launcherAliasTargets: List<String> = emptyList(),
 ) : ManifestModel
 
 /** One configuration of an XML resource: qualifiers (`""` = default), container-relative path, parsed tree. */

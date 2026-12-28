@@ -1,0 +1,98 @@
+Bytecode File Information:
+  Bytecode version number: 98
+  Source hash: b755f55a5ad27aa0b5c57d95b16ea68899e082bd
+  Function count: 4
+  String count: 10
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..5]: global
+s2[UTF-16, 48..73]: \x15\x09\x42\x09\x1F\x09\x32\x09\x47\x09\x16\x09\x28\x09\x20\x00\x75\x00\x74\x00\x66\x00\x31\x00\x36\x00
+i3[ASCII, 6..9] #971CE5C7: JSON
+i4[ASCII, 10..15] #F17596DE: choose
+i5[ASCII, 15..21] #C765D706: exports
+i6[ASCII, 22..28] #B9F959B1: counter
+i7[ASCII, 29..35] #63D87C1C: message
+i8[ASCII, 36..41] #2A322C6E: module
+i9[ASCII, 42..46] #958EDB02: parse
+
+Function<global>(1 params, 3 registers, 0 numbers, 1 non-pointers):
+    DeclareGlobalVar  "counter"
+    DeclareGlobalVar  "choose"
+    GetGlobalObject   r1
+    LoadConstUndefined r0
+    CreateClosure     r2, r0, Function<counter>
+    PutByIdLoose      r1, r2, 0, "counter"
+    CreateClosure     r2, r0, Function<choose>
+    PutByIdLoose      r1, r2, 1, "choose"
+    TryGetById        r2, r1, 0, "module"
+    GetByIdShort      r1, r1, 1, "choose"
+    PutByIdLoose      r2, r1, 2, "exports"
+    Ret               r1
+
+Function<counter>(2 params, 2 registers, 0 numbers, 0 non-pointers):
+    CreateFunctionEnvironment r0, 1
+    LoadParam         r1, 1
+    StoreToEnvironment r0, 0, r1
+    CreateClosure     r0, r0, Function<>
+    Ret               r0
+
+Function<choose>(3 params, 15 registers, 0 numbers, 0 non-pointers):
+    LoadParam         r5, 1
+    LoadParam         r3, 2
+    GetGlobalObject   r1
+    GetByIdShort      r4, r1, 0, "counter"
+    LoadConstUInt8    r0, 10
+    LoadConstUndefined r2
+    Call2             r0, r4, r2, r0
+    JmpTrue           L1, r5
+    LoadConstString   r4, "\u0915\u0942\u091f"...
+    Call2             r4, r3, r2, r4
+    Jmp               L2
+L1:
+    Call1             r4, r0, r2
+    Call2             r4, r3, r2, r4
+L2:
+    TryGetById        r4, r1, 1, "JSON"
+    GetByIdShort      r1, r4, 2, "parse"
+    Call2             r1, r1, r4, r5
+    Call2             r1, r3, r2, r1
+    Jmp               L4
+L3:
+    Catch             r1
+    GetByIdShort      r1, r1, 3, "message"
+    Call2             r1, r3, r2, r1
+L4:
+    Ret               r0
+
+Exception Handlers:
+0: start = L2, end = L3, target = L3
+
+Function<>(1 params, 3 registers, 1 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    LoadFromEnvironment r1, r2, 0
+    LoadConstUInt8    r0, 1
+    Add               r1, r1, r0
+    StoreToEnvironment r2, 0, r1
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

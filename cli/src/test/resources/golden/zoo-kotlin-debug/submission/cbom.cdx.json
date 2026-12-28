@@ -283,6 +283,167 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "alg:aes-128-gcm:915ff7ffd8bfc486",
+      "name": "AES-128-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        },
+        "oid": "2.16.840.1.101.3.4.1.6"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 0.9,
+            "concludedValue": "AES-128-GCM",
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9,
+                "value": "Cipher.getInstance"
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "location": "classes2.dex",
+            "symbol": "Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V",
+            "offset": 30
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbomatic:actionOwner",
+          "value": "none"
+        },
+        {
+          "name": "cbomatic:confidence",
+          "value": "HIGH"
+        },
+        {
+          "name": "cbomatic:hndlExposure",
+          "value": "unknown"
+        },
+        {
+          "name": "cbomatic:owner",
+          "value": "APP"
+        },
+        {
+          "name": "cbomatic:quantumStatus",
+          "value": "QUANTUM_RESISTANT"
+        },
+        {
+          "name": "cbomatic:ruleIds",
+          "value": "SYM-OK"
+        },
+        {
+          "name": "cbomatic:severity",
+          "value": "INFO"
+        },
+        {
+          "name": "cbomatic:status",
+          "value": "QUANTUM_RESISTANT"
+        },
+        {
+          "name": "cbomatic:usage",
+          "value": "CALLED"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:aes-128:b5aa34ec0f637998",
+      "name": "AES-128",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 0.9,
+            "concludedValue": "AES-128",
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9,
+                "value": "SecretKeySpec"
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "location": "classes2.dex",
+            "symbol": "Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V",
+            "offset": 38
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbomatic:actionOwner",
+          "value": "none"
+        },
+        {
+          "name": "cbomatic:confidence",
+          "value": "HIGH"
+        },
+        {
+          "name": "cbomatic:hndlExposure",
+          "value": "unknown"
+        },
+        {
+          "name": "cbomatic:owner",
+          "value": "APP"
+        },
+        {
+          "name": "cbomatic:quantumStatus",
+          "value": "QUANTUM_RESISTANT"
+        },
+        {
+          "name": "cbomatic:ruleIds",
+          "value": "SYM-OK"
+        },
+        {
+          "name": "cbomatic:severity",
+          "value": "INFO"
+        },
+        {
+          "name": "cbomatic:status",
+          "value": "QUANTUM_RESISTANT"
+        },
+        {
+          "name": "cbomatic:unobservable:algorithmProperties.cryptoFunctions",
+          "value": "runtime-value"
+        },
+        {
+          "name": "cbomatic:usage",
+          "value": "CALLED"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "alg:aes-256:3079453204441955",
       "name": "AES-256",
       "cryptoProperties": {
@@ -306,6 +467,11 @@
                 "technique": "binary-analysis",
                 "confidence": 0.9,
                 "value": "KeyGenerator.getInstance"
+              },
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.9,
+                "value": "SecretKeySpec"
               }
             ]
           }
@@ -320,6 +486,11 @@
             "location": "classes5.dex",
             "symbol": "Lzoo/cases/Kt037KeystoreTemplate;->run(Landroid/content/Context;)V",
             "offset": 64
+          },
+          {
+            "location": "classes5.dex",
+            "symbol": "Lzoo/cases/Kt039DeviceIdKey;->run(Landroid/content/Context;)V",
+            "offset": 44
           }
         ]
       },
@@ -840,11 +1011,6 @@
         ],
         "occurrences": [
           {
-            "location": "classes2.dex",
-            "symbol": "Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V",
-            "offset": 30
-          },
-          {
             "location": "classes5.dex",
             "symbol": "Lzoo/cases/Kt001AesGcmConst;->run(Landroid/content/Context;)V",
             "offset": 7
@@ -1021,11 +1187,6 @@
         ],
         "occurrences": [
           {
-            "location": "classes2.dex",
-            "symbol": "Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V",
-            "offset": 38
-          },
-          {
             "location": "classes5.dex",
             "symbol": "Lzoo/cases/Kt001AesGcmConst;->run(Landroid/content/Context;)V",
             "offset": 21
@@ -1094,11 +1255,6 @@
             "location": "classes5.dex",
             "symbol": "Lzoo/cases/Kt031GcmShortTag;->run(Landroid/content/Context;)V",
             "offset": 21
-          },
-          {
-            "location": "classes5.dex",
-            "symbol": "Lzoo/cases/Kt039DeviceIdKey;->run(Landroid/content/Context;)V",
-            "offset": 44
           }
         ]
       },
@@ -5884,6 +6040,12 @@
       "ref": "alg:3des:d78e295ca26a3657"
     },
     {
+      "ref": "alg:aes-128-gcm:915ff7ffd8bfc486"
+    },
+    {
+      "ref": "alg:aes-128:b5aa34ec0f637998"
+    },
+    {
       "ref": "alg:aes-256:3079453204441955"
     },
     {
@@ -6029,6 +6191,8 @@
       "dependsOn": [
         "alg:3des-ecb:cb97504096ea622d",
         "alg:3des:d78e295ca26a3657",
+        "alg:aes-128-gcm:915ff7ffd8bfc486",
+        "alg:aes-128:b5aa34ec0f637998",
         "alg:aes-256:3079453204441955",
         "alg:aes-cbc:baab5e2222e9ce4e",
         "alg:aes-cbc:bdb509939c0d4c69",

@@ -1,5 +1,6 @@
 package dev.cbomatic.cli
 
+import dev.cbomatic.api.BudgetKind
 import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.fixtures.ZipBuilder
 import java.nio.file.Files
@@ -50,6 +51,34 @@ class ErrorCatalogueTest {
         }
         assertTrue(used.size > 15, "the search finds the codes: $used")
         assertEquals(emptySet(), used - CodeMeanings.codes.keys)
+    }
+
+    /**
+     * C14: a diagnostic code without the `CBM-` prefix needs a line in [CodeMeanings.other]. A new literal of these
+     * families fails here; one that never reaches a diagnostic goes into the list below.
+     */
+    @Test
+    fun `every diagnostic code in the shipped sources has a meaning`() {
+        val literal = Regex("\"((?:MATERIAL|ASN1|PEM|KEY|CERT|SIGNING|V1|DEX|ELF|MANIFEST|LIMIT|BUDGET|SPOOL|ASSET|COMPONENT|COVERAGE|UNIT|CHILD|ZIP)-[A-Z0-9-]*[A-Z0-9])\"")
+        val used = sortedSetOf<String>()
+        for (module in listOf("api", "engine", "analyzers", "outputs", "cli")) {
+            val main = CliFx.repoRoot.resolve(module).resolve("src").resolve("main")
+            val sources = Files.walk(main).use { w -> w.filter { it.fileName.toString().endsWith(".kt") }.toList() }
+            sources.filterNot { it.fileName.toString() == "CodeMeanings.kt" }.forEach { f -> literal.findAll(Files.readString(f)).forEach { used += it.groupValues[1] } }
+        }
+        // `BUDGET-` codes are built from the budget's name.
+        used += BudgetKind.entries.map { "BUDGET-" + it.name.replace('_', '-') }
+        assertTrue("MATERIAL-TOO-MANY" in used && "ZIP-DD-MISMATCH" in used, "the search finds the codes: $used")
+        // Coverage signals, log lines, and zip checks that end in a refusal or an ANOMALOUS-INPUT signal.
+        val noDiagnostic = setOf(
+            "ASN1-OK", "DEX-VERSION-UNKNOWN", "ELF-SEGMENT-TRUNCATED", "LIMIT-HIT", "MANIFEST-CLASSES-MISSING", "MATERIAL-TRUNCATED",
+            "SIGNING-NOT-VERIFIED", "V1-SIGNATURE-MALFORMED",
+        ) + listOf(
+            "CD-BOUNDS", "CD-COUNT", "CD-GAP", "CD-RECORD", "DATA-BOUNDS", "DD-FLAG-MISMATCH", "DUPLICATE", "EMPTY", "LOCAL-HEADER",
+            "LOCAL-MISMATCH", "LOCAL-OFFSET", "NAME-ABSOLUTE", "NAME-BACKSLASH", "NAME-DOTDOT", "NAME-ENCODING", "NAME-MISMATCH",
+            "NO-EOCD", "OVERLAP", "PREAMBLE", "TRAILING-BYTES", "TRUNCATED", "ZIP64-CONFLICT", "ZIP64-EXTRA", "ZIP64-MISSING", "ZIP64-OFFSET",
+        ).map { "ZIP-$it" }
+        assertEquals(emptySet(), used - CodeMeanings.other.keys - noDiagnostic)
     }
 
     @Test

@@ -241,6 +241,9 @@ public object Ingest {
         val skipped = mutableSetOf<String>()
         var problems = false
 
+        /** Bytes inflated by the CRC checks of all archives of this ingest: at most one extra inflation limit. */
+        private val checked = AtomicLong()
+
         /** Limit code to the entries it kept out of the scan. */
         val limits = sortedMapOf<String, MutableSet<String>>()
 
@@ -260,6 +263,11 @@ public object Ingest {
                 if (!e.encrypted && !e.supportedMethod && e.name !in needed) signals += anomaly("ZIP-UNKNOWN-METHOD", display)
             }
             z.anomalies.forEach { (d, entry) -> signals += anomaly(d, entry?.let { label + it }) }
+            // Android's class loader and this reader agree; Java's ZipFile or an older Android read other entries (A.19).
+            val archiveName = label.removeSuffix("!/").ifEmpty { null }
+            if (z.unreadDirectory) signals += anomaly("ZIP-CD-COUNT: other zip readers may see entries that were not scanned", archiveName)
+            if (z.zip64Conflict) signals += anomaly("ZIP-ZIP64-CONFLICT: another Android version may run other code than was scanned", archiveName)
+            wrongCrc(z, label)
             if (found.isEmpty()) return
             if (!force) {
                 val where = if (label.isEmpty()) "" else " in ${label.removeSuffix("!/")}"
@@ -270,6 +278,16 @@ public object Ingest {
             }
             problems = true
             found.forEach { signals += anomaly(it.detail, it.entry?.let { n -> label + n } ?: label.removeSuffix("!/").ifEmpty { null }) }
+        }
+
+        /** ART runs a chain DEX whatever its CRC says, so it is treated as code, and the report says that the CRC is wrong. */
+        private fun wrongCrc(z: ZipArchive, label: String) {
+            for (name in NeededEntries.dexChain(z.entries.map { it.name }, "")) {
+                val e = z[name] ?: continue
+                if (e.encrypted || !e.supportedMethod || !z.acceptWrongCrc(e, checked)) continue
+                val display = label + name
+                signals += anomaly("ZIP-CRC-MISMATCH: $display has a wrong checksum; Android runs it anyway, so it is treated as code", display)
+            }
         }
 
         private fun anomaly(detail: String, entry: String?) =

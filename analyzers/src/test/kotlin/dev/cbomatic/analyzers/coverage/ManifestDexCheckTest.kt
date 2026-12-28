@@ -6,8 +6,14 @@ import dev.cbomatic.analyzers.coverage.CoverageTestSupport.facts
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.manifests
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.model
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.run
+import dev.cbomatic.analyzers.manifest.AndroidAttr
+import dev.cbomatic.analyzers.manifest.AttrValue
 import dev.cbomatic.analyzers.manifest.ComponentKind
 import dev.cbomatic.analyzers.manifest.ManifestComponent
+import dev.cbomatic.analyzers.manifest.ManifestData
+import dev.cbomatic.analyzers.manifest.ManifestReader
+import dev.cbomatic.analyzers.manifest.XmlAttr
+import dev.cbomatic.analyzers.manifest.XmlElement
 import dev.cbomatic.api.CoverageLevel
 import dev.cbomatic.api.InputKind
 import dev.cbomatic.engine.coverage.CoverageCalculator
@@ -70,6 +76,46 @@ class ManifestDexCheckTest {
         assertEquals(CoverageLevel.FULL, r.coverage.level)
     }
 
+    /** C01: the K-9 Mail shape (one leftover activity, real crypto code) plus a class loader is REDUCED, not MINIMAL. */
+    @Test
+    fun `a leftover component and a loader call - REDUCED with crypto calls, MINIMAL with almost none`() {
+        val m = model(app = "com.example.app.App", components = listOf(activity("com.example.app.Main"), activity("com.example.app.PreviewActivity")),
+            launchers = listOf("com.example.app.Main"))
+        fun scan(called: Int) = run(view, manifests("" to m), listOf(
+            facts("classes.dex", setOf("com.example.app.App", "com.example.app.Main"), called = called), facts("classes2.dex", emptySet(), called = 0, dexLoaders = 2)))
+        val reduced = scan(called = 5)
+        assertEquals(CoverageLevel.REDUCED, reduced.coverage.level)
+        val s = reduced.coverage.signals.single { it.code == CoverageCalculator.MANIFEST_CLASSES_MISSING }
+        assertEquals(CoverageLevel.REDUCED, s.affects)
+        assertTrue(s.detail.startsWith("1 of 3 ") && s.detail.endsWith("lower bound: com.example.app.PreviewActivity"), s.detail)
+        assertTrue(reduced.coverage.signals.single { it.code == CoverageCalculator.DYNAMIC_LOAD }.detail.endsWith("call sites in classes2.dex"))
+        assertEquals(CoverageLevel.MINIMAL, scan(called = 4).coverage.level)
+    }
+
+    /** The launcher is an alias (icon switchers do this): the activity it starts is the entry point, not the alias name. */
+    @Test
+    fun `the target activity of an enabled launcher alias is an entry point`() {
+        fun attr(name: String, id: Int, v: AttrValue) = XmlAttr(name, id, v)
+        fun name(v: String) = attr("name", AndroidAttr.NAME, AttrValue.Str(v))
+        fun manifest(enabled: Boolean): ManifestData {
+            val filter = XmlElement("intent-filter", emptyList(), listOf(
+                XmlElement("action", listOf(name("android.intent.action.MAIN")), emptyList()),
+                XmlElement("category", listOf(name("android.intent.category.LAUNCHER")), emptyList())))
+            val alias = XmlElement("activity-alias", listOf(name(".Icon"), attr("targetActivity", 0x01010202, AttrValue.Str(".Main")),
+                attr("enabled", AndroidAttr.ENABLED, AttrValue.Bool(enabled))), listOf(filter))
+            val app = XmlElement("application", emptyList(), listOf(alias) + listOf(".Main", ".A", ".B").map { XmlElement("activity", listOf(name(it)), emptyList()) })
+            return ManifestReader.read(XmlElement("manifest", listOf(attr("package", 0, AttrValue.Str("com.example.app"))), listOf(app)), "AndroidManifest.xml", null) { null }
+        }
+        fun scan(m: ManifestData) = run(view, manifests("" to m), listOf(facts("classes.dex", setOf("com.example.app.A", "com.example.app.B")), facts("classes2.dex", emptySet())))
+        val on = manifest(enabled = true)
+        assertEquals(listOf("com.example.app.Icon"), on.launcherActivities, "unchanged: it feeds the app packages")
+        assertEquals(listOf("com.example.app.Main"), scan(on).evidence.manifestEntryPointsMissing)
+        assertEquals(CoverageLevel.MINIMAL, scan(on).coverage.level)
+        val off = scan(manifest(enabled = false))
+        assertEquals(listOf("com.example.app.Main") to emptyList(), off.evidence.manifestClassesMissing to off.evidence.manifestEntryPointsMissing)
+        assertEquals(CoverageLevel.FULL, off.coverage.level)
+    }
+
     @Test
     fun `disabled components and activity aliases need no class`() {
         val m = model(components = listOf(activity("com.example.app.Main"), activity("com.example.app.Old", enabled = false),
@@ -90,7 +136,7 @@ class ManifestDexCheckTest {
     fun `a chain DEX file that was not read - the check does not run (its failure is its own signal)`() {
         val r = run(view, manifests("" to app), listOf(facts("classes.dex", setOf("com.stub.Loader"))))
         assertEquals(emptyList(), r.evidence.manifestClassesMissing)
-        assertEquals(listOf("classes2.dex"), r.evidence.dexNotAnalysed.map { it.entry })
+        assertEquals(listOf("classes2.dex"), r.evidence.codeNotAnalysed.map { it.entry })
     }
 
     @Test

@@ -2,7 +2,7 @@ CBOMatic 0.1.0-dev - results for zoo-kotlin-debug.apk (SHA-256 a075dbdc2a00bd5a7
 ================================================================
 COVERAGE: FULL (100.00% of code bytes analysed)
   CODE-SHARE: 100.00% of code bytes analysed (2883432 of 2883432)
-  MANIFEST-CLASSES-MISSING: 1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity
+  MANIFEST-CLASSES-MISSING: 1 of 2 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity
   UNSHRUNK-BUILD: unshrunk build: library code that is never called is included
 RESULT: exit 0 - OK: the scan finished and no check failed.
 
@@ -15,12 +15,13 @@ KEEP INTERNAL (folder internal/)
   report.html, report.md   Findings, what to do, coverage.  findings.csv: one row per rule hit.
   summary.json             For CI.  scan.log: technical log (no app content).
 
-OPEN ITEMS TO FILL BEFORE SUBMITTING (92)
+OPEN ITEMS TO FILL BEFORE SUBMITTING (93)
   alg:3des:d78e295ca26a3657  3DES  Crypto Functions  [F2]
   alg:3des:d78e295ca26a3657  3DES  Classical security level  [F2]
   alg:3des-ecb:cb97504096ea622d  3DES-ECB  Classical security level  [F2]
   alg:aes:0c70a96da5607a80  AES  Crypto Functions  [F2]
   alg:aes:0c70a96da5607a80  AES  Classical security level  [F2]
+  alg:aes-128:b5aa34ec0f637998  AES-128  Crypto Functions  [F2]
   alg:aes-256:3079453204441955  AES-256  Crypto Functions  [F2]
   alg:aes-cbc:baab5e2222e9ce4e  AES-CBC  Classical security level  [F2]
   alg:aes-cbc:bdb509939c0d4c69  AES-CBC  Classical security level  [F2]

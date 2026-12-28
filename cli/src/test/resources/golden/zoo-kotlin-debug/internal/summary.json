@@ -59,7 +59,7 @@
       },
       {
         "code": "MANIFEST-CLASSES-MISSING",
-        "detail": "1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity",
+        "detail": "1 of 2 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity",
         "affects": null
       },
       {
@@ -70,7 +70,7 @@
     ]
   },
   "counts": {
-    "assets": 64,
+    "assets": 66,
     "byStatus": {
       "WEAK_NOW": 23,
       "ACTION_REQUIRED": 2,
@@ -79,11 +79,11 @@
       "UNKNOWN": 7,
       "HYBRID": 0,
       "PQC": 0,
-      "QUANTUM_RESISTANT": 13
+      "QUANTUM_RESISTANT": 15
     },
     "byQuantumStatus": {
       "QUANTUM_VULNERABLE": 26,
-      "QUANTUM_RESISTANT": 18,
+      "QUANTUM_RESISTANT": 20,
       "PQC": 0,
       "HYBRID": 0,
       "UNKNOWN": 20
@@ -93,17 +93,17 @@
       "HIGH": 11,
       "MEDIUM": 19,
       "LOW": 21,
-      "INFO": 28
+      "INFO": 30
     },
     "byVendorAction": {
       "Fix before release": 13,
       "Plan (dated)": 37,
       "Depends on Android/Play": 5,
       "Depends on a library owner": 1,
-      "Information": 25
+      "Information": 27
     },
     "byGroup": {
-      "algorithms": 47,
+      "algorithms": 49,
       "keys": 11,
       "protocols": 4,
       "certificates": 2

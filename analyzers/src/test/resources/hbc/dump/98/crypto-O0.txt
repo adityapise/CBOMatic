@@ -1,0 +1,180 @@
+Bytecode File Information:
+  Bytecode version number: 98
+  Source hash: 8fec6ce3143b048dc80da214dcd8ea31237b7bec
+  Function count: 4
+  String count: 28
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..123]: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPsdr88UT7KeAnp5Yi3dqXGbpQdwbHCiJfp0G+pOkSphH4XPMTM0EhyptHxG3N+ceuhnSZu4JFGa7chpAlQeiIQ==
+s1[ASCII, 124..132]: crypto-js
+s2[ASCII, 133..138]: global
+s3[ASCII, 139..170]: test-key-not-a-secret-0123456789
+i4[ASCII, 171..173] #503E2D12: AES
+i5[ASCII, 174..176] #D2D5F2E9: CBC
+i6[ASCII, 177..184] #8F5A96B1: CryptoJS
+i7[ASCII, 185..187] #50ABB630: ECB
+i8[ASCII, 188..197] #A81AC387: PUBLIC_KEY
+i9[ASCII, 198..202] #9C9C0394: Pkcs7
+i10[ASCII, 203..206] #19134777: Utf8
+i11[ASCII, 207..209] #DA826780: cbc
+i12[ASCII, 210..212] #501D9E79: ecb
+i13[ASCII, 213..215] #5A6DD077: enc
+i14[ASCII, 216..222] #4A9C5802: encrypt
+i15[ASCII, 223..232] #D8819E9A: encryptCbc
+i16[ASCII, 233..246] #3651F24E: encryptDefault
+i17[ASCII, 247..256] #5A2469E3: encryptEcb
+i18[ASCII, 257..263] #C765D706: exports
+i19[ASCII, 264..265] #06956603: iv
+i20[ASCII, 266..269] #62DFA7E7: mode
+i21[ASCII, 270..275] #2A322C6E: module
+i22[ASCII, 276..278] #FE9B6B10: pad
+i23[ASCII, 279..285] #54D3EA6D: padding
+i24[ASCII, 286..290] #958EDB02: parse
+i25[ASCII, 291..295] #DD8529AF: plain
+i26[ASCII, 296..304] #879B745C: publicKey
+i27[ASCII, 305..311] #EB75CA32: require
+
+Function<global>(1 params, 14 registers, 0 numbers, 0 non-pointers):
+    CreateTopLevelEnvironment r1, 0
+    DeclareGlobalVar  "CryptoJS"
+    DeclareGlobalVar  "PUBLIC_KEY"
+    DeclareGlobalVar  "encryptEcb"
+    DeclareGlobalVar  "encryptCbc"
+    DeclareGlobalVar  "encryptDefault"
+    CreateClosure     r3, r1, Function<encryptEcb>
+    GetGlobalObject   r2
+    PutByIdLoose      r2, r3, 0, "encryptEcb"
+    CreateClosure     r3, r1, Function<encryptCbc>
+    GetGlobalObject   r2
+    PutByIdLoose      r2, r3, 1, "encryptCbc"
+    CreateClosure     r1, r1, Function<encryptDefault>
+    GetGlobalObject   r3
+    PutByIdLoose      r3, r1, 2, "encryptDefault"
+    LoadConstUndefined r3
+    Mov               r1, r3
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 0, "require"
+    LoadConstUndefined r2
+    LoadConstString   r4, "crypto-js"
+    Call2             r3, r3, r2, r4
+    GetGlobalObject   r2
+    PutByIdLoose      r2, r3, 3, "CryptoJS"
+    LoadConstString   r3, "MFkwEwYHKoZIzj0CA"...
+    GetGlobalObject   r2
+    PutByIdLoose      r2, r3, 4, "PUBLIC_KEY"
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 1, "module"
+    NewObject         r2
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 2, "encryptEcb"
+    DefineOwnById     r2, r4, 5, 12
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 3, "encryptCbc"
+    DefineOwnById     r2, r4, 6, 11
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 4, "encryptDefault"
+    DefineOwnById     r2, r4, 7, 25
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 5, "PUBLIC_KEY"
+    DefineOwnById     r2, r4, 8, 26
+    PutByIdLoose      r3, r2, 9, "exports"
+    Mov               r1, r2
+    Ret               r1
+
+Function<encryptEcb>(2 params, 18 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r4, 0
+    CreateEnvironment r4, r4, 2
+    LoadParam         r1, 1
+    StoreToEnvironment r4, 0, r1
+    LoadConstUndefined r1
+    StoreNPToEnvironment r4, 1, r1
+    GetGlobalObject   r1
+    GetByIdShort      r1, r1, 0, "CryptoJS"
+    GetByIdShort      r1, r1, 1, "enc"
+    GetByIdShort      r1, r1, 2, "Utf8"
+    GetByIdShort      r2, r1, 3, "parse"
+    LoadConstString   r3, "test-key-not-a-se"...
+    Call2             r2, r2, r1, r3
+    StoreToEnvironment r4, 1, r2
+    GetGlobalObject   r2
+    GetByIdShort      r2, r2, 0, "CryptoJS"
+    GetByIdShort      r2, r2, 4, "AES"
+    GetByIdShort      r1, r2, 5, "encrypt"
+    LoadFromEnvironment r3, r4, 0
+    LoadFromEnvironment r4, r4, 1
+    NewObject         r5
+    GetGlobalObject   r6
+    GetByIdShort      r6, r6, 0, "CryptoJS"
+    GetByIdShort      r6, r6, 6, "mode"
+    GetByIdShort      r6, r6, 7, "ECB"
+    DefineOwnById     r5, r6, 0, 20
+    GetGlobalObject   r6
+    GetByIdShort      r6, r6, 0, "CryptoJS"
+    GetByIdShort      r6, r6, 8, "pad"
+    GetByIdShort      r6, r6, 9, "Pkcs7"
+    DefineOwnById     r5, r6, 1, 23
+    Call4             r1, r1, r2, r3, r4, r5
+    Ret               r1
+
+Function<encryptCbc>(4 params, 19 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r6, 0
+    CreateEnvironment r6, r6, 3
+    LoadParam         r2, 1
+    StoreToEnvironment r6, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r6, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r6, 2, r2
+    GetGlobalObject   r2
+    GetByIdShort      r2, r2, 0, "CryptoJS"
+    GetByIdShort      r2, r2, 1, "AES"
+    GetByIdShort      r1, r2, 2, "encrypt"
+    LoadFromEnvironment r3, r6, 0
+    LoadFromEnvironment r4, r6, 1
+    NewObject         r5
+    GetGlobalObject   r7
+    GetByIdShort      r7, r7, 0, "CryptoJS"
+    GetByIdShort      r7, r7, 3, "mode"
+    GetByIdShort      r7, r7, 4, "CBC"
+    DefineOwnById     r5, r7, 0, 20
+    LoadFromEnvironment r6, r6, 2
+    DefineOwnById     r5, r6, 1, 19
+    Call4             r1, r1, r2, r3, r4, r5
+    Ret               r1
+
+Function<encryptDefault>(3 params, 15 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r4, 0
+    CreateEnvironment r4, r4, 2
+    LoadParam         r2, 1
+    StoreToEnvironment r4, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r4, 1, r2
+    GetGlobalObject   r2
+    GetByIdShort      r2, r2, 0, "CryptoJS"
+    GetByIdShort      r2, r2, 1, "AES"
+    GetByIdShort      r1, r2, 2, "encrypt"
+    LoadFromEnvironment r3, r4, 0
+    LoadFromEnvironment r4, r4, 1
+    Call3             r1, r1, r2, r3, r4
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

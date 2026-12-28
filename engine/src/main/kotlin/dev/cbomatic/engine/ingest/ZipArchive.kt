@@ -3,6 +3,7 @@ package dev.cbomatic.engine.ingest
 import dev.cbomatic.api.Limits
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.charset.CharacterCodingException
@@ -60,10 +61,43 @@ public class ZipArchive private constructor(
     private val inflatedTotal: AtomicLong,
     /** Prefix for entry names in errors, e.g. `splits/base-master.apk!/`. */
     private val label: String,
+    /** The central directory goes on after the records the EOCD counts: a reader that walks it sees more entries. */
+    public val unreadDirectory: Boolean = false,
+    /**
+     * A ZIP64 value was followed, as Android does, although the classic field beside it is not saturated and differs:
+     * in the end record, or in a directory entry with a full 24-byte extra field. A reader that keeps the classic
+     * field (Java, older Android) reads other bytes.
+     */
+    public val zip64Conflict: Boolean = false,
+    /**
+     * A directory entry has a full 24-byte ZIP64 extra field although not all three values are saturated. Java reads
+     * such a field in order, Android as a whole, so the two can take different local headers. Go writes these validly.
+     */
+    public val fullZip64Extra: Boolean = false,
 ) : AutoCloseable {
     private val byName: Map<String, ZipEntryRecord> = entries.associateBy { it.name }
 
     public operator fun get(name: String): ZipEntryRecord? = byName[name]
+
+    /** Entries whose wrong CRC [open] lets pass, see [acceptWrongCrc]. Filled while ingesting, before any worker reads. */
+    private val wrongCrcAccepted = mutableSetOf<String>()
+
+    /**
+     * For a DEX that ART loads: it does not check the CRC (C10). True if [e] reads whole within the limits and only its
+     * CRC is wrong; from then on [open] reads it to the end. The check adds its bytes to [checked], not to [totalInflated].
+     */
+    internal fun acceptWrongCrc(e: ZipEntryRecord, checked: AtomicLong): Boolean {
+        val wrong = try {
+            open(e, checked).use { it.transferTo(OutputStream.nullOutputStream()) }
+            false
+        } catch (x: ZipEntryCorruptException) {
+            x.code == "ZIP-CRC-MISMATCH"
+        } catch (_: ZipLimitException) {
+            false
+        }
+        if (wrong) wrongCrcAccepted += e.name
+        return wrong
+    }
 
     /** Bytes inflated so far by all streams of this archive. */
     public val totalInflated: Long get() = inflatedTotal.get()
@@ -76,17 +110,19 @@ public class ZipArchive private constructor(
      * Opens [e] as a bounded stream. Stops with [ZipLimitException] on the per-entry, per-DEX, total or ratio limit,
      * and with [ZipEntryCorruptException] on a CRC, size or data-descriptor mismatch at the end of the data.
      */
-    public fun open(e: ZipEntryRecord): InputStream {
+    public fun open(e: ZipEntryRecord): InputStream = open(e, inflatedTotal)
+
+    private fun open(e: ZipEntryRecord, counter: AtomicLong): InputStream {
         if (e.encrypted) throw ZipEntryCorruptException("ZIP-ENCRYPTED-ENTRY", label + e.name)
         if (!e.supportedMethod) throw ZipEntryCorruptException("ZIP-UNKNOWN-METHOD", label + e.name)
         // Once the total is used up no further entry is started, so a bomb costs at most one buffer per worker more (§4.7).
-        if (inflatedTotal.get() > limits.maxInflatedBytes) throw ZipLimitException("LIMIT-INFLATED", label + e.name)
+        if (counter.get() > limits.maxInflatedBytes) throw ZipLimitException("LIMIT-INFLATED", label + e.name)
         if (e.localDataDescriptor) checkDescriptor(e)
         val src = channel.forStream()
         val raw = ChannelStream(src, e.dataOffset, e.compressedSize)
         val entryLimit = if (isDexName(e.name)) minOf(limits.maxEntryBytes, limits.maxDexBytes) else limits.maxEntryBytes
         val entryCode = if (isDexName(e.name) && limits.maxDexBytes < limits.maxEntryBytes) "LIMIT-DEX" else "LIMIT-ENTRY"
-        return EntryStream(e, raw, entryLimit, entryCode)
+        return EntryStream(e, raw, entryLimit, entryCode, counter)
     }
 
     /** Reads all of [e] if its inflated size is at most [max]; else [ZipLimitException] `LIMIT-BYTES`. */
@@ -150,6 +186,7 @@ public class ZipArchive private constructor(
         private val raw: ChannelStream,
         private val entryLimit: Long,
         private val entryCode: String,
+        private val counter: AtomicLong,
     ) : InputStream() {
         private val inflater = if (e.method == ZipEntryRecord.DEFLATED) Inflater(true) else null
         private val inBuf = ByteArray(BUF)
@@ -197,7 +234,7 @@ public class ZipArchive private constructor(
         private fun count(n: Int) {
             produced += n
             if (produced > entryLimit) throw ZipLimitException(entryCode, label + e.name)
-            if (inflatedTotal.addAndGet(n.toLong()) > limits.maxInflatedBytes) throw ZipLimitException("LIMIT-INFLATED", label + e.name)
+            if (counter.addAndGet(n.toLong()) > limits.maxInflatedBytes) throw ZipLimitException("LIMIT-INFLATED", label + e.name)
             if (produced > RATIO_MIN_BYTES && produced > limits.maxCompressionRatio.toLong() * maxOf(e.compressedSize, 1L)) {
                 throw ZipLimitException("LIMIT-RATIO", label + e.name)
             }
@@ -207,7 +244,7 @@ public class ZipArchive private constructor(
         private fun finish() {
             done = true
             if (produced != e.uncompressedSize) throw ZipEntryCorruptException("ZIP-SIZE-MISMATCH", label + e.name)
-            if (crc.value != e.crc32) throw ZipEntryCorruptException("ZIP-CRC-MISMATCH", label + e.name)
+            if (crc.value != e.crc32 && e.name !in wrongCrcAccepted) throw ZipEntryCorruptException("ZIP-CRC-MISMATCH", label + e.name)
         }
 
         override fun close() {
@@ -254,6 +291,7 @@ public class ZipArchive private constructor(
         private const val LFH_HEADER = 30
         private const val LOCATOR_SIZE = 20
         private const val ZIP64_EOCD_MIN = 56
+        private const val ZIP64_FULL = 24
         private const val MASK32 = 0xFFFFFFFFL
         private const val MASK16 = 0xFFFF
         private const val DD_MIN = 12
@@ -311,20 +349,30 @@ public class ZipArchive private constructor(
             var cdOffset = tail.getInt(eocdInTail + 16).toLong() and MASK32
             val diskEntries = tail.getShort(eocdInTail + 8).toInt() and MASK16
             var cdLimit = eocdOffset
-            if (count == MASK16.toLong() || diskEntries == MASK16 || cdSize == MASK32 || cdOffset == MASK32) {
-                if (eocdOffset < LOCATOR_SIZE) fatal("ZIP-ZIP64-MISSING")
+            var zip64Conflict = false
+            val saturated = count == MASK16.toLong() || diskEntries == MASK16 || cdSize == MASK32 || cdOffset == MASK32
+            // libziparchive looks for the ZIP64 records when the comment length is 0xFFFF too.
+            if (saturated || commentLen == MASK16) {
                 val loc = ByteBuffer.allocate(LOCATOR_SIZE).order(ByteOrder.LITTLE_ENDIAN)
-                readFully(ch, loc, eocdOffset - LOCATOR_SIZE)
-                if (loc.getInt(0).toLong() and MASK32 != ZIP64_LOCATOR_SIG) fatal("ZIP-ZIP64-MISSING")
-                val recOffset = loc.getLong(8)
-                if (recOffset < 0 || recOffset > eocdOffset - LOCATOR_SIZE - ZIP64_EOCD_MIN) fatal("ZIP-ZIP64-OFFSET")
-                val rec = ByteBuffer.allocate(ZIP64_EOCD_MIN).order(ByteOrder.LITTLE_ENDIAN)
-                readFully(ch, rec, recOffset)
-                if (rec.getInt(0).toLong() and MASK32 != ZIP64_EOCD_SIG) fatal("ZIP-ZIP64-MISSING")
-                count = rec.getLong(32)
-                cdSize = rec.getLong(40)
-                cdOffset = rec.getLong(48)
-                cdLimit = recOffset
+                if (eocdOffset >= LOCATOR_SIZE) readFully(ch, loc, eocdOffset - LOCATOR_SIZE)
+                if (eocdOffset < LOCATOR_SIZE || loc.getInt(0).toLong() and MASK32 != ZIP64_LOCATOR_SIG) {
+                    if (saturated) fatal("ZIP-ZIP64-MISSING")
+                    // Only the comment length asked for them: Android refuses, a forced scan reads the classic fields.
+                    problems += ZipProblem("ZIP-ZIP64-MISSING", null)
+                } else {
+                    val recOffset = loc.getLong(8)
+                    if (recOffset < 0 || recOffset > eocdOffset - LOCATOR_SIZE - ZIP64_EOCD_MIN) fatal("ZIP-ZIP64-OFFSET")
+                    val rec = ByteBuffer.allocate(ZIP64_EOCD_MIN).order(ByteOrder.LITTLE_ENDIAN)
+                    readFully(ch, rec, recOffset)
+                    if (rec.getInt(0).toLong() and MASK32 != ZIP64_EOCD_SIG) fatal("ZIP-ZIP64-MISSING")
+                    fun differs(classic: Long, saturated: Long, zip64: Long) = classic != saturated && classic != zip64
+                    zip64Conflict = differs(count, MASK16.toLong(), rec.getLong(32)) ||
+                        differs(cdSize, MASK32, rec.getLong(40)) || differs(cdOffset, MASK32, rec.getLong(48))
+                    count = rec.getLong(32)
+                    cdSize = rec.getLong(40)
+                    cdOffset = rec.getLong(48)
+                    cdLimit = recOffset
+                }
             }
             // ZIP64 values go up to 2^63 - 1: compared by subtraction, because a sum could overflow.
             if (count < 0 || cdSize < 0 || cdOffset < 0 || cdOffset > cdLimit || cdSize > cdLimit - cdOffset) fatal("ZIP-CD-BOUNDS")
@@ -344,6 +392,7 @@ public class ZipArchive private constructor(
 
             val records = ArrayList<ZipEntryRecord>(count.toInt())
             val seen = HashSet<String>()
+            var fullZip64Extra = false
             var pos = cdOffset
             val cdEnd = cdOffset + cdSize
             val hdr = ByteBuffer.allocate(CD_HEADER).order(ByteOrder.LITTLE_ENDIAN)
@@ -365,11 +414,25 @@ public class ZipArchive private constructor(
                 if (next > cdEnd) fatal("ZIP-CD-RECORD")
                 val nameBytes = ByteArray(nameLen).also { readFully(ch, ByteBuffer.wrap(it), pos + CD_HEADER) }
                 val extra = ByteArray(extraLen).also { readFully(ch, ByteBuffer.wrap(it), pos + CD_HEADER + nameLen) }
+                var badExtra = false
                 if (csize == MASK32 || usize == MASK32 || localOffset == MASK32) {
-                    val z = zip64Values(extra, usize == MASK32, csize == MASK32, localOffset == MASK32) ?: fatal("ZIP-ZIP64-EXTRA")
-                    usize = z[0] ?: usize
-                    csize = z[1] ?: csize
-                    localOffset = z[2] ?: localOffset
+                    val z = zip64Values(extra, usize == MASK32, csize == MASK32, localOffset == MASK32)
+                    if (z != null) {
+                        if (z.all { it != null } && (usize != MASK32 || csize != MASK32 || localOffset != MASK32)) fullZip64Extra = true
+                        // A full extra field replaces values that are not saturated too.
+                        fun over(classic: Long, value: Long?): Long {
+                            if (value == null) return classic
+                            if (classic != MASK32 && classic != value) zip64Conflict = true
+                            return value
+                        }
+                        usize = over(usize, z[0])
+                        csize = over(csize, z[1])
+                        localOffset = over(localOffset, z[2])
+                    } else {
+                        // With a saturated offset libziparchive fails on open, else when the entry is looked up.
+                        if (localOffset == MASK32) fatal("ZIP-ZIP64-EXTRA")
+                        badExtra = true
+                    }
                 }
                 pos = next
                 val name = decodeName(nameBytes)
@@ -379,6 +442,10 @@ public class ZipArchive private constructor(
                 }
                 if (!seen.add(name)) {
                     problems += ZipProblem("ZIP-DUPLICATE", name)
+                    return@repeat
+                }
+                if (badExtra) {
+                    problems += ZipProblem("ZIP-ZIP64-EXTRA", name)
                     return@repeat
                 }
                 if (localOffset < 0 || localOffset >= cdOffset || csize < 0 || usize < 0) {
@@ -395,7 +462,7 @@ public class ZipArchive private constructor(
                 val prev = byOffset[i - 1]
                 if (byOffset[i].localOffset < prev.dataOffset + prev.compressedSize) anomalies += "ZIP-OVERLAP" to byOffset[i].name
             }
-            return ZipArchive(ch, len, records, problems, anomalies, false, limits, inflated, label)
+            return ZipArchive(ch, len, records, problems, anomalies, false, limits, inflated, label, pos != cdEnd, zip64Conflict, fullZip64Extra)
         }
 
         private fun checkLocal(
@@ -430,13 +497,18 @@ public class ZipArchive private constructor(
             }
             val localDd = lFlags and ZipEntryRecord.FLAG_DATA_DESCRIPTOR != 0
             if (localDd != (flags and ZipEntryRecord.FLAG_DATA_DESCRIPTOR != 0)) anomalies += "ZIP-DD-FLAG-MISMATCH" to name
-            if (!localDd) {
-                if (lCsize == MASK32 || lUsize == MASK32) {
-                    val lExtra = ByteArray(lExtraLen).also { readFully(ch, ByteBuffer.wrap(it), localOffset + LFH_HEADER + lNameLen) }
-                    val z = zip64Values(lExtra, lUsize == MASK32, lCsize == MASK32, false)
-                    lUsize = z?.get(0) ?: lUsize
-                    lCsize = z?.get(1) ?: lCsize
+            if (lCsize == MASK32 || lUsize == MASK32) {
+                // libziparchive wants both sizes saturated here, with or without a data descriptor.
+                val lExtra = ByteArray(lExtraLen).also { readFully(ch, ByteBuffer.wrap(it), localOffset + LFH_HEADER + lNameLen) }
+                val z = if (lCsize == lUsize) zip64Values(lExtra, true, true, false) else null
+                if (z == null) {
+                    problems += ZipProblem("ZIP-ZIP64-EXTRA", name)
+                    return null
                 }
+                lUsize = z[0] ?: lUsize
+                lCsize = z[1] ?: lCsize
+            }
+            if (!localDd) {
                 if (lCrc != crc || lCsize != csize || lUsize != usize) {
                     problems += ZipProblem("ZIP-LOCAL-MISMATCH", name)
                     return null
@@ -451,25 +523,26 @@ public class ZipArchive private constructor(
             return ZipEntryRecord(name, method, flags, crc, csize, usize, localOffset, dataOffset, localDd)
         }
 
-        /** ZIP64 extra field (0x0001): only the saturated values are present, in this order. */
+        /**
+         * The uncompressed size, compressed size and local offset of the first ZIP64 extra field (0x0001), read as
+         * libziparchive does: the saturated values in this order, or all three of a 24-byte field (28 with a disk
+         * number). Null where libziparchive fails: no field, or one whose size is not what was read.
+         */
         private fun zip64Values(extra: ByteArray, wantU: Boolean, wantC: Boolean, wantOff: Boolean): Array<Long?>? {
             val b = ByteBuffer.wrap(extra).order(ByteOrder.LITTLE_ENDIAN)
-            while (b.remaining() >= 4) {
+            while (b.remaining() > 4) {
                 val id = b.short.toInt() and MASK16
-                val size = b.short.toInt() and MASK16
+                var size = b.short.toInt() and MASK16
                 if (size > b.remaining()) return null
                 if (id != 1) {
                     b.position(b.position() + size)
                     continue
                 }
-                val f = b.slice().order(ByteOrder.LITTLE_ENDIAN).limit(size) as ByteBuffer
-                val out = arrayOfNulls<Long>(3)
-                for ((i, want) in listOf(wantU, wantC, wantOff).withIndex()) {
-                    if (!want) continue
-                    if (f.remaining() < 8) return null
-                    out[i] = f.long
-                }
-                return out
+                if (size == ZIP64_FULL + 4) size = ZIP64_FULL
+                val full = size == ZIP64_FULL
+                val wanted = listOf(wantU || full, wantC || full, wantOff || full)
+                if (size != wanted.count { it } * Long.SIZE_BYTES) return null
+                return Array(wanted.size) { if (wanted[it]) b.long else null }
             }
             return null
         }

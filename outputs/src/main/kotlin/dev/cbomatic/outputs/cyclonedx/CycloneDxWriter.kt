@@ -174,6 +174,9 @@ public object CycloneDxWriter {
         private fun subjectComponent(): JsonObject {
             val prov = subject.provenance
             val props = CdxProps()
+            // C17: the key size notes are in the CBOM, as no asset in it shows the values.
+            inv.coverage.signals.filter { it.code in dev.cbomatic.api.CoverageNotes.KEY_SIZE_CODES }
+                .forEach { props.dc("coverageSignal:${it.code}", s(it.detail)) }
             prov.signerCerts.forEach { props.dc("signerCert:${kebab(it.role)}", s(it.sha256)) }
             val appSigning = prov.appSigningCertSha256
             if (appSigning != null) {

@@ -30,7 +30,7 @@ Please find enclosed the Cryptographic Bill of Materials for the software named 
 | SHA-256 of the scanned file | 149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7 |
 | Artefact role | shipped |
 | SHA-256 of the app-signing certificate | 497aa10143a3c4ee864379671b3b86a01f3299129de8ff2fc361a43784781248 |
-| Tool and rule pack | CBOMatic 0.1.0, rule pack default 2026.12.0 |
+| Tool and rule pack | CBOMatic 0.1.1, rule pack default 2026.12.0 |
 | Evaluation date | 2026-12-26 |
 | Coverage level | REDUCED, 99.88% of code bytes analysed |
 

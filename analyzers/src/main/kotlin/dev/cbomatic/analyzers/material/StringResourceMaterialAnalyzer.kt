@@ -10,7 +10,6 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.FactKey
-import dev.cbomatic.api.InputKind
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.WorkUnit
@@ -28,7 +27,7 @@ public class StringResourceMaterialAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = setOf(ManifestAnalyzer.MANIFESTS)
     override val produces: Set<FactKey<*>> = emptySet()
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind in KINDS
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val tables = a.entries().filter { it.path == ManifestAnalyzer.tablePath(it.container) }
@@ -55,6 +54,5 @@ public class StringResourceMaterialAnalyzer : Analyzer {
     public companion object {
         public const val ID: String = "material-strings"
         private const val UNIT = "string-resources"
-        private val KINDS = setOf(InputKind.APK, InputKind.APKS, InputKind.AAB, InputKind.SPLIT_SET)
     }
 }

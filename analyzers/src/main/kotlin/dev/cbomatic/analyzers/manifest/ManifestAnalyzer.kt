@@ -44,7 +44,7 @@ public class ManifestAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = emptySet()
     override val produces: Set<FactKey<*>> = setOf(MANIFESTS)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind in KINDS && manifests(a).isNotEmpty()
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp && manifests(a).isNotEmpty()
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val entries = a.entries().filter { e -> e.path == manifestPath(e.container) || e.path == tablePath(e.container) }
@@ -136,7 +136,6 @@ public class ManifestAnalyzer : Analyzer {
         private const val W004_CODE = "CBM-W004"
         public val W004: String = CodeMeanings.line(W004_CODE)
         public const val BASE_WITHOUT_SPLITS: String = "base split without its splits"
-        private val KINDS = setOf(InputKind.APK, InputKind.APKS, InputKind.AAB, InputKind.SPLIT_SET)
 
         /**
          * `SINGLE-SPLIT` detail (§4.6): a base APK that needs its splits, or a split APK scanned alone. A split named

@@ -8,7 +8,8 @@ import dev.cbomatic.api.FrameworkData
 
 /**
  * Cross-platform frameworks and their code-bearing entries (§5.7, A.16 `frameworks.yaml`, M0-11). A framework is
- * detected by a marker file, by a class of its runtime, or by code of its own. JavaScript in `assets/www/` alone does
+ * detected by a marker file, by a class of its runtime, or by code of its own. A Hermes bundle under `assets/` or
+ * `res/raw/` is React Native code whatever its name: its magic decides ([magicCandidates]). JavaScript in `assets/www/` alone does
  * not make an app a Cordova app: it is code of no known framework. Per-ABI copies of one code entry count once, the
  * largest ([oncePerAbi]).
  */
@@ -26,10 +27,25 @@ public object FrameworkDetect {
     }
 
     /**
-     * [classes] are the names (`a.b.C`) of the classes the DEX files define. [storeHasMagic] answers for every
-     * [StoreCandidate] whose layout is not discrete (the caller reads the bytes).
+     * Entries whose first [HERMES_MAGIC_BYTES] bytes must be read: under `assets/` or `res/raw/`, long enough to hold the
+     * magic, and matched by no code glob that counts without a marker.
      */
-    public fun detect(entries: List<EntryRef>, classes: Set<String>, data: FrameworkData, storeHasMagic: (StoreCandidate) -> Boolean): Result {
+    public fun magicCandidates(entries: List<EntryRef>, data: FrameworkData): List<EntryRef> {
+        val globs = data.frameworks.filterNot { it.codeRequiresMarker }.flatMap { it.codeEntries }.map(::PathGlob)
+        return entries.filter { e ->
+            e.size >= HERMES_MAGIC_BYTES && MAGIC_FOLDERS.any { e.path.startsWith(it) } && globs.none { it.matches(e.path) }
+        }
+    }
+
+    /**
+     * [classes] are the names (`a.b.C`) of the classes the DEX files define. [storeHasMagic] answers for every
+     * [StoreCandidate] whose layout is not discrete and [isHermes] for every [magicCandidates] entry (the caller reads
+     * the bytes).
+     */
+    public fun detect(
+        entries: List<EntryRef>, classes: Set<String>, data: FrameworkData, storeHasMagic: (StoreCandidate) -> Boolean,
+        isHermes: (EntryRef) -> Boolean,
+    ): Result {
         val found = sortedSetOf<Framework>()
         val code = mutableListOf<Pair<EntryRef, Framework?>>()
         for (rule in data.frameworks) {
@@ -45,11 +61,18 @@ public object FrameworkDetect {
         storeCandidates(entries, data).forEach { c ->
             if (c.layout.container == DotnetStoreEntry.DISCRETE || storeHasMagic(c)) code += c.entry to Framework.DOTNET
         }
+        val byName = code.mapTo(HashSet()) { it.first.display }
+        magicCandidates(entries, data).filter { it.display !in byName && isHermes(it) }.forEach { code += it to Framework.RN }
         val distinct = code.distinctBy { it.first.display }
         found += distinct.mapNotNull { it.second }
-        val counted = oncePerAbi(distinct.map { it.first }).map { e -> CodeEntry(e.display, e.size, distinct.first { it.first == e }.second) }
+        val labels = distinct.toMap()
+        val counted = oncePerAbi(distinct.map { it.first }).map { e -> CodeEntry(e.display, e.size, labels[e]) }
         return Result(found.toList(), counted.sortedBy { it.entry }, distinct.map { it.first.display }.toSortedSet())
     }
+
+    /** The length of the Hermes magic. */
+    public const val HERMES_MAGIC_BYTES: Int = 8
+    private val MAGIC_FOLDERS = listOf("assets/", "res/raw/")
 
     /** ABI folder and file-name tokens (`arm64-v8a` in `lib/`, `arm64_v8a` in .NET store names). */
     private val ABIS = setOf("arm64-v8a", "armeabi-v7a", "armeabi", "x86", "x86_64", "mips", "mips64", "riscv64", "arm64_v8a", "armeabi_v7a")

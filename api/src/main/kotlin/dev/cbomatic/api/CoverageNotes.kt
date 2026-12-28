@@ -2,6 +2,31 @@ package dev.cbomatic.api
 
 /** Fixed sentences of the report's coverage section and the coverage texts every writer uses (§5.7). */
 public object CoverageNotes {
+    /**
+     * The [max] signals to show where not all fit: the ones that lower coverage most are chosen first, so a note never
+     * pushes out a stronger signal (C14). The order of [signals] is kept.
+     */
+    public fun strongest(signals: List<CoverageSignal>, max: Int): List<CoverageSignal> {
+        // C17: a possibly weak RSA key that no asset shows must not be cut off.
+        val first = signals.indices.filter { signals[it].code == RSA_SIZE_MAY_BE_WEAK }.take(minOf(FIRST_RSA, max))
+        val rest = signals.indices.filterNot { it in first }.sortedByDescending { signals[it].affects?.ordinal ?: -1 }
+        val top = (first + rest.take(max - first.size)).toSet()
+        return signals.filterIndexed { i, _ -> i in top }
+    }
+
+    /** C17 note codes: a method sets more than one key size or curve, or one that cannot be read. */
+    public const val KEY_SIZE_NOT_CERTAIN: String = "KEY-SIZE-NOT-CERTAIN"
+
+    /** As [KEY_SIZE_NOT_CERTAIN], for RSA where a size below 2048 is possible and no asset shows a size. */
+    public const val RSA_SIZE_MAY_BE_WEAK: String = "RSA-SIZE-MAY-BE-WEAK"
+    private const val FIRST_RSA = 5
+
+    /** Both C17 note codes. */
+    public val KEY_SIZE_CODES: List<String> = listOf(KEY_SIZE_NOT_CERTAIN, RSA_SIZE_MAY_BE_WEAK)
+
+    /** What the coverage texts call the main code of the input (`CoverageEvidence.codeAnalysed`): the only place with this word. */
+    public const val CODE_WORD: String = "DEX"
+
     /** §5.1.2: what v0.1 constant tracking (rows 1–2) cannot resolve. */
     public const val CONSTANT_TRACKING: String =
         "Algorithm names, key sizes and other arguments are resolved from constants in the same method and from " +
@@ -21,7 +46,7 @@ public object CoverageNotes {
     public const val ENCRYPTED_CODE: String = "Suspected encrypted code in assets/ or res/raw/ is not analysed."
 
     /** Detail of `FRAMEWORK-FLUTTER`: plugin DEX is analysed (§5.7). */
-    public const val FLUTTER_PLUGIN_DEX: String = "Flutter plugin DEX is analysed."
+    public const val FLUTTER_PLUGIN_DEX: String = "Flutter plugin $CODE_WORD is analysed."
 
     /** §5.7 report header with `--artefact-role shipped` and a protector. */
     public const val PROTECTED_HEADER: String = "Input type: protected production build — CBOM is a lower bound"
@@ -37,7 +62,7 @@ public object CoverageNotes {
 
     /** The §5.7 cross-platform text (stdout line, READ-ME-FIRST.txt, `CBM-W003`, Quickstart). */
     public fun crossPlatform(f: Framework): String =
-        "${f.display} app: ${f.notAnalysed} is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, " +
+        "${f.display} app: ${f.notAnalysed} is not analysed by CBOMatic v0.1. The CBOM lists what $CODE_WORD, native strings, NSC, " +
             "signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you " +
             "have read the coverage section."
 

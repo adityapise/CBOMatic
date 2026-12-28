@@ -32,7 +32,7 @@ public class MaterialAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = emptySet()
     override val produces: Set<FactKey<*>> = emptySet()
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind in KINDS
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val nested = a.containers.filter { it.isNotEmpty() && !it.endsWith("/") }.toSet()
@@ -79,8 +79,6 @@ public class MaterialAnalyzer : Analyzer {
     public companion object {
         public const val ID: String = "material"
         public const val TRUNCATED_NOTE: String = "only the first material-bytes-per-entry bytes of the file were scanned for material"
-
-        private val KINDS = setOf(InputKind.APK, InputKind.APKS, InputKind.AAB, InputKind.SPLIT_SET)
 
         /** AAB module folders whose content is not plain files of the installed app (protobuf XML, code, manifest). */
         private val AAB_SKIP = listOf("dex/", "manifest/", "lib/", "res/")

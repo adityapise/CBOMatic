@@ -118,10 +118,10 @@ enum class HostileFixture(val expected: Expected, val fileName: String = "app.ap
         // 160 MiB in 40 entries, each under the ratio limit. One worker: the entries are read in a fixed order.
         Expected(
             PARTIAL, REDUCED,
-            // Seven parts fit; the last line is the one unit that looks at all of them together.
+            // Seven parts fit; the last line is the coverage check, which looks at all of them and names the first ten.
             (17..49).map { "LIMIT-INFLATED BUDGET_EXCEEDED assets/part$it.bin" }.toSet() +
-                (10..49).joinToString(",", "LIMIT-INFLATED BUDGET_EXCEEDED ") { "assets/part$it.bin" },
-            setOf("LIMIT-HIT", "ANALYZER-FAILURE"), maxInflated = 33L shl 20,
+                (10..19).joinToString(",", "COVERAGE-UNREAD FAILED ") { "assets/part$it.bin" },
+            setOf("LIMIT-HIT", "ANALYZER-FAILURE", "COVERAGE-UNREAD"), maxInflated = 33L shl 20,
         ),
         options = listOf("--max-inflated", "32m", "--jobs", "1"),
         build = {

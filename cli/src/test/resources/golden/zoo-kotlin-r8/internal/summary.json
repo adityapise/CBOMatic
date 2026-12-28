@@ -59,7 +59,7 @@
       },
       {
         "code": "MANIFEST-CLASSES-MISSING",
-        "detail": "1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity",
+        "detail": "1 of 2 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity",
         "affects": null
       },
       {

@@ -1,0 +1,134 @@
+Bytecode File Information:
+  Bytecode version number: 96
+  Source hash: 8cb7c60268f851300a314e3fa5a5688e8bb0e58a
+  Function count: 6
+  String count: 12
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..5]: global
+s2[ASCII, 14..34]: test-key-not-a-secret
+i3[ASCII, 6..9] #62DFA7E7: mode
+i4[ASCII, 8..14] #47441A08: default
+i5[ASCII, 19..21] #D4703C24: key
+i6[ASCII, 35..37] #503E2D12: AES
+i7[ASCII, 38..40] #50ABB630: ECB
+i8[ASCII, 41..43] #FDDAE4AD: __d
+i9[ASCII, 44..50] #4A9C5802: encrypt
+i10[ASCII, 51..57] #C765D706: exports
+i11[ASCII, 57..60] #3B81F200: seal
+
+Array Buffer:
+[int 1]
+[int 2]
+Function<global>(1 params, 17 registers, 0 symbols):
+    CreateEnvironment r0
+    GetGlobalObject   r1
+    TryGetById        r6, r1, 1, "__d"
+    LoadConstUndefined r4
+    CreateClosure     r5, r0, Function<>
+    LoadConstZero     r3
+    NewArrayWithBuffer r2, 2, 2, 0
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r5, r0, Function<>
+    LoadConstUInt8    r3, 1
+    NewArray          r2, 0
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r3, r1, 1, "__d"
+    CreateClosure     r2, r0, Function<>
+    LoadConstUInt8    r1, 2
+    NewArray          r0, 0
+    Call4             r0, r3, r4, r2, r1, r0
+    Ret               r0
+
+Function<>(8 params, 13 registers, 2 symbols):
+    CreateEnvironment r1
+    LoadParam         r3, 7
+    LoadConstZero     r0
+    GetByVal          r4, r3, r0
+    LoadParam         r2, 2
+    LoadConstUndefined r0
+    Call2             r2, r2, r0, r4
+    StoreToEnvironment r1, 0, r2
+    LoadConstUInt8    r2, 1
+    GetByVal          r3, r3, r2
+    LoadParam         r2, 3
+    Call2             r2, r2, r0, r3
+    StoreToEnvironment r1, 1, r2
+    CreateClosure     r2, r1, Function<>
+    LoadParam         r1, 6
+    PutById           r1, r2, 1, "seal"
+    Ret               r0
+
+Function<>(2 params, 15 registers, 0 symbols):
+    GetEnvironment    r1, 0
+    LoadFromEnvironment r0, r1, 0
+    GetByIdShort      r4, r0, 1, "AES"
+    GetByIdShort      r3, r4, 2, "encrypt"
+    LoadFromEnvironment r1, r1, 1
+    GetByIdShort      r2, r1, 3, "key"
+    NewObject         r1
+    GetByIdShort      r0, r0, 4, "mode"
+    GetByIdShort      r0, r0, 5, "ECB"
+    PutNewOwnByIdShort r1, r0, "mode"
+    LoadParam         r0, 1
+    Call4             r0, r3, r4, r0, r2, r1
+    Ret               r0
+
+Function<>(8 params, 3 registers, 0 symbols):
+    NewObject         r1
+    NewObject         r0
+    CreateEnvironment r2
+    CreateClosure     r2, r2, Function<encrypt>
+    PutNewOwnByIdShort r0, r2, "encrypt"
+    PutNewOwnByIdShort r1, r0, "AES"
+    NewObject         r0
+    LoadConstUInt8    r2, 1
+    PutNewOwnByIdShort r0, r2, "ECB"
+    PutNewOwnByIdShort r1, r0, "mode"
+    LoadParam         r0, 5
+    PutById           r0, r1, 1, "exports"
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<encrypt>(2 params, 1 registers, 0 symbols):
+    LoadParam         r0, 1
+    Ret               r0
+
+Function<>(8 params, 2 registers, 0 symbols):
+    NewObject         r1
+    LoadConstString   r0, "test-key-not-a-se"...
+    PutNewOwnByIdShort r1, r0, "key"
+    LoadParam         r0, 6
+    PutById           r0, r1, 1, "default"
+    LoadConstUndefined r0
+    Ret               r0
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+
+Debug scope descriptor table:
+  0x0000  end of debug scope descriptor table
+
+Textified callees table:
+  0x0000  end of textified callees table
+
+Debug string table:
+  0x0000  end of debug string table

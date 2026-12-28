@@ -17,6 +17,7 @@ import dev.cbomatic.engine.config.EngineDefaults
 import java.util.stream.Stream
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.params.ParameterizedTest
@@ -30,10 +31,31 @@ class CoverageLevelTest {
 
         /** 1 MB of analysed DEX, enough CALLED occurrences, nothing else: FULL. */
         fun base(): CoverageEvidence = CoverageEvidence(
-            dexAnalysed = listOf(CodeEntry("classes.dex", 1_000_000)), dexNotAnalysed = emptyList(), runtimeCode = emptyList(),
+            codeAnalysed = listOf(CodeEntry("classes.dex", 1_000_000)), codeNotAnalysed = emptyList(), runtimeCode = emptyList(),
             frameworks = emptyList(), highEntropyAssets = emptyList(), hasCode = true, manifestCodeClasses = 3,
             manifestClassesMissing = emptyList(), manifestEntries = emptyList(), protectorNames = emptyList(), calledNonLibrary = 20,
             dexLoaderEntries = emptyList(), obfuscation = ObfuscationEvidence(100, 10, 0, 500, 0, 1000),
+        )
+
+        /** One of the manifest's classes, not an entry point, is in no DEX file. */
+        private fun CoverageEvidence.leftover() =
+            copy(manifestClassesMissing = listOf("com.x.Preview"), manifestEntries = listOf("AndroidManifest.xml"))
+
+        /** The measured evidence of K-9 Mail 26.1 (public corpus): one leftover class of 57, everything read. */
+        private fun k9() = base().copy(
+            codeAnalysed = listOf(CodeEntry("classes.dex", 11_800_272)), manifestCodeClasses = 57, calledNonLibrary = 40,
+            manifestClassesMissing = listOf("org.jetbrains.androidx.compose.ui.tooling.PreviewActivity"), manifestEntries = listOf("AndroidManifest.xml"),
+            obfuscation = ObfuscationEvidence(3010, 217, 125, 10_218, 244, 52_194),
+        )
+
+        /** [n] of [total] manifest classes missing, none of them an entry point. */
+        private fun CoverageEvidence.missingOf(n: Int, total: Int) = copy(
+            manifestCodeClasses = total, manifestClassesMissing = (1..n).map { "com.x.C$it" }.sorted(), manifestEntries = listOf("AndroidManifest.xml"),
+        )
+
+        /** 2 MB of React Native code beside the 1 MB of DEX, [analysed] bytes of it analysed. */
+        private fun CoverageEvidence.partlyRead(analysed: Long) = copy(
+            runtimeCode = listOf(CodeEntry("assets/index.android.bundle", 2_000_000, Framework.RN, analysed)), frameworks = listOf(Framework.RN),
         )
 
         private fun signal(code: String, affects: CoverageLevel?) = CoverageSignal(code, code.lowercase(), affects, emptyList())
@@ -51,24 +73,53 @@ class CoverageLevelTest {
             row("nothing → FULL", FULL, null, ev { this }),
             row("MANIFEST-CLASSES-MISSING (application class) → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
                 ev { copy(manifestClassesMissing = listOf("com.x.App"), manifestEntries = listOf("AndroidManifest.xml"), manifestEntryPointsMissing = listOf("com.x.App")) }),
-            row("MANIFEST-CLASSES-MISSING (leftover component + DYNAMIC-LOAD) → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
-                ev { copy(manifestClassesMissing = listOf("com.x.Preview"), manifestEntries = listOf("AndroidManifest.xml"), dexLoaderEntries = listOf("classes.dex")) }),
-            row("MANIFEST-CLASSES-MISSING (leftover component + named protector) → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
-                ev { copy(manifestClassesMissing = listOf("com.x.Preview"), manifestEntries = listOf("AndroidManifest.xml"), protectorNames = listOf("acme")) }),
-            row("MANIFEST-CLASSES-MISSING (leftover component + OBF-DECRYPTOR) → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
-                ev { copy(manifestClassesMissing = listOf("com.x.Preview"), manifestEntries = listOf("AndroidManifest.xml"), obfuscation = ObfuscationEvidence(100, 10, 400, 500, 0, 1000)) }),
+            row("leftover component + loader, 5 CALLED → REDUCED", REDUCED, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { leftover().copy(dexLoaderEntries = dexLoader, calledNonLibrary = 5) }),
+            row("leftover component + loader, 4 CALLED → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { leftover().copy(dexLoaderEntries = dexLoader, calledNonLibrary = 4) }),
+            row("leftover component + named protector, 5 CALLED → REDUCED", REDUCED, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { leftover().copy(protectorNames = listOf("acme"), calledNonLibrary = 5) }),
+            row("leftover component + named protector, 4 CALLED → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { leftover().copy(protectorNames = listOf("acme"), calledNonLibrary = 4) }),
+            row("leftover component + OBF-DECRYPTOR, 5 CALLED → REDUCED", REDUCED, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { leftover().copy(obfuscation = ObfuscationEvidence(100, 10, 400, 500, 0, 1000), calledNonLibrary = 5) }),
+            row("leftover component + off-chain DEX, 5 CALLED → REDUCED", REDUCED, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                CoverageInput(base().leftover().copy(calledNonLibrary = 5), listOf(signal("DYNAMIC-LOAD", REDUCED)), emptyList())),
+            row("leftover component alone, 5 CALLED → FULL (note)", FULL, CoverageCalculator.MANIFEST_CLASSES_MISSING, ev { leftover().copy(calledNonLibrary = 5) }),
+            row("leftover component alone, 4 CALLED → FULL (note)", FULL, CoverageCalculator.MANIFEST_CLASSES_MISSING, ev { leftover().copy(calledNonLibrary = 4) }),
+            row("loader alone, 0 CALLED → REDUCED", REDUCED, CoverageCalculator.DYNAMIC_LOAD, ev { copy(dexLoaderEntries = dexLoader, calledNonLibrary = 0) }),
+            row("application class missing + loader, many CALLED → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { leftover().copy(manifestEntryPointsMissing = listOf("com.x.Preview"), dexLoaderEntries = dexLoader, calledNonLibrary = 900) }),
+            row("leftover component + loader, share under 50% → MINIMAL", MINIMAL, CoverageCalculator.CODE_SHARE,
+                ev { leftover().copy(dexLoaderEntries = dexLoader, highEntropyAssets = listOf(CodeEntry("assets/blob.bin", 1_000_001))) }),
+            row("leftover component + loader, runtime code > DEX → MINIMAL", MINIMAL, Framework.RN.signal,
+                ev { leftover().copy(dexLoaderEntries = dexLoader, runtimeCode = listOf(CodeEntry("assets/index.android.bundle", 1_000_001, Framework.RN)), frameworks = listOf(Framework.RN)) }),
+            row("K-9 Mail as measured → FULL (note)", FULL, CoverageCalculator.MANIFEST_CLASSES_MISSING, ev { k9() }),
+            row("K-9 Mail plus a loader → REDUCED", REDUCED, CoverageCalculator.MANIFEST_CLASSES_MISSING, ev { k9().copy(dexLoaderEntries = dexLoader) }),
+            row("50 of 57 classes missing + loader, 5 CALLED → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { missingOf(50, 57).copy(dexLoaderEntries = dexLoader, calledNonLibrary = 5) }),
+            row("50 of 57 classes missing, no loader → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING, ev { missingOf(50, 57).copy(calledNonLibrary = 5) }),
+            row("29 of 57 classes missing (just over half) → MINIMAL", MINIMAL, CoverageCalculator.MANIFEST_CLASSES_MISSING, ev { missingOf(29, 57) }),
+            row("28 of 56 classes missing (exactly half) → FULL (note)", FULL, CoverageCalculator.MANIFEST_CLASSES_MISSING, ev { missingOf(28, 56) }),
+            row("28 of 56 classes missing (exactly half) + loader → REDUCED", REDUCED, CoverageCalculator.MANIFEST_CLASSES_MISSING,
+                ev { missingOf(28, 56).copy(dexLoaderEntries = dexLoader) }),
             row("CODE-SHARE 49.99% → MINIMAL", MINIMAL, CoverageCalculator.CODE_SHARE,
-                ev { copy(dexAnalysed = listOf(CodeEntry("classes.dex", 4_999)), dexNotAnalysed = listOf(CodeEntry("classes2.dex", 5_001))) }),
+                ev { copy(codeAnalysed = listOf(CodeEntry("classes.dex", 4_999)), codeNotAnalysed = listOf(CodeEntry("classes2.dex", 5_001))) }),
             row("CODE-SHARE 50.00% → REDUCED", REDUCED, CoverageCalculator.CODE_SHARE,
-                ev { copy(dexAnalysed = listOf(CodeEntry("classes.dex", 5_000)), dexNotAnalysed = listOf(CodeEntry("classes2.dex", 5_000))) }),
+                ev { copy(codeAnalysed = listOf(CodeEntry("classes.dex", 5_000)), codeNotAnalysed = listOf(CodeEntry("classes2.dex", 5_000))) }),
             row("CODE-SHARE 94.99% → REDUCED", REDUCED, CoverageCalculator.CODE_SHARE,
-                ev { copy(dexAnalysed = listOf(CodeEntry("classes.dex", 9_499)), dexNotAnalysed = listOf(CodeEntry("classes2.dex", 501))) }),
+                ev { copy(codeAnalysed = listOf(CodeEntry("classes.dex", 9_499)), codeNotAnalysed = listOf(CodeEntry("classes2.dex", 501))) }),
             row("CODE-SHARE 95.00% → FULL", FULL, CoverageCalculator.CODE_SHARE,
-                ev { copy(dexAnalysed = listOf(CodeEntry("classes.dex", 9_500)), dexNotAnalysed = listOf(CodeEntry("classes2.dex", 500))) }),
+                ev { copy(codeAnalysed = listOf(CodeEntry("classes.dex", 9_500)), codeNotAnalysed = listOf(CodeEntry("classes2.dex", 500))) }),
             row("FRAMEWORK code > DEX → MINIMAL", MINIMAL, Framework.FLUTTER.signal,
                 ev { copy(runtimeCode = listOf(CodeEntry("lib/arm64-v8a/libapp.so", 1_000_001, Framework.FLUTTER)), frameworks = listOf(Framework.FLUTTER)) }),
+            row("React Native detected, no bundle → REDUCED", REDUCED, Framework.RN.signal, ev { copy(frameworks = listOf(Framework.RN)) }),
             row("FRAMEWORK code <= DEX → code share decides (REDUCED)", REDUCED, CoverageCalculator.CODE_SHARE,
                 ev { copy(runtimeCode = listOf(CodeEntry("assets/index.android.bundle", 400_000, Framework.RN)), frameworks = listOf(Framework.RN)) }),
+            row("partly analysed framework code, rest just under DEX → REDUCED", REDUCED, CoverageCalculator.CODE_SHARE, ev { partlyRead(1_000_001) }),
+            row("partly analysed framework code, rest equal to DEX → REDUCED", REDUCED, CoverageCalculator.CODE_SHARE, ev { partlyRead(1_000_000) }),
+            row("partly analysed framework code, rest just over DEX → MINIMAL", MINIMAL, Framework.RN.signal, ev { partlyRead(999_999) }),
+            row("framework code analysed as a whole → FULL", FULL, CoverageCalculator.CODE_SHARE, ev { partlyRead(2_000_000) }),
             row("PROTECTOR-NAMED, >= 5 CALLED → REDUCED", REDUCED, CoverageCalculator.PROTECTOR_NAMED + "acme", ev { copy(protectorNames = listOf("acme"), calledNonLibrary = 5) }),
             row("PROTECTOR-NAMED, < 5 CALLED → MINIMAL", MINIMAL, CoverageCalculator.PROTECTOR_NAMED + "acme", ev { copy(protectorNames = listOf("acme"), calledNonLibrary = 4) }),
             row("PROTECTOR-GENERIC (HEA + loader, decryptor), >= 5 CALLED → REDUCED", REDUCED, CoverageCalculator.PROTECTOR_GENERIC,
@@ -100,9 +151,9 @@ class CoverageLevelTest {
             row("ANOMALOUS-INPUT → REDUCED", REDUCED, "ANOMALOUS-INPUT", CoverageInput(base(), listOf(signal("ANOMALOUS-INPUT", REDUCED)), emptyList())),
             row("SCAN-ABORTED → MINIMAL", MINIMAL, CoverageCalculator.SCAN_ABORTED, CoverageInput(null, emptyList(), emptyList(), scanAborted = true)),
             row("FINDINGS-CAPPED → REDUCED", REDUCED, CoverageCalculator.FINDINGS_CAPPED, CoverageInput(base(), emptyList(), emptyList(), findingsDropped = 3)),
-            row("NO-CODE (hasCode=false) → FULL", FULL, CoverageCalculator.NO_CODE, ev { copy(dexAnalysed = emptyList(), hasCode = false) }),
-            row("NO-CODE (no manifest class needs code) → FULL", FULL, CoverageCalculator.NO_CODE, ev { copy(dexAnalysed = emptyList(), manifestCodeClasses = 0) }),
-            row("NO-CODE-FOUND → MINIMAL", MINIMAL, CoverageCalculator.NO_CODE_FOUND, ev { copy(dexAnalysed = emptyList()) }),
+            row("NO-CODE (hasCode=false) → FULL", FULL, CoverageCalculator.NO_CODE, ev { copy(codeAnalysed = emptyList(), hasCode = false) }),
+            row("NO-CODE (no manifest class needs code) → FULL", FULL, CoverageCalculator.NO_CODE, ev { copy(codeAnalysed = emptyList(), manifestCodeClasses = 0) }),
+            row("NO-CODE-FOUND → MINIMAL", MINIMAL, CoverageCalculator.NO_CODE_FOUND, ev { copy(codeAnalysed = emptyList()) }),
             row("INFO signals (CONST-BUDGET-METHODS, MATERIAL-TRUNCATED) → FULL", FULL, "MATERIAL-TRUNCATED",
                 CoverageInput(base(), listOf(signal("CONST-BUDGET-METHODS", null), signal("MATERIAL-TRUNCATED", null)), emptyList())),
             row("--force-anomalous caps at REDUCED", REDUCED, CoverageCalculator.ANOMALOUS_INPUT, CoverageInput(base(), emptyList(), emptyList(), anomalousInput = true)),
@@ -122,7 +173,7 @@ class CoverageLevelTest {
     @Test
     fun `the thresholds come from defaults yaml with the A15 values`() {
         assertEquals(listOf(5000L, 9500L), listOf(t.codeShareMinimalBelowBp, t.codeShareReducedBelowBp))
-        assertEquals(5, t.protectorMinCalled)
+        assertEquals(5 to 5000L, t.protectorMinCalled to t.manifestMissingMinimalAboveBp)
         assertEquals(Triple(64L * 1024, 1024 * 1024, 7.9), Triple(t.highEntropyAssetMinBytes, t.highEntropyWindowBytes, t.highEntropyAssetBits))
         assertEquals(Triple(24, 4.4, 25), Triple(t.obfStringMinLength, t.obfStringEntropyBits, t.obfStringSharePercent))
         assertEquals(Triple(200, 20, 10), Triple(t.obfDecryptorMinSites, t.obfDecryptorSharePercent, t.obfReflectionPerThousandMethods))
@@ -140,6 +191,40 @@ class CoverageLevelTest {
         assertEquals(a.signals.sortedWith(compareBy({ it.code }, { it.detail })), a.signals)
         val merged = a.signals.single { it.code == "LIMIT-HIT" }
         assertEquals(REDUCED to listOf("b"), merged.affects to merged.entries)
+    }
+
+    @Test
+    fun `React Native without a bundle says why`() {
+        val c = CoverageCalculator.compute(ev { copy(frameworks = listOf(Framework.RN)) }, t)
+        assertTrue("no JavaScript bundle found; it may be renamed or downloaded" in c.signals.single { it.code == Framework.RN.signal }.detail)
+    }
+
+    @Test
+    fun `analysed bytes of framework code and of failed code count in the share, only the rest in the framework rule`() {
+        val c = CoverageCalculator.compute(ev { partlyRead(1_000_001) }, t)
+        assertEquals(2_000_001L to 3_000_000L, c.codeBytesAnalysed to c.codeBytesTotal)
+        val s = c.signals.single { it.code == Framework.RN.signal }
+        assertNull(s.affects)
+        assertTrue("(999999 code bytes, DEX 1000000)" in s.detail, s.detail)
+        assertEquals(MINIMAL, CoverageCalculator.compute(ev { partlyRead(999_999) }, t).signals.single { it.code == Framework.RN.signal }.affects)
+        val failed = CoverageCalculator.compute(ev { copy(codeNotAnalysed = listOf(CodeEntry("classes2.dex", 1_000, analysedBytes = 400))) }, t)
+        assertEquals(1_000_400L to 1_001_000L, failed.codeBytesAnalysed to failed.codeBytesTotal)
+    }
+
+    @Test
+    fun `analysed bytes outside the entry are rejected`() {
+        assertFailsWith<IllegalArgumentException> { CodeEntry("a", 10, analysedBytes = 11) }
+        assertFailsWith<IllegalArgumentException> { CodeEntry("a", 10, analysedBytes = -1) }
+        assertEquals(10, CodeEntry("a", 10, analysedBytes = 10).analysedBytes)
+    }
+
+    @Test
+    fun `an entry that is both framework code and high-entropy is counted once`() {
+        val c = CoverageCalculator.compute(ev {
+            copy(runtimeCode = listOf(CodeEntry("assets/blob.bin", 200_000, Framework.RN)), frameworks = listOf(Framework.RN),
+                highEntropyAssets = hea, dexLoaderEntries = dexLoader)
+        }, t)
+        assertEquals(1_200_000, c.codeBytesTotal)
     }
 
     @Test
@@ -168,13 +253,48 @@ class CoverageLevelTest {
         val e = base().copy(manifestClassesMissing = listOf("com.x.Preview"), manifestEntries = listOf("AndroidManifest.xml"))
         val offChain = CoverageSignal(CoverageCalculator.DYNAMIC_LOAD, "DEX outside the ART chain", REDUCED, listOf("assets/x.dex"))
         val c = CoverageCalculator.compute(CoverageInput(e, listOf(offChain), emptyList()), t)
-        assertEquals(MINIMAL, c.signals.single { it.code == CoverageCalculator.MANIFEST_CLASSES_MISSING }.affects)
+        assertEquals(REDUCED, c.signals.single { it.code == CoverageCalculator.MANIFEST_CLASSES_MISSING }.affects)
+        assertEquals(REDUCED, c.level)
+    }
+
+    /** C01: every form names count, total and classes; REDUCED says "lower bound"; the loader signal says where. */
+    @Test
+    fun `each form of the missing-classes text names count, total and classes`() {
+        fun detail(e: CoverageEvidence, code: String = CoverageCalculator.MANIFEST_CLASSES_MISSING) =
+            CoverageCalculator.compute(CoverageInput(e, emptyList(), emptyList()), t).signals.single { it.code == code }.detail
+        val e = base().leftover()
+        val head = "1 of 3 manifest class(es) not defined in any loaded DEX"
+        assertEquals("$head, not an entry point and no other protector signal (note only): com.x.Preview", detail(e))
+        assertEquals(
+            "$head, with code loading, a protector or string decryption: this inventory is a lower bound: com.x.Preview",
+            detail(e.copy(dexLoaderEntries = listOf("classes.dex", "classes2.dex"))),
+        )
+        assertEquals(
+            "$head, with code loading, a protector or string decryption, and only 4 CALLED occurrence(s) in non-library DEX: code loaded at runtime / packed: com.x.Preview",
+            detail(e.copy(dexLoaderEntries = listOf("classes.dex"), calledNonLibrary = 4)),
+        )
+        assertEquals("$head, including the application class or a launcher activity: code loaded at runtime / packed: com.x.Preview",
+            detail(e.copy(manifestEntryPointsMissing = listOf("com.x.Preview"))))
+        assertEquals("2 of 3 manifest class(es) not defined in any loaded DEX, more than 50.00% of them: code loaded at runtime / packed: com.x.C1, com.x.C2", detail(base().missingOf(2, 3)))
+        assertEquals("DexClassLoader / InMemoryDexClassLoader call sites in classes.dex, classes2.dex",
+            detail(e.copy(dexLoaderEntries = listOf("classes.dex", "classes2.dex")), CoverageCalculator.DYNAMIC_LOAD))
+    }
+
+    @Test
+    fun `missing entry points are named first, also above the name limit`() {
+        val names = (10..22).map { "com.x.C$it" }
+        val s = CoverageCalculator.compute(
+            ev { copy(manifestCodeClasses = 40, manifestClassesMissing = names, manifestEntries = listOf("AndroidManifest.xml"), manifestEntryPointsMissing = listOf("com.x.C22")) }, t,
+        ).signals.single { it.code == CoverageCalculator.MANIFEST_CLASSES_MISSING }
+        assertTrue(s.detail.startsWith("13 of 40 manifest class(es)"), s.detail)
+        assertTrue("code loaded at runtime / packed: com.x.C22, com.x.C10, " in s.detail, s.detail)
+        assertTrue(s.detail.endsWith("com.x.C18 and 3 more"), s.detail)
     }
 
     @Test
     fun `the note names at most ten classes`() {
         val names = (10..22).map { "com.x.C$it" }
-        val s = CoverageCalculator.compute(ev { copy(manifestClassesMissing = names, manifestEntries = listOf("AndroidManifest.xml")) }, t)
+        val s = CoverageCalculator.compute(ev { copy(manifestCodeClasses = 40, manifestClassesMissing = names, manifestEntries = listOf("AndroidManifest.xml")) }, t)
             .signals.single { it.code == CoverageCalculator.MANIFEST_CLASSES_MISSING }
         assertTrue(s.detail.endsWith("com.x.C19 and 3 more"), s.detail)
     }
@@ -242,5 +362,26 @@ class CoverageLevelTest {
     fun `no evidence - the level comes from the other signals only`() {
         val c = CoverageCalculator.compute(CoverageInput(null, emptyList(), emptyList()), t)
         assertEquals(Triple(FULL, 0L, 0L), Triple(c.level, c.codeBytesAnalysed, c.codeBytesTotal))
+    }
+
+    @Test
+    fun `material skipped at a limit is one plain INFO note per code and changes no level`() {
+        fun skipped(analyzer: String, code: String, file: String) = AnalyzerDiagnostic(analyzer, code, DiagnosticStatus.SKIPPED, listOf(file))
+        val many = skipped("material", "MATERIAL-TOO-MANY", "assets/keys.pem")
+        val c = CoverageCalculator.compute(
+            CoverageInput(base(), emptyList(), listOf(many, many, skipped("native", "MATERIAL-TOO-MANY", "lib/a.so"),
+                skipped("material", "ASN1-MALFORMED", "assets/bad.der"), skipped("material", "PEM-MALFORMED", "assets/bad.pem"))),
+            t,
+        )
+        assertEquals(FULL, c.level)
+        val note = c.signals.single { it.code == "MATERIAL-TOO-MANY" }
+        assertNull(note.affects)
+        assertEquals(listOf("assets/keys.pem", "lib/a.so"), note.entries)
+        assertEquals(
+            "the file holds more keys and certificates than the limit; the rest were not listed. The vendor should check that file by hand. " +
+                "Files: assets/keys.pem, lib/a.so",
+            note.detail,
+        )
+        assertTrue(c.signals.none { it.code == "ASN1-MALFORMED" || it.code == "PEM-MALFORMED" }, c.signals.toString())
     }
 }

@@ -185,11 +185,19 @@ public class MaterialScanner(
         while (p < end - 1) {
             val top = if (b[p].toInt() and 0xff == Der.SEQUENCE) Der.header(b, p, end) else null
             val shape = top?.takeIf { it.end - it.start >= MIN_DER_BYTES && fewChildren(b, it) }?.let { Shapes.of(b, it) }
-            if (top == null || shape == null || shape !in allowed) {
+            // A header with no key is stepped over by one byte: its length may reach over a real key.
+            if (top == null || shape == null || shape !in allowed || PqcKeyHeaders.noKey(b, top.start, top.end) ||
+                ClassicKeyChecks.noKey(b, top.start, top.end)
+            ) {
                 p++
                 continue
             }
             if (!countEmbedded()) return
+            // After the count, so that the number of curve operations is bounded.
+            if (shape == Shape.SPKI && ClassicKeyChecks.offCurve(b, top.start, top.end)) {
+                p++
+                continue
+            }
             origin = at.copy(offset = (at.offset ?: 0L) + p)
             if (top.end - top.start > limits.maxCertBytes) {
                 problems += if (shape == Shape.CERT) CertificateParser.TOO_LARGE else TOO_LARGE
@@ -358,6 +366,10 @@ public class MaterialScanner(
     }
 
     private fun spki(der: ByteArray, loc: Location) {
+        if (PqcKeyHeaders.noKey(der, 0, der.size) || ClassicKeyChecks.noKey(der, 0, der.size) || ClassicKeyChecks.offCurve(der)) {
+            problems += MALFORMED
+            return
+        }
         val c = counter()
         val status = Der.walk(der, c)
         count(c)

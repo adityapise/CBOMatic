@@ -58,7 +58,7 @@ class SamplesTest {
         for ((sample, level) in mapOf("demo-bank" to "REDUCED", FILLED to "REDUCED", HONEST to "MINIMAL")) {
             val share = summary(sample).text("coverage", "codeBytesShare")
             // For submission.html: class `coverage not-full` and its red border (CoveragePlaces).
-            CoveragePlaces(samples.resolve(sample), level, share).checks.forEach { (file, check) -> check(file) }
+            CoveragePlaces(samples.resolve(sample), level, share).written.forEach { (file, check) -> check(file) }
             CbomCheck.assertAllValid(samples.resolve(sample))
         }
     }

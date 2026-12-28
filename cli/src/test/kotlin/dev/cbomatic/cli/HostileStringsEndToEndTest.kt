@@ -50,15 +50,15 @@ class HostileStringsEndToEndTest {
 
     @BeforeAll
     fun scan(@TempDir dir: Path) {
-        app = Scan(dir.resolve("app"), HostileTexts.apk, "--bundle")
-        splits = Scan(dir.resolve("splits"), HostileTexts.apks)
+        app = Scan(dir.resolve("app"), HostileTexts.apk, "--bundle", "--format", "all,rbi")
+        splits = Scan(dir.resolve("splits"), HostileTexts.apks, "--format", "all,rbi")
         assertEquals(5 to 0, app.exit to splits.exit, app.stderr + splits.stderr)
     }
 
     @Test
     fun `every output of the tool is checked here`() {
         val owned = DefaultOutputSuite().ownedFiles
-        val checked = CSV + HTML + JSON + REPORT_MD + README
+        val checked = CSV + RBI + HTML + JSON + REPORT_MD + README
         assertEquals(owned.sorted(), checked.sorted(), "an output without a hostile-string check")
         val (bundle, other) = app.names.partition { it.endsWith(OutputFolder.BUNDLE_SUFFIX) }
         assertEquals((owned + OutputFolder.SCAN_LOG).sorted(), other)
@@ -110,6 +110,23 @@ class HostileStringsEndToEndTest {
         val rows = StrictCsv.parse(app.bytes(file))
         val at = rows[2].indexOf(header).also { assertTrue(it >= 0, "$file has no column $header") }
         return rows.subList(3, rows.indexOf(emptyList())).map { it[at] }.toSet()
+    }
+
+    /** The RBI drafts have rows of their own above the header, so they are checked apart from [CSV]. */
+    @Test
+    fun `CSV - the RBI drafts hold the hostile texts as data`() {
+        for (scan in listOf(app, splits)) for (file in RBI) {
+            val rows = StrictCsv.parse(scan.bytes(file))
+            rows.flatten().forEach { c -> assertTrue(c.isEmpty() || c[0] !in FORMULA_START, "$file: formula cell $c") }
+            assertVisible(file, StrictCsv.text(scan.bytes(file)), "\r\n\t")
+        }
+        val inventory = StrictCsv.parse(app.bytes("internal/rbi-annex-iii.csv"))
+        val header = inventory.indexOfFirst { "Algorithm and Variant" in it }
+        val data = inventory.drop(header + 1).takeWhile { it.isNotEmpty() }
+        assertEquals(setOf(inventory[header].size), data.map { it.size }.toSet(), "cells per row")
+        val names = data.map { it[inventory[header].indexOf("Algorithm and Variant")] }.toSet()
+        assertEquals(emptySet(), HostileTexts.all.map { csvCell(it) }.toSet() - names, "algorithm names")
+        RBI.forEach { assertTrue(visible(HostileTexts.FILE_NAME) in app.text(it), "$it: file name in the disclaimer") }
     }
 
     // ---- HTML ------------------------------------------------------------------------------------------------------
@@ -242,6 +259,8 @@ class HostileStringsEndToEndTest {
         val JSON = listOf(CBOM, SUMMARY)
         val CSV = listOf("algorithms", "keys", "protocols", "certificates", "product").map { "submission/certin-$it.csv" } +
             "submission/sbi-appendix-t.csv" + "internal/findings.csv"
+
+        val RBI = listOf("internal/rbi-annex-iii.csv", "internal/rbi-annex-v.csv")
 
         /** Their rows have fixed names: RSA-1024-public-key, TLS. Appendix-T lists ten names only. */
         val KEYS_ONLY = setOf("submission/certin-keys.csv", "submission/certin-protocols.csv", "submission/sbi-appendix-t.csv")

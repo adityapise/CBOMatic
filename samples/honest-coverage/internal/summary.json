@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "rulePack": "default 2026.12.0",
     "rulePackDate": "2026-12-26",
     "pinDbDate": "2026-12-19",
@@ -62,7 +62,7 @@
       },
       {
         "code": "MANIFEST-CLASSES-MISSING",
-        "detail": "1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): chat.fluffy.fluffychat.FcmPushService",
+        "detail": "1 of 27 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): chat.fluffy.fluffychat.FcmPushService",
         "affects": null
       },
       {
@@ -73,7 +73,7 @@
     ]
   },
   "counts": {
-    "assets": 85,
+    "assets": 81,
     "byStatus": {
       "WEAK_NOW": 0,
       "ACTION_REQUIRED": 0,
@@ -81,13 +81,13 @@
       "LEGACY": 1,
       "UNKNOWN": 8,
       "HYBRID": 0,
-      "PQC": 4,
+      "PQC": 0,
       "QUANTUM_RESISTANT": 9
     },
     "byQuantumStatus": {
       "QUANTUM_VULNERABLE": 63,
       "QUANTUM_RESISTANT": 9,
-      "PQC": 4,
+      "PQC": 0,
       "HYBRID": 0,
       "UNKNOWN": 9
     },
@@ -96,18 +96,18 @@
       "HIGH": 0,
       "MEDIUM": 1,
       "LOW": 15,
-      "INFO": 19
+      "INFO": 18
     },
     "byVendorAction": {
       "Fix before release": 0,
       "Plan (dated)": 13,
       "Depends on Android/Play": 3,
       "Depends on a library owner": 0,
-      "Information": 19
+      "Information": 18
     },
     "byGroup": {
-      "algorithms": 28,
-      "keys": 30,
+      "algorithms": 27,
+      "keys": 27,
       "protocols": 3,
       "certificates": 24
     },

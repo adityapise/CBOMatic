@@ -143,7 +143,8 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
         private const val MAX_PERCENT = 100
         private const val MAX_BYTE_ENTROPY_BITS = 8.0
         private val COVERAGE_KEYS = listOf(
-            "code-share-minimal-below-bp", "code-share-reduced-below-bp", "protector-min-called", "high-entropy-asset-min-bytes",
+            "code-share-minimal-below-bp", "code-share-reduced-below-bp", "protector-min-called", "manifest-missing-minimal-above-bp",
+            "high-entropy-asset-min-bytes",
             "high-entropy-window-bytes", "high-entropy-asset-bits", "obf-string-min-length", "obf-string-entropy-bits",
             "obf-string-share-percent", "obf-decryptor-min-sites", "obf-decryptor-share-percent", "obf-reflection-per-thousand-methods",
         )
@@ -164,6 +165,7 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
                 codeShareMinimalBelowBp = minimal,
                 codeShareReducedBelowBp = reduced,
                 protectorMinCalled = count("protector-min-called").toInt(),
+                manifestMissingMinimalAboveBp = count("manifest-missing-minimal-above-bp", FULL_SHARE_BP),
                 highEntropyAssetMinBytes = size("high-entropy-asset-min-bytes"),
                 highEntropyWindowBytes = window.toInt(),
                 highEntropyAssetBits = bits("high-entropy-asset-bits", MAX_BYTE_ENTROPY_BITS),

@@ -679,26 +679,26 @@ expect:
     quantumStatus: UNKNOWN
     rules: [WEAK-3DES-ENC]
 knownMisses:
-  - { case: jv001, field: asset, reason: "key size not observable: Zoo.rnd(16) is a helper return value (§5.1.2 rows 4-5, v0.2) and Cipher.init gives functions only (§5.1.2); v0.1 reports AES-GCM (jv001-v01)" }
-  - { case: jv002, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC (jv002-v01)" }
-  - { case: jv003, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-ECB (jv003-v01)" }
-  - { case: jv005, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CTR (jv005-v01)" }
-  - { case: jv006, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CFB128 (jv006-v01)" }
-  - { case: jv007, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-OFB (jv007-v01)" }
-  - { case: jv008, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CTR (jv008-v01)" }
-  - { case: jv009, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CTR (jv009-v01)" }
-  - { case: jv010, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC (jv010-v01)" }
-  - { case: jv028, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-CBC with CONST_IV (jv028-v01)" }
-  - { case: jv029, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 merges it into AES-GCM (jv029-v01), whose tag length is that of case 031" }
+  - { case: jv001, field: asset, reason: "key size not observable: Zoo.rnd(16) is a helper return value (§5.1.2 rows 4-5, v0.2) and only AES keys made in the same method give a size (§5.1.2); v0.1 reports AES-GCM (jv001-v01)" }
+  - { case: jv002, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC (jv002-v01)" }
+  - { case: jv003, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-ECB (jv003-v01)" }
+  - { case: jv005, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CTR (jv005-v01)" }
+  - { case: jv006, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CFB128 (jv006-v01)" }
+  - { case: jv007, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-OFB (jv007-v01)" }
+  - { case: jv008, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CTR (jv008-v01)" }
+  - { case: jv009, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CTR (jv009-v01)" }
+  - { case: jv010, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC (jv010-v01)" }
+  - { case: jv028, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC with CONST_IV (jv028-v01)" }
+  - { case: jv029, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 merges it into AES-GCM (jv029-v01), whose tag length is that of case 031" }
   - { case: jv030, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5); and IV_EQUALS_KEY needs value identity of a runtime array, while v0.1 compares constant values only (Appendix C value sets); v0.1 reports AES-CBC (jv030-v01)" }
-  - { case: jv031, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports AES-GCM (jv031-v01)" }
+  - { case: jv031, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-GCM (jv031-v01)" }
   - { case: jv037, field: strongBox, reason: "R8 outlines setIsStrongBoxBacked(true) into a helper method; argument values of helper calls are not tracked in v0.1 (§5.1.2 rows 4-5)" }
-  - { case: jv041, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports 3DES-CBC (jv041-v01)" }
+  - { case: jv041, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports 3DES-CBC (jv041-v01)" }
   - { case: jv048, field: detectedBy, reason: "Component has no detectedBy field in the Appendix C model" }
   - { case: jv049, field: detectedBy, reason: "Component has no detectedBy field in the Appendix C model" }
   - { case: jv050, field: appliesToStack, reason: "PinProps has no appliesToStack field in the Appendix C model" }
   - { case: jv050-nsc, field: source, reason: "ProtocolProps has no source field in the Appendix C model (the NSC half of case 050, its own case because the PIN entry has a mapped source field)" }
-  - { case: jv056-3des, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; Cipher.init gives functions only); v0.1 reports 3DES-ECB (jv056-3des-v01)" }
+  - { case: jv056-3des, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports 3DES-ECB (jv056-3des-v01)" }
 allowExtraAssets:
   - "cert:droidcbom-zoo-release-test-key:*"
   - "key:rsa-3072-public-key:*"

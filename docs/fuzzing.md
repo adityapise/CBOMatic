@@ -6,6 +6,7 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 | Target | Module | Parser | May throw |
 |---|---|---|---|
 | `ZipFuzzTest` | `:engine` | zip reader | `IngestException`; per entry `ZipLimitException`, `ZipEntryCorruptException` |
+| `LibraryFuzzTest` | `:engine` | AAR and JAR reading | `IngestException`, `ZipLimitException`, `ZipEntryCorruptException` |
 | `AlgFuzzTest` | `:engine` | algorithm grammar | nothing |
 | `YamlFuzzTest` | `:engine` | YAML rule pack loader | `UsageException` (`CBM-E011`) |
 | `AxmlFuzzTest` | `:analyzers` | binary XML and `resources.arsc` | `MalformedResourceException`, `ParseLimitException` |
@@ -15,6 +16,7 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 | `ElfFuzzTest` | `:analyzers` | ELF reader | `ElfMalformedException` |
 | `SigBlockFuzzTest` | `:analyzers` | APK Signing Block reader | `SigningBlockException` |
 | `JsFuzzTest` | `:analyzers` | JavaScript unescaper | nothing |
+| `HbcFuzzTest` | `:analyzers` | Hermes bytecode reader | `HbcException` |
 
 ## Normal tests (regression mode)
 

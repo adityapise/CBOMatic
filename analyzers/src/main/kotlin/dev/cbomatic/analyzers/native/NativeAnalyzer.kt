@@ -11,7 +11,6 @@ import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.FactKey
-import dev.cbomatic.api.InputKind
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.WorkUnit
@@ -33,7 +32,7 @@ public class NativeAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = emptySet()
     override val produces: Set<FactKey<*>> = setOf(NATIVE_LIBS)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind in KINDS
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> =
         a.entries().filter { isNativeLib(it.path) }.map { WorkUnit(id, it.display, listOf(it), it.size) }.sortedBy { it.key }
@@ -104,7 +103,6 @@ public class NativeAnalyzer : Analyzer {
         public const val MATERIAL_TRUNCATED: String = "MATERIAL-TRUNCATED"
         public const val ELF_TRUNCATED_NOTE: String = "ELF read-only PT_LOAD bytes over elf-load-bytes-per-elf; rest not scanned"
 
-        private val KINDS = setOf(InputKind.APK, InputKind.APKS, InputKind.AAB, InputKind.SPLIT_SET)
         private val ABIS = setOf("arm64-v8a", "armeabi-v7a", "armeabi", "x86", "x86_64", "riscv64", "mips", "mips64")
 
         /** Any entry whose file name ends in `.so` (case-insensitive). */

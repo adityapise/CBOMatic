@@ -2,13 +2,13 @@
 # Non-default options: none. Evaluation date: 2027-04-16.
 Sr.,Cryptographic Asset Type,Data Field,Details,[CBOMatic] Coverage
 1.,Algorithms,,,FULL
-1.1,,Name,"41 distinct: 3DES; 3DES-ECB; AES; AES-256; AES-CBC; AES-CFB128; AES-CTR; AES-ECB; AES-GCM; AES-OFB; … (+31 more) See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
+1.1,,Name,"43 distinct: 3DES; 3DES-ECB; AES; AES-128; AES-128-GCM; AES-256; AES-CBC; AES-CFB128; AES-CTR; AES-ECB; … (+33 more) See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
 1.2,,Asset Type,"1 distinct: algorithm See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
 1.3,,Primitive,"12 distinct: ae; block-cipher; drbg; hash; kdf; key-agree; mac; other; pke; signature; … (+2 more) See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
 1.4,,Mode,"7 distinct: cbc; cfb; ctr; ecb; gcm; n/a [F1]; ofb See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
 1.5,,Crypto Functions,"5 distinct: digest; encrypt; keygen; not visible in the app binary [F2]; tag See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
 1.6,,Classical security level,"8 distinct: 0; 112; 128; 192; 256; 63; 80; not determined [F2] See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
-1.7,,OID,"17 distinct: 1.2.840.10045.2.1; 1.2.840.10045.4.3.2; 1.2.840.10045.4.3.3; 1.2.840.113549.1.1.1; 1.2.840.113549.1.1.10; 1.2.840.113549.1.1.11; 1.2.840.113549.1.1.5; 1.2.840.113549.1.1.7; 1.2.840.113549.1.5.12; 1.2.840.113549.1.9.16.3.18; … (+7 more) See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
+1.7,,OID,"18 distinct: 1.2.840.10045.2.1; 1.2.840.10045.4.3.2; 1.2.840.10045.4.3.3; 1.2.840.113549.1.1.1; 1.2.840.113549.1.1.10; 1.2.840.113549.1.1.11; 1.2.840.113549.1.1.5; 1.2.840.113549.1.1.7; 1.2.840.113549.1.5.12; 1.2.840.113549.1.9.16.3.18; … (+8 more) See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
 1.8,,List,"2 distinct: OkHttp; zoo-kotlin See submission.html section ""Algorithms"" and certin-algorithms.csv.",FULL
 2.,Keys,,,FULL
 2.1,,Name,"11 distinct: AES-128-bit-hardcoded-key; AES-256-bit-hardcoded-key; EC-384-public-key; HmacSHA256-128-bit-hardcoded-key; pinned key sha1/Kw7VzxkK…; pinned key sha256/j3d0mD7Y…; pinned key sha256/u7n6fnBR…; RSA-2048-public-key; RSA-4096-public-key; zoo_auth; … (+1 more) See submission.html section ""Keys"" and certin-keys.csv.",FULL

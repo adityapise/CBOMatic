@@ -1,0 +1,335 @@
+{
+  "comment": "Field names, questions and headings copied word for word from the RBI committee report. Only the 'key' members are CBOMatic's own.",
+  "source": {
+    "title": "Report of the Expert Committee on Quantum Secure and Adaptive Financial Ecosystem (Q-SAFE)",
+    "url": "https://www.rbi.org.in/SCRIPTS/PublicationReportDetails.aspx?ID=1330",
+    "reportDate": "2026-12-07",
+    "comparedOn": "2026-12-26"
+  },
+  "annexIII": {
+    "title": "Annex III – Illustrative CBOM Template and Inventory Guidance",
+    "metadataTitle": "(i) CBOM Document and Governance Metadata",
+    "metadata": [
+      {
+        "key": "cbomReferenceId",
+        "name": "CBOM Reference ID"
+      },
+      {
+        "key": "nameOfEntity",
+        "name": "Name of Entity"
+      },
+      {
+        "key": "inventoryScope",
+        "name": "Inventory Scope"
+      },
+      {
+        "key": "discoveryMethod",
+        "name": "Discovery Method"
+      },
+      {
+        "key": "dateOfGenerationLastUpdate",
+        "name": "Date of Generation / Last Update"
+      },
+      {
+        "key": "reviewFrequency",
+        "name": "Review Frequency"
+      },
+      {
+        "key": "accountableOwner",
+        "name": "Accountable Owner"
+      }
+    ],
+    "domains": [
+      {
+        "title": "Domain A - Asset Identification and Business Context",
+        "fields": [
+          {
+            "key": "assetId",
+            "name": "Asset ID"
+          },
+          {
+            "key": "systemApplicationName",
+            "name": "System / Application Name"
+          },
+          {
+            "key": "assetTypeLayer",
+            "name": "Asset Type / Layer"
+          },
+          {
+            "key": "businessCriticality",
+            "name": "Business Criticality"
+          },
+          {
+            "key": "dataClassificationAndShelfLife",
+            "name": "Data Classification and Shelf-Life"
+          },
+          {
+            "key": "hostingAndExposure",
+            "name": "Hosting and Exposure"
+          },
+          {
+            "key": "systemOwnerVendor",
+            "name": "System Owner / Vendor"
+          }
+        ]
+      },
+      {
+        "title": "Domain B - Cryptographic Asset and Algorithm Properties",
+        "fields": [
+          {
+            "key": "cryptographicAssetType",
+            "name": "Cryptographic Asset Type"
+          },
+          {
+            "key": "cryptographicPrimitive",
+            "name": "Cryptographic Primitive"
+          },
+          {
+            "key": "algorithmAndVariant",
+            "name": "Algorithm and Variant"
+          },
+          {
+            "key": "keySizeSecurityParameters",
+            "name": "Key Size / Security Parameters"
+          },
+          {
+            "key": "modeAndPadding",
+            "name": "Mode and Padding"
+          },
+          {
+            "key": "cryptographicLibraryModule",
+            "name": "Cryptographic Library / Module"
+          },
+          {
+            "key": "certificationStatus",
+            "name": "Certification Status"
+          }
+        ]
+      },
+      {
+        "title": "Domain C - Protocol, Certificate and Key Lifecycle",
+        "fields": [
+          {
+            "key": "usageContext",
+            "name": "Usage Context"
+          },
+          {
+            "key": "protocolAndVersion",
+            "name": "Protocol and Version"
+          },
+          {
+            "key": "cipherSuite",
+            "name": "Cipher Suite"
+          },
+          {
+            "key": "certificateDetails",
+            "name": "Certificate Details"
+          },
+          {
+            "key": "keyManagementAndRotation",
+            "name": "Key Management and Rotation"
+          },
+          {
+            "key": "cryptographicDependencies",
+            "name": "Cryptographic Dependencies"
+          }
+        ]
+      },
+      {
+        "title": "Domain D - Quantum Risk Assessment and Crypto-Agility",
+        "fields": [
+          {
+            "key": "quantumVulnerabilityStatus",
+            "name": "Quantum Vulnerability Status"
+          },
+          {
+            "key": "hndlRiskAssessment",
+            "name": "HNDL Risk Assessment"
+          },
+          {
+            "key": "cryptoAgility",
+            "name": "Crypto-Agility"
+          },
+          {
+            "key": "pqcHybridCompatibility",
+            "name": "PQC / Hybrid Compatibility"
+          },
+          {
+            "key": "migrationConstraints",
+            "name": "Migration Constraints"
+          }
+        ]
+      },
+      {
+        "title": "Domain E - Migration Tracking",
+        "fields": [
+          {
+            "key": "migrationPriority",
+            "name": "Migration Priority"
+          },
+          {
+            "key": "proposedTransitionStrategy",
+            "name": "Proposed Transition Strategy"
+          },
+          {
+            "key": "targetCryptographicStandard",
+            "name": "Target Cryptographic Standard"
+          },
+          {
+            "key": "estimatedMigrationEffort",
+            "name": "Estimated Migration Effort"
+          },
+          {
+            "key": "targetMigrationDate",
+            "name": "Target Migration Date"
+          },
+          {
+            "key": "migrationStatus",
+            "name": "Migration Status"
+          },
+          {
+            "key": "verificationReviewDate",
+            "name": "Verification / Review Date"
+          }
+        ]
+      }
+    ]
+  },
+  "annexV": {
+    "title": "Annex V – Procurement and Vendor Assessment Template",
+    "questionnaireTitle": "Vendor Quantum-Readiness Assessment Questionnaire",
+    "columns": [
+      "Sr. No.",
+      "Assessment Area",
+      "Assessment Questions / Criteria"
+    ],
+    "areas": [
+      {
+        "letter": "A",
+        "name": "Cryptographic Transparency",
+        "questions": [
+          {
+            "number": 1,
+            "area": "Cryptographic Inventory",
+            "question": "Does the vendor maintain an inventory of cryptographic algorithms, protocols, certificates, key-management mechanisms, libraries and modules used in the product or service?"
+          },
+          {
+            "number": 2,
+            "area": "Disclosure of Cryptographic Dependencies",
+            "question": "Can the vendor disclose the cryptographic components and dependencies, including those embedded in third-party products or software libraries?"
+          },
+          {
+            "number": 3,
+            "area": "Quantum Vulnerability Assessment",
+            "question": "Has the vendor assessed the quantum vulnerability of the cryptographic mechanisms used in its products and services?"
+          }
+        ]
+      },
+      {
+        "letter": "B",
+        "name": "Standards Alignment and PQC Readiness",
+        "questions": [
+          {
+            "number": 4,
+            "area": "Standards Alignment",
+            "question": "Are the vendor’s products and services aligned with applicable national and international cryptographic standards and guidelines, including relevant NIST-standardised PQC algorithms?"
+          },
+          {
+            "number": 5,
+            "area": "PQC Implementation",
+            "question": "Has the vendor implemented or initiated development of PQC solutions? If so, specify the algorithms, use cases and implementation status."
+          }
+        ]
+      },
+      {
+        "letter": "C",
+        "name": "Cryptographic Agility",
+        "questions": [
+          {
+            "number": 6,
+            "area": "Algorithm Replacement",
+            "question": "Can cryptographic algorithms and protocols be replaced or upgraded without major redesign of the product or service?"
+          },
+          {
+            "number": 7,
+            "area": "Software and Firmware Upgrades",
+            "question": "Can PQC-related upgrades be delivered through software, firmware or other updates without requiring complete product replacement?"
+          },
+          {
+            "number": 8,
+            "area": "Key and Certificate Management",
+            "question": "Can the product or service accommodate changes in key sizes, certificate formats, key-management processes and related cryptographic requirements?"
+          }
+        ]
+      },
+      {
+        "letter": "D",
+        "name": "Product Roadmap and Transition Planning",
+        "questions": [
+          {
+            "number": 10,
+            "area": "PQC Roadmap",
+            "question": "Has the vendor developed a time-bound roadmap for integrating PQC into its products and services?"
+          },
+          {
+            "number": 11,
+            "area": "Migration Timelines",
+            "question": "Can the vendor indicate expected timelines for PQC readiness, product upgrades, testing and deployment?"
+          },
+          {
+            "number": 12,
+            "area": "Product Lifecycle Support",
+            "question": "Will quantum-safe upgrades and security patches be supported throughout the product’s lifecycle, including for legacy versions where contractually agreed?"
+          }
+        ]
+      },
+      {
+        "letter": "E",
+        "name": "Testing, Validation and Interoperability",
+        "questions": [
+          {
+            "number": 13,
+            "area": "Testing Evidence",
+            "question": "Has the vendor conducted security testing and validation of its PQC implementations? Can relevant test reports or evidence be provided?"
+          },
+          {
+            "number": 14,
+            "area": "Performance Assessment",
+            "question": "Has the vendor assessed the impact of PQC implementation on transaction throughput, latency, processing capacity, storage and bandwidth requirements?"
+          },
+          {
+            "number": 15,
+            "area": "Independent Assurance",
+            "question": "Are independent security assessments, certifications or laboratory validation reports available for the relevant cryptographic components or implementations?"
+          }
+        ]
+      },
+      {
+        "letter": "F",
+        "name": "Support and Supply-Chain Dependencies",
+        "questions": [
+          {
+            "number": 16,
+            "area": "Third-party Dependencies",
+            "question": "Has the vendor assessed the quantum readiness of critical subcontractors, technology partners, software libraries and other third-party dependencies?"
+          },
+          {
+            "number": 17,
+            "area": "Technical Support",
+            "question": "Does the vendor provide technical assistance, documentation, migration guidance and troubleshooting support for quantum-safe upgrades?"
+          },
+          {
+            "number": 18,
+            "area": "Change Notifications",
+            "question": "Will the vendor notify the entity of material changes in cryptographic components, vulnerabilities, standards or product roadmaps?"
+          },
+          {
+            "number": 19,
+            "area": "Business Continuity",
+            "question": "Does the vendor have arrangements to ensure continuity of critical services during cryptographic upgrades and migration?"
+          }
+        ]
+      }
+    ]
+  }
+}

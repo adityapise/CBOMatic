@@ -13,21 +13,14 @@ import dev.cbomatic.fixtures.HbcBuilder.DELTA_MAGIC
 import dev.cbomatic.fixtures.HbcBuilder.MAGIC
 import dev.cbomatic.fixtures.HbcBuilder.hbc
 import dev.cbomatic.fixtures.android.FakeContext
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.io.path.extension
-import kotlin.io.path.isDirectory
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.name
-import kotlin.io.path.readBytes
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Assumptions.assumeTrue
 
 /**
- * §5.5 Hermes row: HBC by magic (any bytecode version), scanned as bytes. Until the A.18 test file compiled with
- * Hermes 0.14.0 is checked in, the files here are built in code by [HbcBuilder].
+ * §5.5 Hermes row: HBC by magic (any bytecode version), scanned as bytes. Files built in code by [HbcBuilder], and the
+ * real compiler output of [HermesFiles].
  */
 class HermesScanTest {
     private val spki = b64(CertBuilder.ec().public.encoded)
@@ -94,14 +87,26 @@ class HermesScanTest {
     }
 
     @Test
-    fun `the checked-in Hermes 0_14_0 test file (A_18), when present, holds an SPKI that is found`() {
-        val dir = Path.of("..", "engine", "src", "test", "resources", "hbc")
-        val files = if (dir.isDirectory()) dir.listDirectoryEntries().filter { it.extension == "hbc" && Files.isRegularFile(it) } else emptyList()
-        assumeTrue(files.isNotEmpty(), "A.18 HBC file not checked in yet")
-        for (f in files.sortedBy { it.name }) {
-            val bytes = f.readBytes()
-            assertTrue(JsMaterial.isHbc(bytes), "${f.name} has the HBC magic")
-            assertTrue(scanApk(mapOf("assets/index.android.bundle" to bytes)).all<PublicKeyFound>().isNotEmpty(), f.name)
+    fun `the real Hermes files are scanned without diagnostics`() {
+        for (version in HermesFiles.VERSIONS) {
+            for (name in HermesFiles.SMALL + "long") {
+                val run = scanApk(mapOf("assets/index.android.bundle" to HermesFiles.binary(version, name)))
+                assertTrue(run.diagnostics.isEmpty(), "$version/$name ${run.codes()}")
+            }
+        }
+    }
+
+    @Test
+    fun `the public key in the real crypto file is found`() {
+        val source = HermesFiles.root.resolve("src/crypto.js").readText()
+        val expected = Regex("PUBLIC_KEY = '([^']+)'").find(source)!!.groupValues[1]
+        val ctx = FakeContext(knowledge = KnowledgeLoader.bundled())
+        for (version in HermesFiles.VERSIONS) {
+            for (name in listOf("crypto", "crypto-O0")) {
+                val run = scanApk(mapOf("assets/index.android.bundle" to HermesFiles.binary(version, name)), ctx)
+                assertEquals(expected, run.all<PublicKeyFound>().single().spkiBase64, "$version/$name")
+                assertEquals(listOf("crypto-js"), run.all<LibraryFound>().map { it.name }, "$version/$name")
+            }
         }
     }
 }

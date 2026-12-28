@@ -254,8 +254,13 @@ public data class CoverageThresholds(
     val codeShareMinimalBelowBp: Long,
     /** Code-bytes share below this (basis points) → REDUCED. */
     val codeShareReducedBelowBp: Long,
-    /** A named or generic protector with fewer CALLED occurrences than this in non-library DEX → MINIMAL. */
+    /**
+     * A named or generic protector, or missing manifest classes plus a protector signal: fewer CALLED occurrences than this
+     * in non-library DEX → MINIMAL.
+     */
     val protectorMinCalled: Int,
+    /** `MANIFEST-CLASSES-MISSING`: more than this share (basis points) of the manifest classes that need code missing → MINIMAL. */
+    val manifestMissingMinimalAboveBp: Long,
     /** `HIGH-ENTROPY-ASSET`: entries strictly larger than this many bytes. */
     val highEntropyAssetMinBytes: Long,
     /** `HIGH-ENTROPY-ASSET`: entropy is measured over at most this many leading bytes. */

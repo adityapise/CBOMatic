@@ -12,7 +12,7 @@ import java.util.Locale
 /**
  * JS and Hermes bundles (§5.5 JS row, emergency cut E-2): `index.android.bundle`, `assets/www/**/*.js` and
  * `public/**/*.js` (also under `assets/`) as text, any file with the HBC magic as bytes. JS call sites are not analysed;
- * Hermes bytecode is not decoded (v0.3+).
+ * Hermes bytecode is not decoded yet (the reader is v0.2 work, DESIGN change 38).
  */
 public object JsMaterial {
     private const val BUNDLE = "index.android.bundle"

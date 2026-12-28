@@ -66,9 +66,9 @@ public class ConstantTracker internal constructor(
     private val impl: MethodImplementation,
     private val statics: Map<String, StaticValue>,
     private val sinkOwners: Set<String>,
-    private val onStep: () -> Boolean,
+    internal val onStep: () -> Boolean,
 ) {
-    private val insns: List<Instruction> = impl.instructions.toList()
+    internal val insns: List<Instruction> = impl.instructions.toList()
     private val offsets = IntArray(insns.size)
     private val indexAt = HashMap<Int, Int>()
 
@@ -82,6 +82,12 @@ public class ConstantTracker internal constructor(
     }
 
     private class State(val regs: Array<Abs>, val heap: Map<Int, H>, val result: Abs?)
+
+    /** Register count of the method, for a second pass over the same instructions ([KeySizePass]). */
+    internal val registerCount: Int get() = impl.registerCount
+
+    /** After [track]: `new-array` of `byte[]` (instruction index) → its length, when one constant length is known. */
+    internal val byteArrayLengths = HashMap<Int, Int>()
 
     /** Invoke instruction index → resolved arguments; or null when the step budget ran out. */
     public fun track(): Map<Int, ResolvedCall>? = trackInternal(null)
@@ -120,6 +126,9 @@ public class ConstantTracker internal constructor(
             if (insn.opcode.name.startsWith("invoke") && ref is MethodReference) {
                 result[i] = resolve(insn, ref, s)
             }
+            if (insn.opcode == Opcode.NEW_ARRAY && ref is TypeReference && ref.type == "[B" && insn is TwoRegisterInstruction) {
+                (single(s.regs[insn.registerB]) as? KNum)?.v?.takeIf { it in 0..MAX_ARRAY }?.let { byteArrayLengths[i] = it.toInt() }
+            }
             if (stores != null && insn.opcode.name.startsWith("sput") && ref is FieldReference) {
                 val v = s.regs[(insn as OneRegisterInstruction).registerA]
                 val arr = (v as? Vals)?.set?.singleOrNull()?.let { (it as? KRef)?.let { r -> s.heap[r.id] as? HArr } }
@@ -133,7 +142,7 @@ public class ConstantTracker internal constructor(
 
     private fun target(i: Int, delta: Int): Int? = indexAt[offsets[i] + delta]
 
-    private fun successors(i: Int): List<Int> {
+    internal fun successors(i: Int): List<Int> {
         val insn = insns[i]
         val op = insn.opcode
         val next = if (i + 1 < insns.size) listOf(i + 1) else emptyList()
@@ -151,7 +160,7 @@ public class ConstantTracker internal constructor(
     }
 
     /** Every instruction inside a try range may jump to each of its handlers. */
-    private fun handlerEdges(): Map<Int, List<Int>> {
+    internal fun handlerEdges(): Map<Int, List<Int>> {
         val edges = HashMap<Int, MutableList<Int>>()
         for (t in impl.tryBlocks) {
             val start = t.startCodeAddress
@@ -505,13 +514,13 @@ public class ConstantTracker internal constructor(
 
     // ---- helpers ---------------------------------------------------------------------------------------------------
 
-    private fun registers(insn: Instruction): List<Int> = when (insn) {
+    internal fun registers(insn: Instruction): List<Int> = when (insn) {
         is FiveRegisterInstruction -> listOf(insn.registerC, insn.registerD, insn.registerE, insn.registerF, insn.registerG).take(insn.registerCount)
         is RegisterRangeInstruction -> (insn.startRegister until insn.startRegister + insn.registerCount).toList()
         else -> emptyList()
     }
 
-    private fun firsts(rs: List<Int>, m: MethodReference, static: Boolean): List<Int?> {
+    internal fun firsts(rs: List<Int>, m: MethodReference, static: Boolean): List<Int?> {
         val out = mutableListOf<Int?>()
         var r = 0
         if (!static) out += rs.getOrNull(r++)
@@ -556,7 +565,7 @@ public class ConstantTracker internal constructor(
         private val ASCII_CHARSETS = setOf("UTF_8", "US_ASCII")
         internal val TOP: Abs = Top(false)
         internal val DEV: Abs = Top(true)
-        private val MOVES = setOf(
+        internal val MOVES = setOf(
             Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16, Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16, Opcode.MOVE_WIDE_16,
             Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16,
         )

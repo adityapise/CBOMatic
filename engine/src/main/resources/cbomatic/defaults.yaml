@@ -53,7 +53,9 @@ thresholds:
 coverage:
   code-share-minimal-below-bp: 5000      # MINIMAL if the code-bytes share is below 50.00%
   code-share-reduced-below-bp: 9500      # REDUCED if below 95.00%
-  protector-min-called: 5                # protector + fewer CALLED occurrences in non-library DEX -> MINIMAL
+  # named/generic protector, or missing classes plus a protector signal: fewer CALLED occurrences in non-library DEX -> MINIMAL
+  protector-min-called: 5
+  manifest-missing-minimal-above-bp: 5000  # MINIMAL if more than 50.00% of the manifest classes that need code are missing
   high-entropy-asset-min-bytes: 64k      # HIGH-ENTROPY-ASSET: entry strictly larger than this
   high-entropy-window-bytes: 1m          # entropy over the first 1 MiB
   high-entropy-asset-bits: 7.9           # bits per byte

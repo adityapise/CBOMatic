@@ -1,6 +1,7 @@
 package dev.cbomatic.outputs.readme
 
 import dev.cbomatic.api.CoverageLevel
+import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.api.exit
 import dev.cbomatic.outputs.Utf8Out
@@ -48,7 +49,7 @@ public object ReadMeFirst {
             line("CBOMatic ${t(inv.toolInfo.version)} - results for ${t(inv.subject.fileName)} (SHA-256 ${t(inv.subject.sha256)})")
             line(RULE)
             line("COVERAGE: ${c.level} (${Disclaimer.share(inv)}% of code bytes analysed)")
-            c.signals.take(MAX_SIGNALS).forEach { line("  ${signal(it.code, it.detail)}") }
+            CoverageNotes.strongest(c.signals, MAX_SIGNALS).forEach { line("  ${signal(it.code, CodeMeanings.labelled(it.detail))}") }
             if (c.signals.size > MAX_SIGNALS) line("  (+${c.signals.size - MAX_SIGNALS} more, see internal/report.md)")
             if (!inv.runInfo.scanComplete) line("PARTIAL SCAN: some units did not finish. Read 'Coverage' in internal/report.md.")
             if (c.level != CoverageLevel.FULL) line("This inventory is a lower bound. Read 'Coverage' in internal/report.md.")
@@ -119,6 +120,10 @@ public object ReadMeFirst {
                 entry(reports.joinToString(", "), "Findings, what to do, coverage." + if (findings) "  findings.csv: one row per rule hit." else ""),
             )
             findings -> add(entry("findings.csv", "One row per rule hit."))
+        }
+        if ("internal/rbi-annex-iii.csv" in outputs) {
+            add(entry("rbi-annex-*.csv", "Unfinished drafts on an RBI committee report layout. Not an RBI form."))
+            add(entry("", "Complete and check them first; send them only if the bank asks."))
         }
         if ("internal/summary.json" in outputs) {
             add(entry("summary.json", "For CI.  scan.log: technical log (no app content)."))

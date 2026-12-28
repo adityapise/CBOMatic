@@ -2,7 +2,7 @@ CBOMatic 0.1.0-dev - results for zoo-kotlin-r8.apk (SHA-256 c861a8e4e074b389c054
 ================================================================
 COVERAGE: REDUCED (100.00% of code bytes analysed)
   CODE-SHARE: 100.00% of code bytes analysed (23544 of 23544)
-  MANIFEST-CLASSES-MISSING: 1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity
+  MANIFEST-CLASSES-MISSING: 1 of 2 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity
   OBF-REFLECTION: 2 reflection call sites in 58 methods
 This inventory is a lower bound. Read 'Coverage' in internal/report.md.
 RESULT: exit 0 - OK: the scan finished and no check failed.

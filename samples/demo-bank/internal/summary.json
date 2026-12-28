@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "rulePack": "default 2026.12.0",
     "rulePackDate": "2026-12-26",
     "pinDbDate": "2026-12-19",

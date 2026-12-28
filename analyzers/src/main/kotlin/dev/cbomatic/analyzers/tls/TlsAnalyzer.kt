@@ -17,7 +17,6 @@ import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.FactKey
 import dev.cbomatic.api.InputFact
-import dev.cbomatic.api.InputKind
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.ProtocolConfigFound
@@ -47,7 +46,7 @@ public class TlsAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = setOf(ManifestAnalyzer.MANIFESTS, DexAnalyzer.DEX_FACTS, NativeAnalyzer.NATIVE_LIBS)
     override val produces: Set<FactKey<*>> = setOf(TLS_FACTS)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind in KINDS
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val entries = a.entries().filter { it.path == ManifestAnalyzer.manifestPath(it.container) } + conscryptMeta(a.entries())
@@ -150,7 +149,6 @@ public class TlsAnalyzer : Analyzer {
         private const val CONSCRYPT = "conscrypt"
         private const val CONSCRYPT_GROUP = "org.conscrypt"
         private const val FLUTTER = "flutter"
-        private val KINDS = setOf(InputKind.APK, InputKind.APKS, InputKind.AAB, InputKind.SPLIT_SET)
         private val ORDER: Comparator<RawFinding> = compareBy<RawFinding>({ it.loc.file }, { it.loc.symbol ?: "" }, { it.loc.offset ?: -1 }, { it::class.simpleName })
             .thenBy { (it as? ProtocolConfigFound)?.stack ?: "" }.thenBy { it.toString() }
     }

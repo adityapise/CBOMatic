@@ -1,0 +1,17 @@
+Bytecode File Information:
+  Bytecode version number: 96
+  Source hash: 0c59d908f7b51395b2c67145ac17f067a22ae493
+  Function count: 2
+  String count: 66004
+  BigInt count: 0
+  String Kind Entry count: 3
+  RegExp count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+[extract: first use of each string opcode]
+    TryGetById        r1, r0, 1, "module"
+    GetByIdShort      r0, r0, 2, "read"
+    GetById           r3, r1, 254, "p00253"
+    GetByIdLong       r3, r1, 0, "p65532"

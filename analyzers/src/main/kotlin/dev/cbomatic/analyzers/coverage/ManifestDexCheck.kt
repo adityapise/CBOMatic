@@ -13,7 +13,8 @@ import dev.cbomatic.analyzers.manifest.ManifestSet
 public object ManifestDexCheck {
     /**
      * [needCode]: classes that need code; [missing] of them not defined, sorted; [manifests] that declare a missing one;
-     * [critical]: the missing ones that are an `Application` class or a launcher activity (A.15, changed 23 Dec 2026).
+     * [critical]: the missing ones that are an `Application` class, a launcher activity or the target of an enabled
+     * launcher alias (A.15, changed 26 Dec 2026).
      */
     public data class Result(val needCode: Int, val missing: List<String>, val manifests: List<String>, val critical: List<String> = emptyList())
 
@@ -28,7 +29,7 @@ public object ManifestDexCheck {
         if (defined == null) return Result(need.size, emptyList(), emptyList())
         val missing = need.filter { it !in defined }
         val where = byManifest.filterValues { names -> names.any { it in missing } }.keys.sorted()
-        val entryPoints = models.flatMap { listOfNotNull(it.model.applicationClass) + it.model.launcherActivities }.toSet()
+        val entryPoints = models.flatMap { listOfNotNull(it.model.applicationClass) + it.model.launcherActivities + it.model.launcherAliasTargets }.toSet()
         return Result(need.size, missing, where, missing.filter { it in entryPoints })
     }
 

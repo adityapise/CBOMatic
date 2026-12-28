@@ -43,6 +43,7 @@ public object AndroidAttr {
     public const val HAS_CODE: Int = 0x0101000c
     public const val ENABLED: Int = 0x0101000e
     public const val DEBUGGABLE: Int = 0x0101000f
+    public const val TARGET_ACTIVITY: Int = 0x01010202
     public const val MIN_SDK: Int = 0x0101020c
     public const val VERSION_CODE: Int = 0x0101021b
     public const val VERSION_NAME: Int = 0x0101021c

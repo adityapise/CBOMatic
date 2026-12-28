@@ -31,7 +31,7 @@ Warnings:
 
 ### Counts by status, quantum status and severity
 
-Assets counted: 64 (CALLED/CONFIG only; protector findings are listed separately).
+Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately).
 
 | Status | Assets |
 |---|---|
@@ -42,12 +42,12 @@ Assets counted: 64 (CALLED/CONFIG only; protector findings are listed separately
 | UNKNOWN | 7 |
 | HYBRID | 0 |
 | PQC | 0 |
-| QUANTUM_RESISTANT | 13 |
+| QUANTUM_RESISTANT | 15 |
 
 | Quantum status | Assets |
 |---|---|
 | QUANTUM_VULNERABLE | 26 |
-| QUANTUM_RESISTANT | 18 |
+| QUANTUM_RESISTANT | 20 |
 | PQC | 0 |
 | HYBRID | 0 |
 | UNKNOWN | 20 |
@@ -58,7 +58,7 @@ Assets counted: 64 (CALLED/CONFIG only; protector findings are listed separately
 | HIGH | 11 |
 | MEDIUM | 19 |
 | LOW | 21 |
-| INFO | 28 |
+| INFO | 30 |
 
 ### Fix before release
 
@@ -128,6 +128,8 @@ Assets counted: 64 (CALLED/CONFIG only; protector findings are listed separately
 ### Information
 
 - INFO `SYM-OK` on asset `AES` (`alg:aes:0c70a96da5607a80`): Symmetric cipher with a key of 128 bits or more; no quantum action needed.
+- INFO `SYM-OK` on asset `AES-128` (`alg:aes-128:b5aa34ec0f637998`): Symmetric cipher with a key of 128 bits or more; no quantum action needed.
+- INFO `SYM-OK` on asset `AES-128-GCM` (`alg:aes-128-gcm:915ff7ffd8bfc486`): Symmetric cipher with a key of 128 bits or more; no quantum action needed.
 - INFO `SYM-OK` on asset `AES-256` (`alg:aes-256:3079453204441955`): Symmetric cipher with a key of 128 bits or more; no quantum action needed.
 - INFO `SYM-OK` on asset `AES-CBC` (`alg:aes-cbc:baab5e2222e9ce4e`): Symmetric cipher with a key of 128 bits or more; no quantum action needed.
 - INFO `SYM-OK` on asset `AES-CBC` (`alg:aes-cbc:bdb509939c0d4c69`): Symmetric cipher with a key of 128 bits or more; no quantum action needed.
@@ -213,7 +215,37 @@ Assets counted: 64 (CALLED/CONFIG only; protector findings are listed separately
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes2.dex Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V @38; classes5.dex Lzoo/cases/Kt001AesGcmConst;->run(Landroid/content/Context;)V @21; classes5.dex Lzoo/cases/Kt002AesCbcConst;->run(Landroid/content/Context;)V @21 (+13 more)` |
+| Evidence | `classes5.dex Lzoo/cases/Kt001AesGcmConst;->run(Landroid/content/Context;)V @21; classes5.dex Lzoo/cases/Kt002AesCbcConst;->run(Landroid/content/Context;)V @21; classes5.dex Lzoo/cases/Kt003AesBare;->run(Landroid/content/Context;)V @19 (+11 more)` |
+| Source | observed |
+
+- INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
+
+### Algorithms: `AES-128` (`alg:aes-128:b5aa34ec0f637998`)
+
+| Field | Value |
+|---|---|
+| Status | QUANTUM_RESISTANT |
+| Quantum status | QUANTUM_RESISTANT |
+| Highest severity | INFO |
+| Owner | `zoo-kotlin` |
+| Usage | CALLED |
+| Confidence | HIGH |
+| Evidence | `classes2.dex Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V @38` |
+| Source | observed |
+
+- INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
+
+### Algorithms: `AES-128-GCM` (`alg:aes-128-gcm:915ff7ffd8bfc486`)
+
+| Field | Value |
+|---|---|
+| Status | QUANTUM_RESISTANT |
+| Quantum status | QUANTUM_RESISTANT |
+| Highest severity | INFO |
+| Owner | `zoo-kotlin` |
+| Usage | CALLED |
+| Confidence | HIGH |
+| Evidence | `classes2.dex Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V @30` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -228,7 +260,7 @@ Assets counted: 64 (CALLED/CONFIG only; protector findings are listed separately
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes5.dex Lzoo/cases/Kt037KeystoreTemplate;->run(Landroid/content/Context;)V @10; classes5.dex Lzoo/cases/Kt037KeystoreTemplate;->run(Landroid/content/Context;)V @64` |
+| Evidence | `classes5.dex Lzoo/cases/Kt037KeystoreTemplate;->run(Landroid/content/Context;)V @10; classes5.dex Lzoo/cases/Kt037KeystoreTemplate;->run(Landroid/content/Context;)V @64; classes5.dex Lzoo/cases/Kt039DeviceIdKey;->run(Landroid/content/Context;)V @44` |
 | Source | observed |
 
 - INFO `SYM-OK` (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 (final, Oct 2026) §4.1.3.
@@ -320,7 +352,7 @@ Assets counted: 64 (CALLED/CONFIG only; protector findings are listed separately
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes2.dex Lzoo/dup/Kt053AesGcmDup;->run(Landroid/content/Context;)V @30; classes5.dex Lzoo/cases/Kt001AesGcmConst;->run(Landroid/content/Context;)V @7; classes5.dex Lzoo/cases/Kt029GcmConstIv;->run(Landroid/content/Context;)V @14 (+1 more)` |
+| Evidence | `classes5.dex Lzoo/cases/Kt001AesGcmConst;->run(Landroid/content/Context;)V @7; classes5.dex Lzoo/cases/Kt029GcmConstIv;->run(Landroid/content/Context;)V @14; classes5.dex Lzoo/cases/Kt031GcmShortTag;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
 - HIGH `WEAK-STATIC-IV` (Fix before release): Constant IV/nonce. What to do: Generate a fresh random IV for every encryption and store it with the ciphertext. CWE: `CWE-329`. Sources: NIST SP 800-38A; NIST SP 800-38D; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
@@ -1178,7 +1210,7 @@ Coverage: FULL (100.00% of code bytes analysed: 2883432 of 2883432 bytes). Scan 
 | Signal | Affects | Detail |
 |---|---|---|
 | `CODE-SHARE` | note | `100.00% of code bytes analysed (2883432 of 2883432)` |
-| `MANIFEST-CLASSES-MISSING` | note | `1 manifest component class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity` |
+| `MANIFEST-CLASSES-MISSING` | note | `1 of 2 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): zoo.feature.FeatureActivity` |
 | `UNSHRUNK-BUILD` | note | `unshrunk build: library code that is never called is included` |
 
 Not analysed:
