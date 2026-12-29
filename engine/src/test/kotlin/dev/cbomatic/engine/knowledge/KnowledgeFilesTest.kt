@@ -23,7 +23,7 @@ class KnowledgeFilesTest {
     fun `the bundled files load and hold the A16 seeds`() {
         val k = KnowledgeLoader.bundled()
         assertEquals(
-            listOf("androidx-security-crypto", "bouncy-castle", "conscrypt", "cronet", "firebase", "flutter", "ktor", "npci-cl", "okhttp", "react-native", "retrofit", "safetynet", "sqlcipher", "tink"),
+            listOf("androidx-security-crypto", "bouncy-castle", "conscrypt", "cronet", "dropbox-sdk", "firebase", "flutter", "h2", "ktor", "npci-cl", "okhttp", "react-native", "retrofit", "safetynet", "sqlcipher", "tink"),
             k.libraries.map { it.name }.sorted(),
         )
         assertFalse(k.libraries.single { it.name == "npci-cl" }.enabled, "disabled until M0 F9")
@@ -128,9 +128,10 @@ class KnowledgeFilesTest {
     }
 
     @Test
-    fun `rule-exceptions holds the Conscrypt CryptoUpcalls entry for WEAK-RSA-RAW and checks its fields`() {
-        val x = KnowledgeLoader.bundled().ruleExceptions.single()
-        assertEquals("WEAK-RSA-RAW" to "org.conscrypt.CryptoUpcalls", x.rule to x.classPrefix)
+    fun `rule-exceptions holds the Conscrypt CryptoUpcalls entry for both raw RSA rules and checks its fields`() {
+        val all = KnowledgeLoader.bundled().ruleExceptions
+        assertEquals(listOf("WEAK-RSA-RAW", "CHECK-RSA-RAW").map { it to "org.conscrypt.CryptoUpcalls" }, all.map { it.rule to it.classPrefix })
+        val x = all.first()
         assertTrue(x.covers("org.conscrypt.CryptoUpcalls") && x.covers("org.conscrypt.CryptoUpcalls\$1"))
         assertFalse(x.covers("org.conscrypt.CryptoUpcallsX") || x.covers("org.conscrypt.OpenSSLCipherRSA"))
         assertTrue(x.source.isNotBlank() && x.licence in KnowledgeLoader.LICENCES)

@@ -44,29 +44,24 @@ class CallSiteGuardTest {
         }
     }
 
-    /** The call site names read; a refused site makes the whole file `DEX-MALFORMED`. */
-    private fun names(bytes: ByteArray): List<String> = try {
-        DexIndexer.build(bytes, "classes.dex").callSites.map { it.methodName }.distinct()
-    } catch (e: DexMalformedException) {
-        listOf(e.code)
-    }
+    private fun names(bytes: ByteArray) = DexIndexer.build(bytes, "classes.dex").callSites.map { it.methodName }.distinct()
 
     @Test
     fun `a site of millions of items is refused before it is read`() {
-        assertEquals(listOf(DexIndexer.MALFORMED), names(moved(dex(uses = 200), 4_000_000, 0x1f)))
+        assertEquals(listOf("<damaged>"), names(moved(dex(uses = 200), 4_000_000, 0x1f)))
     }
 
     @Test
     fun `up to 260 items are read`() {
         assertEquals(listOf("run"), names(moved(dex(1), 260, 0x1f)))
-        assertEquals(listOf(DexIndexer.MALFORMED), names(moved(dex(1), 261, 0x1f)))
+        assertEquals(listOf("<damaged>"), names(moved(dex(1), 261, 0x1f)))
     }
 
     @Test
     fun `a nested array, an annotation, an unknown type and a cut value are refused`() {
-        assertEquals(listOf(DexIndexer.MALFORMED), names(moved(dex(1), 7, 0x1c, 0x00))) // array of no values
-        assertEquals(listOf(DexIndexer.MALFORMED), names(moved(dex(1), 7, 0x1d, 0x00, 0x00))) // annotation
-        assertEquals(listOf(DexIndexer.MALFORMED), names(moved(dex(1), 7, 0x01, 0x00)))
-        assertEquals(listOf(DexIndexer.MALFORMED), names(moved(dex(1), 7, 0xe6))) // a long whose 8 bytes are not there
+        assertEquals(listOf("<damaged>"), names(moved(dex(1), 7, 0x1c, 0x00))) // array of no values
+        assertEquals(listOf("<damaged>"), names(moved(dex(1), 7, 0x1d, 0x00, 0x00))) // annotation
+        assertEquals(listOf("<damaged>"), names(moved(dex(1), 7, 0x01, 0x00)))
+        assertEquals(listOf("<damaged>"), names(moved(dex(1), 7, 0xe6))) // a long whose 8 bytes are not there
     }
 }

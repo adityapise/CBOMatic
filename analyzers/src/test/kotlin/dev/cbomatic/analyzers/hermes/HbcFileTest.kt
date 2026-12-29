@@ -22,7 +22,7 @@ class HbcFileTest {
     @Test
     fun `strings and functions of the small files equal the dumps`() {
         for (version in HermesFiles.VERSIONS) {
-            for (name in HermesFiles.SMALL) {
+            for (name in HermesFiles.small(version)) {
                 val file = HbcFile.read(HermesFiles.binary(version, name))
                 val dump = HermesFiles.root.resolve("dump/$version/$name.txt").readLines(Charsets.ISO_8859_1)
                 val where = "$version/$name"
@@ -38,6 +38,8 @@ class HbcFileTest {
 
                 val functions = dump.mapNotNull { FUNCTION.matchEntire(it) }.map { m -> m.groupValues[1] to m.groupValues[2].toInt() }
                 assertEquals(count(dump, "Function"), file.functions.size, where)
+                val frames = dump.mapNotNull { FUNCTION.matchEntire(it) }.map { it.groupValues[3].toInt() }
+                assertEquals(frames, file.functions.map { it.registers }, where)
                 assertEquals(functions, file.functions.map { file.strings[it.name].text() to it.parameters }, where)
                 assertEquals(sizes[version to name], file.functions.map { it.size }, where)
             }
@@ -240,6 +242,6 @@ class HbcFileTest {
 
     private companion object {
         val STRING = Regex("""[sio](\d+)\[(ASCII|UTF-16), (\d+)\.\.(-?\d+)](?: #[0-9A-F]+)?: (.*)""")
-        val FUNCTION = Regex("""(?:NC )?Function<(.*)>\((\d+) params, .*\):""")
+        val FUNCTION = Regex("""(?:NC )?(?:NC)?(?:Function|Constructor)<(.*)>\((\d+) params, (\d+) registers, .*\):""")
     }
 }

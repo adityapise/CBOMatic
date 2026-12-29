@@ -12,6 +12,10 @@ public class MalformedResourceException(public val entry: String, detail: String
  * entry counts, the table's package count, string lengths, bag sizes and XML attributes must fit too. Nothing is
  * allocated for a claimed count. Android ignores the type of an AXML file's outer chunk, so its content is checked
  * whatever the type says; a resource table must be one ([checkTable]), because ARSCLib reads any chunk as a table.
+ *
+ * ARSCLib takes chunks by their type, with one exception: the first two chunks of a package are read as its type-name
+ * and key-name pools. They are checked as pools whatever their type says; a sound pool with another type stays readable.
+ * A package or overlayable header must hold its fields, because ARSCLib reads all of them and continues behind them.
  */
 public object ResChunkCheck {
     private const val STRING_POOL = 0x0001
@@ -22,8 +26,8 @@ public object ResChunkCheck {
     private const val TYPE_SPEC = 0x0202
     private const val HEADER = 8
     private const val MAX_DEPTH = 4
+    private const val PACKAGE_POOLS = 2
     private const val TABLE_HEADER = 12
-    private val CONTAINERS = setOf(TABLE, XML, PACKAGE)
 
     /** `ResTable_package` before `typeIdOffset` was added: the smallest package header. */
     private const val PACKAGE_HEADER = 284
@@ -31,16 +35,37 @@ public object ResChunkCheck {
     private const val ATTR_EXT = 20
     private const val ATTRIBUTE = 20
     private const val LIBRARY = 0x0203
+    private const val OVERLAYABLE = 0x0204
     private const val OVERLAYABLE_POLICY = 0x0205
     private const val STAGED_ALIAS = 0x0206
     private const val LIBRARY_ENTRY = 260
     private const val STAGED_ALIAS_ENTRY = 8
 
+    /**
+     * `ResTable_overlayable_header`: two names of 256 UTF-16 units behind the chunk header. AOSP wrote an 8-byte header
+     * for a few weeks in 2018 (75e20dda, ef5673a4); Android 10 and later refuse it.
+     */
+    private const val OVERLAYABLE_HEADER = 1032
+
+    /** The chunks whose content ARSCLib reads as chunks again. */
+    private val CONTAINERS = setOf(TABLE, XML, PACKAGE, OVERLAYABLE)
+
+    /** A style is a list of 12-byte spans up to this mark. */
+    private const val SPAN = 12
+    private const val SPAN_END = 0xffffffffL
+
     /** `ResStringPool_header`, `ResTable_type` and `ResTable_entry` flags. */
     private const val UTF8_FLAG = 0x100L
-    private const val SPARSE_FLAG = 0x01
-    private const val OFFSET16_FLAG = 0x02
+    /** ARSCLib and Android take the offset form from the low two bits together: 3 means 32-bit offsets. */
+    private const val OFFSET_FORM = 0x03
+    private const val SPARSE = 0x01
+    private const val OFFSET16 = 0x02
     private const val COMPLEX_FLAG = 0x01
+    private const val COMPACT_FLAG = 0x08
+
+    /** `Res_value`, and in an XML attribute the offset of its size. */
+    private const val VALUE = 8
+    private const val ATTRIBUTE_VALUE = 12
 
     /** The offset of an entry that does not exist. */
     private const val NO_ENTRY = 0xffffffffL
@@ -59,19 +84,22 @@ public object ResChunkCheck {
     /** A binary XML file. */
     public fun check(b: ByteArray, maxPoolStrings: Long, entry: String) {
         if (b.size < HEADER) throw MalformedResourceException(entry, "too short")
-        walk(b, 0, b.size, 0, maxPoolStrings, entry)
+        walk(b, 0, b.size, 0, maxPoolStrings, entry, pools = 0)
     }
 
     /** A `resources.arsc` file. */
     public fun checkTable(b: ByteArray, maxPoolStrings: Long, entry: String) {
         if (b.size < TABLE_HEADER || u16(b, 0) != TABLE) throw MalformedResourceException(entry, "not a resource table")
-        walk(b, 0, b.size, 0, maxPoolStrings, entry)
+        walk(b, 0, b.size, 0, maxPoolStrings, entry, pools = 0, table = true)
     }
 
-    private fun walk(b: ByteArray, from: Int, to: Int, depth: Int, max: Long, entry: String) {
+    /** The chunks in [from, to); the first [pools] of them are read as string pools whatever their type says. */
+    private fun walk(b: ByteArray, from: Int, to: Int, depth: Int, max: Long, entry: String, pools: Int, table: Boolean = false) {
         var pos = from
+        var index = 0
         while (pos + HEADER <= to) {
-            val type = u16(b, pos)
+            val positional = index++ < pools
+            val type = if (positional) STRING_POOL else u16(b, pos)
             val headerSize = u16(b, pos + 2)
             val size = u32(b, pos + 4)
             if (headerSize < HEADER || size < headerSize || size > (to - pos).toLong()) throw MalformedResourceException(entry, "chunk bounds")
@@ -84,6 +112,7 @@ public object ResChunkCheck {
                     if (strings > max) throw ParseLimitException(CODE, entry)
                     if ((strings + styles) * 4 > size - headerSize) throw MalformedResourceException(entry, "string pool count")
                     checkStrings(b, pos, end, strings.toInt(), entry)
+                    checkStyles(b, pos, end, strings.toInt(), styles.toInt(), entry)
                 }
                 TYPE, TYPE_SPEC -> {
                     if (headerSize < 16) throw MalformedResourceException(entry, "type header")
@@ -97,6 +126,7 @@ public object ResChunkCheck {
                     val ext = pos + headerSize
                     val attributes = u16(b, ext + 12).toLong() * maxOf(u16(b, ext + 10), ATTRIBUTE)
                     if (attributes > 0 && u16(b, ext + 8) + attributes > size - headerSize) throw MalformedResourceException(entry, "attribute count")
+                    checkValues(b, ext, end, SHARING * size, entry)
                 }
                 LIBRARY, STAGED_ALIAS -> {
                     if (headerSize < 12) throw MalformedResourceException(entry, "package chunk header")
@@ -111,9 +141,16 @@ public object ResChunkCheck {
                     if (headerSize < TABLE_HEADER) throw MalformedResourceException(entry, "table header")
                     if (u32(b, pos + 8) * PACKAGE_HEADER > size - headerSize) throw MalformedResourceException(entry, "package count")
                 }
+                PACKAGE -> if (table && headerSize < PACKAGE_HEADER) throw MalformedResourceException(entry, "package header")
+                OVERLAYABLE -> if (table && headerSize < OVERLAYABLE_HEADER) throw MalformedResourceException(entry, "overlayable header")
                 else -> Unit
             }
-            if (depth == 0 || depth < MAX_DEPTH && type in CONTAINERS) walk(b, pos + headerSize, end, depth + 1, max, entry)
+            if (!positional && (depth == 0 || type in CONTAINERS)) {
+                // ARSCLib reads XML files inside XML files to any depth; what is below the limit is not left unchecked.
+                if (depth == MAX_DEPTH) throw MalformedResourceException(entry, "chunk nesting")
+                val children = if (table && type == PACKAGE) PACKAGE_POOLS else 0
+                walk(b, pos + headerSize, end, depth + 1, max, entry, children, table)
+            }
             pos = end
         }
     }
@@ -134,6 +171,24 @@ public object ResChunkCheck {
             if (length > end - at) throw MalformedResourceException(entry, "string length")
             total += length
             if (total > SHARING * (end - pos)) throw ParseLimitException(CODE, entry)
+        }
+    }
+
+    /**
+     * ARSCLib creates an object for every span of every style up to the end mark. Styles may share spans, so together
+     * they may take at most [SHARING] times the pool, like the strings.
+     */
+    private fun checkStyles(b: ByteArray, pos: Int, end: Int, strings: Int, count: Int, entry: String) {
+        val start = start(b, pos, end, 24, count, entry)
+        val offsets = pos + u16(b, pos + 2) + 4 * strings
+        var total = 0L
+        for (i in 0 until count) {
+            var at = start + offset(b, offsets + 4 * i, entry)
+            while (at <= end - 4 && u32(b, at.toInt()) != SPAN_END) {
+                total += SPAN
+                if (total > SHARING * (end - pos)) throw ParseLimitException(CODE, entry)
+                at += SPAN
+            }
         }
     }
 
@@ -164,7 +219,27 @@ public object ResChunkCheck {
         return (if (first and 0x80 == 0) first else (first and 0x7f shl 8) or (b[second + 1].toInt() and 0xff)).toLong()
     }
 
-    /** `ResTable_type`: a bag entry claims a number of 12-byte values; the values must fit, shared ones as in [checkStrings]. */
+    /**
+     * ARSCLib reserves the size each attribute value claims, then steps back to the next attribute. It never starts before
+     * byte [ATTRIBUTE] of the element. Only what is above the normal size counts, so a sound file adds nothing.
+     */
+    private fun checkValues(b: ByteArray, ext: Int, end: Int, max: Long, entry: String) {
+        val first = ext + maxOf(u16(b, ext + 8), ATTRIBUTE)
+        val step = u16(b, ext + 10)
+        var excess = 0L
+        for (i in 0 until u16(b, ext + 12)) {
+            val at = first + i.toLong() * step + ATTRIBUTE_VALUE
+            if (at > end - 2) return
+            excess += maxOf(u16(b, at.toInt()) - VALUE, 0)
+            if (excess > max) throw MalformedResourceException(entry, "attribute value size")
+        }
+    }
+
+    /**
+     * `ResTable_type`: a bag entry claims a number of 12-byte values; the values must fit, shared ones as in [checkStrings].
+     * ARSCLib also reserves the size each entry header and value claims. Only what is above the normal size is added: apps
+     * with optimised resources let many entries share one, and that must not count.
+     */
     private fun checkMaps(b: ByteArray, pos: Int, end: Int, entry: String) {
         val headerSize = u16(b, pos + 2)
         // The header ends with a `ResTable_config`, which starts with its own size.
@@ -173,8 +248,9 @@ public object ResChunkCheck {
         val count = u32(b, pos + 12).toInt()
         val start = start(b, pos, end, 16, count, entry)
         val offsets = pos + headerSize
-        val short = flags and (SPARSE_FLAG or OFFSET16_FLAG) != 0
-        val step = if (flags and SPARSE_FLAG != 0 || !short) 4 else 2
+        val form = flags and OFFSET_FORM
+        val short = form == SPARSE || form == OFFSET16
+        val step = if (form == OFFSET16) 2 else 4
         var total = 0L
         for (i in 0 until count) {
             val slot = offsets + step * i
@@ -189,13 +265,32 @@ public object ResChunkCheck {
             if (offset == NO_ENTRY || at >= end) continue
             if (at > end - ENTRY) throw MalformedResourceException(entry, "entry")
             val p = at.toInt()
+            val entryFlags = u16(b, p + 2)
             // ARSCLib reads a bag whenever this flag is set, also together with the compact flag (which aapt2 never writes).
-            if (u16(b, p + 2) and COMPLEX_FLAG == 0) continue
-            if (at > end - MAP_ENTRY) throw MalformedResourceException(entry, "entry")
-            val bytes = u32(b, p + 12) * MAP_VALUE
-            if (bytes > end - at - MAP_ENTRY) throw MalformedResourceException(entry, "bag value count")
-            total += bytes
-            if (total > SHARING * (end - pos)) throw MalformedResourceException(entry, "bag value count")
+            val bag = entryFlags and COMPLEX_FLAG != 0
+            val compact = entryFlags and COMPACT_FLAG != 0
+            if (bag && at > end - MAP_ENTRY) throw MalformedResourceException(entry, "entry")
+            // A compact entry's first field is its key, not its size.
+            val normal = if (bag) MAP_ENTRY else ENTRY
+            val header = if (compact) normal else u16(b, p)
+            total += maxOf(header - normal, 0)
+            var value = at + header
+            if (bag) {
+                val count = u32(b, p + 12)
+                if (count * MAP_VALUE > end - at - MAP_ENTRY) throw MalformedResourceException(entry, "bag value count")
+                total += count * MAP_VALUE
+                if (total > SHARING * (end - pos)) throw MalformedResourceException(entry, "bag value count")
+                // Each value is a name and a `Res_value`, read one behind the other by their sizes.
+                for (n in 0 until count.toInt()) {
+                    if (value > end - 6) break
+                    val length = u16(b, value.toInt() + 4)
+                    total += maxOf(length - VALUE, 0)
+                    value += 4 + maxOf(length, VALUE)
+                }
+            } else if (!compact && value <= end - 2) {
+                total += maxOf(u16(b, value.toInt()) - VALUE, 0)
+            }
+            if (total > SHARING * (end - pos)) throw MalformedResourceException(entry, "entry size")
         }
     }
 

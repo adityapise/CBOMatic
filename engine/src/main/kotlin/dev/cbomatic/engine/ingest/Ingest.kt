@@ -63,6 +63,11 @@ public object Ingest {
                 return Opened(top, nested, IngestResult(null, listOf(s), false, janus, emptyList(), true, emptySet()), emptyList())
             }
             val kind = InputKindDetector.detect(top)
+            // Android's install rules do not apply to a library: it has its own reader and its own refusals.
+            if (kind.isLibrary) {
+                top.close()
+                return openLibrary(path, kind, limits, objectLimits, spillDir)
+            }
             val review = Review(forceAnomalous, janus != null)
             review.archive(top, NeededEntries.of(kind, top.entries.map { it.name }), "")
             val containers = mutableListOf(ContainerRef("", top, ""))
@@ -126,6 +131,19 @@ public object Ingest {
             top.close()
             throw t
         }
+    }
+
+    private fun openLibrary(path: Path, kind: InputKind, limits: Limits, objectLimits: ObjectLimits, spillDir: Path?): Opened {
+        val lib = LibraryIngest.open(path, limits, objectLimits, spillDir)
+        val containers = lib.containers
+        // Entries the zip reader cannot open are not shown; the library reader already signalled them.
+        val skipped = containers.flatMap { c ->
+            val label = if (c.id.isEmpty()) "" else "${c.id}!/"
+            c.archive.entries.filter { it.encrypted || !it.supportedMethod }.map { label + it.name }
+        }.toSortedSet()
+        val result = IngestResult(kind, lib.signals, false, null, emptyList(), false, skipped, containers.map { it.id }.sorted(), lib.diagnostics)
+        val top = containers.first { it.id.isEmpty() }
+        return Opened(top.archive, containers.map { it.archive } - top.archive, result, containers.sortedBy { it.id })
     }
 
     public fun check(

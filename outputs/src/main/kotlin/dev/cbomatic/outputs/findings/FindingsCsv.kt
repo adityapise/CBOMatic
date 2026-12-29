@@ -4,6 +4,8 @@ import dev.cbomatic.api.ActionOwner
 import dev.cbomatic.api.Asset
 import dev.cbomatic.api.ComponentNote
 import dev.cbomatic.api.CoverageNotes
+import dev.cbomatic.api.RelationKind
+import dev.cbomatic.api.RsaToday
 import dev.cbomatic.api.RuleHit
 import dev.cbomatic.api.Severity
 import dev.cbomatic.api.SigningNotes
@@ -45,24 +47,31 @@ public object FindingsCsv {
         return sequenceOf(CsvDocument.emptyRow(header.size, text, header.indexOf(COVERAGE), rows.coverage))
     }
 
-    private fun cells(a: Asset, name: String, h: RuleHit, rows: Table9Rows): List<String> =
-        listOf(a.bomRef, name, a.status.name, a.quantumStatus.name) + hit(h) + listOf(
-            rows.owners(a).joinToString("; "), rows.usages(a).joinToString("; "), rows.confidences(a).joinToString("; "),
-            rows.coverage, rows.evidence(a), Sanitiser.cap(h.whatToDo),
+    private fun cells(a: Asset, name: String, h: RuleHit, rows: Table9Rows): List<String> {
+        // A hit that only some places prove names those places, their owners, usage and confidence (F02a).
+        val at = if (h.places.isEmpty()) a else a.copy(occurrences = h.places, occurrencesOmitted = h.placesOmitted)
+        return listOf(a.bomRef, name, a.status.name, a.quantumStatus.name, RsaToday.ofRow(a, h)?.text ?: notOfRow(a, rows)) + hit(h) + listOf(
+            rows.owners(at).joinToString("; "), rows.usages(at).joinToString("; "), rows.confidences(at).joinToString("; "),
+            rows.coverage, rows.evidence(at), Sanitiser.cap(h.whatToDo) + rows.useNotKnown(a, h),
         )
+    }
+
+    /** F02b: a key has no value of its own; the row of its RSA algorithm has it. */
+    private fun notOfRow(a: Asset, rows: Table9Rows): String =
+        if (rows.related(a, RelationKind.ALGORITHM).any { it.rsaToday != null }) SEE_ALGORITHM else NOT_RSA
 
     private fun cells(n: ComponentNote, name: String, rows: Table9Rows): List<String> =
-        listOf(n.componentRef, name, "", "") + hit(n.hit) + listOf(name, "", "", rows.coverage, "", Sanitiser.cap(n.hit.whatToDo))
+        listOf(n.componentRef, name, "", "", "") + hit(n.hit) + listOf(name, "", "", rows.coverage, "", Sanitiser.cap(n.hit.whatToDo))
 
     /** An unknown signing block (§5.4): a fact about the file, so no asset, no status and no owner. */
     private fun cells(b: UnknownSigningBlock, rows: Table9Rows): List<String> = listOf(
-        "", Sanitiser.cap(b.detail), "", "", Severity.INFO.name, Table9Rows.actionOwner(ActionOwner.NONE), SigningNotes.UNKNOWN_BLOCK, "",
+        "", Sanitiser.cap(b.detail), "", "", "", Severity.INFO.name, Table9Rows.actionOwner(ActionOwner.NONE), SigningNotes.UNKNOWN_BLOCK, "",
         "", "", "", rows.coverage, Sanitiser.cap(b.location), SigningNotes.UNKNOWN_BLOCK_TODO,
     )
 
     /** Writes the file to [out]. */
     public fun write(ctx: OutputContext, rows: Table9Rows, out: OutputStream): Unit =
-        CsvDocument.write(ctx, CsvLayout.FINDINGS_COLUMNS, data(ctx, rows), out)
+        CsvDocument.write(ctx, CsvLayout.FINDINGS_COLUMNS, data(ctx, rows), out, below = rows.bundledNotice())
 
     /** The encoded file. */
     public fun write(ctx: OutputContext, rows: Table9Rows = Table9Rows(ctx)): ByteArray = Utf8Out.bytes { write(ctx, rows, it) }
@@ -72,6 +81,8 @@ public object FindingsCsv {
         listOf(h.severity.name, Table9Rows.actionOwner(h.actionOwner), Sanitiser.cap(h.ruleId), h.cwe.joinToString("; ") { Sanitiser.cap(it) })
 
     private const val COVERAGE = "Coverage"
+    private const val NOT_RSA = "n/a"
+    private const val SEE_ALGORITHM = "see the algorithm row"
     private val ORDER: Comparator<Line> =
         compareBy<Line> { it.name.lowercase(Locale.ROOT) }.thenBy { it.ref.lowercase(Locale.ROOT) }.thenBy { it.ref }.thenBy { it.order }
 }

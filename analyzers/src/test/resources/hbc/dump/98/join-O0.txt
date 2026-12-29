@@ -1,0 +1,253 @@
+Bytecode File Information:
+  Bytecode version number: 98
+  Source hash: c7864d9dbc81f8046e15cdb4127b3a59a22b228b
+  Function count: 4
+  String count: 26
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..8]: crypto-js
+s1[ASCII, 9..13]: eight
+s2[ASCII, 14..19]: eleven
+s3[ASCII, 20..23]: five
+s4[ASCII, 24..27]: four
+s5[ASCII, 28..33]: global
+s6[ASCII, 34..37]: nine
+s7[ASCII, 38..40]: one
+s8[ASCII, 41..45]: seven
+s9[ASCII, 46..48]: six
+s10[ASCII, 49..51]: ten
+s11[ASCII, 52..56]: three
+s12[ASCII, 57..59]: two
+s13[ASCII, 60..63]: zero
+i14[ASCII, 64..66] #503E2D12: AES
+i15[ASCII, 67..69] #D2D5F2E9: CBC
+i16[ASCII, 70..77] #8F5A96B1: CryptoJS
+i17[ASCII, 78..80] #50ABB630: ECB
+i18[ASCII, 81..88] #2FBFD813: byBranch
+i19[ASCII, 89..99] #99B09CAE: byParameter
+i20[ASCII, 100..107] #5177E772: bySwitch
+i21[ASCII, 108..114] #4A9C5802: encrypt
+i22[ASCII, 115..121] #C765D706: exports
+i23[ASCII, 122..125] #62DFA7E7: mode
+i24[ASCII, 126..131] #2A322C6E: module
+i25[ASCII, 132..138] #EB75CA32: require
+
+Function<global>(1 params, 14 registers, 0 numbers, 0 non-pointers):
+    CreateTopLevelEnvironment r1, 0
+    DeclareGlobalVar  "CryptoJS"
+    DeclareGlobalVar  "byBranch"
+    DeclareGlobalVar  "byParameter"
+    DeclareGlobalVar  "bySwitch"
+    CreateClosure     r3, r1, Function<byBranch>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 0, "byBranch"
+    CreateClosure     r3, r1, Function<byParameter>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 1, "byParameter"
+    CreateClosure     r1, r1, Function<bySwitch>
+    GetGlobalObject   r3
+    PutByIdLoose      r3, r1, 2, "bySwitch"
+    LoadConstUndefined r3
+    Mov               r1, r3
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 0, "require"
+    LoadConstUndefined r4
+    LoadConstString   r2, "crypto-js"
+    Call2             r3, r3, r4, r2
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 3, "CryptoJS"
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 1, "module"
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 2, "byBranch"
+    NewArray          r2, 3
+    DefineOwnInDenseArray r2, r4, 0
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 3, "byParameter"
+    DefineOwnInDenseArray r2, r4, 1
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 4, "bySwitch"
+    DefineOwnInDenseArray r2, r4, 2
+    PutByIdLoose      r3, r2, 4, "exports"
+    Mov               r1, r2
+    Ret               r1
+
+Function<byBranch>(4 params, 20 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r8, r3, 4
+    LoadParam         r3, 1
+    StoreToEnvironment r8, 0, r3
+    LoadParam         r3, 2
+    StoreToEnvironment r8, 1, r3
+    LoadParam         r3, 3
+    StoreToEnvironment r8, 2, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r8, 3, r3
+    LoadFromEnvironment r3, r8, 0
+    JmpTrue           L1, r3
+    GetGlobalObject   r3
+    GetByIdShort      r3, r3, 0, "CryptoJS"
+    GetByIdShort      r3, r3, 1, "mode"
+    GetByIdShort      r3, r3, 2, "CBC"
+    Mov               r0, r3
+    Jmp               L2
+L1:
+    GetGlobalObject   r3
+    GetByIdShort      r3, r3, 0, "CryptoJS"
+    GetByIdShort      r3, r3, 1, "mode"
+    GetByIdShort      r3, r3, 3, "ECB"
+    Mov               r0, r3
+L2:
+    StoreToEnvironment r8, 3, r0
+    GetGlobalObject   r3
+    GetByIdShort      r3, r3, 0, "CryptoJS"
+    GetByIdShort      r3, r3, 4, "AES"
+    GetByIdShort      r2, r3, 5, "encrypt"
+    LoadFromEnvironment r4, r8, 1
+    LoadFromEnvironment r5, r8, 2
+    NewObject         r6
+    LoadFromEnvironment r7, r8, 3
+    DefineOwnById     r6, r7, 0, 23
+    Call4             r2, r2, r3, r4, r5, r6
+    Ret               r2
+
+Function<byParameter>(4 params, 18 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r6, 0
+    CreateEnvironment r6, r6, 3
+    LoadParam         r2, 1
+    StoreToEnvironment r6, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r6, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r6, 2, r2
+    GetGlobalObject   r2
+    GetByIdShort      r2, r2, 0, "CryptoJS"
+    GetByIdShort      r2, r2, 1, "AES"
+    GetByIdShort      r1, r2, 2, "encrypt"
+    LoadFromEnvironment r3, r6, 1
+    LoadFromEnvironment r4, r6, 2
+    NewObject         r5
+    LoadFromEnvironment r6, r6, 0
+    DefineOwnById     r5, r6, 0, 23
+    Call4             r1, r1, r2, r3, r4, r5
+    Ret               r1
+
+Function<bySwitch>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r4, r1, 2
+    LoadParam         r1, 1
+    StoreToEnvironment r4, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r4, 1, r1
+    LoadFromEnvironment r1, r4, 0
+    UIntSwitchImm     r1, 236, L13, 0, 11
+L12:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "eleven"
+    Call2             r0, r1, r2, r3
+    JmpLong           L13
+L11:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "ten"
+    Call2             r0, r1, r2, r3
+    JmpLong           L13
+L10:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "nine"
+    Call2             r0, r1, r2, r3
+    JmpLong           L13
+L9:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "eight"
+    Call2             r0, r1, r2, r3
+    JmpLong           L13
+L8:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "seven"
+    Call2             r0, r1, r2, r3
+    Jmp               L13
+L7:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "six"
+    Call2             r0, r1, r2, r3
+    Jmp               L13
+L6:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "five"
+    Call2             r0, r1, r2, r3
+    Jmp               L13
+L5:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "four"
+    Call2             r0, r1, r2, r3
+    Jmp               L13
+L4:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "three"
+    Call2             r0, r1, r2, r3
+    Jmp               L13
+L3:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "two"
+    Call2             r0, r1, r2, r3
+    Jmp               L13
+L2:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "one"
+    Call2             r0, r1, r2, r3
+    Jmp               L13
+L1:
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    LoadConstString   r3, "zero"
+    Call2             r0, r1, r2, r3
+L13:
+    LoadConstUndefined r1
+    Ret               r1
+
+ Jump Tables: 
+  offset 236
+   0 : L1
+   1 : L2
+   2 : L3
+   3 : L4
+   4 : L5
+   5 : L6
+   6 : L7
+   7 : L8
+   8 : L9
+   9 : L10
+   10 : L11
+   11 : L12
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

@@ -1,5 +1,7 @@
 package dev.cbomatic.cli
 
+import dev.cbomatic.engine.runner.ChildLauncher
+import dev.cbomatic.engine.runner.DefaultChildLauncher
 import dev.cbomatic.api.BudgetKind
 import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.fixtures.ZipBuilder
@@ -16,9 +18,9 @@ class ErrorCatalogueTest {
     @TempDir
     lateinit var dir: Path
 
-    private fun scan(file: String, bytes: ByteArray?): Pair<Int, CliFx.Recorded> {
+    private fun scan(file: String, bytes: ByteArray?, launcher: ChildLauncher = DefaultChildLauncher): Pair<Int, CliFx.Recorded> {
         bytes?.let { Files.write(dir.resolve(file), it) }
-        val (code, rec) = CliFx.real(dir, "scan", file, "--temp-dir", "tmp")
+        val (code, rec) = CliFx.real(dir, "scan", file, "--temp-dir", "tmp", launcher = launcher)
         assertTrue(rec.out.isEmpty(), "stdout must stay empty on an error: ${rec.out}")
         assertFalse(Files.exists(dir.resolve("cbomatic-out")), "exit 2 writes no outputs")
         return code to rec
@@ -97,10 +99,18 @@ class ErrorCatalogueTest {
     }
 
     @Test
-    fun `CBM-E002 - AAR with the 9_2 message`() {
-        val (code, rec) = scan("sdk.aar", ZipBuilder().add("AndroidManifest.xml", byteArrayOf(1)).add("classes.jar", byteArrayOf(2)).build())
+    fun `CBM-E002 - a damaged AAR`() {
+        val (code, rec) = scan("sdk.aar", ZipBuilder().add("AndroidManifest.xml", byteArrayOf(1)).add("classes.jar", byteArrayOf(2)).build(), OpenLibraryScan)
         assertEquals(2, code)
-        assertLine(rec, "CBM-E002 - AAR/JAR files cannot be scanned yet; this arrives in v0.2. Scan your SDK inside a host app with --subject-packages (docs/sdk-in-host.md)")
+        assertLine(rec, "CBM-E002 - AAR/JAR files cannot be scanned yet; this arrives in v0.2: it cannot be read safely (ZIP-NO-EOCD).")
+    }
+
+    @Test
+    fun `CBM-E002 - a JAR without classes gets the plain reason`() {
+        val (code, rec) = scan("lib.jar", ZipBuilder().add("com/bank/A.class", ByteArray(10)).build(), OpenLibraryScan)
+        assertEquals(2, code)
+        assertLine(rec, "CBM-E002 - AAR/JAR files cannot be scanned yet; this arrives in v0.2: it has no class files that can be scanned.")
+        assertFalse("LIB-NO-CLASSES" in rec.errText, rec.errText)
     }
 
     @Test

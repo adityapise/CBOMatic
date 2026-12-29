@@ -44,9 +44,9 @@ class SuppressionTest {
         val r = run(
             listOf(
                 lib("AESProvider", "com.example.core.aes", null, listOf("provider:AESProvider")),
-                lib("LinuxPRNG", "com.dropbox.core", null, listOf("provider:LinuxPRNG")),
+                lib("LinuxPRNG", "com.example.dbx.core", null, listOf("provider:LinuxPRNG")),
                 call("com.example.core.aes.AESTransformer", ArgValue.Const("AES/ECB/NoPadding")),
-                call("com.dropbox.core.android.Connector", ArgValue.Const("SHA1withRSA"), api = "Signature.getInstance"),
+                call("com.example.dbx.core.android.Connector", ArgValue.Const("SHA1withRSA"), api = "Signature.getInstance"),
                 call("com.example.core.aes.Engine", rt),
             ),
         )

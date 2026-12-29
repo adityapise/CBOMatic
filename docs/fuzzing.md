@@ -14,9 +14,15 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 | `NscFuzzTest` | `:analyzers` | network security config | nothing |
 | `Asn1FuzzTest` | `:analyzers` | keystore, PEM and DER sniffing, signer certificates | `BudgetExceeded` |
 | `ElfFuzzTest` | `:analyzers` | ELF reader | `ElfMalformedException` |
+| `MachoFuzzTest` | `:analyzers` | Mach-O reader (iOS) | nothing |
 | `SigBlockFuzzTest` | `:analyzers` | APK Signing Block reader | `SigningBlockException` |
 | `JsFuzzTest` | `:analyzers` | JavaScript unescaper | nothing |
+| `KeyTextFuzzTest` | `:analyzers` | RSA keys written as JWK or XML | nothing |
 | `HbcFuzzTest` | `:analyzers` | Hermes bytecode reader | `HbcException` |
+| `HbcCodeFuzzTest` | `:analyzers` | Hermes disassembler | `HbcException` |
+| `HbcLiteralsFuzzTest` | `:analyzers` | Hermes literals, frame sizes and exception handlers | `HbcException` |
+| `HbcDataflowFuzzTest` | `:analyzers` | Hermes dataflow inside one function | `HbcException` |
+| `ClassFileNameFuzzTest` | `:analyzers` | class name of a Java class file | nothing |
 
 ## Normal tests (regression mode)
 
@@ -26,7 +32,8 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 
 ## Campaigns
 
-Campaigns are started by hand and do not run in CI. Each target runs for five minutes, in its own JVM.
+Campaigns are started by hand and do not run in CI. Each target runs for five minutes
+(`MachoFuzzTest`: ten), in its own JVM.
 
     JAZZER_FUZZ=1 ./gradlew :analyzers:test --tests '*Fuzz*'
 

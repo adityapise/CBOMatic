@@ -3,6 +3,7 @@ package dev.cbomatic.engine.policy
 import dev.cbomatic.api.ActionOwner
 import dev.cbomatic.api.AlgFlag
 import dev.cbomatic.api.AlgorithmProps
+import dev.cbomatic.api.ArgValue
 import dev.cbomatic.api.Asset
 import dev.cbomatic.api.AssetIdentity
 import dev.cbomatic.api.AssetType
@@ -13,9 +14,12 @@ import dev.cbomatic.api.Hndl
 import dev.cbomatic.api.IdentityKeys
 import dev.cbomatic.api.ModelOrder
 import dev.cbomatic.api.ModelOrder.sortedDistinct
+import dev.cbomatic.api.Occurrence
+import dev.cbomatic.api.KeyProps
 import dev.cbomatic.api.PinProps
 import dev.cbomatic.api.QuantumStatus
 import dev.cbomatic.api.RelationKind
+import dev.cbomatic.api.RsaToday
 import dev.cbomatic.api.RuleException
 import dev.cbomatic.api.RuleHit
 import dev.cbomatic.api.SecretKeyProps
@@ -27,6 +31,8 @@ import dev.cbomatic.api.VendorAction
 import dev.cbomatic.engine.merge.ComponentFacts
 import dev.cbomatic.engine.merge.InputFacts
 import dev.cbomatic.engine.merge.MergedAsset
+import dev.cbomatic.engine.merge.ProofPlaces
+import dev.cbomatic.engine.merge.RsaProof
 import java.time.LocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -91,7 +97,9 @@ public class PolicyEngine(
                 bomRef = a.bomRef, name = a.displayName, identity = AssetIdentity(IdentityKeys.SCHEME, a.identityKey), type = a.type, props = a.props,
                 relations = a.relations, occurrences = a.occurrences, status = status, quantumStatus = quantum, statusInheritedFrom = from,
                 ruleHits = all.sortedDistinct(ModelOrder.ruleHit), provenance = a.provenance, unobservable = sortedMapOf(),
-                occurrencesOmitted = a.occurrencesOmitted, declared = a.declared,
+                occurrencesOmitted = a.occurrencesOmitted, declared = a.declared, storedOnlyInLibraryOrNativeFiles = a.storedOnlyInLibraryOrNativeFiles,
+                rsaToday = RsaTodayOf.of(a, own.map { it.rule }), rsaUseNotKnownAt = a.proofs[RsaProof.USE_OPEN]?.places.orEmpty(),
+                rsaUseNotKnownOmitted = a.proofs[RsaProof.USE_OPEN]?.omitted ?: 0,
             )
         }
         val notes = components.flatMap { c ->
@@ -123,16 +131,43 @@ public class PolicyEngine(
 
     /** Steps 1–5 for one asset. */
     private fun hits(a: MergedAsset, s: AssetSubject, kindOf: (String) -> ComponentKind): List<Hit> {
-        val matched = assetRules.filter { r -> applies(r, s) }
+        // A rule that needs a proof matches only with places that have it; excepted classes prove nothing (F02a).
+        val places = HashMap<String, ProofPlaces>()
+        val matched = assetRules.filter { r ->
+            applies(r, s) && (proofOf(r, a)?.let { p -> proven(r.id, p, a)?.also { places[r.id] = it } != null } ?: true)
+        }
         val ids = matched.map { it.id }.toSet()
-        val kept = matched.filter { r -> r.suppressedBy.none { it in ids } && !excepted(r.id, a) }
+        val kept = matched.filter { r -> r.suppressedBy.none { it in ids } && (r.id in places || !excepted(r.id, a)) }
+        val today = RsaTodayOf.of(a, kept)
         return kept.map { r ->
-            val owner = ActionOwners.effective(base(r), a, kindOf)
+            val proof = places[r.id]
+            val owner = ActionOwners.effective(base(r), if (proof == null) a else a.copy(occurrences = proof.places), kindOf)
             var sev = severity(r, s)
             if (r.hndlRaise && sev == Severity.LOW && AssetSubject.hndl(a) == Hndl.YES && owner in VENDOR) sev = Severity.MEDIUM
             val extra = annotations.filter { an -> annotates(an, r, s) }.flatMap { it.sources }
-            Hit(r, hit(r, sev, owner, extra, MessageNotes.note(r.id, a)))
+            var own = hit(r, sev, owner, extra, MessageNotes.note(r.id, a, proof?.places ?: a.occurrences))
+            MessageNotes.replacement(r.id, a)?.let { own = own.copy(message = it) }
+            // "Not a weakness today" is only true of an entry that nothing calls weak, open or unread.
+            if (r.id == MessageNotes.QV_RSA && today != RsaToday.FINE_TODAY) own = own.copy(message = own.message.replace(MessageNotes.NOT_WEAK_TODAY, MessageNotes.FUTURE_ONLY))
+            // C12: in findings.csv only "What to do" is free text, so a bundled private key says it there.
+            if (a.storedOnlyInLibraryOrNativeFiles && (a.props as? KeyProps)?.keyType == PRIVATE_KEY) own = own.copy(whatToDo = "${own.whatToDo} $BUNDLED_PRIVATE_KEY".trim())
+            // Places are kept on the hit only when they differ from the asset's own list.
+            val narrowed = proof != null && (proof.places != a.occurrences || proof.omitted != a.occurrencesOmitted)
+            Hit(r, own.copy(message = MessageNotes.fill(own.message, a), places = if (narrowed) proof.places else emptyList(), placesOmitted = if (narrowed) proof.omitted else 0))
         }
+    }
+
+    /** The proof [r] needs on [a]: its own, or for a weak hash beside a self-signature the signature in use (F02i). */
+    private fun proofOf(r: Rule, a: MergedAsset): String? =
+        r.proof ?: RsaProof.SIGNATURE_USED.takeIf { r.id in SIGNATURE_RULES && it in a.proofs }
+
+    /** The places of [proof] outside the classes excepted from [rule]; null when there are none. */
+    private fun proven(rule: String, proof: String, a: MergedAsset): ProofPlaces? {
+        val all = a.proofs[proof] ?: return null
+        // With places left out by the cap nothing is excepted, as for any other rule.
+        if (all.omitted > 0) return all
+        val left = all.places.filterNot { exceptedPlace(rule, it) }
+        return if (left.isEmpty()) null else ProofPlaces(left, 0)
     }
 
     private fun applies(r: Rule, s: MatchSubject): Boolean {
@@ -167,13 +202,12 @@ public class PolicyEngine(
      * True if a `rule-exceptions.yaml` entry for [rule] covers the class of every occurrence of [a]. An asset with
      * occurrences left out by the cap, or with an occurrence that has no class, is never excepted.
      */
-    private fun excepted(rule: String, a: MergedAsset): Boolean {
-        val entries = exceptions.filter { it.rule == rule }
-        if (entries.isEmpty() || a.occurrences.isEmpty() || a.occurrencesOmitted > 0) return false
-        return a.occurrences.all { o ->
-            val cls = o.loc.symbol?.substringBefore("->")?.takeIf { it.startsWith("L") && it.endsWith(";") }?.let { it.substring(1, it.length - 1).replace('/', '.') }
-            cls != null && entries.any { it.covers(cls) }
-        }
+    private fun excepted(rule: String, a: MergedAsset): Boolean =
+        a.occurrences.isNotEmpty() && a.occurrencesOmitted == 0 && a.occurrences.all { exceptedPlace(rule, it) }
+
+    private fun exceptedPlace(rule: String, o: Occurrence): Boolean {
+        val cls = o.loc.symbol?.substringBefore("->")?.takeIf { it.startsWith("L") && it.endsWith(";") }?.let { it.substring(1, it.length - 1).replace('/', '.') }
+        return cls != null && exceptions.any { it.rule == rule && it.covers(cls) }
     }
 
     /**
@@ -219,9 +253,14 @@ public class PolicyEngine(
 
     public companion object {
         private const val STATUS = "status"
+        private const val PRIVATE_KEY = "private-key"
+        private const val BUNDLED_PRIVATE_KEY = "Treat it as exposed until whoever wrote that code, possibly you, confirms it is a public test key."
         private const val MAX_DEPTH = 8
         private const val UNKNOWN_BASE = "UNKNOWN"
         private val VENDOR = setOf(ActionOwner.VENDOR_NOW, ActionOwner.VENDOR_PLAN)
+
+        /** Rules that a self-signature must not trigger; beside one, only the signatures in use are their places. */
+        private val SIGNATURE_RULES = setOf("WEAK-MD5-SIG", "WEAK-SHA1-SIG")
         private val DEFAULT_USAGE = JsonArray(listOf(JsonPrimitive(Usage.CALLED.name), JsonPrimitive(Usage.CONFIG.name)))
         public const val UNKNOWN_ALG_MESSAGE: String = "Algorithm not classified by any rule."
         public const val UNKNOWN_ALG_TODO: String = "Check the algorithm name; if it is a real algorithm, report it so a rule can be added."
@@ -237,14 +276,57 @@ internal object MessageNotes {
     const val AES_ECB: String = "WEAK-AES-ECB"
     const val HARDCODED_KEY: String = "FIND-HARDCODED-KEY"
     const val PIN_EXPIRY: String = "PIN-EXPIRY"
+    const val QV_RSA: String = "QV-RSA"
+    private const val WEAK_RSA_KEY = "WEAK-RSA-LT2048"
+    private const val CHECK_RSA_RAW = "CHECK-RSA-RAW"
+    const val NOT_WEAK_TODAY: String = "This is about the future, not a weakness today."
+    const val FUTURE_ONLY: String = "This is about the future."
+    const val NO_SIZE_NOTE: String = "The scan could not read the key size. Confirm that it is at least 2048 bits."
+    const val SOME_SIZE_NOTE: String = "The scan could not read every key size. Confirm that each is at least 2048 bits."
+    const val USE_NOT_KNOWN_NOTE: String =
+        "The scan could not see whether this place encrypts. RSA encryption with this padding is weak; decrypting old data is not reported as weak."
+    const val BUNDLED_KEY_NOTE: String =
+        "The key is stored inside bundled code. The scan does not show whether the app uses it. Ask the owner of that code."
+    const val RAW_DECRYPT_NOTE: String = "For decryption, check that the code itself verifies and removes the padding after this call."
+    private val RAW_RSA_RULES = setOf("WEAK-RSA-RAW", "CHECK-RSA-RAW")
+    const val BARE_RSA_NOTE: String = "On Android, \"RSA\" without a padding name means no padding."
+    const val UNREAD_PROVIDER: String = "The provider cannot be read, so the scan cannot tell whether this call adds padding."
     const val DEFAULTED_MODE_NOTE: String = "(Android default for bare \"AES\")"
     const val LOW_ENTROPY_NOTE: String = "The key is low-entropy (guessable)."
 
-    fun note(ruleId: String, a: MergedAsset): String? = when (val p = a.props) {
-        is AlgorithmProps -> DEFAULTED_MODE_NOTE.takeIf { ruleId == AES_ECB && AlgFlag.DEFAULTED_MODE in p.flags }
+    /**
+     * The message that stands in place of the rule's own. `CHECK-RSA-RAW` on an asset without a padding comes from a bare
+     * "RSA" whose provider cannot be read (F02c): that it adds no padding is then not known.
+     */
+    fun replacement(ruleId: String, a: MergedAsset): String? =
+        UNREAD_PROVIDER.takeIf { ruleId == CHECK_RSA_RAW && (a.props as? AlgorithmProps)?.padding == null }
+
+    /** The addition to the message of [ruleId] on [a]; [places] are those of the hit. */
+    fun note(ruleId: String, a: MergedAsset, places: List<Occurrence>): String? = when (val p = a.props) {
+        is AlgorithmProps -> algorithm(ruleId, a, p, places)
         is SecretKeyProps -> LOW_ENTROPY_NOTE.takeIf { ruleId == HARDCODED_KEY && p.secret.entropy == EntropyClass.LOW }
         is PinProps -> p.expiration?.takeIf { ruleId == PIN_EXPIRY }?.let { "Pinning is disabled after $it (Android fails open)." }
         else -> null
+    }
+
+    private fun algorithm(ruleId: String, a: MergedAsset, p: AlgorithmProps, places: List<Occurrence>): String? {
+        // The raw algorithm name is the first resolved argument of a place; one without "/" names no padding.
+        val bare = ruleId in RAW_RSA_RULES && AlgFlag.PROVIDER_DEFAULT_PADDING in p.flags &&
+            !places.all { o -> (o.resolvedArgs.firstOrNull() as? ArgValue.Const)?.v?.contains('/') == true }
+        return listOfNotNull(
+            DEFAULTED_MODE_NOTE.takeIf { ruleId == AES_ECB && AlgFlag.DEFAULTED_MODE in p.flags },
+            RAW_DECRYPT_NOTE.takeIf { ruleId == CHECK_RSA_RAW && ("decrypt" in p.functions || "unwrap" in p.functions) },
+            BARE_RSA_NOTE.takeIf { bare },
+            (if (RsaTodayOf.someSizeRead(p)) SOME_SIZE_NOTE else NO_SIZE_NOTE).takeIf { ruleId == QV_RSA && !RsaTodayOf.sizeRead(p) },
+            USE_NOT_KNOWN_NOTE.takeIf { ruleId == QV_RSA && a.proofs[RsaProof.USE_OPEN] != null },
+            BUNDLED_KEY_NOTE.takeIf { ruleId == WEAK_RSA_KEY && a.rsaOnlyStored },
+        ).joinToString(" ").ifEmpty { null }
+    }
+
+    /** `{sizes}` in a rule message: the possible key sizes of the asset, numbers and `unknown` only. */
+    fun fill(message: String, a: MergedAsset): String {
+        val sizes = (a.props as? AlgorithmProps)?.properties?.get(IdentityKeys.KEY_SIZES) ?: return message
+        return message.replace("{sizes}", sizes.replace(",", " or "))
     }
 }
 

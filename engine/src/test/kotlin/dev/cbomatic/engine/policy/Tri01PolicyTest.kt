@@ -38,10 +38,14 @@ class Tri01PolicyTest {
     fun `TRI01-4 - no WEAK-RSA-RAW when every occurrence is in Conscrypt CryptoUpcalls, the RSA asset and its other hits stay`() {
         val upcall = call("org.conscrypt.CryptoUpcalls", "RSA/ECB/NoPadding")
         val conscryptOnly = run(upcall).named("alg:rsa")
-        assertFalse("WEAK-RSA-RAW" in conscryptOnly.hitIds())
-        assertTrue("QV-RSA" in conscryptOnly.hitIds())
+        assertEquals(listOf("QV-RSA"), conscryptOnly.hitIds())
         val alsoApp = run(upcall, call("com.example.app.Raw", "RSA/ECB/NoPadding")).named("alg:rsa")
-        assertTrue("WEAK-RSA-RAW" in alsoApp.hitIds(), "an app occurrence keeps the rule")
+        assertTrue("CHECK-RSA-RAW" in alsoApp.hitIds(), "an app occurrence keeps the rule")
+        assertEquals(listOf("Lcom/example/app/Raw;"), alsoApp.ruleHits.single { it.ruleId == "CHECK-RSA-RAW" }.places.map { it.loc.symbol!!.substringBefore("->") })
+        val text = mapOf("functions" to "encrypt", "textInput" to "true")
+        val weak = run(call("org.conscrypt.CryptoUpcalls", "RSA/ECB/NoPadding", params = text), call("com.example.app.Raw", "RSA/ECB/NoPadding", params = text))
+        assertTrue("WEAK-RSA-RAW" in weak.named("alg:rsa").hitIds())
+        assertEquals(listOf("QV-RSA"), run(call("org.conscrypt.CryptoUpcalls", "RSA/ECB/NoPadding", params = text)).named("alg:rsa").hitIds())
     }
 
     private fun nsc(cleartext: Boolean, onionOnly: Boolean, element: String) = ProtocolConfigFound(

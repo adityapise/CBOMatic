@@ -203,7 +203,7 @@ public object CoverageCalculator {
             level, e.manifestEntries)
     }
 
-    private fun called(e: CoverageEvidence): String = "${e.calledNonLibrary} CALLED occurrence(s) in non-library ${CoverageNotes.CODE_WORD}"
+    private fun called(e: CoverageEvidence): String = "${e.calledNonLibrary} CALLED occurrence(s) in non-library ${e.codeWord}"
 
     /** At most [MAX_NAMED] names, then "and N more". */
     private fun capped(names: List<String>): String =
@@ -211,7 +211,9 @@ public object CoverageCalculator {
 
     private fun share(e: CoverageEvidence, analysed: Long, total: Long, t: CoverageThresholds): CoverageSignal {
         if (total == 0L) {
-            return if (!e.hasCode || e.manifestCodeClasses == 0) {
+            return if (e.codeRequired) {
+                CoverageSignal(NO_CODE_FOUND, "no class code was found", CoverageLevel.MINIMAL, emptyList())
+            } else if (!e.hasCode || e.manifestCodeClasses == 0) {
                 CoverageSignal(NO_CODE, "no code entries and no manifest class that needs code: share 100.00", null, emptyList())
             } else {
                 CoverageSignal(NO_CODE_FOUND, "manifest classes need code but no code entry was found", CoverageLevel.MINIMAL, emptyList())

@@ -2,7 +2,7 @@
 # follow A.4; texts follow §7.5. Per-rule tests: engine/src/test/resources/policy/<RULE-ID>.yaml.
 # PBKDF2 minimums: OWASP Password Storage Cheat Sheet, one value per PRF (M0-12 S5, read 2026-12-18).
 schemaVersion: 1
-pack: { id: default, version: "2026.12.0", date: "2026-12-26", reviewBy: "2027-06-26" }
+pack: { id: default, version: "2026.12.1", date: "2026-12-29", reviewBy: "2027-06-26" }
 params:
   pbkdf2MinIterations: 600000          # PBKDF2-HMAC-SHA256 and any PRF other than SHA-1 / SHA-512
   pbkdf2MinIterationsSha512: 220000
@@ -18,9 +18,8 @@ rules:
     status: QUANTUM_VULNERABLE
     severity: LOW
     actionOwner: vendor-plan
-    message: "RSA can be broken by a large quantum computer (Shor's algorithm)."
-    whatToDo: "Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date."
-    cwe: [CWE-327]
+    message: "A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today."
+    whatToDo: "Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date."
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -33,7 +32,6 @@ rules:
     actionOwner: vendor-plan
     message: "DSA can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from DSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -46,7 +44,6 @@ rules:
     actionOwner: vendor-plan
     message: "Finite-field Diffie-Hellman can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from Diffie-Hellman to ML-KEM or a hybrid key exchange such as X25519MLKEM768, and record the plan with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -59,7 +56,6 @@ rules:
     actionOwner: vendor-plan
     message: "ECDSA can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -72,7 +68,6 @@ rules:
     actionOwner: vendor-plan
     message: "EdDSA (Ed25519, Ed448) can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from EdDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -90,7 +85,6 @@ rules:
     actionOwner: vendor-plan
     message: "Elliptic-curve key agreement (ECDH, X25519, X448 or classical HPKE/DHKEM) can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move to a hybrid key exchange such as X25519MLKEM768 (or ML-KEM), and record the plan with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -103,7 +97,6 @@ rules:
     actionOwner: vendor-plan
     message: "ECIES encryption can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from ECIES to encryption built on ML-KEM or a hybrid KEM, and record the plan with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -116,7 +109,6 @@ rules:
     actionOwner: vendor-plan
     message: "Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -129,7 +121,6 @@ rules:
     actionOwner: vendor-plan
     message: "Classical TLS key exchange; with stack=platform this depends on the device's Android version."
     whatToDo: "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
-    cwe: [CWE-327]
     source: ["NIST IR 8547 (final, Oct 2026)"]
     status_of_source: reference
     deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
@@ -426,11 +417,12 @@ rules:
   # ---- Key sizes and RSA padding ---------------------------------------------------------------------------------
 
   - id: WEAK-RSA-LT2048
-    match: { taxonomy: RSA, keySize: { lt: 2048 } }
+    # One size below 2048, or several that are all readable and all below it.
+    match: { taxonomy: RSA, any: [{ keySize: { lt: 2048 } }, { keySizeMax: { lt: 2048 }, keySizeUnknown: false }] }
     status: WEAK_NOW
     severity: HIGH
     actionOwner: vendor-now
-    message: "RSA key shorter than 2048 bits."
+    message: "RSA key shorter than 2048 bits: weak today."
     whatToDo: "Use RSA keys of at least 2048 bits (3072 for keys that must last past 2030), and plan the move to ML-KEM or ML-DSA."
     cwe: [CWE-326]
     source: ["NIST SP 800-131A Rev. 2"]
@@ -447,8 +439,20 @@ rules:
     source: ["NIST SP 800-131A Rev. 2"]
     status_of_source: reference
 
+  - id: CHECK-RSA-SIZE
+    # Some sizes below 2048 and some not, or one that cannot be read (F02a).
+    match: { taxonomy: RSA, keySizeMin: { lt: 2048 }, any: [{ keySizeMax: { gte: 2048 } }, { keySizeUnknown: true }] }
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "The code can set an RSA key size below 2048 bits ({sizes}). The scan cannot tell which size is used."
+    whatToDo: "Check this place; remove every size below 2048 bits."
+    source: ["NIST SP 800-131A Rev. 2"]
+    status_of_source: reference
+
   - id: WEAK-RSA-PKCS1V15-ENC
     match: { primitive: pke, padding: pkcs1v15, functions: { any: [encrypt, wrap] } }
+    proof: encrypt
     status: WEAK_NOW
     severity: MEDIUM
     actionOwner: vendor-now
@@ -460,12 +464,25 @@ rules:
 
   - id: WEAK-RSA-RAW
     match: { taxonomy: RSA, padding: raw }
+    proof: raw-weak
     status: WEAK_NOW
     severity: HIGH
     actionOwner: vendor-now
-    message: "RSA without padding (textbook RSA) is deterministic and malleable."
-    whatToDo: "Use RSA-OAEP for encryption or RSA-PSS for signatures instead of NoPadding."
+    message: "RSA encrypts data without padding. This is weak today."
+    whatToDo: "Use RSA-OAEP for encryption or RSA-PSS for signatures, not RSA without padding."
     cwe: [CWE-780]
+
+  - id: CHECK-RSA-RAW
+    # Also a bare "RSA" whose provider cannot be read: only such a place gives it a raw-open proof (F02c).
+    match: { taxonomy: RSA, any: [{ padding: raw }, { flags: { contains: PROVIDER_DEFAULT_PADDING } }] }
+    proof: raw-open
+    status: ACTION_REQUIRED
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "This RSA call adds no padding itself. That is safe only if the code pads the data first, as some signature libraries do."
+    whatToDo: "Check that OAEP or PSS padding is applied before this call; otherwise use RSA-OAEP or RSA-PSS."
+    source: ["NIST SP 800-131A Rev. 2"]
+    status_of_source: reference
 
   # ---- Modes, IVs, tags, iteration counts, RNG seeds -------------------------------------------------------------
 

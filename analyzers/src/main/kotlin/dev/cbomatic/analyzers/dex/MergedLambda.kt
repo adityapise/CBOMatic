@@ -5,7 +5,6 @@ import com.android.tools.smali.dexlib2.iface.MethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -151,7 +150,7 @@ internal object MergedLambdas {
     private fun isLocation(insn: Instruction): Boolean = insn.opcode == Opcode.NEW_INSTANCE || insn.opcode.name.startsWith("invoke")
 
     private fun isIdField(insn: Instruction, classType: String): Boolean {
-        val f = (insn as? ReferenceInstruction)?.reference as? FieldReference ?: return false
+        val f = reference(insn) as? FieldReference ?: return false
         return f.definingClass == classType && f.name == FIELD && f.type == "I"
     }
 

@@ -90,10 +90,10 @@ class PaddingGrammarTest {
     }
 
     @Test
-    fun `row bare RSA omits padding and flags the provider default`() {
+    fun `row bare RSA is raw on Android and flags the provider default`() {
         val p = one("RSA", CIPHER, mapOf("mode" to "ECB", "padding" to "NoPadding"), listOf(AlgFlag.PROVIDER_DEFAULT_PADDING))
         assertNull(p.family)
-        assertNull(p.padding)
+        assertEquals("raw", p.padding)
         assertNull(p.mode)
         assertTrue(AlgFlag.PROVIDER_DEFAULT_PADDING in p.flags)
         assertTrue(AlgFlag.PROVIDER_DEFAULT_PADDING in one("RSA").flags, "set by the normaliser alone too")

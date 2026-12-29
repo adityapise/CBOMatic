@@ -31,6 +31,17 @@ public object ReportMarkdown {
         |- This report is an inventory aid, not an audit opinion or a certification.
     """.trimMargin()
 
+    /** [METHOD_AND_LIMITS] for an AAR or JAR. */
+    public val LIBRARY_METHOD_AND_LIMITS: String = METHOD_AND_LIMITS
+        .replace("binary artefact (APK, `.apks` set or AAB)", "library file (AAR or JAR); its class files are converted to DEX in memory")
+        .replace("does not run the app,", "does not run the library,")
+        .replace("means the app's code calls", "means the library's code calls")
+        .replace(
+            "CAPABILITY means a library contains it, which is not evidence that the app uses it.",
+            "CAPABILITY: The code is in this library. The scan found no call that uses it.",
+        )
+        .replace("Values that cannot be seen in the binary are", "Values that cannot be seen in the library file are")
+
     /** The confidential banner of the first line (§8.8). */
     public const val BANNER: String = "Confidential: contains security-sensitive information"
 

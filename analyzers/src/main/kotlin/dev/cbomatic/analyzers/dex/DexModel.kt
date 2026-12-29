@@ -35,7 +35,24 @@ public data class CallSite(
      * or paths differ. A size only, never key bytes (§5.5).
      */
     val keyBits: Int? = null,
+    /**
+     * Only on the calls [KeySpecPass] reads (key size calls, F02g; calls that make or use a key, F02c): every value the
+     * followed parameter may hold on any path (the first one, for `Cipher.init` the key).
+     * Null on other calls, and when the method was not tracked.
+     */
+    val firstParam: ArgSet? = null,
 )
+
+/**
+ * The possible values of one argument: the [calls] (instruction indexes of the `<init>`, `build()`, factory or decoder call)
+ * that made the object,
+ * the [ints], and [open] = also something not known.
+ */
+public data class ArgSet(val calls: List<Int>, val ints: List<Long>, val open: Boolean) {
+    public companion object {
+        public val UNKNOWN: ArgSet = ArgSet(emptyList(), emptyList(), true)
+    }
+}
 
 /** A string constant (`const-string`) in a method of [classType] that contains one of the knowledge marker strings. */
 public data class MarkerString(val classType: String, val value: String)

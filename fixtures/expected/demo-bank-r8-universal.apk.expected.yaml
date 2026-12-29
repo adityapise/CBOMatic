@@ -55,7 +55,7 @@ expect:
     rules: [WEAK-AES-ECB, SYM-OK]
     note: "what v0.1 reports for the known miss bank-aes-ecb: the key bytes are in a static field; v0.1 proves a size only for AES keys made in the same method"
   - case: bank-rsa-pkcs1
-    asset: { type: ALGORITHM, name: RSA-PKCS1-1.5 }
+    asset: { type: ALGORITHM, name: RSA-PKCS1-1.5-2048 }
     fields: { primitive: pke, padding: pkcs1v15, functions: [encrypt] }
     usage: CALLED
     owner: APP

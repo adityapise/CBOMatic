@@ -83,6 +83,10 @@ public data class CoverageEvidence(
     val obfuscation: ObfuscationEvidence?,
     /** Of [manifestClassesMissing], the `Application` class, launcher activities and launcher-alias targets (A.15, changed 26 Dec 2026). */
     val manifestEntryPointsMissing: List<String> = emptyList(),
+    /** What the main code is called in signal texts: `DEX` for an app, `class` for a library. */
+    val codeWord: String = "DEX",
+    /** True when the input is worthless without code (a library): zero code bytes are then MINIMAL. */
+    val codeRequired: Boolean = false,
 ) {
     init {
         requireSortedDistinct(codeAnalysed.map { it.entry }, "codeAnalysed")

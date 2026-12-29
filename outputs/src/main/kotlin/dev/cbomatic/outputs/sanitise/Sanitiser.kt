@@ -11,6 +11,7 @@ import java.util.Locale
  * | CSV | cells starting with `= + - @ TAB CR LF` get a leading `'`; other control characters, ANSI escapes and bidi overrides escaped as for the terminal; RFC 4180 quoting is done by the CSV writer |
  * | HTML | context-aware escaping (text and quoted attribute values; `=` and `(` as character references too); controls and bidi overrides made visible |
  * | Markdown | input text only inside inline code spans (fence longer than any backtick run) or fenced blocks; domains and URLs in prose are defanged |
+ * | XLSX | XML escaping; characters XML 1.0 cannot hold, controls and bidi overrides as `\uXXXX`; cut at Excel's [XLSX_MAX_CHARS] with [XLSX_CUT] |
  * | All | length cap of [MAX_CHARS] code points, then `…` |
  *
  * The cap applies to each input-derived value ([cap]); the per-target functions apply it themselves. Cells or blocks
@@ -22,6 +23,15 @@ public object Sanitiser {
 
     /** Appended after a cut value. */
     public const val ELLIPSIS: String = "…"
+
+    /** Excel's limit of one cell, in UTF-16 units. */
+    public const val XLSX_MAX_CHARS: Int = 32_767
+
+    /** Ends a cell that was cut at [XLSX_MAX_CHARS]. */
+    public const val XLSX_CUT: String = " … [cut at Excel's cell limit]"
+
+    /** Excel reads `_x0041_` in cell text as `A`; the underscore in front of such text is written as `_x005F_`. */
+    private val xlsxEscape = Regex("_(?=x[0-9A-Fa-f]{4}_)")
 
     /** LF too: the CSV writer turns it into CR LF, so the written cell would start with CR (T09). */
     private val CSV_FORMULA_START = setOf('=', '+', '-', '@', '\t', '\r', '\n')
@@ -65,6 +75,39 @@ public object Sanitiser {
 
     /** An input-derived value that is a whole CSV cell: capped, then [csvCell]. */
     public fun csvValue(value: String): String = csvCell(cap(value))
+
+    /**
+     * XLSX text cell (`inlineStr`, so nothing is ever a formula): the value as the content of its `<t>` element. Line
+     * breaks become LF; other controls, bidi overrides and characters that XML 1.0 cannot hold (lone surrogates,
+     * U+FFFE, U+FFFF) are shown as `\uXXXX`; a cell above Excel's limit is cut with [XLSX_CUT]; then XML escaping.
+     */
+    public fun xlsxCell(cell: String): String {
+        val lines = cell.replace("\r\n", "\n").replace('\r', '\n')
+        var v = escapeNotXml(escapeInvisible(lines, keepLineBreaks = true, keepTab = true))
+        if (v.length > XLSX_MAX_CHARS) {
+            var end = XLSX_MAX_CHARS - XLSX_CUT.length
+            if (v[end - 1].isHighSurrogate()) end--
+            v = v.substring(0, end) + XLSX_CUT
+        }
+        return xlsxEscape.replace(v, "_x005F_").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    }
+
+    private fun escapeNotXml(v: String): String {
+        if (v.none { it.isSurrogate() || it >= '\uFFFE' }) return v
+        val sb = StringBuilder(v.length + 16)
+        var i = 0
+        while (i < v.length) {
+            val c = v[i]
+            if (c.isHighSurrogate() && i + 1 < v.length && v[i + 1].isLowSurrogate()) {
+                sb.append(c).append(v[i + 1])
+                i += 2
+                continue
+            }
+            if (c.isSurrogate() || c >= '\uFFFE') sb.append("\\u").append(String.format(Locale.ROOT, "%04X", c.code)) else sb.append(c)
+            i++
+        }
+        return sb.toString()
+    }
 
     /**
      * HTML text content: capped; `& < > " '` escaped, and `=` and `(` written as character references so no
@@ -184,6 +227,6 @@ public object Sanitiser {
     }
 
     private fun isInvisible(c: Char): Boolean =
-        c.code < 0x20 || c.code in 0x7F..0x9F || c == '\u061C' || c == '\u200E' || c == '\u200F' ||
+        c.code < 0x20 || c.code in 0x7F..0x9F || c == '\u061C' || c == '\u200B' || c == '\u200E' || c == '\u200F' ||
             c in '\u202A'..'\u202E' || c in '\u2066'..'\u2069' || c == '\u2028' || c == '\u2029'
 }

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "tool": {
-    "version": "0.1.1",
-    "rulePack": "default 2026.12.0",
-    "rulePackDate": "2026-12-26",
+    "version": "0.1.2",
+    "rulePack": "default 2026.12.1",
+    "rulePackDate": "2026-12-29",
     "pinDbDate": "2026-12-19",
     "registryLastUpdated": "2026-02-24",
     "identityScheme": 1
@@ -19,7 +19,7 @@
   },
   "run": {
     "timestamp": null,
-    "asOf": "2026-12-26",
+    "asOf": "2026-12-29",
     "reproducible": true,
     "deterministic": true,
     "scanComplete": true,
@@ -91,14 +91,14 @@
       "HIGH": 2,
       "MEDIUM": 4,
       "LOW": 10,
-      "INFO": 5
+      "INFO": 4
     },
     "byVendorAction": {
       "Fix before release": 3,
       "Plan (dated)": 9,
       "Depends on Android/Play": 5,
       "Depends on a library owner": 0,
-      "Information": 5
+      "Information": 4
     },
     "byGroup": {
       "algorithms": 11,
@@ -108,7 +108,14 @@
     },
     "capabilities": 0,
     "componentNotes": 0,
-    "protectorFindings": 0
+    "protectorFindings": 0,
+    "rsaToday": {
+      "WEAK_TODAY": 1,
+      "WEAK_ONLY_STORED": 0,
+      "CHECK": 0,
+      "NOT_DETERMINED": 1,
+      "FINE_TODAY": 4
+    }
   },
   "topActions": [
     {
@@ -135,15 +142,15 @@
     {
       "ruleId": "QV-RSA",
       "severity": "MEDIUM",
-      "bomRef": "alg:rsa-pkcs1-1-5:12cb5ee87d18637b",
-      "asset": "RSA-PKCS1-1.5",
-      "whatToDo": "Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date."
+      "bomRef": "alg:rsa-pkcs1-1-5-2048:7afe251fd5cc2ba7",
+      "asset": "RSA-PKCS1-1.5-2048",
+      "whatToDo": "Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date."
     },
     {
       "ruleId": "WEAK-RSA-PKCS1V15-ENC",
       "severity": "MEDIUM",
-      "bomRef": "alg:rsa-pkcs1-1-5:12cb5ee87d18637b",
-      "asset": "RSA-PKCS1-1.5",
+      "bomRef": "alg:rsa-pkcs1-1-5-2048:7afe251fd5cc2ba7",
+      "asset": "RSA-PKCS1-1.5-2048",
       "whatToDo": "Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM."
     }
   ],

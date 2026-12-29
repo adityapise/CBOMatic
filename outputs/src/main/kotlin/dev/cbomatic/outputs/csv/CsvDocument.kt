@@ -1,5 +1,7 @@
 package dev.cbomatic.outputs.csv
 
+import dev.cbomatic.api.CodeMeanings
+import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.outputs.sanitise.Sanitiser
 import java.io.OutputStream
 
@@ -20,18 +22,26 @@ public object CsvDocument {
         above: List<List<String>> = emptyList(),
         layout: String = Disclaimer.CERT_IN_LAYOUT,
         footnotes: Boolean = true,
-    ): Unit = CsvWriter.write(rows(ctx, header, data, notice, above, layout, footnotes).map { row -> row.map { Sanitiser.csvCell(it) } }, out)
+        below: List<List<String>> = emptyList(),
+    ): Unit = CsvWriter.write(rows(ctx, header, data, notice, above, layout, footnotes, below).map { row -> row.map { Sanitiser.csvCell(it) } }, out)
 
-    /** The rows of one file, before CSV escaping. */
-    private fun rows(
+    /** The rows of one file, before CSV escaping; the workbook sheets use the same frame. */
+    internal fun rows(
         ctx: OutputContext,
         header: List<String>,
         data: Sequence<List<String>>,
-        notice: List<List<String>>,
-        above: List<List<String>>,
-        layout: String,
-        footnotes: Boolean,
+        notice: List<List<String>> = emptyList(),
+        above: List<List<String>> = emptyList(),
+        layout: String = Disclaimer.CERT_IN_LAYOUT,
+        footnotes: Boolean = true,
+        below: List<List<String>> = emptyList(),
     ): Sequence<List<String>> = sequence {
+        // A library's bank file says first that it is not the app's CBOM.
+        if (ctx.words.library) {
+            yield(listOf("# ${CoverageNotes.LIBRARY_SCANNED}"))
+            yield(listOf("# ${CoverageNotes.LIBRARY_NOT_CHECKED}"))
+            gaps(ctx).forEach { yield(listOf("# Not complete: $it")) }
+        }
         yieldAll(notice)
         yield(listOf(Disclaimer.row1(ctx, layout)))
         yield(listOf(Disclaimer.row2(ctx)))
@@ -41,11 +51,31 @@ public object CsvDocument {
             require(row.size == header.size) { "every data row must have ${header.size} cells" }
             yield(row)
         }
+        // Notes about the table stand under it, so the disclaimer and the header keep their rows.
+        if (footnotes || below.isNotEmpty()) yield(emptyList())
+        yieldAll(below)
         if (footnotes) {
-            yield(emptyList())
-            Footnote.entries.forEach { yield(listOf(it.row)) }
+            Footnote.entries.forEach { yield(listOf(it.row(ctx.words))) }
         }
     }
+
+    /**
+     * What a library's list lacks, in the file itself: a coverage level alone does not tell the bank that the algorithms
+     * of a crypto library are not listed. Every signal that lowers the level, the calls that were dropped and the key
+     * size notes, a possibly weak RSA size first.
+     */
+    private fun gaps(ctx: OutputContext): List<String> {
+        val signals = ctx.inventory.coverage.signals.filter {
+            it.affects != null || it.code == CoverageNotes.RUNTIME_CALLS_NOT_LISTED || it.code in CoverageNotes.KEY_SIZE_CODES
+        }
+        val shown = CoverageNotes.rsaFirst(CoverageNotes.strongest(signals, MAX_GAPS)).map { s ->
+            Sanitiser.cap(ctx.words.worded(s.detail.ifBlank { CodeMeanings.labelled(s.code) }, s.entries))
+        }
+        val more = signals.size - MAX_GAPS
+        return if (more > 0) shown + "$more more reasons; see Coverage in the vendor's report" else shown
+    }
+
+    private const val MAX_GAPS = 10
 
     /** The empty-group data row: the text in the first cell, other cells empty, coverage in [coverageColumn]. */
     public fun emptyRow(width: Int, text: String, coverageColumn: Int, coverage: String): List<String> =

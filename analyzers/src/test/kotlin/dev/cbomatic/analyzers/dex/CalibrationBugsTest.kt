@@ -62,7 +62,7 @@ class CalibrationBugsTest {
         )
         val failed = mutableListOf<String>()
         var calls = 0
-        val index = DexIndexer.build(DexBuilder.dex(broken, fine), "classes2.dex", Long.MAX_VALUE, {}, emptyList(), { failed += it }, {}) { t ->
+        val index = DexIndexer.build(DexBuilder.dex(broken, fine), "classes2.dex", Long.MAX_VALUE, {}, emptyList(), { failed += it }, {}, {}) { t ->
             // The first tracked method (classes are walked in type order: Broken before Fine) throws.
             if (calls++ == 0) throw ClassCastException("probe") else t.track()
         }

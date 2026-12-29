@@ -6,6 +6,7 @@ import dev.cbomatic.api.CertRole
 import dev.cbomatic.api.CertificateProps
 import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.Hndl
+import dev.cbomatic.api.IdentityKeys
 import dev.cbomatic.api.KeyProps
 import dev.cbomatic.api.KeyTemplateProps
 import dev.cbomatic.api.PinProps
@@ -85,6 +86,10 @@ internal class AssetSubject(
         "mode" -> p.mode
         "padding" -> p.padding
         "keySize" -> p.keySize?.toLong()
+        // Only an asset with a list of possible sizes (F02a) has these three.
+        "keySizeMin" -> sizes(p)?.mapNotNull { it.toLongOrNull() }?.minOrNull()
+        "keySizeMax" -> sizes(p)?.mapNotNull { it.toLongOrNull() }?.maxOrNull()
+        "keySizeUnknown" -> sizes(p)?.any { it.toLongOrNull() == null }
         "curve" -> p.curve?.substringAfter('/')
         "digest" -> p.digest
         "mgfDigest" -> p.mgfDigest
@@ -97,6 +102,8 @@ internal class AssetSubject(
         "raw" -> p.raw
         else -> null
     }
+
+    private fun sizes(p: AlgorithmProps): List<String>? = p.properties[IdentityKeys.KEY_SIZES]?.split(',')
 
     private fun certificate(p: CertificateProps, key: String): Any? = when (key) {
         "roles" -> p.roles.map { it.name }

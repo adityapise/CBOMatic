@@ -1,0 +1,200 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: f168aa5c2e6daa57ded76a29df55994fd0c6e12d
+  Function count: 6
+  String count: 18
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 0
+  Value buffer size (bytes): 0
+  Shape table count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..6]: AES-CBC
+s1[ASCII, 7..13]: AES-ECB
+s2[ASCII, 14..16]: Box
+s3[ASCII, 17..22]: Sealed
+s4[ASCII, 23..28]: global
+s5[ASCII, 29..38]: node-forge
+i6[ASCII, 39..44] #9F836EBF: cipher
+i7[ASCII, 45..56] #DA9E2F81: createCipher
+i8[ASCII, 57..63] #C765D706: exports
+i9[ASCII, 64..68] #2D22732F: forge
+i10[ASCII, 69..71] #D4703C24: key
+i11[ASCII, 72..75] #41ACC4CC: make
+i12[ASCII, 76..81] #2A322C6E: module
+i13[ASCII, 82..85] #E7ECD7B6: name
+i14[ASCII, 86..94] #807C5F3D: prototype
+i15[ASCII, 95..101] #EB75CA32: require
+i16[ASCII, 102..104] #7EEDC6E6: run
+i17[ASCII, 105..108] #3B81F200: seal
+
+Function<global>(1 params, 16 registers, 0 numbers, 0 non-pointers):
+    CreateTopLevelEnvironment r4, 8
+    DeclareGlobalVar  "forge"
+    LoadConstUndefined r1
+    StoreNPToEnvironment r4, 0, r1
+    LoadConstUndefined r1
+    StoreNPToEnvironment r4, 1, r1
+    DeclareGlobalVar  "run"
+    CreateClosure     r1, r4, Function<run>
+    GetGlobalObject   r5
+    PutByIdLoose      r5, r1, 0, "run"
+    LoadConstUndefined r5
+    Mov               r1, r5
+    GetGlobalObject   r5
+    TryGetById        r5, r5, 0, "require"
+    LoadConstUndefined r3
+    LoadConstString   r2, "node-forge"
+    Call2             r5, r5, r3, r2
+    GetGlobalObject   r3
+    PutByIdLoose      r3, r5, 1, "forge"
+    LoadConstUndefined r5
+    StoreNPToEnvironment r4, 2, r5
+    CreateBaseClass   r3, r5, r4, 2
+    CreateClosure     r2, r4, NCFunction<make>
+    LoadConstString   r6, "make"
+    DefineOwnByVal    r5, r2, r6, 0
+    StoreToEnvironment r4, 2, r3
+    StoreToEnvironment r4, 4, r3
+    StoreToEnvironment r4, 5, r5
+    StoreToEnvironment r4, 0, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r4, 3, r3
+    LoadFromEnvironment r3, r4, 0
+    CreateDerivedClass r3, r5, r4, r3, 4
+    CreateClosure     r2, r4, NCFunction<seal>
+    LoadConstString   r6, "seal"
+    DefineOwnByVal    r5, r2, r6, 0
+    StoreToEnvironment r4, 3, r3
+    StoreToEnvironment r4, 7, r3
+    StoreToEnvironment r4, 6, r5
+    StoreToEnvironment r4, 1, r3
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 1, "module"
+    LoadFromEnvironment r5, r4, 0
+    NewArray          r2, 3
+    DefineOwnInDenseArray r2, r5, 0
+    LoadFromEnvironment r4, r4, 1
+    DefineOwnInDenseArray r2, r4, 1
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 2, "run"
+    DefineOwnInDenseArray r2, r4, 2
+    PutByIdLoose      r3, r2, 2, "exports"
+    Mov               r1, r2
+    Ret               r1
+
+Function<run>(2 params, 15 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r3, r1, 2
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r3, 1, r2
+    LoadFromEnvironment r2, r1, 0
+    CreateThisForNew  r4, r2, 0
+    LoadConstString   r5, "AES-ECB"
+    Mov               r7, r4
+    Mov               r6, r5
+    Construct         r2, r2, 2
+    SelectObject      r4, r4, r2
+    StoreToEnvironment r3, 1, r4
+    LoadFromEnvironment r4, r3, 1
+    GetByIdShort      r2, r4, 1, "make"
+    LoadFromEnvironment r5, r3, 0
+    Call2             r0, r2, r4, r5
+    LoadFromEnvironment r1, r1, 1
+    LoadFromEnvironment r3, r3, 0
+    CreateThisForNew  r2, r1, 0
+    Mov               r7, r2
+    Mov               r6, r3
+    Construct         r1, r1, 2
+    SelectObject      r2, r2, r1
+    GetByIdShort      r1, r2, 2, "seal"
+    Call1             r1, r1, r2
+    Ret               r1
+
+Constructor<Box>(2 params, 4 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 2
+    GetNewTarget      r3
+    GetByIdShort      r3, r3, 0, "prototype"
+    NewObjectWithParent r3, r3
+    StoreToEnvironment r1, 1, r3
+    LoadParam         r3, 1
+    StoreToEnvironment r1, 0, r3
+    LoadFromEnvironment r3, r1, 1
+    LoadFromEnvironment r2, r1, 0
+    PutByIdStrict     r3, r2, 0, "name"
+    LoadFromEnvironment r1, r1, 1
+    Ret               r1
+
+NCFunction<make>(2 params, 15 registers, 0 numbers, 0 non-pointers):
+    LoadParam         r3, 0
+    GetParentEnvironment r4, 0
+    CreateEnvironment r4, r4, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r4, 0, r2
+    GetGlobalObject   r2
+    GetByIdShort      r2, r2, 0, "forge"
+    GetByIdShort      r2, r2, 1, "cipher"
+    GetByIdShort      r1, r2, 2, "createCipher"
+    GetByIdShort      r3, r3, 3, "name"
+    LoadFromEnvironment r4, r4, 0
+    Call3             r1, r1, r2, r3, r4
+    Ret               r1
+
+Constructor<Sealed>(2 params, 15 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r1, r2, 2
+    LoadConstEmpty    r4
+    StoreToEnvironment r1, 1, r4
+    LoadParam         r4, 1
+    StoreToEnvironment r1, 0, r4
+    GetNewTarget      r4
+    LoadFromEnvironment r2, r2, 7
+    LoadParentNoTraps r2, r2
+    CreateThisForSuper r3, r2, r4, 0
+    LoadConstString   r5, "AES-CBC"
+    Mov               r7, r3
+    Mov               r6, r5
+    CallWithNewTarget r2, r2, r4, 2
+    SelectObject      r3, r3, r2
+    LoadFromEnvironment r2, r1, 1
+    ThrowIfThisInitialized r2
+    StoreToEnvironment r1, 1, r3
+    LoadFromEnvironment r3, r1, 1
+    ThrowIfEmpty      r3, r3
+    LoadFromEnvironment r2, r1, 0
+    PutByIdStrict     r3, r2, 0, "key"
+    LoadFromEnvironment r1, r1, 1
+    ThrowIfEmpty      r1, r1
+    Ret               r1
+
+NCFunction<seal>(1 params, 13 registers, 0 numbers, 0 non-pointers):
+    LoadParam         r2, 0
+    GetParentEnvironment r1, 0
+    CreateEnvironment r0, r1, 0
+    GetByIdShort      r1, r2, 0, "make"
+    GetByIdShort      r3, r2, 1, "key"
+    Call2             r1, r1, r2, r3
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

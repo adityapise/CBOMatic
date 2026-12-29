@@ -1,6 +1,7 @@
 package dev.cbomatic.outputs.csv
 
 import dev.cbomatic.api.ActionOwner
+import dev.cbomatic.api.AlgFlag
 import dev.cbomatic.api.AlgorithmProps
 import dev.cbomatic.api.Asset
 import dev.cbomatic.api.AssetType
@@ -9,15 +10,20 @@ import dev.cbomatic.api.Component
 import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.api.FieldPath
+import dev.cbomatic.api.IdentityKeys
 import dev.cbomatic.api.KeyKind
 import dev.cbomatic.api.KeyProps
 import dev.cbomatic.api.KeyTemplateProps
+import dev.cbomatic.api.ModelOrder
+import dev.cbomatic.api.ModelOrder.sortedDistinct
 import dev.cbomatic.api.Occurrence
 import dev.cbomatic.api.PinProps
 import dev.cbomatic.api.ProtocolProps
 import dev.cbomatic.api.Provenance
 import dev.cbomatic.api.RelationKind
+import dev.cbomatic.api.RuleHit
 import dev.cbomatic.api.SecretKeyProps
+import dev.cbomatic.api.Status
 import dev.cbomatic.api.Usage
 import dev.cbomatic.outputs.sanitise.Sanitiser
 import java.time.Instant
@@ -36,7 +42,8 @@ public enum class Table9Group(public val layoutName: String) {
 /**
  * One asset as a Table 9 row. [table9] holds the cells of the Table 9 fields in layout order; [cbomatic] the
  * `[CBOMatic]` cells that follow (Source, Coverage, and Key kind for keys); [full] the `--submission-columns full`
- * cells. Input-derived parts are capped; CSV cell escaping happens when the file is written.
+ * cells; [foundIn] the last cell of the key and certificate tables (C12). Input-derived parts are capped; CSV cell
+ * escaping happens when the file is written.
  */
 public data class Table9Row(
     val asset: Asset,
@@ -44,6 +51,7 @@ public data class Table9Row(
     val table9: List<String>,
     val cbomatic: List<String>,
     val full: List<String>,
+    val foundIn: List<String> = emptyList(),
 )
 
 /**
@@ -52,6 +60,9 @@ public data class Table9Row(
  */
 public class Table9Rows(private val ctx: OutputContext) {
     private val inv = ctx.inventory
+    private val words = ctx.words
+    internal val fallback = ctx.fallback
+    internal val library: Boolean = words.library
     private val byRef: Map<String, Asset> = inv.assets.associateBy { it.bomRef }
     private val components: Map<String, Component> = inv.components.associateBy { it.ref }
 
@@ -84,15 +95,42 @@ public class Table9Rows(private val ctx: OutputContext) {
         val fields = ctx.layout.group(group.layoutName).fields
         val own = listOf(CsvLayout.SOURCE, CsvLayout.COVERAGE) + if (group == Table9Group.KEYS) listOf(CsvLayout.KEY_KIND) else emptyList()
         val full = if (ctx.submissionColumns == SubmissionColumns.FULL) CsvLayout.FULL_COLUMNS else emptyList()
-        return fields + own + full
+        return fields + own + full + if (hasFoundIn(group)) listOf(CsvLayout.FOUND_IN) else emptyList()
     }
+
+    private fun hasFoundIn(group: Table9Group): Boolean = group == Table9Group.KEYS || group == Table9Group.CERTIFICATES
+
+    /** How many [rows] of [group] are marked as only stored in bundled code (C12). */
+    internal fun bundled(group: Table9Group): Int = inv.assets.count { isIn(group, it) && it.storedOnlyInLibraryOrNativeFiles }
+
+    /** True when any listed asset carries the mark. */
+    internal val anyBundled: Boolean get() = Table9Group.entries.any { bundled(it) > 0 }
+
+    /** `Certificates: 24`, with `, of which 23 only stored in library or native files` when the mark is on any of them. */
+    internal fun countText(group: Table9Group): String {
+        val marked = bundled(group)
+        return "${group.layoutName}: ${count(group)}" + if (marked > 0) ", of which $marked $ONLY_BUNDLED" else ""
+    }
+
+    /** What the mark means, said once beside the tables that carry it. */
+    internal val bundledNote: String
+        get() = "\"Only stored in library or native files\" (usage $CONTAINED) means: found only in library or native files. " +
+            "The scan does not show whether the ${words.noun} uses it. A native file can be the vendor's own code."
+
+    /** [bundledNote] as a CSV notice row, only when [marked]. */
+    internal fun bundledNotice(marked: Boolean = anyBundled): List<List<String>> = if (marked) listOf(listOf("# $bundledNote")) else emptyList()
 
     /** Owning component names of [a] (non-CAPABILITY occurrences, all if none), sorted; APP shows the app label. */
     public fun owners(a: Asset): List<String> =
         evidenceOccurrences(a).map { ownerName(it.componentRef) }.distinct().sorted()
 
-    /** Distinct usage kinds of [a], sorted. */
-    public fun usages(a: Asset): List<String> = a.occurrences.map { it.usage.name }.distinct().sorted()
+    /** The components that use [a], by ref: the same occurrences as [owners]. */
+    internal fun ownerRefs(a: Asset): List<String> = evidenceOccurrences(a).map { it.componentRef }.distinct().sorted()
+
+    /** Distinct usage kinds of [a], sorted; a marked asset is `CONTAINED`, not `CONFIG`: nothing shows it is set up (C12). */
+    public fun usages(a: Asset): List<String> = a.occurrences.map {
+        if (a.storedOnlyInLibraryOrNativeFiles && it.usage == Usage.CONFIG) CONTAINED else it.usage.name
+    }.distinct().sorted()
 
     /** Distinct confidences of [a], sorted. */
     public fun confidences(a: Asset): List<String> = a.occurrences.map { it.confidence.name }.distinct().sorted()
@@ -102,6 +140,26 @@ public class Table9Rows(private val ctx: OutputContext) {
         val shown = a.occurrences.take(EVIDENCE_SHOWN).joinToString("; ") { location(it) }
         val more = a.occurrences.size - minOf(a.occurrences.size, EVIDENCE_SHOWN) + a.occurrencesOmitted
         return if (more > 0) "$shown (+$more more)" else shown
+    }
+
+    /** F02b: ` Use not known at: …` for the QV-RSA hit of an asset with such places, else empty. */
+    internal fun useNotKnown(a: Asset, h: RuleHit): String = if (h.ruleId != QV_RSA || a.rsaUseNotKnownAt.isEmpty()) {
+        ""
+    } else {
+        " Use not known at: ${useNotKnownPlaces(a)}."
+    }
+
+    internal fun useNotKnownPlaces(a: Asset): String =
+        evidence(a.copy(occurrences = a.rsaUseNotKnownAt, occurrencesOmitted = a.rsaUseNotKnownOmitted))
+
+    /**
+     * F02b: a weak entry whose weak hits are all proven at some places only shows just those places in the full columns.
+     * The other places stay in findings.csv and the report, and a check among them is named below the table.
+     */
+    private fun proving(a: Asset): Asset {
+        val weak = a.ruleHits.filter { it.ruleId.startsWith(WEAK_PREFIX) }
+        if (a.status != Status.WEAK_NOW || weak.isEmpty() || weak.any { it.places.isEmpty() }) return a
+        return a.copy(occurrences = weak.flatMap { it.places }.sortedDistinct(ModelOrder.occurrence), occurrencesOmitted = weak.maxOf { it.placesOmitted })
     }
 
     /** Display name of a component ref; the app label for the APP component; the ref itself if unknown. */
@@ -120,35 +178,50 @@ public class Table9Rows(private val ctx: OutputContext) {
         }
         val own = listOf(source(a), coverage) + if (group == Table9Group.KEYS) listOf(keyKind(a)) else emptyList()
         val full = if (ctx.submissionColumns == SubmissionColumns.FULL) full(a) else emptyList()
-        return Table9Row(a, name, cells, own, full)
+        val foundIn = if (!hasFoundIn(group)) {
+            emptyList()
+        } else {
+            listOf(if (a.storedOnlyInLibraryOrNativeFiles) owners(a).joinToString("; ") else "")
+        }
+        return Table9Row(a, name, cells, own, full, foundIn)
     }
 
     private fun algorithm(a: Asset, name: String, p: AlgorithmProps): List<String> = listOf(
         name,
         ALGORITHM,
         Sanitiser.cap(p.primitive),
-        p.mode?.let { Sanitiser.cap(it) } ?: Fallback.NA,
-        p.functions.takeIf { it.isNotEmpty() }?.joinToString("; ") { Sanitiser.cap(it) } ?: Fallback.RUNTIME,
-        p.classicalLevel?.toString() ?: Fallback.NOT_DETERMINED,
-        p.oid?.let { Sanitiser.cap(it) } ?: Fallback.NA,
+        p.mode?.let { Sanitiser.cap(it) + onDevice(AlgFlag.DEFAULTED_MODE in p.flags) } ?: fallback.NA,
+        p.functions.takeIf { it.isNotEmpty() }?.joinToString("; ") { Sanitiser.cap(it) } ?: fallback.RUNTIME,
+        p.classicalLevel?.toString() ?: if (severalSizesRead(p)) SEVERAL_SIZES else fallback.NOT_DETERMINED,
+        p.oid?.let { Sanitiser.cap(it) } ?: fallback.NA,
         owners(a).joinToString("; "),
     )
+
+    /** F02b: the code can use several sizes and every one was read, so nothing is unknown and F2 would be wrong. */
+    private fun severalSizesRead(p: AlgorithmProps): Boolean {
+        val sizes = p.properties[IdentityKeys.KEY_SIZES]?.split(',') ?: return false
+        return sizes.size > 1 && sizes.all { it.toIntOrNull() != null }
+    }
+
+    /** A library's platform default is not one value: the cell says so next to the value the rule pack assumes. */
+    private fun onDevice(defaulted: Boolean): String =
+        if (defaulted && words.library) " (platform default: ${Words.PLATFORM_DEPENDS})" else ""
 
     private fun key(a: Asset, name: String): List<String> {
         val p = a.props
         val template = p is KeyTemplateProps
-        val unknownDate = if (template) Fallback.PER_DEVICE else Fallback.DECLARE
+        val unknownDate = if (template) fallback.PER_DEVICE else fallback.DECLARE
         val id = when (p) {
             is KeyTemplateProps -> p.alias?.let { Sanitiser.cap(it) }
             is PinProps -> p.hosts.takeIf { it.isNotEmpty() }?.joinToString("; ") { Sanitiser.cap(it) }
             else -> null
-        } ?: declared(a, ID) ?: Fallback.DECLARE
+        } ?: declared(a, ID) ?: fallback.DECLARE
         val size = when (p) {
-            is KeyProps -> p.size?.toString() ?: Fallback.RUNTIME
+            is KeyProps -> p.size?.toString() ?: fallback.RUNTIME
             is SecretKeyProps -> (p.secret.length * BITS_PER_BYTE).toString()
-            is KeyTemplateProps -> p.size?.toString() ?: Fallback.RUNTIME
-            is PinProps -> Fallback.PIN_KEY_SIZE
-            else -> Fallback.RUNTIME
+            is KeyTemplateProps -> p.size?.let { it.toString() + onDevice(p.sizeSource == "default") } ?: fallback.RUNTIME
+            is PinProps -> fallback.PIN_KEY_SIZE
+            else -> fallback.RUNTIME
         }
         return listOf(
             name,
@@ -164,10 +237,14 @@ public class Table9Rows(private val ctx: OutputContext) {
     private fun protocol(name: String, p: ProtocolProps): List<String> = listOf(
         name,
         PROTOCOL,
-        p.versions?.takeIf { it.isNotEmpty() }?.joinToString("; ") { Sanitiser.cap(it) } ?: Fallback.platformVersions(p.platformRange?.let { Sanitiser.cap(it) }),
-        p.cipherSuites?.takeIf { it.isNotEmpty() }?.joinToString("; ") { Sanitiser.cap(it) } ?: Fallback.PLATFORM_DEFAULT,
-        Fallback.NA,
+        p.versions?.takeIf { it.isNotEmpty() }?.let { listed(it) } ?: fallback.platformVersions(p.platformRange?.let { Sanitiser.cap(it) }),
+        p.cipherSuites?.takeIf { it.isNotEmpty() }?.let { listed(it) } ?: fallback.PLATFORM_DEFAULT,
+        fallback.NA,
     )
+
+    /** Protocol values; a library's file does not show the analyzers' marker word for "set at run time". */
+    private fun listed(values: List<String>): String =
+        values.map { if (words.library && it == RUNTIME_MARKER) fallback.RUNTIME else Sanitiser.cap(it) }.distinct().joinToString("; ")
 
     private fun certificate(a: Asset, name: String, p: CertificateProps): List<String> = listOf(
         name,
@@ -179,7 +256,7 @@ public class Table9Rows(private val ctx: OutputContext) {
         related(a, RelationKind.SIGNATURE_ALG).joinToString("; ") { signatureAlgorithm(it) },
         related(a, RelationKind.PUBLIC_KEY).joinToString("; ") { publicKey(it) },
         X509,
-        p.fileExtension?.let { Sanitiser.cap(it) } ?: if (p.fromPinDbOnly) Fallback.PIN_CERT_EXTENSION else Fallback.SIGNING_BLOCK,
+        p.fileExtension?.let { Sanitiser.cap(it) } ?: if (p.fromPinDbOnly) fallback.PIN_CERT_EXTENSION else fallback.SIGNING_BLOCK,
     )
 
     /** `SHA256withRSA (1.2.840.113549.1.1.11)`. */
@@ -207,18 +284,21 @@ public class Table9Rows(private val ctx: OutputContext) {
         else -> ""
     }
 
-    private fun full(a: Asset): List<String> = listOf(
-        a.status.name,
-        a.quantumStatus.name,
-        a.ruleHits.minByOrNull { it.severity.ordinal }?.severity?.name ?: "",
-        a.ruleHits.map { actionOwner(it.actionOwner) }.distinct().sorted().joinToString("; "),
-        a.ruleHits.map { it.ruleId }.distinct().sorted().joinToString("; "),
-        owners(a).joinToString("; "),
-        usages(a).joinToString("; "),
-        confidences(a).joinToString("; "),
-        evidence(a),
-        a.bomRef,
-    )
+    private fun full(a: Asset): List<String> {
+        val at = proving(a)
+        return listOf(
+            a.status.name,
+            a.quantumStatus.name,
+            a.ruleHits.minByOrNull { it.severity.ordinal }?.severity?.name ?: "",
+            a.ruleHits.map { actionOwner(it.actionOwner) }.distinct().sorted().joinToString("; "),
+            a.ruleHits.map { it.ruleId }.distinct().sorted().joinToString("; "),
+            owners(at).joinToString("; "),
+            usages(at).joinToString("; "),
+            confidences(at).joinToString("; "),
+            evidence(at),
+            a.bomRef,
+        )
+    }
 
     /** The declared supplement value of [field] when no observed value exists (DECLARED); CONFLICT keeps the observed one. */
     private fun declared(a: Asset, field: FieldPath): String? =
@@ -234,6 +314,12 @@ public class Table9Rows(private val ctx: OutputContext) {
         a.occurrences.filter { it.usage != Usage.CAPABILITY }.ifEmpty { a.occurrences }
 
     public companion object {
+        private const val QV_RSA = "QV-RSA"
+        private const val SEVERAL_SIZES = "not determined (more than one possible key size)"
+        private const val WEAK_PREFIX = "WEAK-"
+        private const val RUNTIME_MARKER = "runtime"
+        private const val CONTAINED = "CONTAINED"
+        internal const val ONLY_BUNDLED: String = "only stored in library or native files"
         private const val ALGORITHM = "algorithm"
         private const val KEY = "key"
         private const val PROTOCOL = "protocol"
@@ -248,7 +334,7 @@ public class Table9Rows(private val ctx: OutputContext) {
         private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).withZone(ZoneOffset.UTC)
 
         /** A.7 row order: Name, then bomRef, both lower-cased with `Locale.ROOT`; raw bomRef last for a total order. */
-        private val ROW_ORDER: Comparator<Asset> =
+        internal val ROW_ORDER: Comparator<Asset> =
             compareBy<Asset> { Sanitiser.cap(it.name).lowercase(Locale.ROOT) }.thenBy { it.bomRef.lowercase(Locale.ROOT) }.thenBy { it.bomRef }
 
         /** The group an asset is listed in; a pin that matched the pin-db is listed through its CA certificate row (null). */

@@ -25,7 +25,7 @@
       "properties": {
         "fileName": { "type": "string" },
         "sha256": { "type": "string" },
-        "kind": { "enum": ["APK", "APKS", "AAB", "SPLIT_SET"] },
+        "kind": { "enum": ["APK", "APKS", "AAB", "SPLIT_SET", "AAR", "JAR", "NOT DETERMINED"] },
         "appId": { "type": ["string", "null"] },
         "versionName": { "type": ["string", "null"] },
         "versionCode": { "type": ["integer", "null"] },
@@ -77,7 +77,7 @@
     },
     "counts": {
       "type": "object", "additionalProperties": false,
-      "required": ["assets", "byStatus", "byQuantumStatus", "bySeverity", "byVendorAction", "byGroup", "capabilities", "componentNotes", "protectorFindings"],
+      "required": ["assets", "byStatus", "byQuantumStatus", "bySeverity", "byVendorAction", "byGroup", "capabilities", "componentNotes", "protectorFindings", "rsaToday"],
       "properties": {
         "assets": { "$ref": "#/definitions/count" },
         "byStatus": { "$ref": "#/definitions/byStatus" },
@@ -87,7 +87,18 @@
         "byGroup": { "$ref": "#/definitions/byGroup" },
         "capabilities": { "$ref": "#/definitions/count" },
         "componentNotes": { "$ref": "#/definitions/count" },
-        "protectorFindings": { "$ref": "#/definitions/count" }
+        "protectorFindings": { "$ref": "#/definitions/count" },
+        "rsaToday": {
+          "type": "object", "additionalProperties": false,
+          "required": ["WEAK_TODAY", "WEAK_ONLY_STORED", "CHECK", "NOT_DETERMINED", "FINE_TODAY"],
+          "properties": {
+            "WEAK_TODAY": { "$ref": "#/definitions/count" },
+            "WEAK_ONLY_STORED": { "$ref": "#/definitions/count" },
+            "CHECK": { "$ref": "#/definitions/count" },
+            "NOT_DETERMINED": { "$ref": "#/definitions/count" },
+            "FINE_TODAY": { "$ref": "#/definitions/count" }
+          }
+        }
       }
     },
     "topActions": {

@@ -2,7 +2,13 @@ hit:
   - case: "RSA-1024 key generation: WEAK_NOW, quantum status still QUANTUM_VULNERABLE"
     asset: { type: ALGORITHM, props: { raw: RSA, base: RSA, taxonomy: RSA, primitive: other, keySize: 1024, functions: [keygen] } }
     expect: { status: WEAK_NOW, quantumStatus: QUANTUM_VULNERABLE, severity: HIGH, actionOwner: vendor-now }
+  - case: "several sizes, all below 2048"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "512,1024" } } }
 noHit:
+  - case: "some below and some not"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "1024,4096" } } }
+  - case: "one below and one unreadable"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "1024,unknown" } } }
   - case: "RSA-2048"
     asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, keySize: 2048 } }
   - case: "RSA with unknown size"

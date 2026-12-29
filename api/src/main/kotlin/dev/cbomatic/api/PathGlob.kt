@@ -1,4 +1,4 @@
-package dev.cbomatic.analyzers.coverage
+package dev.cbomatic.api
 
 /**
  * A glob on container-relative entry paths (`frameworks.yaml`, `protectors.yaml` `assetPatterns`): `*` and `?` stay

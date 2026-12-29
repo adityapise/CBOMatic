@@ -30,8 +30,8 @@ security config, signing and files show. Tell the bank in the cover letter which
 | Status | Meaning | Examples |
 |---|---|---|
 | `WEAK_NOW` | Weak or disallowed today, without any quantum computer | DES, 3DES encryption, RC4, RSA below 2048 bits, AES in ECB mode, a TrustManager that accepts everything |
-| `ACTION_REQUIRED` | Not weak, but there is a date or an operational risk | a pinned public P-256 CA, a pin without a backup, pins that expire soon |
-| `QUANTUM_VULNERABLE` | Fine today; a large quantum computer would break it | RSA, ECDSA, ECDH, X25519, classical TLS key exchange |
+| `ACTION_REQUIRED` | Not proven weak, but something must be checked or has a date | RSA that could be weak (`CHECK-RSA-SIZE`, `CHECK-RSA-RAW`), a pinned public P-256 CA, a pin without a backup, pins that expire soon |
+| `QUANTUM_VULNERABLE` | Not reported as weak today; a large quantum computer would break it. For RSA, read the column "RSA today". | RSA, ECDSA, ECDH, X25519, classical TLS key exchange |
 | `LEGACY` | Acceptable for now; check the use and plan its end | SHA-1 or MD5 outside signatures |
 | `UNKNOWN` | The tool could not classify it | unknown algorithm names, pins that match no known CA |
 | `HYBRID` | Classical and post-quantum combined, and in use | X25519MLKEM768 set in the app |
@@ -42,6 +42,35 @@ An item has one status: the most urgent one, in the order of this table.
 
 **Almost every app has many `QUANTUM_VULNERABLE` items.** RSA and elliptic curves are in TLS, in signatures and in APK
 signing. This is normal today. It is input for a migration plan, not a reason to stop a release.
+
+### RSA today
+
+`findings.csv`, the reports and the CBOM (`cbomatic:rsaToday`) say what each RSA entry means today. `submission.html` has
+its own small table for it. The first line that fits wins:
+
+| RSA today | Meaning |
+|---|---|
+| `WEAK TODAY` | a weak-RSA rule hit: a key below 2048 bits, PKCS#1 v1.5 encryption, data encrypted without padding, or a weak digest in the signature |
+| `WEAK KEY, ONLY STORED IN BUNDLED CODE` | a key below 2048 bits that lies only inside bundled code; the scan does not show whether the app uses it |
+| `CHECK: could be weak` | somebody has to look at the place |
+| `NOT DETERMINED: use` | the scan could not see whether a PKCS#1 v1.5 cipher encrypts, which would be weak; check this first, then the key size if the report says it could not be read |
+| `NOT DETERMINED: key size` | the scan could not read the key size; confirm that it is at least 2048 bits |
+| `FINE TODAY, quantum-vulnerable` | every size the code can set is 2048 bits or more, and nothing above applies |
+
+'Fine today' means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does
+not show the padding. A certificate's own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA
+needs a migration plan, not an urgent fix. A finding about the APK file itself (`FIND-JANUS-POLYGLOT`,
+`SIGN-V32-STRIPPED`) keeps the status of the entry and does not change this value.
+
+Other algorithms show `n/a`, and a row of an RSA key shows `see the algorithm row`. In
+`findings.csv` the row of a check says "to check" even when another place of the same entry is weak.
+
+The two check rules:
+
+- `CHECK-RSA-SIZE`: the code can use more than one key size and at least one is below 2048 bits, or one size is below
+  2048 bits and another could not be read. Remove every size below 2048 bits.
+- `CHECK-RSA-RAW`: an RSA call adds no padding itself. That is safe only if the code pads the data first (or, when it
+  decrypts, checks and removes the padding), as some signature libraries do.
 
 ## 3. Quantum status: a second, separate answer
 
@@ -74,6 +103,7 @@ the severity.
 |---|---|---|
 | `CALLED` | Code in the app calls it | yes |
 | `CONFIG` | A configuration sets it, for example the network security config | yes |
+| `CONTAINED` | A key or certificate that is only stored in library or native files; the scan does not show whether the app uses it. A native file can be the vendor's own code | yes, with `[CBOMatic] Found only in library or native files` |
 | `CAPABILITY` | A library in the app could do it; no sign that the app uses it | no; only under "Library capabilities" in the report |
 
 Example: a native library that knows ML-KEM does **not** mean that the app uses post-quantum TLS.

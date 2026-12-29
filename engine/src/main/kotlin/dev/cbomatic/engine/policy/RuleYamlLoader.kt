@@ -2,6 +2,7 @@
 
 package dev.cbomatic.engine.policy
 
+import dev.cbomatic.engine.merge.RsaProof
 import dev.cbomatic.api.CbomaticInternalException
 import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.PackRef
@@ -119,6 +120,7 @@ public object RuleYamlLoader {
             if (!ID.matches(r.id)) throw fail(r.id, "id must match ${ID.pattern}")
             r.effective?.let { date(r.id, "effective", it) }
             r.suppressedBy.firstOrNull { it !in ids }?.let { throw fail(r.id, "suppressedBy names unknown rule '$it'") }
+            if (r.proof != null && r.proof !in RsaProof.ALL) throw fail(r.id, "unknown proof '${r.proof}'")
             if (r.source != null && r.source !is JsonPrimitive && !(r.source is JsonArray && r.source.all { it is JsonPrimitive && it.isString })) {
                 throw fail(r.id, "source must be a string or a list of strings")
             }
@@ -215,7 +217,7 @@ public object RuleYamlLoader {
     private val DEADLINE_FIELDS = setOf("deprecated_after", "disallowed_after", "jurisdiction")
     private val WHEN_FIELDS = setOf("if", "then")
     private val RULE_FIELDS = setOf(
-        "id", "kind", "enabled", "title", "match", "status", "quantumStatus", "severity", "severityWhen", "hndlRaise", "suppressedBy",
+        "id", "kind", "enabled", "title", "match", "status", "quantumStatus", "severity", "severityWhen", "hndlRaise", "suppressedBy", "proof",
         "actionOwner", "message", "whatToDo", "cwe", "masvs", "source", "status_of_source", "deadline", "effective", "annotates",
     )
 }
@@ -228,7 +230,7 @@ public object MatchKeys {
     public val ANY_ASSET: Set<String> = setOf("assetType", "owners", "name", "provenanceConflict")
     public val ALGORITHM: Set<String> = setOf(
         "base", "family", "taxonomy", "primitive", "mode", "padding", "keySize", "curve", "digest", "mgfDigest", "tagLengthBits", "iterations",
-        "functions", "purpose", "provider", "flags", "raw",
+        "functions", "purpose", "provider", "flags", "raw", "keySizeMin", "keySizeMax", "keySizeUnknown",
     )
     public val CERTIFICATE: Set<String> = setOf(
         "roles", "caRole", "publicKey.taxonomy", "publicKey.curve", "publicKey.size", "pinnedOrAnchored", "inPublicRootStore", "notAfter", "debugSigner",

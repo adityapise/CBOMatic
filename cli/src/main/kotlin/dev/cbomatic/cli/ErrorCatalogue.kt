@@ -13,6 +13,7 @@ public object ErrorCatalogue {
     private const val INTERNAL = 3
 
     public const val E000: String = "CBM-E000"
+    public const val E002: String = "CBM-E002"
     public const val E006: String = "CBM-E006"
     public const val E007: String = "CBM-E007"
     public const val E010: String = "CBM-E010"

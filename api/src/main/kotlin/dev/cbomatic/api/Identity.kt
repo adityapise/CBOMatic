@@ -8,12 +8,14 @@ package dev.cbomatic.api
  */
 public object IdentityKeys {
     public const val SCHEME: Int = 1
+    /** The RSA sizes a generator can get when more than one (`1024,4096`, `1024,unknown`); part of the identity. */
+    public const val KEY_SIZES: String = "cbomatic:keySizes"
     private const val MISSING = "-"
     private const val RUNTIME = "runtime"
     private const val PLATFORM_DEFAULT = "platform-default"
     private const val LIBRARY_PREFIX = "LIBRARY:"
 
-    /** `alg|registryName-or-raw|primitive|keySize-or-paramSet-or-"runtime"|curve|mode|padding|digest`. */
+    /** `alg|registryName-or-raw|primitive|keySize-or-keySizes-or-paramSet-or-"runtime"|curve|mode|padding|digest`. */
     public fun algorithm(
         registryName: String?,
         raw: String,
@@ -24,9 +26,10 @@ public object IdentityKeys {
         mode: String?,
         padding: String?,
         digest: String?,
+        keySizes: String? = null,
     ): String {
         val name = if (registryName != null) field(registryName) else field(raw, caseSensitive = true)
-        val size = keySize?.toString() ?: paramSet?.let { field(it) } ?: RUNTIME
+        val size = keySize?.toString() ?: keySizes?.let { field(it) } ?: paramSet?.let { field(it) } ?: RUNTIME
         return join("alg", name, field(primitive), size, field(curve), field(mode), field(padding), field(digest))
     }
 
@@ -64,7 +67,7 @@ public object IdentityKeys {
     public fun of(props: CryptoProps, algorithmKeyForTemplate: String? = null): String = when (props) {
         is AlgorithmProps -> algorithm(
             props.registryName, props.raw, props.primitive, props.keySize, props.paramSet,
-            props.curve, props.mode, props.padding, props.digest,
+            props.curve, props.mode, props.padding, props.digest, props.properties[KEY_SIZES],
         )
         is CertificateProps -> certificate(props.sha256)
         is KeyProps -> key(props.keyType, props.spkiSha256)

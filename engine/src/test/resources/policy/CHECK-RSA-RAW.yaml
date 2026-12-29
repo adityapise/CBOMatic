@@ -1,0 +1,18 @@
+hit:
+  - case: "raw RSA, function not seen"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw } }
+    expect: { status: ACTION_REQUIRED, quantumStatus: QUANTUM_VULNERABLE, severity: MEDIUM, actionOwner: vendor-now }
+  - case: "encrypts bytes that are not a text"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [encrypt] } }
+  - case: "a private key at the same place"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [encrypt] }, textInput: true, privateKey: true }
+  - case: "bare RSA on Android"
+    asset: { type: ALGORITHM, props: { raw: RSA, base: RSA, taxonomy: RSA, primitive: pke, padding: raw, flags: [PROVIDER_DEFAULT_PADDING] } }
+    expect: { messageContains: "without a padding name means no padding" }
+noHit:
+  - case: "wrap is weak, not only to check"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [wrap] } }
+  - case: "a signature and its verification"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [sign, verify] } }
+  - case: "OAEP"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: oaep, functions: [encrypt] } }

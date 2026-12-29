@@ -194,6 +194,14 @@ class CoverageLevelTest {
     }
 
     @Test
+    fun `a library with no class code at all is MINIMAL, an app without code stays FULL`() {
+        val none = ev { copy(codeAnalysed = emptyList(), codeNotAnalysed = emptyList(), runtimeCode = emptyList(), hasCode = true, manifestCodeClasses = 0) }
+        assertEquals(CoverageLevel.FULL, CoverageCalculator.compute(none, t).level)
+        val library = CoverageInput(none.evidence!!.copy(codeWord = "class", codeRequired = true), none.signals, none.diagnostics)
+        assertEquals(CoverageLevel.MINIMAL, CoverageCalculator.compute(library, t).level)
+    }
+
+    @Test
     fun `React Native without a bundle says why`() {
         val c = CoverageCalculator.compute(ev { copy(frameworks = listOf(Framework.RN)) }, t)
         assertTrue("no JavaScript bundle found; it may be renamed or downloaded" in c.signals.single { it.code == Framework.RN.signal }.detail)

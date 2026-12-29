@@ -124,3 +124,29 @@ public enum class AlgFlag {
     CONST_IV, IV_EQUALS_KEY, CONST_SEED, KDF_INPUT_CONST, KDF_INPUT_DEVICE_ID, APK_SIGNING,
     SIGNATURE_CONTEXT, SELF_SIGNATURE, PROVIDER_DEFAULT_PADDING, DEFAULTED_MODE,
 }
+
+/**
+ * What RSA means today for one RSA algorithm asset (F02b), decided by the policy engine. [text] is what every output
+ * prints; the order is the order of the decision.
+ */
+@Serializable
+public enum class RsaToday(public val text: String) {
+    WEAK_TODAY("WEAK TODAY"),
+    WEAK_ONLY_STORED("WEAK KEY, ONLY STORED IN BUNDLED CODE"),
+    CHECK("CHECK: could be weak"),
+    NO_KEY_SIZE("NOT DETERMINED: key size"),
+    NO_USE("NOT DETERMINED: use"),
+    FINE_TODAY("FINE TODAY, quantum-vulnerable"),
+    ;
+
+    public companion object {
+        /** Rule IDs that ask a person to look at an RSA place. */
+        public const val CHECK_RULE_PREFIX: String = "CHECK-RSA"
+
+        /** Rule IDs about the APK file, not about RSA: they keep the status of the asset and do not count here. */
+        public val FILE_RULES: Set<String> = setOf("FIND-JANUS-POLYGLOT", "SIGN-V32-STRIPPED")
+
+        /** The value on the row of one rule hit: the row of a check says "to check", whatever else the asset has. */
+        public fun ofRow(asset: Asset, hit: RuleHit): RsaToday? = asset.rsaToday?.let { if (hit.ruleId.startsWith(CHECK_RULE_PREFIX)) CHECK else it }
+    }
+}

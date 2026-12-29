@@ -89,7 +89,7 @@ class HermesScanTest {
     @Test
     fun `the real Hermes files are scanned without diagnostics`() {
         for (version in HermesFiles.VERSIONS) {
-            for (name in HermesFiles.SMALL + "long") {
+            for (name in HermesFiles.small(version) + "long") {
                 val run = scanApk(mapOf("assets/index.android.bundle" to HermesFiles.binary(version, name)))
                 assertTrue(run.diagnostics.isEmpty(), "$version/$name ${run.codes()}")
             }

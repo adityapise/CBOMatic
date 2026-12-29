@@ -30,8 +30,8 @@ Please find enclosed the Cryptographic Bill of Materials for the software named 
 | SHA-256 of the scanned file | 149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7 |
 | Artefact role | shipped |
 | SHA-256 of the app-signing certificate | 497aa10143a3c4ee864379671b3b86a01f3299129de8ff2fc361a43784781248 |
-| Tool and rule pack | CBOMatic 0.1.1, rule pack default 2026.12.0 |
-| Evaluation date | 2026-12-26 |
+| Tool and rule pack | CBOMatic 0.1.2, rule pack default 2026.12.1 |
+| Evaluation date | 2026-12-29 |
 | Coverage level | REDUCED, 99.88% of code bytes analysed |
 
 The scanned file is the file that we deliver to you.
@@ -58,7 +58,7 @@ dates, so these two fields are open.
 | Amazon Root CA 3 | PIN-P256-PUBLIC-CA (HIGH): the app pins a public P-256 CA key | Pin our own server key and a backup key | version 0.2, 31 January 2027 |
 | pinned key | PIN-NO-BACKUP (MEDIUM): only one pin | Fixed together with the item above | version 0.2, 31 January 2027 |
 | AES-ECB | WEAK-AES-ECB (MEDIUM): the mode shows patterns of the data | Change to AES-GCM | version 0.2, 31 January 2027 |
-| RSA-PKCS1-1.5 | WEAK-RSA-PKCS1V15-ENC (MEDIUM): old padding | Change to RSA-OAEP with SHA-256 on the app and the server | version 0.3, 31 March 2027 |
+| RSA-PKCS1-1.5-2048 | WEAK-RSA-PKCS1V15-ENC (MEDIUM): old padding | Change to RSA-OAEP with SHA-256 on the app and the server | version 0.3, 31 March 2027 |
 | RSA and EC items | QUANTUM_VULNERABLE | Migration plan for key transport and signatures | plan by 31 December 2027 |
 
 **4. Changes since the last submission**

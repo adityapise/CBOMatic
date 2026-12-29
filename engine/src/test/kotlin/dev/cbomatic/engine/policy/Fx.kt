@@ -61,6 +61,7 @@ object Fx {
     val product = ProductFacts("com.example.app", null, "1.0", 1, 24, 35, false, false, listOf("com.example.app"))
     val subject = MergeSubject("com.example.app", "1.0", "app.apk")
     val defaults = PolicyDefaults.bundled()
+    val compiledAppCode = InventoryPipeline.compiledAppCode(knowledge.frameworks)
 
     fun resource(path: String): ByteArray = requireNotNull(Fx::class.java.getResourceAsStream(path)).use { it.readBytes() }
 
@@ -159,7 +160,7 @@ object Fx {
         maxOccurrences: Int = 1000,
     ): MergeResult {
         val attribution = Attributor(knowledge).attribute(findings, emptyList(), product, options)
-        val mo = MergeOptions(maxOccurrences, defaults.cronetPqDefaultFromChromium, includeCapabilities, options.subjectOnly && options.subjectPackages.isNotEmpty())
+        val mo = MergeOptions(maxOccurrences, defaults.cronetPqDefaultFromChromium, includeCapabilities, options.subjectOnly && options.subjectPackages.isNotEmpty(), compiledAppCode, allPlacesSeen = true)
         return Merger(normaliser, mo).merge(attribution, product, subject)
     }
 

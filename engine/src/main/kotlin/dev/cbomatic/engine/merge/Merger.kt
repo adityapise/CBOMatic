@@ -27,6 +27,7 @@ import dev.cbomatic.api.Hashing
 import dev.cbomatic.api.ModelOrder
 import dev.cbomatic.api.ModelOrder.sortedDistinct
 import dev.cbomatic.api.Occurrence
+import dev.cbomatic.api.PathGlob
 import dev.cbomatic.api.PinFound
 import dev.cbomatic.api.PinProps
 import dev.cbomatic.api.PrivateKeyFound
@@ -40,6 +41,7 @@ import dev.cbomatic.api.RelationKind
 import dev.cbomatic.api.SecretKeyFound
 import dev.cbomatic.api.SecretKeyProps
 import dev.cbomatic.api.SigningNotes
+import dev.cbomatic.api.Taxonomy
 import dev.cbomatic.api.UnknownSigningBlock
 import dev.cbomatic.api.Usage
 import dev.cbomatic.engine.attribute.AttributedFinding
@@ -48,6 +50,7 @@ import dev.cbomatic.engine.attribute.DetectedLibrary
 import dev.cbomatic.engine.attribute.Owner
 import dev.cbomatic.engine.normalise.Curves
 import dev.cbomatic.engine.normalise.Normaliser
+import dev.cbomatic.engine.normalise.Primitive
 import java.util.Base64
 import java.util.SortedMap
 
@@ -58,10 +61,14 @@ public data class MergeOptions(
     val includeCapabilities: Boolean = false,
     /** `--subject-only` (§5.8): only effective together with `--subject-packages`. */
     val subjectOnly: Boolean = false,
+    /** Entries that hold the app's own compiled code (`frameworks.yaml`): material in them is never "bundled" (C12). */
+    val compiledAppCode: List<PathGlob>,
+    /** False when findings can be missing (partial scan, findings cap): the app's own place can be one, so no mark (C12). */
+    val allPlacesSeen: Boolean,
 )
 
 /** The app as a component: name (app id, else the file name) and version name. */
-public data class MergeSubject(val appId: String?, val versionName: String?, val fileName: String)
+public data class MergeSubject(val appId: String?, val versionName: String?, val fileName: String, val scannedLibrary: Boolean = false)
 
 /** An asset after merging, before policy: identity, bomRef, merged properties, relations (bomRefs) and occurrences. */
 public data class MergedAsset(
@@ -81,7 +88,16 @@ public data class MergedAsset(
     val declared: SortedMap<FieldPath, String> = sortedMapOf(),
     /** Display name for every output ([AssetNames]); becomes [dev.cbomatic.api.Asset.name]. */
     val displayName: String = name,
+    /** [RsaProof] name → the places that have it; taken from all occurrences, before the cap. */
+    val proofs: Map<String, ProofPlaces> = emptyMap(),
+    /** See [dev.cbomatic.api.Asset.storedOnlyInLibraryOrNativeFiles]; decided from all occurrences, before the cap. */
+    val storedOnlyInLibraryOrNativeFiles: Boolean = false,
+    /** F02b: the same question for an RSA algorithm asset, which the C12 mark does not cover. */
+    val rsaOnlyStored: Boolean = false,
 )
+
+/** The places of one proof, at most `occurrences-per-asset` of them, and how many more there are. */
+public data class ProofPlaces(val places: List<Occurrence>, val omitted: Int)
 
 /** Facts about the input that rules match with the `input.` and `signing.` keys (A.4), from [InputFact]s and the manifest. */
 public data class InputFacts(
@@ -130,6 +146,7 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
         Run(attribution.libraries, product, subject).apply { collect(attribution.findings) }
 
     private inner class Run(libraries: List<DetectedLibrary>, private val product: ProductFacts?, subject: MergeSubject) : Collected {
+        private val scannedLibrary = subject.scannedLibrary
         private val components = ComponentTable(subject.appId ?: subject.fileName, subject.versionName, libraries, CronetNote(options.cronetPqDefaultFromMajor))
         private val builders = sortedMapOf<String, Builder>()
         private val facts = mutableSetOf<String>()
@@ -138,11 +155,15 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
         /** One instance per distinct argument list: most occurrences of an algorithm have the same one. */
         private val argLists = HashMap<List<ArgValue>, List<ArgValue>>()
 
+        /** [Owner.certain] of the finding being added. */
+        private var certain = false
+
         fun collect(findings: List<AttributedFinding>) {
             val sigUse = signatureUses(findings)
             val codes = mutableListOf<AttributedFinding>()
             findings.forEachIndexed { i, a ->
                 val ref = components.ref(a.owner)
+                certain = a.owner.certain
                 when (val f = a.finding) {
                     is AlgorithmUse -> {
                         algorithms(f, ref)
@@ -187,7 +208,20 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
 
         /** Normalised algorithm assets of [use]; returns their identity keys. */
         private fun algorithms(use: AlgorithmUse, ref: String): List<String> = normaliser.normalise(use).map { p ->
-            builder(IdentityKeys.of(p), AssetType.ALGORITHM).add(p, occurrence(use, ref, use.sinkApi, listOfNotNull(use.rawAlgorithm, use.provider))).key
+            val o = occurrence(use, ref, use.sinkApi, listOfNotNull(use.rawAlgorithm, use.provider))
+            val b = builder(IdentityKeys.of(p), AssetType.ALGORITHM).add(p, o)
+            if (p.taxonomy == Taxonomy.RSA && p.primitive == Primitive.PKE && use.usage != Usage.CAPABILITY) {
+                fun told(param: String) = (use.params[param] as? ArgValue.Const)?.v == "true"
+                // A bare "RSA" from a provider that cannot be read may be Android's raw default: to check, never weak.
+                val unread = p.padding == null && AlgFlag.PROVIDER_DEFAULT_PADDING in p.flags && use.provider != null && use.provider !is ArgValue.Const
+                RsaProof.of(if (unread) "raw" else p.padding, p.functions, told("textInput"), told("privateKey"), told("modeUnknown"))
+                    .forEach { b.prove(if (unread) RsaProof.RAW_OPEN else it, o) }
+            }
+            // An Ed25519 or ML-DSA key has the identity of its signatures, but a key alone signs nothing.
+            if (p.primitive == Primitive.SIGNATURE && use.usage != Usage.CAPABILITY && use.sinkApi != SINK_KEY) {
+                if (AlgFlag.SELF_SIGNATURE in use.flags) b.selfSigned = true else b.prove(RsaProof.SIGNATURE_USED, o)
+            }
+            b.key
         }
 
         /**
@@ -238,7 +272,7 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
         }
 
         private fun privateKey(f: PrivateKeyFound, ref: String) {
-            val k = KeyFacts(f.keyType, f.size, null, f.derivedSpkiSha256 ?: "")
+            val k = KeyFacts(f.keyType, f.size, f.curve, f.derivedSpkiSha256 ?: "")
             keyAsset(f, ref, k, PRIVATE, KeyKind.EMBEDDED, shipped = true, size = f.size, spki = f.derivedSpkiSha256)
         }
 
@@ -275,11 +309,17 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
 
         private fun template(f: KeyTemplateFound, ref: String) {
             val params = sortedMapOf<String, ArgValue>()
-            f.props.size?.let { params[KEY_SIZE] = ArgValue.Const(it.toString()) }
+            // A curve decides the size (F02f): the key and its algorithm come from the same facts.
+            val curve = f.curve?.let { Curves.of(it) }
+            if (curve == null) f.props.size?.let { params[KEY_SIZE] = ArgValue.Const(it.toString()) }
+            f.curve?.let { params[CURVE] = ArgValue.Const(it) }
+            if (f.curveUnread) params[CURVE] = ArgValue.Runtime
+            if (f.sizes.isNotEmpty()) params[KEY_SIZES] = ArgValue.Const(f.sizes.joinToString(","))
             val use = AlgorithmUse(f.loc, f.componentHint, f.usage, f.confidence, f.analyzer, SINK_KEYGEN, ArgValue.Const(f.algorithm), null, params, emptyList(), null)
             val algKeys = algorithms(use, ref)
             val algKey = algKeys.firstOrNull() ?: IdentityKeys.algorithm(null, f.algorithm, "unknown", f.props.size, null, null, null, null, null)
-            val props = f.props.copy(alias = f.alias ?: f.props.alias)
+            val named = f.props.copy(alias = f.alias ?: f.props.alias)
+            val props = if (curve == null) named else named.copy(size = curve.bits, sizeSource = if (curve.bits != null) "observed" else "unknown")
             val b = builder(IdentityKeys.keyTemplate(props.alias, algKey), AssetType.KEY_TEMPLATE)
             b.add(props, occurrence(f, ref, null, emptyList()))
             b.display(DisplayNames.keyTemplate(props.alias))
@@ -354,7 +394,8 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
         private fun occurrence(f: RawFinding, ref: String, sinkApi: String?, args: List<ArgValue>) =
             Occurrence(ref, f.loc, sinkApi, argLists.getOrPut(args) { args }, f.analyzer, f.confidence, f.usage)
 
-        private fun builder(key: String, type: AssetType): Builder = builders.getOrPut(key) { Builder(key, type) }
+        private fun builder(key: String, type: AssetType): Builder =
+            builders.getOrPut(key) { Builder(key, type) }.also { if (!certain) it.doubtfulPlace = true }
 
         private fun inputFacts() = InputFacts(
             janus = JANUS in facts,
@@ -374,6 +415,8 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
             val byKey = kept.associateBy { it.key }
             return kept.map { b ->
                 var props = b.props()
+                // A harmless self-signature must not speak for a signature in use (F02i); a capability proves no use.
+                if (props is AlgorithmProps && RsaProof.SIGNATURE_USED in b.proofs) props = props.copy(flags = props.flags - AlgFlag.SELF_SIGNATURE)
                 if (props is PinProps) props = props.copy(matchedCertRef = b.pinCert?.let { refs[it] })
                 val relations = b.relations.groupBy({ it.kind }, { it.key }).mapValues { (_, keys) -> keys.mapNotNull { refs[it] }.distinct().sorted() }
                     .filterValues { it.isNotEmpty() }.toSortedMap()
@@ -383,8 +426,25 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
                 MergedAsset(
                     ref, b.key, b.type, props, relations, shown, occ.size - shown.size, ref.split(':')[1],
                     displayName = AssetNames.of(props, keyAlgorithmBase(b, refs, byKey)),
+                    proofs = b.proofs.filterKeys { it != RsaProof.SIGNATURE_USED || b.selfSigned }.mapValues { (_, all) ->
+                        val places = all.sortedDistinct(ModelOrder.occurrence)
+                        ProofPlaces(places.take(options.maxOccurrencesPerAsset), maxOf(0, places.size - options.maxOccurrencesPerAsset))
+                    },
+                    storedOnlyInLibraryOrNativeFiles = options.allPlacesSeen && !b.doubtfulPlace && b.type in MATERIAL && occ.isNotEmpty() && occ.all(::bundled),
+                    rsaOnlyStored = options.allPlacesSeen && !b.doubtfulPlace && (props as? AlgorithmProps)?.taxonomy == Taxonomy.RSA && occ.isNotEmpty() && occ.all(::bundled),
                 )
             }.sortedBy { it.bomRef }
+        }
+
+        /**
+         * A configuration place in bundled code. Compiled app code never is, whoever the attributor names, and neither is
+         * a native file of a scanned library itself: only what it brings in `libs/` or a known library's classes are.
+         */
+        private fun bundled(o: Occurrence): Boolean {
+            if (o.usage != Usage.CONFIG || components.kind(o.componentRef) !in BUNDLED) return false
+            val parts = o.loc.file.split("!/")
+            if (parts.any { p -> options.compiledAppCode.any { it.matches(p) } }) return false
+            return !(scannedLibrary && !o.loc.file.startsWith("libs/") && parts.any { it.endsWith(".so") })
         }
 
         /** Base token of a key's first related algorithm asset by bomRef order (the order the writers used before P18). */
@@ -407,6 +467,21 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
         private var name: String? = null
         private var fallbackName: String? = null
         var pinCert: String? = null
+
+        /** A finding of this asset has an owner that is only a guess (C12). */
+        var doubtfulPlace = false
+
+        /** A certificate's own self-signature is one of the places. */
+        var selfSigned = false
+
+        /** Made on the first proof: only RSA ciphers and signatures have one. */
+        var proofs: Map<String, MutableList<Occurrence>> = emptyMap()
+            private set
+
+        fun prove(proof: String, o: Occurrence) {
+            if (proof !in proofs) proofs = proofs + (proof to ArrayList(1))
+            proofs.getValue(proof) += o
+        }
 
         fun add(p: CryptoProps, o: Occurrence): Builder {
             if (all.size == SMALL && all !is LinkedHashSet) all = LinkedHashSet(all)
@@ -476,12 +551,15 @@ public class Merger(private val normaliser: Normaliser, private val options: Mer
         private const val SINK_PROVIDES = "library"
         private const val UNKNOWN_BASE = "UNKNOWN"
         private const val KEY_SIZE = "keySize"
+        private const val KEY_SIZES = "keySizes"
         private const val CURVE = "curve"
         private const val PUBLIC = "public-key"
         private const val PRIVATE = "private-key"
         private const val TLS = "tls"
         private const val KEYSTORE_PREFIX = "KeyStore."
         private const val PASSWORD = "password"
+        private val MATERIAL = setOf(AssetType.CERTIFICATE, AssetType.KEY, AssetType.SECRET_KEY)
+        private val BUNDLED = setOf(ComponentKind.LIBRARY, ComponentKind.NATIVE_LIB, ComponentKind.PROTECTOR)
 
         /** Component marker of a constant key-store password (A.4 `markers`, rule `FIND-KEYSTORE-CONST-PW`). */
         public const val KEYSTORE_CONST_PW: String = "KEYSTORE_CONST_PW"

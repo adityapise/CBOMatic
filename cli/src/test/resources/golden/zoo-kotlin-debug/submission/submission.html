@@ -37,6 +37,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <p>Artefact role: <code>unknown</code></p>
 </div>
 <p>Artefact: <code>zoo-kotlin-debug.apk</code>, SHA-256 <code>a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a</code></p>
+<p>RSA in this file: 3 weak today, 0 weak but only stored in bundled code, 1 to check, 4 not determined, 4 fine today. &#39;Fine today&#39; means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate&#39;s own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.</p>
 </section>
 <section id="table-8">
 <h2>Product (CERT-In Table 8 field layout)</h2>
@@ -54,7 +55,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>Environmental Impact</td><td>Not applicable: software artefact</td><td></td><td>FULL</td></tr>
 <tr><td>Vulnerabilities</td><td>Not assessed by CBOMatic &#40;see vendor SBOM/VEX)</td><td></td><td>FULL</td></tr>
 <tr><td>Attestations</td><td>See signed cover letter</td><td></td><td>FULL</td></tr>
-<tr><td>List</td><td>3DES &#40;WEAK_NOW; UNKNOWN), 3DES-ECB &#40;WEAK_NOW; UNKNOWN), AES &#40;QUANTUM_RESISTANT), AES-128 &#40;QUANTUM_RESISTANT), AES-128-GCM &#40;QUANTUM_RESISTANT), AES-256 &#40;QUANTUM_RESISTANT), AES-CBC &#40;WEAK_NOW; QUANTUM_RESISTANT), AES-CFB128 &#40;QUANTUM_RESISTANT), AES-CTR &#40;QUANTUM_RESISTANT), AES-ECB &#40;WEAK_NOW; QUANTUM_RESISTANT), AES-GCM &#40;WEAK_NOW; QUANTUM_RESISTANT), AES-OFB &#40;QUANTUM_RESISTANT), Blowfish &#40;WEAK_NOW; UNKNOWN), Blowfish-CBC &#40;WEAK_NOW; UNKNOWN), ChaCha20 &#40;QUANTUM_RESISTANT), ChaCha20-Poly1305 &#40;QUANTUM_RESISTANT), EC-P-256 &#40;QUANTUM_VULNERABLE), EC-P-384 &#40;QUANTUM_VULNERABLE), ECDSA-P-384-SHA-384 &#40;QUANTUM_VULNERABLE), ECDSA-SHA-256 &#40;QUANTUM_VULNERABLE), HMAC-SHA-256 &#40;QUANTUM_RESISTANT), HMAC-SHA-512 &#40;QUANTUM_RESISTANT), MD5 &#40;LEGACY; UNKNOWN), PBEWithMD5AndDES &#40;WEAK_NOW; UNKNOWN), PBKDF2-SHA-1 &#40;WEAK_NOW; UNKNOWN), platform-default &#40;QUANTUM_RESISTANT), RSA &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-1024 &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-2048 &#40;QUANTUM_VULNERABLE), RSA-3072 &#40;QUANTUM_VULNERABLE), RSA-4096 &#40;QUANTUM_VULNERABLE), RSA-OAEP-SHA-1-MGF1-SHA-1 &#40;QUANTUM_VULNERABLE), RSA-OAEP-SHA-256-MGF1-SHA-256 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5 &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-1 &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-2048 &#40;QUANTUM_VULNERABLE), RSA-PSS-SHA-384-MGF1-SHA-384 &#40;QUANTUM_VULNERABLE), runtime &#40;UNKNOWN), SHA-1 &#40;LEGACY; UNKNOWN), SHA-256 &#40;WEAK_NOW; QUANTUM_RESISTANT), SHA-384 &#40;WEAK_NOW; QUANTUM_RESISTANT), SHA1PRNG &#40;QUANTUM_RESISTANT), X.509 &#40;UNKNOWN)</td><td>observed</td><td>FULL</td></tr>
+<tr><td>List</td><td>3DES &#40;WEAK_NOW; UNKNOWN), 3DES-ECB &#40;WEAK_NOW; UNKNOWN), AES &#40;QUANTUM_RESISTANT), AES-128 &#40;QUANTUM_RESISTANT), AES-128-GCM &#40;QUANTUM_RESISTANT), AES-256 &#40;QUANTUM_RESISTANT), AES-CBC &#40;WEAK_NOW; QUANTUM_RESISTANT), AES-CFB128 &#40;QUANTUM_RESISTANT), AES-CTR &#40;QUANTUM_RESISTANT), AES-ECB &#40;WEAK_NOW; QUANTUM_RESISTANT), AES-GCM &#40;WEAK_NOW; QUANTUM_RESISTANT), AES-OFB &#40;QUANTUM_RESISTANT), Blowfish &#40;WEAK_NOW; UNKNOWN), Blowfish-CBC &#40;WEAK_NOW; UNKNOWN), ChaCha20 &#40;QUANTUM_RESISTANT), ChaCha20-Poly1305 &#40;QUANTUM_RESISTANT), EC-P-256 &#40;QUANTUM_VULNERABLE), EC-P-384 &#40;QUANTUM_VULNERABLE), ECDSA-P-384-SHA-384 &#40;QUANTUM_VULNERABLE), ECDSA-SHA-256 &#40;QUANTUM_VULNERABLE), HMAC-SHA-256 &#40;QUANTUM_RESISTANT), HMAC-SHA-512 &#40;QUANTUM_RESISTANT), MD5 &#40;LEGACY; UNKNOWN), PBEWithMD5AndDES &#40;WEAK_NOW; UNKNOWN), PBKDF2-SHA-1 &#40;WEAK_NOW; UNKNOWN), platform-default &#40;QUANTUM_RESISTANT), RSA &#40;ACTION_REQUIRED; QUANTUM_VULNERABLE), RSA-1024 &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-2048 &#40;QUANTUM_VULNERABLE), RSA-3072 &#40;QUANTUM_VULNERABLE), RSA-4096 &#40;QUANTUM_VULNERABLE), RSA-OAEP-SHA-1-MGF1-SHA-1 &#40;QUANTUM_VULNERABLE), RSA-OAEP-SHA-256-MGF1-SHA-256 &#40;QUANTUM_VULNERABLE), RSA-PKCS1-1.5 &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-1 &#40;WEAK_NOW; QUANTUM_VULNERABLE), RSA-PKCS1-1.5-SHA-256-2048 &#40;QUANTUM_VULNERABLE), RSA-PSS-SHA-384-MGF1-SHA-384 &#40;QUANTUM_VULNERABLE), runtime &#40;UNKNOWN), SHA-1 &#40;LEGACY; UNKNOWN), SHA-256 &#40;WEAK_NOW; QUANTUM_RESISTANT), SHA-384 &#40;WEAK_NOW; QUANTUM_RESISTANT), SHA1PRNG &#40;QUANTUM_RESISTANT), X.509 &#40;UNKNOWN)</td><td>observed</td><td>FULL</td></tr>
 <tr><td>[CBOMatic] Package name</td><td>dev.droidcbom.zoo.kotlin</td><td>observed</td><td>FULL</td></tr>
 <tr><td>[CBOMatic] versionName</td><td>0.1-zoo</td><td>observed</td><td>FULL</td></tr>
 <tr><td>[CBOMatic] versionCode</td><td>1</td><td>observed</td><td>FULL</td></tr>
@@ -110,9 +111,10 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>5.2</td><td></td><td>Artefact role</td><td>unknown</td><td>FULL</td></tr>
 <tr><td>5.3</td><td></td><td>Scanned artefact SHA-256</td><td>a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a</td><td>FULL</td></tr>
 <tr><td>5.4</td><td></td><td>Author of CBOM data</td><td>Golden Test</td><td>FULL</td></tr>
-<tr><td>5.5</td><td></td><td>Tool and rule pack</td><td>CBOMatic 0.1.0-dev; rule pack default 2026.12.0 &#40;2026-12-26)</td><td>FULL</td></tr>
+<tr><td>5.5</td><td></td><td>Tool and rule pack</td><td>CBOMatic 0.1.0-dev; rule pack default 2026.12.1 &#40;2026-12-29)</td><td>FULL</td></tr>
 </tbody>
 </table>
+<p>To check, not proven weak and not proven safe &#40;a raw RSA call, or more than one possible key size): RSA &#40;raw call).</p>
 </section>
 <section id="algorithms">
 <h2>Algorithms</h2>
@@ -171,24 +173,43 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>X.509</td><td>algorithm</td><td>unknown</td><td>n/a [F1]</td><td>not visible in the app binary [F2]</td><td>not determined [F2]</td><td>n/a [F1]</td><td>zoo-kotlin</td><td>observed</td><td>FULL</td></tr>
 </tbody>
 </table>
+<h3>RSA today</h3>
+<p>To check, not proven weak and not proven safe &#40;a raw RSA call, or more than one possible key size): RSA &#40;raw call).</p>
+<table>
+<thead><tr><th>Asset</th><th>RSA today</th><th>Used by</th><th>bomRef</th></tr></thead>
+<tbody>
+<tr><td>RSA</td><td>NOT DETERMINED: key size</td><td>zoo-kotlin</td><td>alg:rsa:04041aa7bd43230c</td></tr>
+<tr><td>RSA</td><td>CHECK: could be weak</td><td>zoo-kotlin</td><td>alg:rsa:1f79fa0c1cd15cda</td></tr>
+<tr><td>RSA-1024</td><td>WEAK TODAY: key below 2048 bits</td><td>zoo-kotlin</td><td>alg:rsa-1024:b292c97846d0f39b</td></tr>
+<tr><td>RSA-2048</td><td>FINE TODAY, quantum-vulnerable</td><td>zoo-kotlin</td><td>alg:rsa-2048:1df1f75371fb69d4</td></tr>
+<tr><td>RSA-3072</td><td>FINE TODAY, quantum-vulnerable</td><td>zoo-kotlin</td><td>alg:rsa-3072:3e464a8fd7553d14</td></tr>
+<tr><td>RSA-4096</td><td>FINE TODAY, quantum-vulnerable</td><td>zoo-kotlin</td><td>alg:rsa-4096:74ef03ebd349319c</td></tr>
+<tr><td>RSA-OAEP-SHA-1-MGF1-SHA-1</td><td>NOT DETERMINED: key size</td><td>zoo-kotlin</td><td>alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb</td></tr>
+<tr><td>RSA-OAEP-SHA-256-MGF1-SHA-256</td><td>NOT DETERMINED: key size</td><td>zoo-kotlin</td><td>alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5</td></tr>
+<tr><td>RSA-PKCS1-1.5</td><td>WEAK TODAY: PKCS#1 v1.5 encryption</td><td>zoo-kotlin</td><td>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</td></tr>
+<tr><td>RSA-PKCS1-1.5-SHA-1</td><td>WEAK TODAY: SHA-1 in the signature</td><td>zoo-kotlin</td><td>alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e</td></tr>
+<tr><td>RSA-PKCS1-1.5-SHA-256-2048</td><td>FINE TODAY, quantum-vulnerable</td><td>zoo-kotlin</td><td>alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56</td></tr>
+<tr><td>RSA-PSS-SHA-384-MGF1-SHA-384</td><td>NOT DETERMINED: key size</td><td>zoo-kotlin</td><td>alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa</td></tr>
+</tbody>
+</table>
 </section>
 <section id="keys">
 <h2>Keys</h2>
 <p>CERT-In Table 9 field layout; the same rows as certin-keys.csv.</p>
 <table>
-<thead><tr><th>Name</th><th>Asset Type</th><th>id</th><th>state</th><th>size</th><th>Creation Date</th><th>Activation Date</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th><th>[CBOMatic] Key kind</th></tr></thead>
+<thead><tr><th>Name</th><th>Asset Type</th><th>id</th><th>state</th><th>size</th><th>Creation Date</th><th>Activation Date</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th><th>[CBOMatic] Key kind</th><th>[CBOMatic] Found only in library or native files</th></tr></thead>
 <tbody>
-<tr><td>AES-128-bit-hardcoded-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>128</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>hard-coded secret</td></tr>
-<tr><td>AES-256-bit-hardcoded-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>256</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>hard-coded secret</td></tr>
-<tr><td>EC-384-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>384</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>embedded</td></tr>
-<tr><td>HmacSHA256-128-bit-hardcoded-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>128</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>hard-coded secret</td></tr>
-<tr><td>pinned key sha1/Kw7VzxkK…</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>unknown &#40;only the key hash is in the app) [F7]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>pinned key &#40;hash only)</td></tr>
-<tr><td>pinned key sha256/j3d0mD7Y…</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>unknown &#40;only the key hash is in the app) [F7]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>pinned key &#40;hash only)</td></tr>
-<tr><td>pinned key sha256/u7n6fnBR…</td><td>key</td><td>**.pinned.zoo.example</td><td>not visible in the app binary [F3]</td><td>unknown &#40;only the key hash is in the app) [F7]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>pinned key &#40;hash only)</td></tr>
-<tr><td>RSA-2048-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>2048</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>signing key</td></tr>
-<tr><td>RSA-4096-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>4096</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>embedded</td></tr>
-<tr><td>zoo_auth</td><td>key</td><td>zoo_auth</td><td>per device instance [F5]</td><td>256</td><td>per device instance [F5]</td><td>per device instance [F5]</td><td>observed</td><td>FULL</td><td>device-generated template</td></tr>
-<tr><td>zoo_rsa_default</td><td>key</td><td>zoo_rsa_default</td><td>per device instance [F5]</td><td>2048</td><td>per device instance [F5]</td><td>per device instance [F5]</td><td>observed</td><td>FULL</td><td>device-generated template</td></tr>
+<tr><td>AES-128-bit-hardcoded-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>128</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>hard-coded secret</td><td></td></tr>
+<tr><td>AES-256-bit-hardcoded-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>256</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>hard-coded secret</td><td></td></tr>
+<tr><td>EC-384-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>384</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>embedded</td><td></td></tr>
+<tr><td>HmacSHA256-128-bit-hardcoded-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>128</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>hard-coded secret</td><td></td></tr>
+<tr><td>pinned key sha1/Kw7VzxkK…</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>unknown &#40;only the key hash is in the app) [F7]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>pinned key &#40;hash only)</td><td></td></tr>
+<tr><td>pinned key sha256/j3d0mD7Y…</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>unknown &#40;only the key hash is in the app) [F7]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>pinned key &#40;hash only)</td><td></td></tr>
+<tr><td>pinned key sha256/u7n6fnBR…</td><td>key</td><td>**.pinned.zoo.example</td><td>not visible in the app binary [F3]</td><td>unknown &#40;only the key hash is in the app) [F7]</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>pinned key &#40;hash only)</td><td></td></tr>
+<tr><td>RSA-2048-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>2048</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>signing key</td><td></td></tr>
+<tr><td>RSA-4096-public-key</td><td>key</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>4096</td><td>not visible in the app binary [F3]</td><td>not visible in the app binary [F3]</td><td>observed</td><td>FULL</td><td>embedded</td><td></td></tr>
+<tr><td>zoo_auth</td><td>key</td><td>zoo_auth</td><td>per device instance [F5]</td><td>256</td><td>per device instance [F5]</td><td>per device instance [F5]</td><td>observed</td><td>FULL</td><td>device-generated template</td><td></td></tr>
+<tr><td>zoo_rsa_default</td><td>key</td><td>zoo_rsa_default</td><td>per device instance [F5]</td><td>2048</td><td>per device instance [F5]</td><td>per device instance [F5]</td><td>observed</td><td>FULL</td><td>device-generated template</td><td></td></tr>
 </tbody>
 </table>
 </section>
@@ -209,10 +230,10 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <h2>Certificates</h2>
 <p>CERT-In Table 9 field layout; the same rows as certin-certificates.csv.</p>
 <table>
-<thead><tr><th>Name</th><th>Asset Type</th><th>Subject Name</th><th>Issuer Name</th><th>Not Valid Before</th><th>Not Valid After</th><th>Signature Algorithm Reference</th><th>Subject Public Key Reference</th><th>Certificate Format</th><th>Certificate Extension</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th></tr></thead>
+<thead><tr><th>Name</th><th>Asset Type</th><th>Subject Name</th><th>Issuer Name</th><th>Not Valid Before</th><th>Not Valid After</th><th>Signature Algorithm Reference</th><th>Subject Public Key Reference</th><th>Certificate Format</th><th>Certificate Extension</th><th>[CBOMatic] Source</th><th>[CBOMatic] Coverage</th><th>[CBOMatic] Found only in library or native files</th></tr></thead>
 <tbody>
-<tr><td>apk-signer:41d39f1caa8fea37</td><td>certificate</td><td>CN&#61;Android Debug,O&#61;Android,C&#61;US</td><td>CN&#61;Android Debug,O&#61;Android,C&#61;US</td><td>2025-12-31T18:30:00Z</td><td>2055-12-24T18:30:00Z</td><td>SHA256withRSA &#40;1.2.840.113549.1.1.11)</td><td>RSA-2048 public key, SHA-256 fp f396fa46f03e7ecfcfa8a631e603dcd10bf826be0949276e1e158dce6e02f706</td><td>X.509</td><td>n/a &#40;embedded in APK Signing Block) [F6]</td><td>observed</td><td>FULL</td></tr>
-<tr><td>droidcbom zoo expired test CA</td><td>certificate</td><td>CN&#61;droidcbom zoo expired test CA,O&#61;droidcbom test</td><td>CN&#61;droidcbom zoo expired test CA,O&#61;droidcbom test</td><td>2018-12-31T18:30:00Z</td><td>2020-01-01T18:30:00Z</td><td>SHA384withECDSA &#40;1.2.840.10045.4.3.3)</td><td>EC-P-384 public key, SHA-256 fp e5f49b608075943da88f4197c872b153f345c048e6e98c7182a85f2c12813f63</td><td>X.509</td><td>pem</td><td>observed</td><td>FULL</td></tr>
+<tr><td>apk-signer:41d39f1caa8fea37</td><td>certificate</td><td>CN&#61;Android Debug,O&#61;Android,C&#61;US</td><td>CN&#61;Android Debug,O&#61;Android,C&#61;US</td><td>2025-12-31T18:30:00Z</td><td>2055-12-24T18:30:00Z</td><td>SHA256withRSA &#40;1.2.840.113549.1.1.11)</td><td>RSA-2048 public key, SHA-256 fp f396fa46f03e7ecfcfa8a631e603dcd10bf826be0949276e1e158dce6e02f706</td><td>X.509</td><td>n/a &#40;embedded in APK Signing Block) [F6]</td><td>observed</td><td>FULL</td><td></td></tr>
+<tr><td>droidcbom zoo expired test CA</td><td>certificate</td><td>CN&#61;droidcbom zoo expired test CA,O&#61;droidcbom test</td><td>CN&#61;droidcbom zoo expired test CA,O&#61;droidcbom test</td><td>2018-12-31T18:30:00Z</td><td>2020-01-01T18:30:00Z</td><td>SHA384withECDSA &#40;1.2.840.10045.4.3.3)</td><td>EC-P-384 public key, SHA-256 fp e5f49b608075943da88f4197c872b153f345c048e6e98c7182a85f2c12813f63</td><td>X.509</td><td>pem</td><td>observed</td><td>FULL</td><td></td></tr>
 </tbody>
 </table>
 </section>
@@ -221,7 +242,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <h3>Footnotes</h3>
 <ul>
 <li>[F1] n/a: CERT-In defines no value for this asset type</li>
-<li>[F2] Not visible in the app binary: the value is computed at runtime</li>
+<li>[F2] Not determined: the scan could not read this value from the app file</li>
 <li>[F3] Not visible in the app binary: declare it in your supplement file &#40;start from examples/supplement.example.yaml; see docs/supplement.md)</li>
 <li>[F4] Platform default: set by the device&#39;s Android version, not by the app</li>
 <li>[F5] Per device instance: the key is generated on each device at runtime</li>
@@ -229,13 +250,13 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <li>[F7] Only a hash of the pinned key is in the app; the key itself is on the server or CA</li>
 </ul>
 <h3>Disclaimer</h3>
-<p>Generated by CBOMatic 0.1.0-dev with rule pack 2026.12.0 on reproducible build, evaluated as of 2027-04-16, from static analysis of zoo-kotlin-debug.apk &#40;SHA-256 a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a). Coverage: FULL &#40;100.00% of code bytes analysed). Artefact role: unknown. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked &#39;declared&#39; are the vendor&#39;s statements.</p>
+<p>Generated by CBOMatic 0.1.0-dev with rule pack 2026.12.1 on reproducible build, evaluated as of 2027-04-16, from static analysis of zoo-kotlin-debug.apk &#40;SHA-256 a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a). Coverage: FULL &#40;100.00% of code bytes analysed). Artefact role: unknown. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked &#39;declared&#39; are the vendor&#39;s statements.</p>
 <h3>Tool, rule pack and artefact</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
 <tr><td>Tool</td><td>CBOMatic <code>0.1.0-dev</code></td></tr>
-<tr><td>Rule pack</td><td><code>default 2026.12.0</code> (2026-12-26)</td></tr>
+<tr><td>Rule pack</td><td><code>default 2026.12.1</code> (2026-12-29)</td></tr>
 <tr><td>Pin-db date</td><td>2026-12-19</td></tr>
 <tr><td>Evaluation date</td><td>2027-04-16</td></tr>
 <tr><td>Generated on</td><td>reproducible build</td></tr>

@@ -1,0 +1,200 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: 916da176e4299eb89ef52c0c429639e232c9e174
+  Function count: 5
+  String count: 14
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 0
+  Value buffer size (bytes): 0
+  Shape table count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..2]: CBC
+s2[ASCII, 3..5]: ECB
+s3[ASCII, 6..14]: crypto-js
+s4[ASCII, 15..20]: global
+i5[ASCII, 21..28] #8F5A96B1: CryptoJS
+i6[ASCII, 29..37] #5B71ECCC: byClosure
+i7[ASCII, 38..44] #C765D706: exports
+i8[ASCII, 45..48] #62DFA7E7: mode
+i9[ASCII, 49..54] #2A322C6E: module
+i10[ASCII, 55..63] #512427B6: oneBranch
+i11[ASCII, 64..71] #1B7AAD93: previous
+i12[ASCII, 72..78] #EB75CA32: require
+i13[ASCII, 79..82] #3AC6CE57: size
+
+Function<global>(1 params, 14 registers, 0 numbers, 0 non-pointers):
+    CreateTopLevelEnvironment r1, 0
+    DeclareGlobalVar  "CryptoJS"
+    DeclareGlobalVar  "byClosure"
+    DeclareGlobalVar  "previous"
+    DeclareGlobalVar  "oneBranch"
+    CreateClosure     r3, r1, Function<byClosure>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 0, "byClosure"
+    CreateClosure     r3, r1, Function<previous>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 1, "previous"
+    CreateClosure     r1, r1, Function<oneBranch>
+    GetGlobalObject   r3
+    PutByIdLoose      r3, r1, 2, "oneBranch"
+    LoadConstUndefined r3
+    Mov               r1, r3
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 0, "require"
+    LoadConstUndefined r4
+    LoadConstString   r2, "crypto-js"
+    Call2             r3, r3, r4, r2
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 3, "CryptoJS"
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 1, "module"
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 2, "byClosure"
+    NewArray          r2, 4
+    DefineOwnInDenseArray r2, r4, 0
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 3, "previous"
+    DefineOwnInDenseArray r2, r4, 1
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 4, "oneBranch"
+    DefineOwnInDenseArray r2, r4, 2
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 5, "CryptoJS"
+    DefineOwnInDenseArray r2, r4, 3
+    PutByIdLoose      r3, r2, 4, "exports"
+    Mov               r1, r2
+    Ret               r1
+
+Function<byClosure>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r3, r3, 3
+    LoadParam         r1, 1
+    StoreToEnvironment r3, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r3, 1, r1
+    LoadConstUndefined r1
+    StoreNPToEnvironment r3, 2, r1
+    LoadConstString   r1, "ECB"
+    StoreToEnvironment r3, 2, r1
+    LoadFromEnvironment r1, r3, 1
+    CreateClosure     r4, r3, Function<>
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r4
+    LoadFromEnvironment r1, r3, 0
+    LoadFromEnvironment r3, r3, 2
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r3
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<previous>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r3, r2, 5
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r3, 1, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r3, 2, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r3, 3, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r3, 4, r2
+    LoadConstNull     r2
+    StoreNPToEnvironment r3, 2, r2
+    LoadConstZero     r2
+    StoreNPToEnvironment r3, 3, r2
+    LoadFromEnvironment r2, r3, 3
+    LoadFromEnvironment r4, r3, 0
+    Less              r2, r2, r4
+    JmpFalse          L1, r2
+L4:
+    NewObject         r2
+    LoadConstString   r4, "ECB"
+    DefineOwnById     r2, r4, 0, 8
+    StoreToEnvironment r3, 4, r2
+    LoadFromEnvironment r2, r3, 2
+    JmpTrue           L2, r2
+    Jmp               L3
+L2:
+    LoadFromEnvironment r2, r3, 1
+    LoadFromEnvironment r4, r3, 2
+    GetByIdShort      r4, r4, 0, "mode"
+    LoadConstUndefined r1
+    Call2             r0, r2, r1, r4
+L3:
+    LoadFromEnvironment r2, r3, 4
+    LoadConstString   r1, "CBC"
+    PutByIdLoose      r2, r1, 0, "mode"
+    LoadFromEnvironment r1, r3, 4
+    StoreToEnvironment r3, 2, r1
+    LoadFromEnvironment r1, r3, 3
+    ToNumeric         r1, r1
+    Inc               r1, r1
+    StoreToEnvironment r3, 3, r1
+    LoadFromEnvironment r1, r3, 3
+    LoadFromEnvironment r2, r3, 0
+    Less              r1, r1, r2
+    JmpTrue           L4, r1
+L1:
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<oneBranch>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r4, r3, 3
+    LoadParam         r3, 1
+    StoreToEnvironment r4, 0, r3
+    LoadParam         r3, 2
+    StoreToEnvironment r4, 1, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r4, 2, r3
+    NewObject         r3
+    LoadConstUInt8    r1, 128
+    DefineOwnById     r3, r1, 0, 13
+    StoreToEnvironment r4, 2, r3
+    LoadFromEnvironment r3, r4, 0
+    JmpTrue           L1, r3
+    Jmp               L2
+L1:
+    LoadFromEnvironment r3, r4, 2
+    LoadConstString   r1, "ECB"
+    PutByIdLoose      r3, r1, 1, "mode"
+L2:
+    LoadFromEnvironment r1, r4, 1
+    LoadFromEnvironment r3, r4, 2
+    GetByIdShort      r3, r3, 0, "mode"
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r3
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(1 params, 3 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r0, r1, 0
+    LoadConstString   r2, "CBC"
+    StoreToEnvironment r1, 2, r2
+    LoadConstUndefined r1
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

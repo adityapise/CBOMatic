@@ -35,6 +35,8 @@ public data class Curve(val registry: String, val short: String, val bits: Int?,
 
 /** Curve aliases (A.14): `secp256r1` = `prime256v1` = `P-256` = OID 1.2.840.10045.3.1.7, and so on. */
 public object Curves {
+    public val P192: Curve = Curve("nist/P-192", "P-192", 192, 80)
+    public val P224: Curve = Curve("nist/P-224", "P-224", 224, 112)
     public val P256: Curve = Curve("nist/P-256", "P-256", 256, 128)
     public val P384: Curve = Curve("nist/P-384", "P-384", 384, 192)
     public val P521: Curve = Curve("nist/P-521", "P-521", 521, 256)
@@ -43,6 +45,8 @@ public object Curves {
     public val C448: Curve = Curve("other/Curve448", "Curve448", null, 224)
 
     private val aliases: Map<String, Curve> = buildMap {
+        listOf("SECP192R1", "PRIME192V1", "P-192", "P192", "NIST P-192", "NISTP192", "1.2.840.10045.3.1.1").forEach { put(it, P192) }
+        listOf("SECP224R1", "P-224", "P224", "NIST P-224", "NISTP224", "1.3.132.0.33").forEach { put(it, P224) }
         listOf("SECP256R1", "PRIME256V1", "P-256", "P256", "NIST P-256", "NISTP256", "1.2.840.10045.3.1.7").forEach { put(it, P256) }
         listOf("SECP384R1", "P-384", "P384", "NIST P-384", "NISTP384", "1.3.132.0.34").forEach { put(it, P384) }
         listOf("SECP521R1", "P-521", "P521", "NIST P-521", "NISTP521", "1.3.132.0.35").forEach { put(it, P521) }
@@ -56,6 +60,8 @@ public object Curves {
 
     /** `KeyPairGenerator("EC").initialize(bits)`: Android's providers pick the NIST prime curve of that size. */
     public fun forEcKeySize(bits: Int): Curve? = when (bits) {
+        192 -> P192
+        224 -> P224
         256 -> P256
         384 -> P384
         521 -> P521

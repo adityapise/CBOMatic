@@ -1,0 +1,163 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: f168aa5c2e6daa57ded76a29df55994fd0c6e12d
+  Function count: 6
+  String count: 19
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 0
+  Value buffer size (bytes): 0
+  Shape table count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..6]: AES-CBC
+s1[ASCII, 7..13]: AES-ECB
+s2[ASCII, 13..15]: Box
+s3[ASCII, 16..21]: Sealed
+s4[ASCII, 22..50]: Trying to call a non-function
+s5[ASCII, 50..59]: node-forge
+s6[ASCII, 69..74]: global
+i7[ASCII, 55..59] #2D22732F: forge
+i8[ASCII, 59..65] #C765D706: exports
+i9[ASCII, 65..68] #3B81F200: seal
+i10[ASCII, 75..80] #9F836EBF: cipher
+i11[ASCII, 80..86] #EB75CA32: require
+i12[ASCII, 87..98] #DA9E2F81: createCipher
+i13[ASCII, 98..100] #7EEDC6E6: run
+i14[ASCII, 100..103] #E7ECD7B6: name
+i15[ASCII, 104..107] #41ACC4CC: make
+i16[ASCII, 106..108] #D4703C24: key
+i17[ASCII, 109..114] #2A322C6E: module
+i18[ASCII, 115..123] #807C5F3D: prototype
+
+Function<global>(1 params, 17 registers, 0 numbers, 1 non-pointers):
+    CreateFunctionEnvironment r1, 3
+    DeclareGlobalVar  "forge"
+    LoadConstUndefined r0
+    StoreNPToEnvironment r1, 0, r0
+    StoreNPToEnvironment r1, 1, r0
+    DeclareGlobalVar  "run"
+    GetGlobalObject   r3
+    CreateClosure     r2, r1, Function<run>
+    PutByIdLoose      r3, r2, 0, "run"
+    TryGetById        r4, r3, 0, "require"
+    LoadConstString   r2, "node-forge"
+    Call2             r2, r4, r0, r2
+    PutByIdLoose      r3, r2, 1, "forge"
+    CreateBaseClass   r5, r2, r0, 2
+    Mov               r6, r2
+    LoadConstString   r4, "make"
+    CreateClosure     r2, r0, NCFunction<make>
+    DefineOwnByVal    r6, r2, r4, 0
+    StoreToEnvironment r1, 0, r5
+    CreateDerivedClass r4, r2, r1, r5, 4
+    Mov               r7, r2
+    LoadConstString   r6, "seal"
+    CreateClosure     r2, r0, NCFunction<seal>
+    DefineOwnByVal    r7, r2, r6, 0
+    StoreToEnvironment r1, 2, r4
+    StoreToEnvironment r1, 1, r4
+    TryGetById        r2, r3, 1, "module"
+    NewArray          r1, 3
+    DefineOwnInDenseArray r1, r5, 0
+    DefineOwnInDenseArray r1, r4, 1
+    GetByIdShort      r3, r3, 2, "run"
+    DefineOwnInDenseArray r1, r3, 2
+    PutByIdLoose      r2, r1, 2, "exports"
+    Ret               r1
+
+Function<run>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    LoadFromEnvironment r2, r1, 0
+    CreateThisForNew  r0, r2, 0
+    JmpTypeOfIs       L1, r2, 128
+    LoadConstString   r5, "Trying to call a "...
+    CallBuiltin       r0, "HermesBuiltin.throwTypeError", 2
+L1:
+    LoadParam         r0, 1
+    GetByIdShort      r2, r2, 0, "prototype"
+    NewObjectWithParent r3, r2
+    LoadConstString   r2, "AES-ECB"
+    PutByIdStrict     r3, r2, 0, "name"
+    GetByIdShort      r2, r3, 1, "make"
+    Call2             r2, r2, r3, r0
+    LoadFromEnvironment r4, r1, 1
+    CreateThisForNew  r2, r4, 0
+    JmpTypeOfIs       L2, r4, 128
+    LoadConstString   r5, "Trying to call a "...
+    CallBuiltin       r2, "HermesBuiltin.throwTypeError", 2
+L2:
+    LoadFromEnvironment r1, r1, 2
+    LoadParentNoTraps r3, r1
+    CreateThisForSuper r2, r3, r4, 0
+    LoadConstString   r5, "AES-CBC"
+    Mov               r6, r2
+    CallWithNewTarget r1, r3, r4, 2
+    SelectObject      r1, r2, r1
+    LoadConstEmpty    r2
+    ThrowIfThisInitialized r2
+    PutByIdStrict     r1, r0, 1, "key"
+    GetByIdShort      r0, r1, 2, "seal"
+    Call1             r0, r0, r1
+    Ret               r0
+
+Constructor<Box>(2 params, 2 registers, 0 numbers, 0 non-pointers):
+    GetNewTarget      r0
+    GetByIdShort      r0, r0, 0, "prototype"
+    NewObjectWithParent r0, r0
+    LoadParam         r1, 1
+    PutByIdStrict     r0, r1, 0, "name"
+    Ret               r0
+
+NCFunction<make>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetGlobalObject   r0
+    GetByIdShort      r0, r0, 0, "forge"
+    GetByIdShort      r3, r0, 1, "cipher"
+    GetByIdShort      r2, r3, 2, "createCipher"
+    LoadParam         r0, 0
+    GetByIdShort      r1, r0, 3, "name"
+    LoadParam         r0, 1
+    Call3             r0, r2, r3, r1, r0
+    Ret               r0
+
+Constructor<Sealed>(2 params, 13 registers, 0 numbers, 0 non-pointers):
+    GetNewTarget      r3
+    GetParentEnvironment r0, 0
+    LoadFromEnvironment r0, r0, 2
+    LoadParentNoTraps r2, r0
+    CreateThisForSuper r1, r2, r3, 0
+    LoadConstString   r4, "AES-CBC"
+    Mov               r5, r1
+    CallWithNewTarget r0, r2, r3, 2
+    SelectObject      r0, r1, r0
+    LoadConstEmpty    r1
+    ThrowIfThisInitialized r1
+    LoadParam         r1, 1
+    PutByIdStrict     r0, r1, 0, "key"
+    Ret               r0
+
+NCFunction<seal>(1 params, 12 registers, 0 numbers, 0 non-pointers):
+    LoadParam         r2, 0
+    GetByIdShort      r1, r2, 0, "make"
+    GetByIdShort      r0, r2, 1, "key"
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

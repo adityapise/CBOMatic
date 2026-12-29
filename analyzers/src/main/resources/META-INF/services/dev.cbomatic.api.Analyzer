@@ -6,3 +6,4 @@ dev.cbomatic.analyzers.signing.SigningAnalyzer
 dev.cbomatic.analyzers.material.MaterialAnalyzer
 dev.cbomatic.analyzers.material.StringResourceMaterialAnalyzer
 dev.cbomatic.analyzers.coverage.CoverageAnalyzer
+dev.cbomatic.analyzers.library.LibraryAnalyzer

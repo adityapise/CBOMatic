@@ -32,7 +32,7 @@ public class NativeAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = emptySet()
     override val produces: Set<FactKey<*>> = setOf(NATIVE_LIBS)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp || a.kind.isLibrary
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> =
         a.entries().filter { isNativeLib(it.path) }.map { WorkUnit(id, it.display, listOf(it), it.size) }.sortedBy { it.key }

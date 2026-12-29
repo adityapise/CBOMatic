@@ -7,6 +7,7 @@ import dev.cbomatic.api.AndroidDefaults
 import dev.cbomatic.api.ArgValue
 import dev.cbomatic.api.ExperimentalCbomaticApi
 import dev.cbomatic.api.Hndl
+import dev.cbomatic.api.IdentityKeys
 import dev.cbomatic.api.Taxonomy
 import java.util.Locale
 
@@ -47,7 +48,9 @@ public class Normaliser(private val registry: Registry, private val android: And
         val sink = Sink.of(use.sinkApi)
         // KeyStore.getInstance names a key-store type (AndroidKeyStore, BKS, PKCS12), not an algorithm.
         if (sink == Sink.KEY_STORE) return emptyList()
-        val ctx = Context.of(use.params, sink)
+        // M0-09 F3: a bare "RSA" means no padding when Android picks the provider, or BC is named.
+        val androidProvider = use.provider == null || (use.provider as? ArgValue.Const)?.v.equals("BC", ignoreCase = true)
+        val ctx = Context.of(use.params, sink).copy(androidProvider = androidProvider)
         val raws: List<String?> = when (val a = use.rawAlgorithm) {
             is ArgValue.Const -> listOf(a.v)
             is ArgValue.Possible -> a.values.map { it.v }
@@ -107,8 +110,8 @@ public class Normaliser(private val registry: Registry, private val android: And
         val padding = ctx.padding ?: default?.padding
         val flags = setOfNotNull(default?.flag)
         return when {
-            // A.14: bare RSA → no family, padding omitted, PROVIDER_DEFAULT_PADDING.
-            alg == "RSA" -> rsaKey(ctx, Primitive.PKE).copy(flags = flags + AlgFlag.PROVIDER_DEFAULT_PADDING)
+            // A.14: bare RSA → no family, PROVIDER_DEFAULT_PADDING; raw on Android, else the padding is omitted.
+            alg == "RSA" -> rsaKey(ctx, Primitive.PKE).copy(padding = "raw".takeIf { ctx.androidProvider }, flags = flags + AlgFlag.PROVIDER_DEFAULT_PADDING)
             mode != null && padding != null -> symmetric(alg, mode.uppercase(Locale.ROOT), padding.uppercase(Locale.ROOT), ctx)?.let { it.copy(flags = it.flags + flags) }
             else -> symmetricKey(alg, ctx)
         }
@@ -202,12 +205,12 @@ public class Normaliser(private val registry: Registry, private val android: And
         val base = rsaKey(ctx, Primitive.PKE)
         val len = ctx.keySize?.toString()
         return when {
-            padding == "PKCS1PADDING" -> base.copy(family = "RSAES-PKCS1", padding = "pkcs1v15", name = join("RSA-PKCS1-1.5", len))
+            padding == "PKCS1PADDING" -> base.copy(family = "RSAES-PKCS1", padding = "pkcs1v15", name = join("RSA-PKCS1-1.5", len) + sizeList(ctx))
             padding == "NOPADDING" -> base.copy(padding = "raw")
             padding == "OAEPPADDING" -> oaep(base, Digest.SHA1.canonical, Digest.SHA1.canonical, default = false, ctx)
             OAEP.matches(padding) -> {
                 val d = OAEP.matchEntire(padding)?.groupValues?.get(1)?.let { Digest.parse(it) }
-                    ?: return base.copy(family = "RSAES-OAEP", padding = "oaep", oid = ValueTable.RSA_OAEP, name = join("RSA-OAEP", len))
+                    ?: return base.copy(family = "RSAES-OAEP", padding = "oaep", oid = ValueTable.RSA_OAEP, name = join("RSA-OAEP", len) + sizeList(ctx))
                 when {
                     ctx.mgfDigest != null -> oaep(base, d.canonical, ctx.mgfDigest, default = ctx.mgf1Default, ctx)
                     // M0-09 F2: without an OAEPParameterSpec Android uses the OAEP digest for MGF1 too.
@@ -222,27 +225,32 @@ public class Normaliser(private val registry: Registry, private val android: And
         // An OAEPParameterSpec that is not tracked (v0.1) makes both digests runtime (§5.1.4, A.14 last row).
         val (d, m) = if (ctx.digestRuntime) RUNTIME to RUNTIME else digest to mgf
         val len = ctx.keySize?.toString()
-        val name = if (d == RUNTIME) join("RSA-OAEP", len) else join("RSA-OAEP", d, "MGF1", m, len)
+        val name = (if (d == RUNTIME) join("RSA-OAEP", len) else join("RSA-OAEP", d, "MGF1", m, len)) + sizeList(ctx)
         return base.copy(
             family = "RSAES-OAEP", padding = "oaep", digest = d, mgfDigest = m, oid = ValueTable.RSA_OAEP, name = name,
-            properties = if (default && d != RUNTIME) mapOf(MGF1_DEFAULT to "true") else emptyMap(),
+            properties = base.properties + if (default && d != RUNTIME) mapOf(MGF1_DEFAULT to "true") else emptyMap(),
         )
     }
 
     private fun rsaPss(digest: Digest?, ctx: Context, runtime: Boolean): Alg {
         val d = if (runtime) RUNTIME else digest?.canonical
         val len = ctx.keySize?.toString()
-        return rsaKey(ctx, Primitive.SIGNATURE).copy(
+        val key = rsaKey(ctx, Primitive.SIGNATURE)
+        return key.copy(
             family = "RSASSA-PSS", padding = "other", digest = d, mgfDigest = d, oid = ValueTable.RSA_PSS,
-            name = if (runtime || d == null) join("RSA-PSS", len) else join("RSA-PSS", d, "MGF1", d, len),
-            properties = mapOf(PADDING to "pss"),
+            name = (if (runtime || d == null) join("RSA-PSS", len) else join("RSA-PSS", d, "MGF1", d, len)) + sizeList(ctx),
+            properties = key.properties + (PADDING to "pss"),
         )
     }
 
+    /** ` (1024 or 2048)` behind the name of an RSA use whose key may have several sizes. */
+    private fun sizeList(ctx: Context): String = ctx.keySizes?.let { " (${it.replace(",", " or ")})" }.orEmpty()
+
     /** RSA without a decidable family: named `RSA-<len>` (§5.2). */
     private fun rsaKey(ctx: Context, primitive: String) = Alg(
-        "RSA", primitive, Taxonomy.RSA, name = join("RSA", ctx.keySize?.toString()), keySize = ctx.keySize,
+        "RSA", primitive, Taxonomy.RSA, name = ctx.keySizes?.let { "RSA (${it.replace(",", " or ")})" } ?: join("RSA", ctx.keySize?.toString()), keySize = ctx.keySize,
         oid = ValueTable.RSA_ENCRYPTION, classicalLevel = ValueTable.rsaClassical(ctx.keySize), nistQLevel = 0,
+        properties = ctx.keySizes?.let { mapOf(IdentityKeys.KEY_SIZES to it) }.orEmpty(),
     )
 
     // ---- signatures ----
@@ -257,7 +265,7 @@ public class Normaliser(private val registry: Registry, private val android: And
             "RSA" -> rsaKey(ctx, Primitive.SIGNATURE).copy(
                 family = "RSASSA-PKCS1", padding = "pkcs1v15", digest = d,
                 oid = digest?.let { ValueTable.rsaSignatureOids[it] } ?: ValueTable.RSA_ENCRYPTION,
-                name = join("RSA-PKCS1-1.5", d, ctx.keySize?.toString()),
+                name = join("RSA-PKCS1-1.5", d, ctx.keySize?.toString()) + sizeList(ctx),
             )
             "RSA/PSS", "RSAANDMGF1" -> rsaPss(digest, ctx, runtime = false)
             "ECDSA", "ECDSAINP1363FORMAT" -> {
@@ -317,7 +325,8 @@ public class Normaliser(private val registry: Registry, private val android: And
     }
 
     private fun ecBase(base: String, curve: Curve?, ctx: Context) = Alg(
-        base, Primitive.OTHER, Taxonomy.ECC, keySize = ctx.keySize ?: curve?.bits, curve = curve?.registry,
+        // A known curve decides the size, whatever size is set or assumed next to it (F02f).
+        base, Primitive.OTHER, Taxonomy.ECC, keySize = if (curve != null) curve.bits else ctx.keySize, curve = curve?.registry,
         classicalLevel = curve?.classicalLevel, nistQLevel = 0,
         properties = if (curve == null && ctx.curveText != null) mapOf(RAW_CURVE to ctx.curveText) else emptyMap(),
     )
@@ -447,7 +456,8 @@ public class Normaliser(private val registry: Registry, private val android: And
             nistQLevel = alg.nistQLevel,
             hndl = hndl(alg.primitive, functions),
             flags = (use.flags + alg.flags).distinct().sorted(),
-            keySizeSource = ctx.keySizeSource,
+            // An elliptic-curve asset with no size has no source for one (F02f).
+            keySizeSource = ctx.keySizeSource?.takeIf { alg.keySize != null || alg.taxonomy != Taxonomy.ECC },
             properties = alg.properties.toSortedMap(),
         )
     }
@@ -543,8 +553,14 @@ internal data class Alg(
 internal data class Context(
     val sink: Sink,
     val keySize: Int? = null,
+    /** More than one possible RSA size, `1024,4096` or `1024,unknown` (F02a). */
+    val keySizes: String? = null,
+    /** No provider is named, or BC: the platform's own defaults apply. */
+    val androidProvider: Boolean = true,
     val keySizeSource: String? = null,
     val curveText: String? = null,
+    /** The code names a curve or a spec that cannot be read. */
+    val curveUnread: Boolean = false,
     val mode: String? = null,
     val padding: String? = null,
     val digestRuntime: Boolean = false,
@@ -556,8 +572,15 @@ internal data class Context(
     /** The cipher next to a standalone `GCMParameterSpec` (`AES`), else null (TRI01-3). */
     val cipher: String? = null,
 ) {
-    /** The named curve from the parameters, or the NIST curve of an EC key size. */
-    fun curve(): Curve? = curveText?.let { Curves.of(it) } ?: if (curveText == null) keySize?.let { Curves.forEcKeySize(it) } else null
+    /**
+     * The named curve from the parameters, or the NIST curve of an EC key size. 256 bits next to a curve that cannot be
+     * read name none: Android gives ed25519 and x25519 the same size (F02f).
+     */
+    fun curve(): Curve? = when {
+        curveText != null -> Curves.of(curveText)
+        curveUnread && keySize == Curves.P256.bits -> null
+        else -> keySize?.let { Curves.forEcKeySize(it) }
+    }
 
     companion object {
         fun of(params: Map<String, ArgValue>, sink: Sink): Context {
@@ -571,8 +594,10 @@ internal data class Context(
             return Context(
                 sink = sink,
                 keySize = int("keySize")?.takeIf { it > 0 },
+                keySizes = text("keySizes"),
                 keySizeSource = text("keySizeSource"),
                 curveText = text("curve"),
+                curveUnread = params["curve"] is ArgValue.Runtime,
                 mode = text("mode"),
                 padding = text("padding"),
                 digestRuntime = params["digest"] is ArgValue.Runtime,

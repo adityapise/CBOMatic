@@ -27,7 +27,14 @@ This product includes files from the following projects, unmodified:
   Licensed under the Apache License, Version 2.0.
   Location: outputs/src/main/resources/cbomatic/schema/cdx-1.7.2/ (offline CBOM validator).
 
-Source, version and SHA-256 of every vendored file: proto/README.md,
+- Hermes opcode lists (BytecodeList.def of bytecode 96, 98 and 99) from https://github.com/facebook/hermes,
+  commits 829dcd74f5b774d19a86ab1dc47e3dee9e44d190, 40b4c8d4e22ed2b9af46aba81aec3ca8aa5e169c and
+  68272abc6b3079246c1972be443f595be07dde08 (Copyright (c) Meta Platforms, Inc. and affiliates).
+  Licensed under the MIT License; licence text in analyzers/src/main/resources/cbomatic/hermes/LICENSE.
+  Location: tools/src/main/resources/hermes/ (input of the generated
+  analyzers/src/main/resources/cbomatic/hermes/opcodes.txt).
+
+Source, version and SHA-256 of every vendored file: tools/src/main/resources/hermes/README.md, proto/README.md,
 tools/src/main/resources/cyclonedx-1.7.2/README.md and
 outputs/src/main/resources/cbomatic/schema/cdx-1.7.2/README.md.
 

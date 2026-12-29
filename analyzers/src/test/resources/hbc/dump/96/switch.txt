@@ -1,0 +1,294 @@
+Bytecode File Information:
+  Bytecode version number: 96
+  Source hash: 8f9f214275186e8bfa77995e3b5fbe57cc85bc28
+  Function count: 7
+  String count: 38
+  BigInt count: 1
+  String Kind Entry count: 2
+  RegExp count: 1
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 2
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..20]: ?anon_0_?anon_0_later
+s2[ASCII, 8..20]: ?anon_0_later
+s3[ASCII, 21..34]: ?anon_0_values
+s4[ASCII, 34..38]: seven
+s5[ASCII, 38..41]: nine
+s6[ASCII, 41..46]: eleven
+s7[ASCII, 47..48]: EC
+s8[ASCII, 47..51]: ECDSA
+s9[ASCII, 49..51]: DSA
+s10[ASCII, 51..53]: AES
+s11[ASCII, 53..56]: SHA1
+s12[ASCII, 57..59]: DES
+s13[ASCII, 59..64]: SHA256
+s14[ASCII, 65..66]: DH
+s15[ASCII, 66..69]: HMAC
+s16[ASCII, 70..72]: MD5
+s17[ASCII, 73..75]: RC4
+s18[ASCII, 76..78]: RSA
+s19[ASCII, 79..81]: ab+
+s20[ASCII, 82..85]: five
+s21[ASCII, 85..89]: eight
+s22[ASCII, 89..91]: ten
+s23[ASCII, 92..95]: four
+s24[ASCII, 96..96]: g
+s25[ASCII, 96..101]: global
+s26[ASCII, 102..104]: two
+s27[ASCII, 104..106]: one
+s28[ASCII, 112..114]: six
+s29[ASCII, 115..119]: other
+s30[ASCII, 123..127]: three
+s31[ASCII, 128..133]: twelve
+i32[ASCII, 16..20] #861CAB44: later
+i33[ASCII, 29..34] #2074F516: values
+i34[ASCII, 106..112] #C765D706: exports
+i35[ASCII, 120..123] #1100B6AC: test
+i36[ASCII, 134..139] #470D11F9: byName
+i37[ASCII, 140..145] #2A322C6E: module
+
+Array Buffer:
+Global BigInt Table:
+ 0[ 0[8..0]: 1234567890123456... (20 decimal digits)
+
+Function Source Table:
+  Function ID 3 -> s0
+  Function ID 6 -> s0
+
+Function<global>(1 params, 4 registers, 0 symbols):
+    DeclareGlobalVar  "byName"
+    DeclareGlobalVar  "values"
+    DeclareGlobalVar  "later"
+    CreateEnvironment r0
+    CreateClosure     r1, r0, Function<byName>
+    GetGlobalObject   r2
+    PutById           r2, r1, 1, "byName"
+    CreateGeneratorClosure r1, r0, NCFunction<values>
+    PutById           r2, r1, 2, "values"
+    CreateAsyncClosure r0, r0, NCFunction<later>
+    PutById           r2, r0, 3, "later"
+    TryGetById        r1, r2, 1, "module"
+    GetByIdShort      r3, r2, 2, "byName"
+    NewArray          r0, 3
+    PutOwnByIndex     r0, r3, 0
+    GetByIdShort      r3, r2, 3, "values"
+    PutOwnByIndex     r0, r3, 1
+    GetByIdShort      r2, r2, 4, "later"
+    PutOwnByIndex     r0, r2, 2
+    PutById           r1, r0, 4, "exports"
+    Ret               r0
+
+Function<byName>(3 params, 11 registers, 0 symbols):
+    LoadParam         r1, 1
+    LoadParam         r2, 2
+    LoadConstString   r0, "AES"
+    JStrictEqualLong  L1, r0, r1
+    LoadConstString   r0, "DES"
+    JStrictEqualLong  L2, r0, r1
+    LoadConstString   r0, "RSA"
+    JStrictEqualLong  L3, r0, r1
+    LoadConstString   r0, "EC"
+    JStrictEqualLong  L4, r0, r1
+    LoadConstString   r0, "DH"
+    JStrictEqualLong  L5, r0, r1
+    LoadConstString   r0, "DSA"
+    JStrictEqualLong  L6, r0, r1
+    LoadConstString   r0, "MD5"
+    JStrictEqualLong  L7, r0, r1
+    LoadConstString   r0, "SHA1"
+    JStrictEqual      L8, r0, r1
+    LoadConstString   r0, "SHA256"
+    JStrictEqual      L9, r0, r1
+    LoadConstString   r0, "RC4"
+    JStrictEqual      L10, r0, r1
+    LoadConstString   r0, "HMAC"
+    JStrictEqual      L11, r0, r1
+    LoadConstString   r0, "ECDSA"
+    JStrictEqual      L12, r0, r1
+    LoadConstUndefined r1
+    LoadConstString   r0, "other"
+    Call2             r0, r2, r1, r0
+    JmpLong           L13
+L12:
+    LoadConstUndefined r1
+    LoadConstString   r0, "twelve"
+    Call2             r0, r2, r1, r0
+    JmpLong           L13
+L11:
+    LoadConstUndefined r1
+    LoadConstString   r0, "eleven"
+    Call2             r0, r2, r1, r0
+    JmpLong           L13
+L10:
+    LoadConstUndefined r1
+    LoadConstString   r0, "ten"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L9:
+    LoadConstUndefined r1
+    LoadConstString   r0, "nine"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L8:
+    LoadConstUndefined r1
+    LoadConstString   r0, "eight"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L7:
+    LoadConstUndefined r1
+    LoadConstString   r0, "seven"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L6:
+    LoadConstUndefined r1
+    LoadConstString   r0, "six"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L5:
+    LoadConstUndefined r1
+    LoadConstString   r0, "five"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L4:
+    LoadConstUndefined r1
+    LoadConstString   r0, "four"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L3:
+    LoadConstUndefined r1
+    LoadConstString   r0, "three"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L2:
+    LoadConstUndefined r1
+    LoadConstString   r0, "two"
+    Call2             r0, r2, r1, r0
+    Jmp               L13
+L1:
+    LoadConstUndefined r1
+    LoadConstString   r0, "one"
+    Call2             r0, r2, r1, r0
+L13:
+    LoadConstUndefined r0
+    Ret               r0
+
+NCFunction<values>(3 params, 1 registers, 0 symbols):
+    CreateEnvironment r0
+    CreateGenerator   r0, r0, Function<?anon_0_values>
+    Ret               r0
+
+Function<?anon_0_values>(3 params, 14 registers, 0 symbols):
+    StartGenerator   
+    ResumeGenerator   r0, r3
+    JmpTrue           L1, r3
+    LoadParam         r1, 1
+    LoadParam         r2, 2
+L6:
+    SaveGenerator     L2
+    Ret               r1
+L2:
+    ResumeGenerator   r1, r3
+    JmpTrue           L3, r3
+L7:
+    Mov               r5, r2
+    LoadConstUndefined r3
+    LoadConstDouble   r4, 1.5
+    Call2             r4, r5, r3, r4
+    CompleteGenerator
+    Ret               r3
+L3:
+    Mov               r5, r2
+    LoadConstUndefined r4
+    LoadConstDouble   r3, 1.5
+    Call2             r3, r5, r4, r3
+    CompleteGenerator
+    Ret               r1
+L4:
+    Catch             r1
+    Mov               r4, r2
+    LoadConstUndefined r3
+    LoadConstDouble   r2, 1.5
+    Call2             r2, r4, r3, r2
+    Throw             r1
+L1:
+    CompleteGenerator
+    Ret               r0
+
+Exception Handlers:
+0: start = L6, end = L7, target = L4
+
+NCFunction<later>(2 params, 15 registers, 0 symbols):
+    LoadConstUndefined r4
+    LoadConstUndefined r0
+    ReifyArguments    r0
+    Mov               r3, r0
+    GetBuiltinClosure r2, "HermesBuiltin.spawnAsync"
+    CreateEnvironment r0
+    CreateGeneratorClosure r1, r0, NCFunction<?anon_0_later>
+    LoadThisNS        r0
+    Call4             r0, r2, r4, r1, r0, r3
+    Ret               r0
+
+NCFunction<?anon_0_later>(2 params, 1 registers, 0 symbols):
+    CreateEnvironment r0
+    CreateGenerator   r0, r0, Function<?anon_0_?anon_0_later>
+    Ret               r0
+
+Function<?anon_0_?anon_0_later>(2 params, 13 registers, 0 symbols):
+    StartGenerator   
+    LoadParam         r4, 1
+    ResumeGenerator   r0, r1
+    JmpTrue           L1, r1
+    SaveGenerator     L2
+    Ret               r4
+L2:
+    ResumeGenerator   r1, r2
+    JmpTrue           L3, r2
+    CreateRegExp      r3, "ab+", "g", 0
+    GetByIdShort      r2, r3, 1, "test"
+    Call2             r3, r2, r3, r4
+    LoadConstInt      r2, -700000
+    JmpFalse          L4, r3
+    LoadConstBigInt   r2, 1234567890123456... (20 decimal digits)n
+L4:
+    CompleteGenerator
+    Ret               r2
+L3:
+    CompleteGenerator
+    Ret               r1
+L1:
+    CompleteGenerator
+    Ret               r0
+
+RegExp Bytecodes:
+0: /ab+/g
+  Header: marked: 0 loops: 1 flags: 2 constraints: 4
+  0000  MatchChar8: 'a'
+  0002  Width1Loop: 0 greedy {1, 4294967295}
+  0014  MatchChar8: 'b'
+  0016  Goal
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+
+Debug scope descriptor table:
+  0x0000  end of debug scope descriptor table
+
+Textified callees table:
+  0x0000  end of textified callees table
+
+Debug string table:
+  0x0000  end of debug string table

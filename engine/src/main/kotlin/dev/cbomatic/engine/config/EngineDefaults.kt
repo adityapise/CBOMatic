@@ -8,6 +8,7 @@ import dev.cbomatic.api.AlgFlag
 import dev.cbomatic.api.AndroidDefaults
 import dev.cbomatic.api.CipherDefault
 import dev.cbomatic.api.CoverageThresholds
+import dev.cbomatic.api.LibraryThresholds
 import dev.cbomatic.api.NscDefaults
 import dev.cbomatic.api.PlatformTlsRange
 import dev.cbomatic.api.Thresholds
@@ -135,7 +136,9 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
             val android = androidDefaults(root.entries[ANDROID] as? YamlValue.Map ?: bad("$.$ANDROID", "missing section"))
             val nsc = nscDefaults(root.entries[NSC] as? YamlValue.Map ?: bad("$.$NSC", "missing section"))
             val coverage = coverage(root.entries[COVERAGE] as? YamlValue.Map ?: bad("$.$COVERAGE", "missing section"))
-            return EngineDefaults(values, thresholds(root.entries[THRESHOLDS] as? YamlValue.Map ?: bad("$.$THRESHOLDS", "missing section"), android, nsc, coverage))
+            val library = library(root.entries[LIBRARY] as? YamlValue.Map ?: bad("$.$LIBRARY", "missing section"))
+            val t = root.entries[THRESHOLDS] as? YamlValue.Map ?: bad("$.$THRESHOLDS", "missing section")
+            return EngineDefaults(values, thresholds(t, android, nsc, coverage, library))
         }
 
         private const val COVERAGE = "coverage"
@@ -176,6 +179,19 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
                 obfDecryptorSharePercent = count("obf-decryptor-share-percent", MAX_PERCENT.toLong()).toInt(),
                 obfReflectionPerThousandMethods = count("obf-reflection-per-thousand-methods").toInt(),
             )
+        }
+
+        private const val LIBRARY = "library"
+        private val LIBRARY_KEYS = listOf("min-api", "retries", "runs", "input-factor", "class-bytes-per-jar")
+
+        private fun library(m: YamlValue.Map): LibraryThresholds {
+            val p = "$.$LIBRARY"
+            (m.entries.keys - LIBRARY_KEYS.toSet()).firstOrNull()?.let { bad("$p.$it", "unknown key") }
+            fun text(k: String) = (m.entries[k] as? YamlValue.Scalar ?: bad("$p.$k", "missing")).text
+            fun int(k: String, min: Int) = text(k).toIntOrNull()?.takeIf { it >= min } ?: bad("$p.$k", "bad value")
+            val bytes = parse(SettingKey(Section.LIMIT, "class-bytes-per-jar", ValueKind.SIZE), text("class-bytes-per-jar"))
+                ?: bad("$p.class-bytes-per-jar", "bad value")
+            return LibraryThresholds(int("min-api", 1), int("retries", 0), int("runs", 1), int("input-factor", 1), bytes)
         }
 
         private const val THRESHOLDS = "thresholds"
@@ -243,12 +259,12 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
             return NscDefaults(clearTarget, clearDevice, userCa, ignoredFrom, ranges)
         }
 
-        private fun thresholds(m: YamlValue.Map, android: AndroidDefaults, nsc: NscDefaults, coverage: CoverageThresholds): Thresholds {
+        private fun thresholds(m: YamlValue.Map, android: AndroidDefaults, nsc: NscDefaults, coverage: CoverageThresholds, library: LibraryThresholds): Thresholds {
             (m.entries.keys - setOf(ENTROPY, MIN_LENGTH)).firstOrNull()?.let { bad("$.$THRESHOLDS.$it", "unknown key") }
             fun text(k: String) = (m.entries[k] as? YamlValue.Scalar ?: bad("$.$THRESHOLDS.$k", "missing")).text
             val entropy = text(ENTROPY).toDoubleOrNull()?.takeIf { it > 0 && it <= MAX_ENTROPY_BITS } ?: bad("$.$THRESHOLDS.$ENTROPY", "bad value")
             val min = text(MIN_LENGTH).toIntOrNull()?.takeIf { it >= 1 } ?: bad("$.$THRESHOLDS.$MIN_LENGTH", "bad value")
-            return Thresholds(entropy, min, android, nsc, coverage)
+            return Thresholds(entropy, min, android, nsc, coverage, library)
         }
 
         /** Shannon entropy per character cannot exceed 16 bits for UTF-16 text. */

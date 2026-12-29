@@ -1,0 +1,462 @@
+Bytecode File Information:
+  Bytecode version number: 98
+  Source hash: 8f9f214275186e8bfa77995e3b5fbe57cc85bc28
+  Function count: 7
+  String count: 39
+  BigInt count: 1
+  String Kind Entry count: 2
+  RegExp count: 1
+  StringSwitchImm count: 1
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 2
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..12]: ?anon_0_later
+s2[ASCII, 13..14]: EC
+s3[ASCII, 13..17]: ECDSA
+s4[ASCII, 15..17]: DSA
+s5[ASCII, 17..19]: AES
+s6[ASCII, 19..22]: SHA1
+s7[ASCII, 23..25]: DES
+s8[ASCII, 25..30]: SHA256
+s9[ASCII, 31..32]: DH
+s10[ASCII, 32..35]: HMAC
+s11[ASCII, 36..96]: Generator functions may not be called on executing generators
+s12[ASCII, 96..100]: seven
+s13[ASCII, 100..103]: nine
+s14[ASCII, 103..108]: eleven
+s15[ASCII, 109..111]: MD5
+s16[ASCII, 112..114]: RC4
+s17[ASCII, 115..117]: RSA
+s18[ASCII, 118..120]: ab+
+s19[ASCII, 121..124]: five
+s20[ASCII, 124..128]: eight
+s21[ASCII, 128..130]: ten
+s22[ASCII, 131..134]: four
+s23[ASCII, 135..135]: g
+s24[ASCII, 135..140]: global
+s25[ASCII, 142..144]: one
+s26[ASCII, 145..147]: two
+s27[ASCII, 147..151]: other
+s28[ASCII, 155..159]: three
+s29[ASCII, 165..167]: six
+s30[ASCII, 168..173]: twelve
+i31[ASCII, 8..12] #861CAB44: later
+i32[ASCII, 141..144] #B553E7BD: done
+i33[ASCII, 152..155] #1100B6AC: test
+i34[ASCII, 159..165] #C765D706: exports
+i35[ASCII, 174..179] #470D11F9: byName
+i36[ASCII, 180..185] #2A322C6E: module
+i37[ASCII, 186..190] #DF50693D: value
+i38[ASCII, 186..191] #2074F516: values
+
+Literal Value Buffer:
+null
+true
+undefined
+true
+null
+false
+Object Key Buffer:
+[String 37]
+[String 32]
+Object Shape Table:
+0[0, 2]
+Global BigInt Table:
+ 0[0..8]: 1234567890123456... (20 decimal digits)
+
+Function Source Table:
+  Function ID 4 -> s0
+  Function ID 6 -> s0
+
+Function<global>(1 params, 5 registers, 0 numbers, 1 non-pointers):
+    CreateFunctionEnvironment r1, 0
+    DeclareGlobalVar  "byName"
+    DeclareGlobalVar  "values"
+    DeclareGlobalVar  "later"
+    GetGlobalObject   r3
+    LoadConstUndefined r0
+    CreateClosure     r2, r0, Function<byName>
+    PutByIdLoose      r3, r2, 0, "byName"
+    CreateClosure     r2, r1, NCFunction<values>
+    PutByIdLoose      r3, r2, 1, "values"
+    CreateClosure     r1, r1, NCFunction<later>
+    PutByIdLoose      r3, r1, 2, "later"
+    TryGetById        r2, r3, 0, "module"
+    GetByIdShort      r4, r3, 1, "byName"
+    NewArray          r1, 3
+    DefineOwnInDenseArray r1, r4, 0
+    GetByIdShort      r4, r3, 2, "values"
+    DefineOwnInDenseArray r1, r4, 1
+    GetByIdShort      r3, r3, 3, "later"
+    DefineOwnInDenseArray r1, r3, 2
+    PutByIdLoose      r2, r1, 3, "exports"
+    Ret               r1
+
+Function<byName>(3 params, 12 registers, 0 numbers, 1 non-pointers):
+    LoadParam         r2, 2
+    LoadParam         r1, 1
+    StringSwitchImm   r1, 0, 198, L13, 12
+L12:
+    LoadConstString   r1, "twelve"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    JmpLong           L14
+L11:
+    LoadConstString   r1, "eleven"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    JmpLong           L14
+L10:
+    LoadConstString   r1, "ten"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    JmpLong           L14
+L9:
+    LoadConstString   r1, "nine"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L8:
+    LoadConstString   r1, "eight"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L7:
+    LoadConstString   r1, "seven"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L6:
+    LoadConstString   r1, "six"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L5:
+    LoadConstString   r1, "five"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L4:
+    LoadConstString   r1, "four"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L3:
+    LoadConstString   r1, "three"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L2:
+    LoadConstString   r1, "two"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L1:
+    LoadConstString   r1, "one"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Jmp               L14
+L13:
+    LoadConstString   r1, "other"
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+L14:
+    LoadConstUndefined r0
+    Ret               r0
+
+ String Switch Tables: 
+  offset 198
+   "AES" : L1
+   "DES" : L2
+   "RSA" : L3
+   "EC" : L4
+   "DH" : L5
+   "DSA" : L6
+   "MD5" : L7
+   "SHA1" : L8
+   "SHA256" : L9
+   "RC4" : L10
+   "HMAC" : L11
+   "ECDSA" : L12
+
+NCFunction<values>(3 params, 3 registers, 1 numbers, 0 non-pointers):
+    CreateFunctionEnvironment r1, 7
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r1, 1, r2
+    LoadConstZero     r0
+    StoreNPToEnvironment r1, 3, r0
+    StoreNPToEnvironment r1, 6, r0
+    StoreNPToEnvironment r1, 5, r0
+    CreateGenerator   r1, r1, Function<values>
+    Ret               r1
+
+NCFunction<later>(2 params, 16 registers, 0 numbers, 1 non-pointers):
+    LoadConstUndefined r0
+    LoadConstUndefined r1
+    ReifyArgumentsLoose r1
+    Mov               r4, r1
+    GetBuiltinClosure r3, "HermesBuiltin.spawnAsync"
+    GetParentEnvironment r1, 0
+    CreateClosure     r2, r1, NCFunction<?anon_0_later>
+    LoadThisNS        r1
+    Call4             r1, r3, r0, r2, r1, r4
+    Ret               r1
+
+Function<values>(3 params, 23 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    LoadFromEnvironment r0, r1, 6
+    Mov               r2, r0
+    LoadConstUInt8    r4, 2
+    JStrictEqualLong  L1, r0, r4
+    LoadParam         r0, 2
+    LoadParam         r3, 1
+    Mov               r11, r2
+    LoadConstUInt8    r7, 3
+    LoadConstUInt8    r5, 1
+    LoadConstZero     r10
+    LoadConstDouble   r9, 1.5
+    LoadConstUndefined r8
+    JStrictEqualLong  L2, r11, r7
+L11:
+    Mov               r2, r4
+    StoreNPToEnvironment r1, 6, r4
+    LoadFromEnvironment r11, r1, 3
+    JStrictEqual      L3, r10, r11
+    JStrictEqual      L4, r5, r11
+    JStrictEqual      L5, r3, r5
+    JStrictEqual      L6, r3, r4
+    StoreNPToEnvironment r1, 5, r10
+    LoadFromEnvironment r11, r1, 2
+    LoadFromEnvironment r11, r11, 0
+    Call2             r11, r11, r8, r9
+    Mov               r2, r7
+    StoreNPToEnvironment r1, 6, r7
+L14:
+    NewObjectWithBuffer r11, 0, 2
+    Ret               r11
+L6:
+    StoreNPToEnvironment r1, 5, r10
+    LoadFromEnvironment r11, r1, 2
+    LoadFromEnvironment r11, r11, 0
+    Call2             r11, r11, r8, r9
+    Mov               r2, r7
+    StoreNPToEnvironment r1, 6, r7
+L15:
+    NewObjectWithBuffer r11, 0, 0
+    PutOwnBySlotIdx   r11, r0, 0
+    Ret               r11
+L5:
+    Mov               r2, r7
+    StoreNPToEnvironment r1, 6, r7
+    Throw             r0
+L4:
+    LoadFromEnvironment r12, r1, 2
+    LoadFromEnvironment r11, r1, 4
+    Mov               r6, r11
+    StoreNPToEnvironment r1, 5, r10
+    LoadFromEnvironment r12, r12, 0
+    Call2             r12, r12, r8, r9
+    Throw             r11
+L3:
+    JStrictEqual      L7, r3, r5
+    JStrictEqual      L8, r3, r4
+    CreateTopLevelEnvironment r13, 1
+    StoreToEnvironment r1, 2, r13
+    LoadFromEnvironment r12, r1, 0
+    LoadFromEnvironment r11, r1, 1
+    StoreToEnvironment r13, 0, r11
+    StoreNPToEnvironment r1, 5, r5
+    StoreNPToEnvironment r1, 3, r4
+    Mov               r2, r5
+    StoreNPToEnvironment r1, 6, r5
+L16:
+    NewObjectWithBuffer r11, 0, 4
+    PutOwnBySlotIdx   r11, r12, 0
+    Ret               r11
+L8:
+    Mov               r2, r7
+    StoreNPToEnvironment r1, 6, r7
+L17:
+    NewObjectWithBuffer r11, 0, 0
+    PutOwnBySlotIdx   r11, r0, 0
+    Ret               r11
+L7:
+    Mov               r2, r7
+    StoreNPToEnvironment r1, 6, r7
+    Throw             r0
+L9:
+    Catch             r11
+    Mov               r6, r11
+    StoreToEnvironment r1, 4, r11
+    LoadFromEnvironment r11, r1, 5
+    JStrictEqual      L10, r10, r11
+    StoreNPToEnvironment r1, 3, r5
+    JmpLong           L11
+L10:
+    Mov               r2, r7
+    StoreNPToEnvironment r1, 6, r7
+    Throw             r6
+L2:
+    JStrictEqual      L12, r3, r5
+    JStrictEqual      L13, r3, r4
+    NewObjectWithBuffer r3, 0, 2
+    Ret               r3
+L13:
+    NewObjectWithBuffer r3, 0, 0
+    PutOwnBySlotIdx   r3, r0, 0
+    Ret               r3
+L12:
+    Throw             r0
+L1:
+    LoadConstUInt8    r0, 3
+    Mov               r2, r0
+    StoreNPToEnvironment r1, 6, r0
+    LoadConstString   r14, "Generator functio"...
+    CallBuiltin       r0, "HermesBuiltin.throwTypeError", 2
+
+Exception Handlers:
+0: start = L11, end = L14, target = L9
+1: start = L6, end = L15, target = L9
+2: start = L5, end = L16, target = L9
+3: start = L8, end = L17, target = L9
+4: start = L7, end = L9, target = L9
+
+NCFunction<?anon_0_later>(2 params, 3 registers, 1 numbers, 0 non-pointers):
+    CreateFunctionEnvironment r1, 4
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadConstZero     r0
+    StoreNPToEnvironment r1, 2, r0
+    StoreNPToEnvironment r1, 3, r0
+    CreateGenerator   r1, r1, Function<?anon_0_later>
+    Ret               r1
+
+Function<?anon_0_later>(2 params, 18 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    LoadFromEnvironment r0, r1, 3
+    Mov               r2, r0
+    LoadConstUInt8    r4, 2
+    JStrictEqualLong  L1, r0, r4
+    LoadParam         r0, 2
+    LoadParam         r3, 1
+    Mov               r5, r2
+    LoadConstUInt8    r6, 3
+    JStrictEqualLong  L2, r5, r6
+L12:
+    Mov               r2, r4
+    StoreNPToEnvironment r1, 3, r4
+    LoadFromEnvironment r7, r1, 2
+    LoadConstZero     r5
+    JStrictEqual      L3, r5, r7
+    LoadConstUInt8    r5, 1
+    JStrictEqual      L4, r3, r5
+    JStrictEqual      L5, r3, r4
+    LoadFromEnvironment r5, r1, 1
+    CreateRegExp      r8, "ab+", "g", 0
+    GetByIdShort      r7, r8, 0, "test"
+    LoadFromEnvironment r5, r5, 0
+    Call2             r5, r7, r8, r5
+    LoadConstInt      r7, -700000
+    JmpFalse          L6, r5
+    LoadConstBigInt   r7, 1234567890123456... (20 decimal digits)n
+L6:
+    Mov               r2, r6
+    StoreNPToEnvironment r1, 3, r6
+L13:
+    NewObjectWithBuffer r5, 0, 0
+    PutOwnBySlotIdx   r5, r7, 0
+    Ret               r5
+L5:
+    Mov               r2, r6
+    StoreNPToEnvironment r1, 3, r6
+L14:
+    NewObjectWithBuffer r5, 0, 0
+    PutOwnBySlotIdx   r5, r0, 0
+    Ret               r5
+L4:
+    Mov               r2, r6
+    StoreNPToEnvironment r1, 3, r6
+    Throw             r0
+L3:
+    LoadConstUInt8    r5, 1
+    JStrictEqual      L7, r3, r5
+    JStrictEqual      L8, r3, r4
+    CreateTopLevelEnvironment r8, 1
+    StoreToEnvironment r1, 1, r8
+    LoadFromEnvironment r7, r1, 0
+    StoreToEnvironment r8, 0, r7
+    StoreNPToEnvironment r1, 2, r5
+    Mov               r2, r5
+    StoreNPToEnvironment r1, 3, r5
+L15:
+    NewObjectWithBuffer r5, 0, 4
+    PutOwnBySlotIdx   r5, r7, 0
+    Ret               r5
+L8:
+    Mov               r2, r6
+    StoreNPToEnvironment r1, 3, r6
+L16:
+    NewObjectWithBuffer r5, 0, 0
+    PutOwnBySlotIdx   r5, r0, 0
+    Ret               r5
+L7:
+    Mov               r2, r6
+    StoreNPToEnvironment r1, 3, r6
+    Throw             r0
+L9:
+    Catch             r5
+    Mov               r2, r6
+    StoreNPToEnvironment r1, 3, r6
+    Throw             r5
+L2:
+    LoadConstUInt8    r5, 1
+    JStrictEqual      L10, r3, r5
+    JStrictEqual      L11, r3, r4
+    NewObjectWithBuffer r3, 0, 2
+    Ret               r3
+L11:
+    NewObjectWithBuffer r3, 0, 0
+    PutOwnBySlotIdx   r3, r0, 0
+    Ret               r3
+L10:
+    Throw             r0
+L1:
+    LoadConstUInt8    r0, 3
+    Mov               r2, r0
+    StoreNPToEnvironment r1, 3, r0
+    LoadConstString   r9, "Generator functio"...
+    CallBuiltin       r0, "HermesBuiltin.throwTypeError", 2
+
+Exception Handlers:
+0: start = L12, end = L13, target = L9
+1: start = L5, end = L14, target = L9
+2: start = L4, end = L15, target = L9
+3: start = L8, end = L16, target = L9
+4: start = L7, end = L9, target = L9
+
+RegExp Bytecodes:
+0: /ab+/g
+  Header: marked: 0 loops: 1 flags: 2 constraints: 4
+  0000  MatchChar8: 'a'
+  0002  Width1Loop: 0 greedy {1, 4294967295}
+  0014  MatchChar8: 'b'
+  0016  Goal
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

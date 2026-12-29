@@ -78,3 +78,4 @@ A warning does not stop the scan and does not change the exit code by itself.
 | CBM-W009 | a custom rule pack was used, so results are not comparable with the default pack | - |
 | CBM-W010 | partial scan, so some results are missing | See the Coverage section. |
 | CBM-W011 | the CBOM and reports are complete, but another file could not be written | Close programs using the folder and run again if you need the file. |
+| CBM-W012 | an option was ignored because it does not fit this input | Remove it. |

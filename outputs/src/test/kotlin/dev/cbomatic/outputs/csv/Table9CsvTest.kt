@@ -19,10 +19,10 @@ class Table9CsvTest {
     /** A.7 header rows, verbatim (frozen 18 Dec 2026 after M0-13). */
     private val a7Headers = mapOf(
         Table9Group.ALGORITHMS to "Name,Asset Type,Primitive,Mode,Crypto Functions,Classical security level,OID,List,[CBOMatic] Source,[CBOMatic] Coverage",
-        Table9Group.KEYS to "Name,Asset Type,id,state,size,Creation Date,Activation Date,[CBOMatic] Source,[CBOMatic] Coverage,[CBOMatic] Key kind",
+        Table9Group.KEYS to "Name,Asset Type,id,state,size,Creation Date,Activation Date,[CBOMatic] Source,[CBOMatic] Coverage,[CBOMatic] Key kind,[CBOMatic] Found only in library or native files",
         Table9Group.PROTOCOLS to "Name,Asset Type,Version,Cipher Suites,OID,[CBOMatic] Source,[CBOMatic] Coverage",
         Table9Group.CERTIFICATES to "Name,Asset Type,Subject Name,Issuer Name,Not Valid Before,Not Valid After,Signature Algorithm Reference," +
-            "Subject Public Key Reference,Certificate Format,Certificate Extension,[CBOMatic] Source,[CBOMatic] Coverage",
+            "Subject Public Key Reference,Certificate Format,Certificate Extension,[CBOMatic] Source,[CBOMatic] Coverage,[CBOMatic] Found only in library or native files",
     )
 
     @Test
@@ -48,7 +48,7 @@ class Table9CsvTest {
         val tail = rows.takeLast(8)
         assertEquals(emptyList(), tail[0])
         assertEquals(Footnote.entries.map { listOf(it.row) }, tail.drop(1))
-        assertEquals(listOf("# F2: Not visible in the app binary: the value is computed at runtime"), tail[2])
+        assertEquals(listOf("# F2: Not determined: the scan could not read this value from the app file"), tail[2])
         assertEquals(3 + 4 + 8, rows.size)
     }
 
@@ -80,13 +80,13 @@ class Table9CsvTest {
         val data = TestCsv.data(parsed(Table9Group.KEYS))
         assertEquals(
             listOf(
-                listOf("AES-128-bit-hardcoded-key", "key", "auth_key", f3, "128", f3, f3, "observed+declared", "FULL", "hard-coded secret"),
-                listOf("auth", "key", "auth", f5, "256", f5, f5, "observed", "FULL", "device-generated template"),
+                listOf("AES-128-bit-hardcoded-key", "key", "auth_key", f3, "128", f3, f3, "observed+declared", "FULL", "hard-coded secret", ""),
+                listOf("auth", "key", "auth", f5, "256", f5, f5, "observed", "FULL", "device-generated template", ""),
                 listOf(
                     "pinned key sha256/AbCdEfGh…", "key", "*.example.com; api.example.com", f3, "unknown (only the key hash is in the app) [F7]", f3, f3,
-                    "observed", "FULL", "pinned key (hash only)",
+                    "observed", "FULL", "pinned key (hash only)", "",
                 ),
-                listOf("RSA-1024-public-key", "key", f3, f3, "1024", f3, f3, "observed", "FULL", "signing key"),
+                listOf("RSA-1024-public-key", "key", f3, f3, "1024", f3, f3, "observed", "FULL", "signing key", ""),
             ),
             data,
         )
@@ -113,11 +113,11 @@ class Table9CsvTest {
                 listOf(
                     "apk-signer:ab12ab12ab12ab12", "certificate", "CN=Example Bank,O=Example", "CN=Example Bank,O=Example", "2020-01-01T00:00:00Z",
                     "2050-01-01T00:00:00Z", "SHA256withRSA (1.2.840.113549.1.1.11)", "RSA-1024 public key, SHA-256 fp ${Fx.SPKI}", "X.509",
-                    "n/a (embedded in APK Signing Block) [F6]", "observed", "FULL",
+                    "n/a (embedded in APK Signing Block) [F6]", "observed", "FULL", "",
                 ),
                 listOf(
                     "ISRG Root X1", "certificate", subject, subject, "2015-06-04T11:04:38Z", "2035-06-04T11:04:38Z", "", "", "X.509",
-                    "n/a (pinned by key hash; certificate not in the app) [F7]", "observed", "FULL",
+                    "n/a (pinned by key hash; certificate not in the app) [F7]", "observed", "FULL", "",
                 ),
             ),
             data,
@@ -140,7 +140,7 @@ class Table9CsvTest {
         val inv = Fx.inventory(Fx.allAssets().filter { it.bomRef == Fx.AES })
         val data = TestCsv.data(parsed(Table9Group.KEYS, Fx.ctx(inv)))
         assertEquals(
-            listOf(listOf("No Keys found in analysed code (coverage: FULL, 97.40% of code bytes).", "", "", "", "", "", "", "", "FULL", "")),
+            listOf(listOf("No Keys found in analysed code (coverage: FULL, 97.40% of code bytes).", "", "", "", "", "", "", "", "FULL", "", "")),
             data,
         )
     }

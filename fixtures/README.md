@@ -7,6 +7,7 @@ no Android SDK; they only read `bin/`, `fixtures.lock` and `expected/`.
 |---|---|
 | `crypto-zoo/` | Separate Gradle build (own wrapper and catalog). `zoo-java` (cases `jv001`…), `zoo-kotlin` (cases `kt001`…, Kotlin stdlib only), `zoo-kotlin-dup` (case kt053, debug build only), `zoo_feature` (dynamic feature of the zoo AAB, case kt054). `zoo-strenc` (string encryption, REDUCED), `zoo-packer` (packer stub, MINIMAL) and `zoo-media` (20 MiB of media, FULL) have their own README. No AndroidX, no keep rules. `CASES.md` lists every case and its unique asset identity. |
 | `cbomatic-demo-bank/` | Separate Gradle build: the §10 #2 demo bank app (R8 AAB + bundletool universal APK + installed split set `bin/demo-bank-installed/`: `build-apks --mode default`, `extract-apks` for `device-spec.json`, pieces renamed `base.apk` / `split_config.<x>.apk` as `adb pull` gives them; FIX05). Not a real bank; every key and certificate is a test value. |
+| `ios/` | `CryptoProbe`: unsigned iOS test app with known cryptography calls (`ANSWERS.md`) and what a static reader finds in three builds (`RESULTS.md`). Built on a Mac with `build.sh`; not part of the Gradle build. |
 | `keys/` | Test-only signing keys, password `zoo-test-only` (see `keys/README.md`). |
 | `bin/` | The artefacts. Git stores them directly (`.gitattributes`: `fixtures/bin/** binary`). |
 | `expected/<artefact>.expected.yaml` | Ground truth per artefact (A.11 format). |

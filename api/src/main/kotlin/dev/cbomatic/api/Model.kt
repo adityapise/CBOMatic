@@ -20,7 +20,34 @@ public data class ScanSubject(
     val versionCode: Long?,
     val provenance: ArtefactProvenance,
     val sdkSubject: SdkSubject?,
+    /** Set for an AAR or JAR: its name and version with where each came from. */
+    val library: LibrarySubject? = null,
 )
+
+/** Name and version of a scanned library; [version] is null when nothing states it. */
+@Serializable
+public data class LibrarySubject(
+    val name: String,
+    val nameSource: String,
+    val version: String?,
+    val versionSource: String,
+    /** The Maven `groupId`, only when name and version both come from the same `pom.properties`. */
+    val group: String? = null,
+    /** A version string read in the code of a known library that is this file itself; shown only when [version] is null. */
+    val codeVersion: String? = null,
+    /** The package name of an AAR's manifest; null for a JAR. */
+    val manifestPackage: String? = null,
+)
+
+/**
+ * Input text that can be written as UTF-8: half a surrogate pair becomes U+FFFD, and a cut to [max] code points never
+ * splits a character. A lone half would make the result file of a finished scan unwritable.
+ */
+public fun String.wellFormed(max: Int = Int.MAX_VALUE): String {
+    val out = StringBuilder()
+    codePoints().limit(max.toLong()).forEach { out.appendCodePoint(if (it in Character.MIN_SURROGATE.code..Character.MAX_SURROGATE.code) 0xFFFD else it) }
+    return out.toString()
+}
 
 /** A component: the app, an SDK, a library, a native library, a protector, the platform or unattributed code. */
 @Serializable
@@ -84,6 +111,17 @@ public data class Asset(
      * with provenance `CONFLICT`, so both are kept (§6.1). Never holds secret material.
      */
     val declared: SortedMap<FieldPath, String> = sortedMapOf(),
+    /**
+     * C12: a certificate or key whose every place is a configuration in a library, a native library or a protector, and
+     * none in compiled app code. It says where the material sits, not whether it is used.
+     */
+    val storedOnlyInLibraryOrNativeFiles: Boolean = false,
+    /** F02b: what RSA means today; null for every other asset and for a library capability. */
+    val rsaToday: RsaToday? = null,
+    /** F02b: places of a PKCS#1 v1.5 cipher where the scan could not see whether RSA encrypts. */
+    val rsaUseNotKnownAt: List<Occurrence> = emptyList(),
+    /** How many more such places there are than [rsaUseNotKnownAt] lists (the occurrence cap). */
+    val rsaUseNotKnownOmitted: Int = 0,
 ) {
     init {
         requireSortedDistinct(occurrences, ModelOrder.occurrence, "occurrences")
@@ -102,6 +140,12 @@ public data class RuleHit(
     val whatToDo: String,
     val cwe: List<String>,
     val sources: List<String>,
+    /**
+     * The places that prove this hit, when not every occurrence of the asset does (F02a); empty = all of them.
+     * Evidence, owner and vendor action of the hit come from these.
+     */
+    val places: List<Occurrence> = emptyList(),
+    val placesOmitted: Int = 0,
 ) {
     init {
         requireSortedDistinct(cwe, "cwe")
@@ -155,6 +199,24 @@ public data class ProductFacts(
      * the `Application` and launcher-activity classes (namespace ≠ applicationId). Sorted, distinct.
      */
     val appPackages: List<String> = emptyList(),
+    /** Set for an AAR or JAR only; then every app field above is null. */
+    val library: LibraryMetadata? = null,
+)
+
+/** What an AAR or JAR says about itself (Maven data and text manifest). */
+@Serializable
+public data class LibraryMetadata(
+    /** `artifactId` and `version` of the only `pom.properties` of the main jar. */
+    val pomName: String?,
+    val pomVersion: String?,
+    val manifestPackage: String?,
+    val manifestVersionName: String?,
+    /** `libs/<name>.jar` container to its Maven `artifactId`, where it has one. */
+    val jarNames: SortedMap<String, String>,
+    /** Known libraries that all classes of the main jar belong to: the file is that library itself. Sorted. */
+    val ownLibraries: List<String> = emptyList(),
+    /** `groupId` of the same `pom.properties` as [pomName]. */
+    val pomGroup: String? = null,
 )
 
 /** Tool version, rule pack and data dates written into every output. */

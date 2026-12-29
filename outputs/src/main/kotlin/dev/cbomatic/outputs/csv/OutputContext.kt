@@ -57,6 +57,12 @@ public data class OutputContext(
     /** Signing block entries with an unknown ID (§5.4): INFO lines of the report and `findings.csv`. */
     val unknownSigningBlocks: List<UnknownSigningBlock> = emptyList(),
 ) {
+    /** "app" or "library". */
+    public val words: Words get() = Words.of(inventory)
+
+    /** The cell texts for values that cannot be observed. */
+    public val fallback: Fallback get() = Fallback.of(words)
+
     /**
      * AAB input only (§5.4): the app-signing certificate status and the Play App Signing sentence; null for other
      * input. The SHA-256 is an input-derived value: pass it through the target's escaping ([escape]).

@@ -65,10 +65,18 @@ class CliOptionsTest {
     }
 
     @Test
+    fun `xlsx is opt-in, and all,xlsx adds it to the full list`() {
+        assertEquals(setOf("xlsx"), plan("--format", "xlsx").formats)
+        val both = plan("--format", "all,xlsx")
+        assertEquals(DefaultOutputSuite.FORMATS + DefaultOutputSuite.XLSX, both.formats)
+        assertEquals(both.formats, OptionKeys.formats(both.effectiveOptions["format"]), "the child reads the same list")
+    }
+
+    @Test
     fun `unknown --format token is CBM-E012 exit 2`() {
-        val (code, err) = error("scan", "app.apk", "--format", "cdx,xlsx")
+        val (code, err) = error("scan", "app.apk", "--format", "cdx,xls")
         assertEquals(2, code)
-        assertTrue(err.startsWith("CBM-E012 - an option or its value is not valid: --format: unknown value 'xlsx'"), err)
+        assertTrue(err.startsWith("CBM-E012 - an option or its value is not valid: --format: unknown value 'xls'"), err)
         assertTrue(err.trimEnd().endsWith("See cbomatic scan --help."), err)
     }
 

@@ -1,6 +1,8 @@
 > Coverage: MINIMAL (16.57% of code bytes) · Confidential: contains security-sensitive information
 
 # CBOMatic report: `chat.fluffy.fluffychat` `2.11.6` (3580)
+RSA in this file: 0 weak today, 0 weak but only stored in bundled code, 0 to check, 2 not determined, 5 fine today. 'Fine today' means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate's own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.
+
 
 ## Header
 
@@ -11,11 +13,11 @@
 | Input kind | APK |
 | Package | `chat.fluffy.fluffychat` |
 | Version | `2.11.6` (3580) |
-| Evaluation date | 2026-12-26 |
+| Evaluation date | 2026-12-29 |
 | Generated on | reproducible build |
 | Artefact role | `unknown` |
-| Tool | CBOMatic `0.1.1` |
-| Rule pack | `default 2026.12.0` (2026-12-26) |
+| Tool | CBOMatic `0.1.2` |
+| Rule pack | `default 2026.12.1` (2026-12-29) |
 | Pin-db date | 2026-12-19 |
 | Scan complete | yes |
 | Exit | 5 - coverage too low: the scanner could read too little of the app's code to trust the result (MINIMAL). Results are incomplete; see Coverage. `COVERAGE_MINIMAL` |
@@ -31,13 +33,13 @@ Warnings:
 
 ### Counts by status, quantum status and severity
 
-Assets counted: 81 (CALLED/CONFIG only; protector findings are listed separately).
+Assets counted: 82 (CALLED/CONFIG only; protector findings are listed separately).
 
 | Status | Assets |
 |---|---|
 | WEAK_NOW | 0 |
 | ACTION_REQUIRED | 0 |
-| QUANTUM_VULNERABLE | 63 |
+| QUANTUM_VULNERABLE | 64 |
 | LEGACY | 1 |
 | UNKNOWN | 8 |
 | HYBRID | 0 |
@@ -46,7 +48,7 @@ Assets counted: 81 (CALLED/CONFIG only; protector findings are listed separately
 
 | Quantum status | Assets |
 |---|---|
-| QUANTUM_VULNERABLE | 63 |
+| QUANTUM_VULNERABLE | 64 |
 | QUANTUM_RESISTANT | 9 |
 | PQC | 0 |
 | HYBRID | 0 |
@@ -58,7 +60,7 @@ Assets counted: 81 (CALLED/CONFIG only; protector findings are listed separately
 | HIGH | 0 |
 | MEDIUM | 1 |
 | LOW | 15 |
-| INFO | 18 |
+| INFO | 17 |
 
 ### Fix before release
 
@@ -66,19 +68,19 @@ None.
 
 ### Plan (dated)
 
-- MEDIUM `QV-RSA` on asset `RSA-OAEP` (`alg:rsa-oaep:6162d31445252c29`): RSA can be broken by a large quantum computer (Shor's algorithm).
+- MEDIUM `QV-RSA` on asset `RSA-OAEP` (`alg:rsa-oaep:6162d31445252c29`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30`.
 - LOW `QV-EC` on asset `EC` (`alg:ec:36ff3f655c9d253b`): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm).
 - LOW `QV-EC` on asset `EC-P-256` (`alg:ec-p-256:6fedd82cc8976d69`): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm).
 - LOW `QV-EC` on asset `EC-P-384` (`alg:ec-p-384:e0af885185ef65d9`): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm).
 - LOW `QV-ECDSA` on asset `ECDSA-P-256-SHA-256` (`alg:ecdsa-p-256-sha-256:a7bba9e278259919`): ECDSA can be broken by a large quantum computer (Shor's algorithm).
 - LOW `QV-ECDSA` on asset `ECDSA-P-384-SHA-384` (`alg:ecdsa-p-384-sha-384:5e1a216375769e4b`): ECDSA can be broken by a large quantum computer (Shor's algorithm).
 - LOW `LEGACY-MD5-OTHER` on asset `MD5` (`alg:md5:1282fea507fd8281`): MD5 outside signatures and key derivation; acceptable only where collision resistance is not needed.
-- LOW `QV-RSA` on asset `RSA` (`alg:rsa:04041aa7bd43230c`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-2048` (`alg:rsa-2048:1df1f75371fb69d4`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-4096` (`alg:rsa-4096:74ef03ebd349319c`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-256-4096` (`alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-384-4096` (`alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534`): RSA can be broken by a large quantum computer (Shor's algorithm).
+- LOW `QV-RSA` on asset `RSA` (`alg:rsa:04041aa7bd43230c`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;-><init>(Landroid/content/Context;Lkl0;)V @86; classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7`.
+- LOW `QV-RSA` on asset `RSA-2048` (`alg:rsa-2048:1df1f75371fb69d4`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322; META-INF/815B2BF7.RSA v1 signer (+20 more)`.
+- LOW `QV-RSA` on asset `RSA-4096` (`alg:rsa-4096:74ef03ebd349319c`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355 (+28 more)`.
+- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v2 signer 1, algorithm 0x0103 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322 (+23 more)`.
+- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-256-4096` (`alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)`.
+- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-384-4096` (`alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)`.
 
 ### Depends on Android/Play or a library owner
 
@@ -96,9 +98,8 @@ None.
 - INFO `SELF-SIG-INFO` on asset `ECDSA-P-256-SHA-256` (`alg:ecdsa-p-256-sha-256:a7bba9e278259919`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
 - INFO `SELF-SIG-INFO` on asset `ECDSA-P-384-SHA-384` (`alg:ecdsa-p-384-sha-384:5e1a216375769e4b`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
 - INFO `MAC-OK` on asset `HMAC-SHA-256` (`alg:hmac-sha-256:a26bc9d21ab4bf12`): HMAC with SHA-2 or SHA-3; no quantum action needed.
-- INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
-- INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-256-4096` (`alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
-- INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-384-4096` (`alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
+- INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-256-4096` (`alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)`.
+- INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-384-4096` (`alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. Found at: `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)`.
 - INFO `UNKNOWN-ALG` on asset `runtime` (`alg:runtime:33a59ce1ad5a152c`): Algorithm not classified by any rule.
 - INFO `UNKNOWN-ALG` on asset `runtime` (`alg:runtime:9e4d104d9e023cb1`): Algorithm not classified by any rule.
 - INFO `UNKNOWN-ALG` on asset `runtime` (`alg:runtime:a0051ddd66b4ee2a`): Algorithm not classified by any rule.
@@ -109,7 +110,7 @@ None.
 
 ### Top 5 actions
 
-1. MEDIUM `QV-RSA` on `RSA-OAEP` (`alg:rsa-oaep:6162d31445252c29`): Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date.
+1. MEDIUM `QV-RSA` on `RSA-OAEP` (`alg:rsa-oaep:6162d31445252c29`): Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Found at: `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30`.
 2. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:12e60dd8db582584`): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.
 3. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:5619b38eda3d9135`): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.
 4. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:58233fadcd79dedf`): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.
@@ -126,6 +127,7 @@ None.
 
 ## Assets
 
+"Only stored in library or native files" (usage CONTAINED) means: found only in library or native files. The scan does not show whether the app uses it. A native file can be the vendor's own code.
 
 ### Algorithms: `AES` (`alg:aes:0c70a96da5607a80`)
 
@@ -215,7 +217,7 @@ None.
 | Evidence | `classes.dex Ljt1;->l()Ljt1; @60; classes.dex Ljt1;->l()Ljt1; @115` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `EC-P-256` (`alg:ec-p-256:6fedd82cc8976d69`)
 
@@ -230,7 +232,7 @@ None.
 | Evidence | `classes.dex Ljy;->b()Ljava/lang/Object; @196; lib/arm64-v8a/libjingle_peerconnection_so.so DER @587776; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741900 (+2 more)` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `EC-P-384` (`alg:ec-p-384:e0af885185ef65d9`)
 
@@ -245,7 +247,7 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #1 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @586726; lib/arm64-v8a/libjingle_peerconnection_so.so DER @587251 (+32 more)` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `ECDSA-P-256-SHA-256` (`alg:ecdsa-p-256-sha-256:a7bba9e278259919`)
 
@@ -260,7 +262,7 @@ None.
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @587776; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741900; lib/x86/libjingle_peerconnection_so.so DER @557208 (+1 more)` |
 | Source | observed |
 
-- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 - INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
 
 ### Algorithms: `ECDSA-P-384-SHA-384` (`alg:ecdsa-p-384-sha-384:5e1a216375769e4b`)
@@ -276,7 +278,7 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #1 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @586726; lib/arm64-v8a/libjingle_peerconnection_so.so DER @587251 (+32 more)` |
 | Source | observed |
 
-- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 - INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
 
 ### Algorithms: `GCM` (`alg:gcm:e083466f392f54ee`)
@@ -330,14 +332,15 @@ None.
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | NOT DETERMINED: key size |
 | Highest severity | LOW |
 | Owner | `unattributed` |
 | Usage | CALLED |
-| Confidence | HIGH |
-| Evidence | `classes.dex Lua0;-><init>(Landroid/content/Context;Lkl0;)V @86` |
+| Confidence | HIGH, MEDIUM |
+| Evidence | `classes.dex Lua0;-><init>(Landroid/content/Context;Lkl0;)V @86; classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;-><init>(Landroid/content/Context;Lkl0;)V @86; classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-2048` (`alg:rsa-2048:1df1f75371fb69d4`)
 
@@ -345,6 +348,7 @@ None.
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `FluffyChat`, `libjingle_peerconnection_so.so` |
 | Usage | CONFIG |
@@ -352,7 +356,7 @@ None.
 | Evidence | `APK Signing Block v2 signer 1 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322; META-INF/815B2BF7.RSA v1 signer (+20 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322; META-INF/815B2BF7.RSA v1 signer (+20 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-4096` (`alg:rsa-4096:74ef03ebd349319c`)
 
@@ -360,6 +364,7 @@ None.
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `Flutter (libapp.so)`, `libjingle_peerconnection_so.so` |
 | Usage | CONFIG |
@@ -367,7 +372,7 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355 (+28 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355 (+28 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-OAEP` (`alg:rsa-oaep:6162d31445252c29`)
 
@@ -375,6 +380,7 @@ None.
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | NOT DETERMINED: key size |
 | Highest severity | MEDIUM |
 | Owner | `unattributed` |
 | Usage | CALLED |
@@ -382,7 +388,7 @@ None.
 | Evidence | `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30` |
 | Source | observed |
 
-- MEDIUM `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- MEDIUM `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`)
 
@@ -390,6 +396,7 @@ None.
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `FluffyChat`, `libjingle_peerconnection_so.so` |
 | Usage | CONFIG |
@@ -397,8 +404,7 @@ None.
 | Evidence | `APK Signing Block v2 signer 1 @198389780; APK Signing Block v2 signer 1, algorithm 0x0103 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322 (+23 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
-- INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v2 signer 1, algorithm 0x0103 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322 (+23 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-256-4096` (`alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856`)
 
@@ -406,6 +412,7 @@ None.
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `Flutter (libapp.so)`, `libjingle_peerconnection_so.so` |
 | Usage | CONFIG |
@@ -413,8 +420,8 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
-- INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)`. What to do: No action needed.
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-384-4096` (`alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534`)
 
@@ -422,6 +429,7 @@ None.
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `libjingle_peerconnection_so.so` |
 | Usage | CONFIG |
@@ -429,8 +437,8 @@ None.
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
-- INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. Found at: `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)`. What to do: No action needed.
 
 ### Algorithms: `runtime` (`alg:runtime:33a59ce1ad5a152c`)
 
@@ -502,7 +510,7 @@ None.
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | LOW |
-| Evidence | `classes.dex Lcc0;->a(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @2; classes.dex Lcc0;->a(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @7; classes.dex Lec0;->a(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @2 (+6 more)` |
+| Evidence | `classes.dex Lcc0;->a(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @2; classes.dex Lcc0;->a(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @7; classes.dex Lec0;->a(Ljava/lang/String;Ljava/security/Provider;)Ljava/lang/Object; @2 (+5 more)` |
 | Source | observed |
 
 - INFO `UNKNOWN-ALG` (Information): Algorithm not classified by any rule. What to do: Check the algorithm name; if it is a real algorithm, report it so a rule can be added.
@@ -537,6 +545,22 @@ None.
 
 - INFO `UNKNOWN-ALG` (Information): Algorithm not classified by any rule. What to do: Check the algorithm name; if it is a real algorithm, report it so a rule can be added.
 
+### Keys: `anon` (`keydef:anon:3d6d69b7a6e26ebd`)
+
+| Field | Value |
+|---|---|
+| Status | QUANTUM_VULNERABLE |
+| Quantum status | QUANTUM_VULNERABLE |
+| Status inherited from | `alg:rsa:04041aa7bd43230c` |
+| Highest severity | none |
+| Owner | `unattributed` |
+| Usage | CALLED |
+| Confidence | MEDIUM |
+| Evidence | `classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7` |
+| Source | observed |
+
+- No rule hits.
+
 ### Keys: `anon` (`keydef:anon:d726ca47392f8b03`)
 
 | Field | Value |
@@ -548,7 +572,7 @@ None.
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | LOW |
-| Evidence | `classes.dex Lfx;->b(Ljava/lang/String;I)Landroid/security/keystore/KeyGenParameterSpec$Builder; @2; classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7` |
+| Evidence | `classes.dex Lfx;->b(Ljava/lang/String;I)Landroid/security/keystore/KeyGenParameterSpec$Builder; @2` |
 | Source | observed |
 
 - No rule hits.
@@ -578,7 +602,7 @@ None.
 | Status inherited from | `alg:ec-p-256:6fedd82cc8976d69` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @587776; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741900; lib/x86/libjingle_peerconnection_so.so DER @557208 (+1 more)` |
 | Source | observed |
@@ -594,7 +618,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @597475; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @751599; lib/x86/libjingle_peerconnection_so.so DER @566907 (+1 more)` |
 | Source | observed |
@@ -610,7 +634,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @590678; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @744802; lib/x86/libjingle_peerconnection_so.so DER @560110 (+1 more)` |
 | Source | observed |
@@ -642,7 +666,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @599628; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @753752; lib/x86/libjingle_peerconnection_so.so DER @569060 (+1 more)` |
 | Source | observed |
@@ -658,7 +682,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @587251; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741375; lib/x86/libjingle_peerconnection_so.so DER @556683 (+1 more)` |
 | Source | observed |
@@ -674,7 +698,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @589178; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @743302; lib/x86/libjingle_peerconnection_so.so DER @558610 (+1 more)` |
 | Source | observed |
@@ -690,7 +714,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @603220; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @757344; lib/x86/libjingle_peerconnection_so.so DER @572652 (+1 more)` |
 | Source | observed |
@@ -706,7 +730,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @586726; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @740850; lib/x86/libjingle_peerconnection_so.so DER @556158 (+1 more)` |
 | Source | observed |
@@ -722,7 +746,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @593552; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @747676; lib/x86/libjingle_peerconnection_so.so DER @562984 (+1 more)` |
 | Source | observed |
@@ -738,7 +762,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @595513; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @749637; lib/x86/libjingle_peerconnection_so.so DER @564945 (+1 more)` |
 | Source | observed |
@@ -754,7 +778,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @588256; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @742380; lib/x86/libjingle_peerconnection_so.so DER @557688 (+1 more)` |
 | Source | observed |
@@ -770,7 +794,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @592685; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @746809; lib/x86/libjingle_peerconnection_so.so DER @562117 (+1 more)` |
 | Source | observed |
@@ -786,7 +810,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @589764; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @743888; lib/x86/libjingle_peerconnection_so.so DER @559196 (+1 more)` |
 | Source | observed |
@@ -818,7 +842,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @596482; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @750606; lib/x86/libjingle_peerconnection_so.so DER @565914 (+1 more)` |
 | Source | observed |
@@ -834,7 +858,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @755917; lib/x86/libjingle_peerconnection_so.so DER @571225 (+1 more)` |
 | Source | observed |
@@ -866,7 +890,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @739479; lib/x86/libjingle_peerconnection_so.so DER @554787 (+1 more)` |
 | Source | observed |
@@ -882,7 +906,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @594098; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @748222; lib/x86/libjingle_peerconnection_so.so DER @563530 (+1 more)` |
 | Source | observed |
@@ -898,7 +922,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @738108; lib/x86/libjingle_peerconnection_so.so DER @553416 (+1 more)` |
 | Source | observed |
@@ -914,7 +938,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @745381; lib/x86/libjingle_peerconnection_so.so DER @560689 (+1 more)` |
 | Source | observed |
@@ -930,7 +954,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @600287; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @754411; lib/x86/libjingle_peerconnection_so.so DER @569719 (+1 more)` |
 | Source | observed |
@@ -946,7 +970,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @598128; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @752252; lib/x86/libjingle_peerconnection_so.so DER @567560 (+1 more)` |
 | Source | observed |
@@ -982,7 +1006,7 @@ None.
 | Evidence | `classes.dex Lwu;->a(Ljavax/net/ssl/SSLSocket;)Lvu; @184` |
 | Source | observed |
 
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Protocols: `TLS` (`proto:tls-platform:5619b38eda3d9135`)
 
@@ -997,7 +1021,7 @@ None.
 | Evidence | `classes.dex Lwu;->a(Ljavax/net/ssl/SSLSocket;)Lvu; @191` |
 | Source | observed |
 
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Protocols: `TLS` (`proto:tls-platform:58233fadcd79dedf`)
 
@@ -1012,7 +1036,7 @@ None.
 | Evidence | `AndroidManifest.xml application; classes.dex Lav;->h()Ljavax/net/ssl/SSLContext; @6; classes.dex Lav;->h()Ljavax/net/ssl/SSLContext; @18 (+3 more)` |
 | Source | observed |
 
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Certificates: `apk-signer:057ac45164a2e6e3` (`cert:fdroid:f47be4019a378431`)
 
@@ -1039,7 +1063,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @597475; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @751599; lib/x86/libjingle_peerconnection_so.so DER @566907 (+1 more)` |
 | Source | observed |
@@ -1055,7 +1079,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @598128; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @752252; lib/x86/libjingle_peerconnection_so.so DER @567560 (+1 more)` |
 | Source | observed |
@@ -1071,7 +1095,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @588256; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @742380; lib/x86/libjingle_peerconnection_so.so DER @557688 (+1 more)` |
 | Source | observed |
@@ -1087,7 +1111,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @589178; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @743302; lib/x86/libjingle_peerconnection_so.so DER @558610 (+1 more)` |
 | Source | observed |
@@ -1103,7 +1127,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @589764; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @743888; lib/x86/libjingle_peerconnection_so.so DER @559196 (+1 more)` |
 | Source | observed |
@@ -1119,7 +1143,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @590678; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @744802; lib/x86/libjingle_peerconnection_so.so DER @560110 (+1 more)` |
 | Source | observed |
@@ -1135,7 +1159,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @745381; lib/x86/libjingle_peerconnection_so.so DER @560689 (+1 more)` |
 | Source | observed |
@@ -1151,7 +1175,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @594098; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @748222; lib/x86/libjingle_peerconnection_so.so DER @563530 (+1 more)` |
 | Source | observed |
@@ -1167,7 +1191,7 @@ None.
 | Status inherited from | `alg:ec-p-256:6fedd82cc8976d69` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @587776; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741900; lib/x86/libjingle_peerconnection_so.so DER @557208 (+1 more)` |
 | Source | observed |
@@ -1183,7 +1207,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @592685; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @746809; lib/x86/libjingle_peerconnection_so.so DER @562117 (+1 more)` |
 | Source | observed |
@@ -1199,7 +1223,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @593552; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @747676; lib/x86/libjingle_peerconnection_so.so DER @562984 (+1 more)` |
 | Source | observed |
@@ -1215,7 +1239,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @595513; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @749637; lib/x86/libjingle_peerconnection_so.so DER @564945 (+1 more)` |
 | Source | observed |
@@ -1231,7 +1255,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @738108; lib/x86/libjingle_peerconnection_so.so DER @553416 (+1 more)` |
 | Source | observed |
@@ -1247,7 +1271,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @739479; lib/x86/libjingle_peerconnection_so.so DER @554787 (+1 more)` |
 | Source | observed |
@@ -1263,7 +1287,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @586726; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @740850; lib/x86/libjingle_peerconnection_so.so DER @556158 (+1 more)` |
 | Source | observed |
@@ -1279,7 +1303,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @587251; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741375; lib/x86/libjingle_peerconnection_so.so DER @556683 (+1 more)` |
 | Source | observed |
@@ -1327,7 +1351,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @603220; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @757344; lib/x86/libjingle_peerconnection_so.so DER @572652 (+1 more)` |
 | Source | observed |
@@ -1343,7 +1367,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @755917; lib/x86/libjingle_peerconnection_so.so DER @571225 (+1 more)` |
 | Source | observed |
@@ -1359,7 +1383,7 @@ None.
 | Status inherited from | `alg:rsa-2048:1df1f75371fb69d4` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @596482; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @750606; lib/x86/libjingle_peerconnection_so.so DER @565914 (+1 more)` |
 | Source | observed |
@@ -1375,7 +1399,7 @@ None.
 | Status inherited from | `alg:ec-p-384:e0af885185ef65d9` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @599628; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @753752; lib/x86/libjingle_peerconnection_so.so DER @569060 (+1 more)` |
 | Source | observed |
@@ -1391,7 +1415,7 @@ None.
 | Status inherited from | `alg:rsa-4096:74ef03ebd349319c` |
 | Highest severity | none |
 | Owner | `libjingle_peerconnection_so.so` |
-| Usage | CONFIG |
+| Usage | CONTAINED |
 | Confidence | MEDIUM |
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @600287; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @754411; lib/x86/libjingle_peerconnection_so.so DER @569719 (+1 more)` |
 | Source | observed |
@@ -1448,4 +1472,4 @@ Method and limits, text version 1.
 
 ## Disclaimer
 
-Generated by CBOMatic `0.1.1` with rule pack `2026.12.0` on reproducible build, evaluated as of 2026-12-26, from static analysis of `chat.fluffy.fluffychat_3580.apk` (SHA-256 `d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d`). Coverage: MINIMAL (16.57% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
+Generated by CBOMatic `0.1.2` with rule pack `2026.12.1` on reproducible build, evaluated as of 2026-12-29, from static analysis of `chat.fluffy.fluffychat_3580.apk` (SHA-256 `d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d`). Coverage: MINIMAL (16.57% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.

@@ -43,6 +43,8 @@ public data class RunResult(
     val errorCode: String? = null,
     /** The relative output path [errorCode] is about. */
     val errorPath: String? = null,
+    /** The input is an AAR or JAR. */
+    val library: Boolean = false,
 )
 
 /** Starts the child JVM; replaceable in tests. Returns the started process. */
@@ -122,7 +124,7 @@ public class ChildJvmRunner(
             }
             return if (outcome == ChildOutcome.OK) {
                 val r = EngineJson.json.decodeFromString(ChildResult.serializer(), Files.readString(tmp.resolve(TempLayout.CHILD_RESULT)))
-                RunResult(r.exitCode, r.exitReasons, outcome, r.warnings, r.resultLine, r.appId, r.versionName, r.versionCode, r.errorCode, r.errorPath)
+                RunResult(r.exitCode, r.exitReasons, outcome, r.warnings, r.resultLine, r.appId, r.versionName, r.versionCode, r.errorCode, r.errorPath, r.library)
             } else {
                 ParentFallback(tail, log, clock).run(FallbackInput(options, inputSha, tmp, outcome, checked.kind, start, checked.anomalousInput, pieceSha))
             }
@@ -372,7 +374,7 @@ public class ParentFallback(private val tail: PipelineTail, private val log: Log
             ),
             o.outDir,
         )
-        return RunResult(result.exitCode, result.exitReasons, input.outcome, result.warnings, result.resultLine, result.appId, result.versionName, result.versionCode)
+        return RunResult(result.exitCode, result.exitReasons, input.outcome, result.warnings, result.resultLine, result.appId, result.versionName, result.versionCode, library = result.library)
     }
 
     private fun writeFailure(out: Path): RunResult {

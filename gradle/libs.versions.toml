@@ -5,6 +5,7 @@ kotlin = "2.5.0"
 kotlinx-serialization = "1.13.0"
 clikt = "5.2.1"
 dexlib2 = "3.0.10"
+r8 = { strictly = "8.2.47" }        # A02 (D8). Not newer: 8.3 and later bundle LGPL and GPL parts
 guava = "33.8.0-android"           # M0-08: dexlib2 pulls 31.1-android (3 advisories); used as a constraint only
 smali = "3.0.10"
 apksig = "9.5.3"
@@ -25,6 +26,7 @@ cyclonedx-gradle = "3.6.1"
 
 [libraries]
 dexlib2 = { module = "com.android.tools.smali:smali-dexlib2", version.ref = "dexlib2" }
+r8 = { module = "com.android.tools:r8", version.ref = "r8" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 smali = { module = "com.android.tools.smali:smali", version.ref = "smali" }
 apksig = { module = "com.android.tools.build:apksig", version.ref = "apksig" }

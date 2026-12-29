@@ -11,7 +11,7 @@ declared and never replaces a value found in the app.
 | Footnote | Meaning | Can you declare it in v0.1? |
 |---|---|---|
 | F1 | CERT-In defines no value for this asset type | not needed |
-| F2 | the value is computed when the app runs | no; explain it in the cover letter if the bank asks |
+| F2 | the scan could not read the value from the app file, for example because the app computes it when it runs | no; explain it in the cover letter if the bank asks |
 | F3 | not visible in the app | **yes, in the supplement** |
 | F4 | set by the Android version of the device, not by the app | no; it differs per device |
 | F5 | the key is made on each device, so there is no single value | state and dates: yes, but one value for all devices is rarely true |
@@ -62,6 +62,10 @@ The extra column `[CBOMatic] Key kind` says what kind of key the row describes:
 | `upload key (not the app-signing key)` | the signer of an AAB; Google Play signs the installed app with another key |
 | `pinned key (hash only)` | a certificate pin that matches no known public CA |
 
+The last column, `[CBOMatic] Found only in library or native files`, is filled for a key that is **only stored in
+library or native files** (see "Only stored in library or native files" below). Empty means: not marked. The owner is in
+`findings.csv` or the report.
+
 ## Table 9: Protocols
 
 File `certin-protocols.csv`. One row for each different TLS configuration.
@@ -99,6 +103,29 @@ File `certin-certificates.csv`. The APK signer, certificate files, and public CA
 **Pinned public CAs.** An app holds only the hash of a pinned key. If the hash belongs to a known public CA, CBOMatic takes
 the data of the certificate from its built-in list of CA certificates (Common CA Database).
 
+The last column, `[CBOMatic] Found only in library or native files`, is filled for a certificate that is only stored in
+library or native files. Empty means: not marked. The owner is in `findings.csv` or the report.
+
+## Only stored in library or native files
+
+A key or certificate gets this mark when every place where it was found is a setting or file in library or native files.
+The mark says where it is, not whose code it is. A native file can be the vendor's own code. It gets no mark when any
+place is outside them, in compiled app code (for example `libapp.so` or `libil2cpp.so`), or in code whose owner is not
+known or only guessed. It gets no mark at all when the scan is partial or findings were dropped.
+
+**The scan does not show whether the app uses it.** The mark removes no finding and changes no severity.
+
+| Where | What you see |
+|---|---|
+| `certin-keys.csv`, `certin-certificates.csv`, the same tables in `submission.html` and the workbook | `[CBOMatic] Found only in library or native files` with the names of the owners |
+| `findings.csv`, the report, `[CBOMatic] Usage` | `CONTAINED` instead of `CONFIG` |
+| `cbom.cdx.json` | `cbomatic:usage` stays `CONFIG`; this property is the mark: `cbomatic:storedOnlyInLibraryOrNativeFiles=true` |
+| `certin-product.csv`, Appendix-T, RBI Annex V | for example "Certificates: 24, of which 23 only stored in library or native files" |
+| RBI Annex III, usage context | "only stored in library or native files", with the owners |
+
+A marked **private key** keeps its finding. Treat it as exposed until whoever wrote that code, possibly you, confirms it
+is a public test key.
+
 ## Table 8: Product
 
 File `certin-product.csv`. The options win over the supplement.
@@ -120,6 +147,15 @@ File `certin-product.csv`. The options win over the supplement.
 Extra rows give the package name, the version, the SHA-256 of the scanned file and of the signer certificate, and the
 artefact role. The app-signing certificate of an app on Google Play is not in an AAB: use `--app-signing-cert-sha256` or the
 **supplement** field `product.appSigningCertSha256`.
+
+## RSA today, and what is to check
+
+The official columns do not say what RSA means today. Below `certin-algorithms.csv`, below `sbi-appendix-t.csv`, on the
+same sheets of the workbook and in answer 4 of RBI Annex V there is one sentence with the number of
+RSA entries that are weak today, to check, not determined or fine today. In `submission.html` this sentence is at the top,
+and below the algorithm table a small table gives the value per entry, with the reason for `WEAK TODAY`. A second sentence names the entries with
+`CHECK-RSA-SIZE` (more than one possible key size) or `CHECK-RSA-RAW` (an RSA call that adds no padding itself): they are
+not proven weak and not proven safe. See [reading results](reading-results.md).
 
 ## SBI Appendix-T
 

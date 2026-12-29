@@ -3,6 +3,8 @@ package dev.cbomatic.analyzers.coverage
 import dev.cbomatic.analyzers.dex.DexAnalyzer
 import dev.cbomatic.analyzers.dex.DexFacts
 import dev.cbomatic.analyzers.dex.DexSet
+import dev.cbomatic.analyzers.library.LibraryCode
+import dev.cbomatic.analyzers.library.LibraryFacts
 import dev.cbomatic.analyzers.manifest.ManifestAnalyzer
 import dev.cbomatic.analyzers.material.JsMaterial
 import dev.cbomatic.api.AnalysisContext
@@ -32,10 +34,10 @@ public class CoverageAnalyzer : Analyzer {
     override val id: String = ID
     override val version: Int = 1
     override val platforms: Set<Platform> = setOf(Platform.ANDROID)
-    override val requires: Set<FactKey<*>> = setOf(ManifestAnalyzer.MANIFESTS, DexAnalyzer.DEX_FACTS)
+    override val requires: Set<FactKey<*>> = setOf(ManifestAnalyzer.MANIFESTS, DexAnalyzer.DEX_FACTS, LibraryFacts.KEY)
     override val produces: Set<FactKey<*>> = emptySet()
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp || a.kind.isLibrary
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val t = ctx.thresholds.coverage
@@ -68,6 +70,7 @@ public class CoverageAnalyzer : Analyzer {
 
     /** [unread] receives the entries whose first bytes could not be read. */
     private fun measure(a: ArtifactView, ctx: AnalysisContext, unread: MutableSet<String>): CoverageEvidence {
+        if (a.kind.isLibrary) return library(a, ctx, unread)
         val t = ctx.thresholds.coverage
         val entries = a.entries()
         val dex = ctx.facts(DexAnalyzer.DEX_FACTS)
@@ -82,12 +85,7 @@ public class CoverageAnalyzer : Analyzer {
         val manifests = ctx.fact(ManifestAnalyzer.MANIFESTS)
         // The check needs every chain DEX file: a missing one would make its classes look absent (its failure is a signal).
         val check = ManifestDexCheck.check(manifests, classes.takeIf { notAnalysed.isEmpty() })
-        // Code found by name is left out, but not behind the Hermes magic: a packer can put it in front of its payload.
-        val high = assetCandidates(entries, ctx).mapNotNull { e ->
-            val prefix = head(a, e, t.highEntropyWindowBytes, unread)
-            val listed = EncryptedAssets.isHighEntropy(prefix, t.highEntropyAssetBits) && (e.display !in frameworks.codePaths || JsMaterial.isHbc(prefix))
-            if (listed) CodeEntry(e.display, e.size) else null
-        }
+        val high = highEntropy(a, ctx, frameworks.codePaths, unread)
         return CoverageEvidence(
             codeAnalysed = analysed.map { CodeEntry(it.display, it.size) }.sortedBy { it.entry },
             codeNotAnalysed = notAnalysed.map { CodeEntry(it.display, it.size) }.sortedBy { it.entry },
@@ -103,6 +101,53 @@ public class CoverageAnalyzer : Analyzer {
             calledNonLibrary = chainFacts.sumOf { it.calledOccurrencesNonLibrary },
             dexLoaderEntries = dex.filter { it.dexLoaderCalls > 0 }.map { it.entry }.sorted().distinct(),
             obfuscation = obfuscation(chainFacts),
+        )
+    }
+
+    /** Code found by name is left out, but not behind the Hermes magic: a packer can put it in front of its payload. */
+    private fun highEntropy(a: ArtifactView, ctx: AnalysisContext, codePaths: Set<String>, unread: MutableSet<String>): List<CodeEntry> {
+        val t = ctx.thresholds.coverage
+        return assetCandidates(a.entries(), ctx).mapNotNull { e ->
+            val prefix = head(a, e, t.highEntropyWindowBytes, unread)
+            val listed = EncryptedAssets.isHighEntropy(prefix, t.highEntropyAssetBits) && (e.display !in codePaths || JsMaterial.isHbc(prefix))
+            if (listed) CodeEntry(e.display, e.size) else null
+        }
+    }
+
+    /**
+     * An AAR or JAR: the code is its class files, counted in class-file bytes per jar, never the DEX made from them. A
+     * jar whose class pass published nothing is not analysed at all. There is no manifest class to check.
+     */
+    private fun library(a: ArtifactView, ctx: AnalysisContext, unread: MutableSet<String>): CoverageEvidence {
+        val entries = a.entries()
+        val facts = ctx.fact(LibraryFacts.KEY)
+        val dex = ctx.facts(DexAnalyzer.DEX_FACTS)
+        val analysedBy = facts?.jars.orEmpty().associate { it.container to it.analysedBytes }
+        val (full, part) = entries.filter(LibraryCode::isClass).groupBy { it.container }.toSortedMap()
+            .map { (container, list) ->
+                val bytes = list.sumOf { it.size }
+                CodeEntry(container.ifEmpty { a.fileName }, bytes, analysedBytes = minOf(analysedBy[container] ?: 0, bytes))
+            }.partition { it.analysedBytes == it.bytes }
+        val classes = dex.flatMap { it.definedClasses }.toSet()
+        val frameworks = FrameworkDetect.detect(entries, classes, ctx.knowledge.frameworks, { c -> storeHasMagic(a, c, ctx) }) { e ->
+            JsMaterial.isHbc(head(a, e, FrameworkDetect.HERMES_MAGIC_BYTES, unread))
+        }
+        return CoverageEvidence(
+            codeAnalysed = full.sortedBy { it.entry },
+            codeNotAnalysed = part.sortedBy { it.entry },
+            runtimeCode = frameworks.code,
+            frameworks = frameworks.frameworks,
+            highEntropyAssets = highEntropy(a, ctx, frameworks.codePaths, unread).sortedBy { it.entry },
+            hasCode = true,
+            manifestCodeClasses = 0,
+            manifestClassesMissing = emptyList(),
+            manifestEntries = emptyList(),
+            protectorNames = ProtectorMatch.names(ctx.knowledge.protectors, entries, dex),
+            calledNonLibrary = dex.sumOf { it.calledOccurrencesNonLibrary },
+            dexLoaderEntries = dex.filter { it.dexLoaderCalls > 0 }.map { it.entry }.sorted().distinct(),
+            obfuscation = obfuscation(dex),
+            codeWord = "class",
+            codeRequired = true,
         )
     }
 

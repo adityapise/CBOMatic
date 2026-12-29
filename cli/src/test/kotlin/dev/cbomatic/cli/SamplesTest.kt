@@ -110,8 +110,8 @@ class SamplesTest {
             .map { it.groupValues[1] to it.groupValues[2] }.toSet()
         assertTrue(serious.size >= 5, serious.toString())
         for ((severity, rule) in serious.filterNot { it.second.startsWith("QV-") }) assertTrue("$rule ($severity)" in letter, "$rule ($severity)")
-        // README.md and index.html say that eleven fields stay open.
-        assertTrue("OPEN ITEMS TO FILL BEFORE SUBMITTING (11)\n" in texts.getValue("$FILLED/READ-ME-FIRST.txt"))
+        // README.md and index.html say that ten fields stay open.
+        assertTrue("OPEN ITEMS TO FILL BEFORE SUBMITTING (10)\n" in texts.getValue("$FILLED/READ-ME-FIRST.txt"))
     }
 
     @Test

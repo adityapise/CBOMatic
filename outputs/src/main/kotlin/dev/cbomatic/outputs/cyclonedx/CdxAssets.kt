@@ -351,6 +351,7 @@ internal class CdxAssets(private val kindOf: (String) -> ComponentKind) {
         val worst = a.ruleHits.minWithOrNull(compareBy({ it.severity.ordinal }, { it.actionOwner.ordinal }, { it.ruleId }))
         props.dc("status", a.status.name)
         props.dc("quantumStatus", a.quantumStatus.name)
+        a.rsaToday?.let { props.dc("rsaToday", it.text) }
         props.dc("severity", worst?.severity?.name ?: NONE)
         props.dc("actionOwner", worst?.let { kebab(it.actionOwner) } ?: NONE)
         props.dc("ruleIds", a.ruleHits.map { it.ruleId }.distinct().sorted().joinToString(",") { s(it) }.ifEmpty { NONE })
@@ -358,6 +359,7 @@ internal class CdxAssets(private val kindOf: (String) -> ComponentKind) {
         props.dc("owner", a.occurrences.map { kindOf(it.componentRef).name }.distinct().sorted().joinToString(",").ifEmpty { NONE })
         props.dc("confidence", a.occurrences.minByOrNull { it.confidence.ordinal }?.confidence?.name ?: NONE)
         a.statusInheritedFrom?.let { props.dc("statusInheritedFrom", it) }
+        if (a.storedOnlyInLibraryOrNativeFiles) props.dc("storedOnlyInLibraryOrNativeFiles", "true")
         a.ruleHits.filter { it.ruleId.startsWith(FINDING_PREFIX) }.forEach { h -> props.dc("finding:${s(h.ruleId)}", "${h.severity.name}: ${s(h.message)}") }
         a.provenance.forEach { (f, p) -> props.dc("provenance:${s(f.p)}", provenanceText(p)) }
     }

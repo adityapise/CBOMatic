@@ -4,6 +4,7 @@ import dev.cbomatic.analyzers.dex.DexFacts
 import dev.cbomatic.analyzers.tls.TlsStacks
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.KnownProtector
+import dev.cbomatic.api.PathGlob
 
 /**
  * Named protectors (A.16 `protectors.yaml`, §5.7): a rule matches by a native library file name, a class prefix in any

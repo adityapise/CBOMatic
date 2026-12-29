@@ -40,7 +40,7 @@ public object StdoutLine {
     public fun details(inv: Inventory): List<String> {
         val exit5 = inv.runInfo.exitCode == EXIT_COVERAGE
         val frameworks = CoverageNotes.frameworks(inv.coverage).map { f ->
-            "${f.display} app: ${f.notAnalysed} not analysed; " + if (exit5) "low coverage is expected, see READ-ME-FIRST.txt" else "see READ-ME-FIRST.txt"
+            "${f.display} ${if (inv.subject.library != null) "library" else "app"}: ${f.notAnalysed} not analysed; " + if (exit5) "low coverage is expected, see READ-ME-FIRST.txt" else "see READ-ME-FIRST.txt"
         }
         val frameworkSignals = CoverageNotes.frameworks(inv.coverage).map { it.signal }.toSet()
         val others = inv.coverage.signals.filter { it.affects != null && it.code !in frameworkSignals }.map { s ->

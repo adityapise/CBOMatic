@@ -1,6 +1,7 @@
 package dev.cbomatic.engine.policy
 
 import dev.cbomatic.api.ActionOwner
+import dev.cbomatic.api.AlgorithmProps
 import dev.cbomatic.api.Asset
 import dev.cbomatic.api.AssetType
 import dev.cbomatic.api.Component
@@ -21,6 +22,8 @@ import dev.cbomatic.engine.config.SafeYaml
 import dev.cbomatic.engine.merge.ComponentFacts
 import dev.cbomatic.engine.merge.InputFacts
 import dev.cbomatic.engine.merge.MergedAsset
+import dev.cbomatic.engine.merge.ProofPlaces
+import dev.cbomatic.engine.merge.RsaProof
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
@@ -144,7 +147,7 @@ object PackFixtures {
     private fun owner(text: String): ActionOwner = ActionOwner.entries.single { it.name.replace('_', '-').equals(text, ignoreCase = true) }
 
     private fun asset(o: JsonObject, defaultRef: String?, usageOverride: Usage?): MergedAsset {
-        unknown(o, setOf("ref", "type", "props", "usage", "owner", "analyzer", "relations", "provenanceConflict", "occurrences"))
+        unknown(o, setOf("ref", "type", "props", "usage", "owner", "analyzer", "relations", "provenanceConflict", "occurrences", "textInput", "privateKey"))
         val type = AssetType.valueOf(o.getValue("type").jsonPrimitive.content)
         val ref = (o["ref"] as? JsonPrimitive)?.content ?: requireNotNull(defaultRef) { "a related asset needs ref:" }
         val props = json.decodeFromJsonElement(CryptoProps.serializer(), JsonObject(defaults(type) + (o["props"] as? JsonObject).orEmpty()))
@@ -159,7 +162,11 @@ object PackFixtures {
             .associate { (k, v) -> RelationKind.valueOf(k) to v.jsonArray.map { it.jsonPrimitive.content } }.toSortedMap()
         val conflict = (o["provenanceConflict"] as? JsonPrimitive)?.boolean == true
         val provenance = if (conflict) sortedMapOf(FieldPath("keySize") to Provenance.CONFLICT) else sortedMapOf()
-        return MergedAsset(ref, "fixture|$ref", type, props, relations, occurrences, 0, ref, provenance)
+        fun told(k: String) = (o[k] as? JsonPrimitive)?.boolean == true
+        // Every occurrence of a fixture proves what its props and `textInput` / `privateKey` say (F02a).
+        val proofs = (props as? AlgorithmProps)?.let { RsaProof.of(it.padding, it.functions, told("textInput"), told("privateKey"), told("modeUnknown")) }.orEmpty()
+            .associateWith { ProofPlaces(occurrences, 0) }
+        return MergedAsset(ref, "fixture|$ref", type, props, relations, occurrences, 0, ref, provenance, proofs = proofs)
     }
 
     private fun component(o: JsonObject): ComponentFacts {

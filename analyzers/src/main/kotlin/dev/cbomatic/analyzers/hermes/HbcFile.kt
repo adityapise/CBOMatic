@@ -1,5 +1,7 @@
 package dev.cbomatic.analyzers.hermes
 
+import java.security.MessageDigest
+
 /** Why a file could not be read as Hermes bytecode. */
 public enum class HbcError {
     NOT_HERMES,
@@ -83,6 +85,13 @@ public data class HbcFunction(
     /** Index into [HbcFile.strings]. */
     val name: Int,
     val flags: Int,
+    /**
+     * Where the exception table of the function starts, if [flags] say it has one: the byte behind the large header, or
+     * what the small header gives in 96. -1 if there is no such place. Not checked: [HbcCode] checks it.
+     */
+    val infoOffset: Int,
+    /** The size of the frame: the registers the instructions may name. Not checked against them. */
+    val registers: Int,
 )
 
 /**
@@ -92,9 +101,11 @@ public data class HbcFunction(
  *
  * The bytes come from strangers. [read] checks every table, string and function header before it returns, and throws
  * only [HbcException]. The object keeps the array it was given, which must not change afterwards, and copies nothing:
- * [strings] and [functions] are decoded on access. The SHA-1 at the end of the file is not checked.
+ * [strings] and [functions] are decoded on access. [read] does not check the SHA-1 at the end of the file: [hashMatches]
+ * does.
  */
 public class HbcFile private constructor(
+    internal val bytes: ByteArray,
     public val version: Int,
     public val globalFunction: Int,
     public val strings: List<HbcString>,
@@ -103,6 +114,16 @@ public class HbcFile private constructor(
     /** Bytes after the length the header gives. Hermes ignores them; nothing here reads them. */
     public val trailingBytes: Int,
 ) {
+    /**
+     * Whether the last 20 bytes of the file (of the length its header gives) are the SHA-1 of everything before them.
+     * Hermes does not check this when it runs a file, so a file that fails it can still run.
+     */
+    public fun hashMatches(): Boolean {
+        val footer = bytes.size - trailingBytes - 20
+        val hash = MessageDigest.getInstance("SHA-1").apply { update(bytes, 0, footer) }.digest()
+        return hash.indices.all { hash[it] == bytes[footer + it] }
+    }
+
     public companion object {
         private const val MAGIC = 0x1F1903C103BC1FC6L
         private const val HEADER = 128
@@ -192,7 +213,7 @@ public class HbcFile private constructor(
             )
             functions.check()
             return HbcFile(
-                version, header(36).toInt(), strings, functions, sections, bytes.size - limit - FOOTER,
+                bytes, version, header(36).toInt(), strings, functions, sections, bytes.size - limit - FOOTER,
             )
         }
     }
@@ -262,6 +283,8 @@ public class HbcFile private constructor(
             val parameters: Long
             val name: Long
             val flags: Int
+            val info: Long
+            val registers: Long
             if (large >= 0) {
                 if (large % 4 != 0L || large < tablesEnd || large > debug - largeSize) {
                     fail(HbcError.FUNCTION_OUT_OF_RANGE)
@@ -272,6 +295,9 @@ public class HbcFile private constructor(
                 length = u32(bytes, at + if (old) 8 else 12)
                 name = u32(bytes, at + if (old) 12 else 16)
                 flags = u8(bytes, at + largeSize - 1)
+                registers = u32(bytes, at + if (old) 20 else 28)
+                // Hermes looks behind the large header in every version. The field of 96 only leads to the header itself.
+                info = (large + largeSize + 3) and 3L.inv()
             } else {
                 val at = table + smallSize * index
                 val first = u32(bytes, at)
@@ -281,12 +307,19 @@ public class HbcFile private constructor(
                 length = second and if (old) 0x7fff else 0x3fff
                 name = if (old) second shr 15 else second shr 14 and 0xff
                 flags = u8(bytes, at + smallSize - 1)
+                info = if (old) u32(bytes, at + 8) and 0x1ffffff else -1
+                registers = if (old) u32(bytes, at + 8) shr 25 else u8(bytes, at + 8).toLong()
             }
-            if (offset < tablesEnd || offset + length > debug || parameters > Int.MAX_VALUE) {
+            val counts = maxOf(parameters, registers)
+            if (offset < tablesEnd || offset + length > debug || counts > Int.MAX_VALUE) {
                 fail(HbcError.FUNCTION_OUT_OF_RANGE)
             }
             if (name >= stringCount) fail(HbcError.STRING_OUT_OF_RANGE)
-            return HbcFunction(index, offset.toInt(), length.toInt(), parameters.toInt(), name.toInt(), flags)
+            val infoOffset = if (info in 0..bytes.size) info.toInt() else -1
+            return HbcFunction(
+                index, offset.toInt(), length.toInt(), parameters.toInt(), name.toInt(), flags, infoOffset,
+                registers.toInt(),
+            )
         }
 
         /**

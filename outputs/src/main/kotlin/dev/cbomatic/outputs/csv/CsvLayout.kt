@@ -33,12 +33,22 @@ public data class AppendixTLayout(
     val inventoryGroup: InventoryGroupLayout,
 )
 
+/** The per-component self-declaration of one bank (the PSB sheet of the workbook). */
+@Serializable
+public data class PsbLayout(val comment: String = "", val source: String, val sheet: String, val fields: List<String>)
+
 /**
  * The CSV layout data file `cbomatic/layout/csv-layout.json`, built from `spikes/results/M0-13-fields.yaml`.
  * Field names are never typed in code (§3.10); the `[CBOMatic]` columns are CBOMatic's own and live here (A.7).
  */
 @Serializable
-public data class CsvLayout(val comment: String = "", val certInTable8: Table8Layout, val certInTable9: Table9Layout, val sbiAppendixT: AppendixTLayout) {
+public data class CsvLayout(
+    val comment: String = "",
+    val certInTable8: Table8Layout,
+    val certInTable9: Table9Layout,
+    val sbiAppendixT: AppendixTLayout,
+    val psbDeclaration: PsbLayout,
+) {
     /** The Table 9 group named [name] (Algorithms, Keys, Protocols, Certificates). */
     public fun group(name: String): Table9GroupLayout = certInTable9.groups.first { it.group == name }
 
@@ -72,9 +82,12 @@ public data class CsvLayout(val comment: String = "", val certInTable8: Table8La
             "[CBOMatic] Scanned signer certificate SHA-256", "[CBOMatic] App-signing certificate SHA-256", "[CBOMatic] Artefact role",
         )
 
+        /** Last column of the key and certificate tables (C12). */
+        public const val FOUND_IN: String = "[CBOMatic] Found only in library or native files"
+
         /** `findings.csv` header (A.7). */
         public val FINDINGS_COLUMNS: List<String> = listOf(
-            "bomRef", "Asset name", "Status", "Quantum status", "Severity", "Vendor action", "Rule ID", "CWE", "Owner", "Usage",
+            "bomRef", "Asset name", "Status", "Quantum status", "RSA today", "Severity", "Vendor action", "Rule ID", "CWE", "Owner", "Usage",
             "Confidence", "Coverage", "Evidence", "What to do",
         )
 

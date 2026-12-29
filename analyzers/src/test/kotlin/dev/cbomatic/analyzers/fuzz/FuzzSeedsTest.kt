@@ -1,6 +1,10 @@
 package dev.cbomatic.analyzers.fuzz
 
+import dev.cbomatic.analyzers.hermes.HbcAssembler
 import dev.cbomatic.analyzers.hermes.HbcImage
+import dev.cbomatic.analyzers.macho.Asm
+import dev.cbomatic.analyzers.macho.MachoBuilder
+import dev.cbomatic.analyzers.macho.Out
 import dev.cbomatic.analyzers.material.HermesFiles
 import dev.cbomatic.analyzers.tls.TlsTestSupport
 import dev.cbomatic.fixtures.CertBuilder
@@ -93,6 +97,36 @@ class FuzzSeedsTest {
     }
 
     @Test
+    fun `Mach-O seeds are committed`() {
+        fun macho(change: MachoBuilder.() -> Unit) = MachoBuilder().apply {
+            code = List(4) { Asm.RET }
+            code = listOf(Asm.bl(at(0), stub(0)), Asm.adrp(at(1), 8, dataAddress), Asm.ldr(8, 8, dataAddress), Asm.b(at(3), stub(1)))
+            starts = Out().uleb(MachoBuilder.TEXT.toLong()).uleb(8).u8(0).bytes()
+            change()
+        }.build()
+        val old = macho {}
+        fun chained(format: Int, pointers: Int) = macho {
+            chain(listOf(MachoBuilder.Import("_one"), MachoBuilder.Import("_two", -2, true)), format = format, pointers = pointers)
+            data[0] = MachoBuilder.bound(0, 8)
+            data[8] = MachoBuilder.bound(1, 8)
+            data[16] = MachoBuilder.rebased(MachoBuilder.TEXT.toLong())
+        }
+        check(MachoFuzzTest::class.java, "read", mapOf(
+            "opcodes" to old,
+            "lazy" to macho { lazy = Out().u8(0x71).uleb(16).u8(0x11, 0x40).text("_c").u8(0xc0, 3, 8, 0, 0, 0, 0).bytes() },
+            // One slot that the first table fills, and one that it does not.
+            "weak" to macho { weak = Out().u8(0x71).uleb(8).u8(0x40).text("_w").u8(0x90, 0x90, 0).bytes() },
+            "chained1" to chained(1, 6),
+            "chained2" to chained(2, 2),
+            "chained3" to chained(3, 6),
+            "encrypted" to macho { encryption = Triple(MachoBuilder.TEXT, 0x100, 1) },
+            "data-in-code" to macho { dataInCode = Out().u32(MachoBuilder.TEXT + 4).u16(4, 1).bytes() },
+            "fat" to MachoBuilder.fat(listOf(MachoBuilder.Companion.Slice(0x01000007, 3, ByteArray(64)), MachoBuilder.Companion.Slice(0x0100000c, 0, old))),
+            "repeat" to macho { bind = Out().raw(checkNotNull(bind).copyOf(18)).u8(0xc0).uleb(-1).uleb(-8).bytes() },
+        ))
+    }
+
+    @Test
     fun `signing block seeds are committed`() {
         val b = SigningBlockBuilder
         val cert = CertBuilder.selfSigned(CertBuilder.ec())
@@ -115,6 +149,39 @@ class FuzzSeedsTest {
     }.toMap() + ("delta99" to HbcImage(99).build().also { b -> for (i in 0 until 8) b[i] = b[i].toInt().inv().toByte() }))
 
     @Test
+    fun `HBC code seeds are committed`() = check(HbcCodeFuzzTest::class.java, "read", HermesFiles.VERSIONS.flatMap { v ->
+        val asm = HbcAssembler(v)
+        val handled = HbcImage.Fn(code = asm.ins("Mov", 0, 0) + asm.ins("Ret", 0), handlers = listOf(Triple(0, 3, 3)), large = v != 96)
+        val built = asm.image(*listOfNotNull(asm.switch(18, 20), handled, if (v == 96) null else asm.stringSwitch(1 to 18)).toTypedArray())
+        listOf("built$v" to built.build()) + listOf("flow", "join", "switch").map { "$it$v" to HermesFiles.binary(v, it) }
+    }.toMap())
+
+    @Test
+    fun `HBC literal seeds are committed`() = check(HbcLiteralsFuzzTest::class.java, "read", HermesFiles.VERSIONS.flatMap { v ->
+        val asm = HbcAssembler(v)
+        val array = asm.ins("NewArrayWithBuffer", 0, 3, 3, 0)
+        val handled = HbcImage.Fn(code = array + asm.ins("Ret", 0), handlers = listOf(Triple(0, array.size, array.size)), large = v != 96)
+        val objects = if (v == 96) {
+            asm.ins("NewObjectWithBuffer", 0, 1, 1, 0, 0)
+        } else {
+            asm.ins("NewObjectWithBuffer", 0, 0, 0)
+        }
+        val built = asm.image(handled, HbcImage.Fn(code = objects + asm.ins("Ret", 0), registers = 9))
+        // Null, true, int 1; the key is string 0.
+        built.values = byteArrayOf(0x01, 0x11, 0x71, 1, 0, 0, 0)
+        built.objectValues = built.values
+        built.keys = byteArrayOf(0x51, 0, 0)
+        built.shapes = listOf(0 to 1)
+        listOf("built$v" to built.build()) + listOf("values", "crypto", "metro").map { "$it$v" to HermesFiles.binary(v, it) }
+    }.toMap())
+
+    @Test
+    fun `HBC dataflow seeds are committed`() = check(HbcDataflowFuzzTest::class.java, "read", HermesFiles.VERSIONS.flatMap { v ->
+        val names = listOf("crypto", "join-O0", "metro", "switch", "traps", "values", "values-O0") + if (v == 96) emptyList() else listOf("classes")
+        names.map { "${it.lowercase()}$v" to HermesFiles.binary(v, it) }
+    }.toMap())
+
+    @Test
     fun `JS seeds are committed`() = check(JsFuzzTest::class.java, "prepare", mapOf(
         "escapes" to "\"a\\n\\r\\t\\b\\f\\v\\0\\u0041\\x42\\/\\\\\\\"\\'\\`\\\n\"",
         "code-point" to "'\\u{1F600}\\u{10FFFF}\\u{110000}\\u{}\\u{'",
@@ -122,6 +189,29 @@ class FuzzSeedsTest {
         "joins" to "x = \"ab\" + 'cd' +\n  `ef` + y;",
         "negative" to "\\u{-1}",
     ).mapValues { it.value.toByteArray() })
+
+    @Test
+    fun `class name seeds are committed`() {
+        fun cls(name: String) = byteArrayOf(-54, -2, -70, -66, 0, 0, 0, 61, 0, 3, 1, 0, name.length.toByte()) +
+            name.toByteArray() + byteArrayOf(7, 0, 1, 0, 33, 0, 2)
+        check(ClassFileNameFuzzTest::class.java, "read", mapOf(
+            "plain" to cls("com/bank/A"),
+            "wide" to byteArrayOf(-54, -2, -70, -66, 0, 0, 0, 61, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 65, 7, 0, 3, 0, 33, 0, 4),
+            "pool-claim" to cls("A").also { it[8] = -1; it[9] = -1 },
+            "len-claim" to cls("A").also { it[11] = -1; it[12] = -1 },
+        ))
+    }
+
+    @Test
+    fun `key text seeds are committed`() {
+        val n = "w".repeat(86)
+        check(KeyTextFuzzTest::class.java, "read", mapOf(
+            "jwk" to """{"keys":[{"kty":"RSA","n":"$n","e":"AQAB","d":"AQAB","x":[1,true,null,"\\u0041"]}]}""",
+            "xml" to "<?xml version=\"1.0\"?><!-- c --><a:r x='1'><RSAKeyValue><Modulus>$n==</Modulus><Exponent>AQAB</Exponent><D/></RSAKeyValue></a:r>",
+            "deep" to "{\"a\":".repeat(100) + "<a>".repeat(100),
+            "doctype" to "<!DOCTYPE r [<!ENTITY x \"y\">]><RSAKeyValue>&x;</RSAKeyValue>",
+        ).mapValues { it.value.toByteArray() })
+    }
 
     private fun check(target: Class<*>, method: String, seeds: Map<String, ByteArray>) =
         assertEquals(emptyList(), FuzzSeeds.sync(target, method, seeds))

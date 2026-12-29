@@ -1,6 +1,7 @@
 package dev.cbomatic.cli
 
 import dev.cbomatic.outputs.DefaultOutputSuite
+import dev.cbomatic.outputs.xlsx.StrictXlsx
 import dev.cbomatic.outputs.csv.StrictCsv
 import dev.cbomatic.outputs.html.StrictHtml
 import dev.cbomatic.outputs.report.MarkdownCheck
@@ -50,15 +51,15 @@ class HostileStringsEndToEndTest {
 
     @BeforeAll
     fun scan(@TempDir dir: Path) {
-        app = Scan(dir.resolve("app"), HostileTexts.apk, "--bundle", "--format", "all,rbi")
-        splits = Scan(dir.resolve("splits"), HostileTexts.apks, "--format", "all,rbi")
+        app = Scan(dir.resolve("app"), HostileTexts.apk, "--bundle", "--format", "all,rbi,xlsx")
+        splits = Scan(dir.resolve("splits"), HostileTexts.apks, "--format", "all,rbi,xlsx")
         assertEquals(5 to 0, app.exit to splits.exit, app.stderr + splits.stderr)
     }
 
     @Test
     fun `every output of the tool is checked here`() {
         val owned = DefaultOutputSuite().ownedFiles
-        val checked = CSV + RBI + HTML + JSON + REPORT_MD + README
+        val checked = CSV + RBI + HTML + JSON + REPORT_MD + README + XLSX
         assertEquals(owned.sorted(), checked.sorted(), "an output without a hostile-string check")
         val (bundle, other) = app.names.partition { it.endsWith(OutputFolder.BUNDLE_SUFFIX) }
         assertEquals((owned + OutputFolder.SCAN_LOG).sorted(), other)
@@ -77,7 +78,7 @@ class HostileStringsEndToEndTest {
             assertTrue(end > 3, "$file: no data rows")
             assertEquals(setOf(rows[2].size), rows.subList(2, end).map { it.size }.toSet(), "$file: cells per row")
             assertEquals(listOf(1, 1), rows.take(2).map { it.size }, "$file: preamble")
-            assertEquals((1..7).map { "# F$it" }, rows.drop(end + 1).map { it.single().take(4) }, "$file: footnotes")
+            assertEquals((1..7).map { "# F$it" }, rows.drop(end + 1).map { it.single().take(4) }.filter { it.startsWith("# F") }, "$file: footnotes")
         }
     }
 
@@ -127,6 +128,21 @@ class HostileStringsEndToEndTest {
         val names = data.map { it[inventory[header].indexOf("Algorithm and Variant")] }.toSet()
         assertEquals(emptySet(), HostileTexts.all.map { csvCell(it) }.toSet() - names, "algorithm names")
         RBI.forEach { assertTrue(visible(HostileTexts.FILE_NAME) in app.text(it), "$it: file name in the disclaimer") }
+    }
+
+    // ---- XLSX ------------------------------------------------------------------------------------------------------
+
+    @Test
+    fun `XLSX - the hostile texts are plain text cells of a well-formed workbook`() {
+        for (scan in listOf(app, splits)) {
+            val sheets = StrictXlsx.sheets(scan.bytes(XLSX.single()))
+            sheets.values.flatten().flatten().forEach { assertVisible(XLSX.single(), it, "\n\t") }
+            sheets.values.forEach { rows -> assertTrue(rows.any { r -> r.any { visible(HostileTexts.FILE_NAME) in it } }, "file name in the disclaimer") }
+        }
+        val names = StrictXlsx.sheets(app.bytes(XLSX.single())).getValue("Algorithms").mapNotNull { it.firstOrNull() }.toSet()
+        // No apostrophe: a text cell is never read as a formula.
+        val expected = HostileTexts.all.map { csvCell(it).removePrefix("'").replace("\r\n", "\n").replace('\r', '\n') }.toSet()
+        assertEquals(emptySet(), expected - names, "algorithm names")
     }
 
     // ---- HTML ------------------------------------------------------------------------------------------------------
@@ -261,6 +277,7 @@ class HostileStringsEndToEndTest {
             "submission/sbi-appendix-t.csv" + "internal/findings.csv"
 
         val RBI = listOf("internal/rbi-annex-iii.csv", "internal/rbi-annex-v.csv")
+        val XLSX = listOf("submission/cbom.xlsx")
 
         /** Their rows have fixed names: RSA-1024-public-key, TLS. Appendix-T lists ten names only. */
         val KEYS_ONLY = setOf("submission/certin-keys.csv", "submission/certin-protocols.csv", "submission/sbi-appendix-t.csv")

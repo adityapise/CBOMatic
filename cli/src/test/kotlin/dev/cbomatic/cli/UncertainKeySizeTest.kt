@@ -40,13 +40,13 @@ class UncertainKeySizeTest {
         assertEquals(0, code, rec.errText)
         val notes = places.map { (name, sizes) ->
             val list = sizes.toList().sorted().joinToString(", ")
-            val weak = if (name == "Small") ", but all are below 2048 bits, so the list shows 1024" else ""
-            "more than one RSA key size ($list); the scan cannot tell which one is used$weak. Check this place: com.example.bank.$name.m"
+            val all = if (sizes.toList().all { it < 2048 }) ", but all are below 2048 bits" else ""
+            "more than one RSA key size ($list); the scan cannot tell which one is used$all. Check this place: com.example.bank.$name.m"
         }
         for (file in listOf("internal/report.md", "submission/submission.html")) {
             // Without the writers' escapes: `\(` in Markdown, `&#40;` in HTML.
             val text = Regex("&#(\\d+);").replace(scan.text(file).replace("\\", "")) { it.groupValues[1].toInt().toChar().toString() }
-            assertTrue("RSA-SIZE-MAY-BE-WEAK" in text && "KEY-SIZE-NOT-CERTAIN" in text && notes.all { it in text }, "$file: $text")
+            assertTrue("RSA-SIZE-MAY-BE-WEAK" in text && notes.all { it in text }, "$file: $text")
         }
     }
 }

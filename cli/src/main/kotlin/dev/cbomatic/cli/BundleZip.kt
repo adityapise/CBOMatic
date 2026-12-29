@@ -21,7 +21,8 @@ public object BundleZip {
     public const val SUBMISSION: String = "submission"
 
     /** The zip name; unknown app id → the input base name, unknown version name → `unknown`; unsafe characters → `_`. */
-    public fun fileName(appId: String?, versionName: String?, inputFileName: String): String {
+    public fun fileName(appId: String?, versionName: String?, inputFileName: String, library: Boolean = false): String {
+        if (library) return OutputFolder.libraryName(appId, versionName, inputFileName) + OutputFolder.BUNDLE_SUFFIX
         val id = appId?.takeIf { it.isNotBlank() } ?: inputFileName.substringBeforeLast('.').ifEmpty { inputFileName }
         val ver = versionName?.takeIf { it.isNotBlank() } ?: "unknown"
         return OutputFolder.clean("${id}_$ver") + OutputFolder.BUNDLE_SUFFIX

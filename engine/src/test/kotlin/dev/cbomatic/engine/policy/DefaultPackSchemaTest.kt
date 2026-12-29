@@ -3,6 +3,7 @@ package dev.cbomatic.engine.policy
 import dev.cbomatic.api.ActionOwner
 import dev.cbomatic.api.Severity
 import dev.cbomatic.api.Status
+import java.security.MessageDigest
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,8 +21,8 @@ class DefaultPackSchemaTest {
 
     @Test
     fun `header, params and freshness reference`() {
-        // v0.1.0 date set by the owner on 26 Dec 2026, review six months later.
-        assertEquals(PackHeader("default", "2026.12.0", "2026-12-26", "2027-06-26"), pack.pack)
+        // 2026.12.0 (26 Dec 2026) came with v0.1.0, 2026.12.1 with v0.1.2. The review date stays that of the first pack.
+        assertEquals(PackHeader("default", "2026.12.1", "2026-12-29", "2027-06-26"), pack.pack)
         assertFalse(loaded.ref.custom)
         assertEquals(emptyList(), loaded.warnings)
         assertEquals(LocalDate.parse("2027-06-26"), loaded.ref.reviewBy)
@@ -30,6 +31,14 @@ class DefaultPackSchemaTest {
             mapOf("pbkdf2MinIterations" to 600_000L, "pbkdf2MinIterationsSha1" to 1_400_000L, "pbkdf2MinIterationsSha512" to 220_000L, "pinExpiryWarnDays" to 90L),
             params.toSortedMap(),
         )
+    }
+
+    /** Bank files name the pack version, so two different packs never share one: a change needs a new version and date. */
+    @Test
+    fun `a changed pack gets a new version`() {
+        val text = javaClass.getResource("/cbomatic/policy/default.yaml")!!.readText().replace("\r\n", "\n")
+        val sha = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertEquals("2026.12.1 463aa541631f8908dc17e6bd9a9c01a0b585f541832a5d672e54fdfaee50b426", "${pack.pack.version} $sha", "new version and date in default.yaml, then the new hash here")
     }
 
     @Test
@@ -75,7 +84,8 @@ class DefaultPackSchemaTest {
             assertEquals(ActionOwner.VENDOR_PLAN, r.actionOwner, r.id)
             assertEquals(2030, r.deadline?.deprecatedAfter, r.id)
             assertEquals(2035, r.deadline?.disallowedAfter, r.id)
-            assertEquals(listOf("CWE-327"), r.cwe, r.id)
+            // F02b: CWE-327 means broken or risky today, which no QV rule says.
+            assertEquals(emptyList(), r.cwe, r.id)
         }
         assertEquals(emptyList(), pack.rules.filter { it.hndlRaise && !it.id.startsWith("QV-") }.map { it.id })
     }
@@ -140,7 +150,7 @@ class DefaultPackSchemaTest {
             "SYM-OK", "HASH-OK", "MAC-OK", "KDF-OK", "RNG-OK",
             "WEAK-DES", "WEAK-3DES-ENC", "SYM-112", "WEAK-RC4", "WEAK-RC2", "WEAK-BLOWFISH",
             "WEAK-MD5-SIG", "WEAK-SHA1-SIG", "SELF-SIG-INFO", "WEAK-DIGEST-AS-KDF", "LEGACY-SHA1-KDF", "LEGACY-SHA1-OTHER", "LEGACY-MD5-OTHER",
-            "WEAK-RSA-LT2048", "WEAK-EC-LT224", "WEAK-RSA-PKCS1V15-ENC", "WEAK-RSA-RAW",
+            "WEAK-RSA-LT2048", "WEAK-EC-LT224", "WEAK-RSA-PKCS1V15-ENC", "WEAK-RSA-RAW", "CHECK-RSA-SIZE", "CHECK-RSA-RAW",
             "WEAK-AES-ECB", "WEAK-STATIC-IV", "WEAK-IV-EQUALS-KEY", "WEAK-GCM-TAG", "GCM-TAG-SHORT", "WEAK-PBKDF-ITER",
             "WEAK-SEEDED-RNG", "RNG-SEED-SUPPLEMENTAL", "RNG-CRYPTO-PROVIDER-REMOVED", "WEAK-TLS-LT12", "RBI-CYB-140", "RBI-QSAFE",
             "FIND-TRUST-ALL", "FIND-HOSTNAME-ALL", "FIND-PRIVKEY-SHIPPED", "FIND-HARDCODED-KEY", "FIND-KEYSTORE-CONST-PW", "FIND-JANUS-POLYGLOT",

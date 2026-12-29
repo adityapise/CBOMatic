@@ -21,12 +21,15 @@ import dev.cbomatic.api.RelationKind
 import dev.cbomatic.api.SecretKeyProps
 import dev.cbomatic.api.Status
 import dev.cbomatic.api.Usage
+import dev.cbomatic.outputs.report.RsaText
+import dev.cbomatic.outputs.report.ScanCounts
 import dev.cbomatic.outputs.csv.CsvDocument
 import dev.cbomatic.outputs.csv.CsvLayout
 import dev.cbomatic.outputs.csv.Disclaimer
 import dev.cbomatic.outputs.csv.OutputContext
 import dev.cbomatic.outputs.csv.Table9Group
 import dev.cbomatic.outputs.csv.Table9Rows
+import dev.cbomatic.outputs.csv.Words
 import dev.cbomatic.outputs.sanitise.Sanitiser
 import java.io.OutputStream
 import java.util.Locale
@@ -43,6 +46,8 @@ public object RbiCsv {
     public const val VENDOR: String = "Vendor to confirm"
     public const val BANK: String = "Bank to complete"
     public const val NOT_VISIBLE: String = "Not visible in an app"
+
+    private const val NOT_VISIBLE_LIBRARY = "Not visible in a library file"
 
     /** The app uses something here, or the scan found nothing, and the value could not be read. */
     public const val NOT_DETERMINED: String = "Not determined by the scan; vendor to confirm"
@@ -92,7 +97,7 @@ public object RbiCsv {
         } else {
             Table9Group.entries.asSequence().flatMap { g -> rows.sequence(g) }.map { cells(asset(ctx, rows, it.asset, it.name), it.asset.bomRef) }
         }
-        CsvDocument.write(ctx, header, data, out, notice("Annex III"), above, LAYOUT, footnotes = false)
+        CsvDocument.write(ctx, header, data, out, notice(ctx, "Annex III"), above, LAYOUT, footnotes = false)
     }
 
     /** Writes Annex V: one row per question, numbered as RBI numbers them. */
@@ -101,18 +106,18 @@ public object RbiCsv {
         val header = layout.columns + EVIDENCE + ANSWER_BY
         val evidence = evidence(ctx, rows)
         val data = layout.areas.asSequence().flatMap { it.questions }
-            .map { listOf(it.number.toString(), it.area, it.question, evidence[it.number] ?: NOT_VISIBLE, VENDOR) }
-        CsvDocument.write(ctx, header, data, out, notice("Annex V"), layout = LAYOUT, footnotes = false)
+            .map { listOf(it.number.toString(), it.area, it.question, evidence[it.number] ?: notVisible(ctx), VENDOR) }
+        CsvDocument.write(ctx, header, data, out, notice(ctx, "Annex V"), layout = LAYOUT, footnotes = false)
     }
 
     /** The first rows of both files: what this is, what to do before sending it and how quantum status is rated. */
-    private fun notice(annex: String): List<List<String>> {
+    private fun notice(ctx: OutputContext, annex: String): List<List<String>> {
         val source = RbiLayout.DEFAULT.source
         return listOf(
             "# Draft for the vendor to complete. Layout based on $annex of the RBI committee report \"${source.title}\" " +
                 "(recommendations): ${source.url}. Not an RBI form, and without RBI approval.",
             "# Before you send it: replace every \"$VENDOR\" and \"Not determined by the scan\" with your own answer. " +
-                "Leave \"$BANK\" to the bank. \"$NOT_VISIBLE\" means that no app file can show it.",
+                "Leave \"$BANK\" to the bank. \"${notVisible(ctx)}\" means that no ${ctx.words.noun} file can show it.",
             "# Quantum status follows CBOMatic's rules. The report's value \"quantum-weakened\" is not used: AES is listed " +
                 "as quantum-resistant for every key size, also when the size was not seen.",
         ).map { listOf(it) }
@@ -124,10 +129,12 @@ public object RbiCsv {
         val inv = ctx.inventory
         val s = inv.subject
         val version = listOfNotNull(s.versionName?.let { t(it) }, s.versionCode?.let { "($it)" }).joinToString(" ")
-        val scope = "This app file only: ${t(s.fileName)} (SHA-256 ${t(s.sha256)})" +
+        val words = ctx.words
+        val scope = "This ${words.noun} file only: ${t(s.fileName)} (SHA-256 ${t(s.sha256)})" +
             (s.appId?.let { ", ${t(it)}" } ?: "") + (if (version.isEmpty()) "" else " $version") +
             ". Servers, back-end systems and other applications are not covered. Coverage: ${coverage(ctx)}." +
             (if (s.sdkSubject != null) " ${CoverageNotes.SDK_IN_HOST}" else "") +
+            (if (words.library) " ${CoverageNotes.LIBRARY_NOT_CHECKED}" else "") +
             (if (inv.runInfo.scanComplete) "" else " Partial scan: some units did not finish.")
         val date = ctx.runDate?.takeUnless { ctx.reproducible }?.toString()
             ?: "${Disclaimer.REPRODUCIBLE_DATE}; evaluated as of ${inv.runInfo.asOf}"
@@ -135,19 +142,20 @@ public object RbiCsv {
             "cbomReferenceId" to (cbomSerial ?: NO_CBOM),
             "nameOfEntity" to BANK,
             "inventoryScope" to scope,
-            "discoveryMethod" to "Automated scan (static analysis of the app file)",
+            "discoveryMethod" to "Automated scan (static analysis of the ${words.noun} file)",
             "dateOfGenerationLastUpdate" to date,
             "reviewFrequency" to VENDOR,
             "accountableOwner" to BANK,
         )
     }
 
-    /** The cells that are the same for the whole app; the asset rows replace the others. */
+    /** The cells that are the same for the whole file; the asset rows replace the others. */
     private fun base(ctx: OutputContext): Map<String, String> {
         val s = ctx.inventory.subject
         val sdk = s.sdkSubject
         val name = ctx.product.name?.takeIf { it.isNotBlank() }?.let { "${t(it)} $DECLARED" }
             ?: sdk?.name?.takeIf { it.isNotBlank() }?.let { "${t(it)} $DECLARED" }
+            ?: s.library?.let { t(it.name) }
             ?: ctx.appLabel?.takeIf { it.isNotBlank() }?.let { t(it) }
             ?: s.appId?.takeIf { it.isNotBlank() }?.let { t(it) }
             ?: VENDOR
@@ -155,13 +163,13 @@ public object RbiCsv {
         return mapOf(
             "assetId" to BANK,
             "systemApplicationName" to name,
-            "assetTypeLayer" to "Application",
+            "assetTypeLayer" to if (ctx.words.library) "Library" else "Application",
             "businessCriticality" to BANK,
             "dataClassificationAndShelfLife" to BANK,
             "hostingAndExposure" to VENDOR,
             "systemOwnerVendor" to supplier,
-            "certificationStatus" to "$NOT_VISIBLE; vendor to confirm",
-            "cipherSuite" to NOT_VISIBLE,
+            "certificationStatus" to "${notVisible(ctx)}; vendor to confirm",
+            "cipherSuite" to notVisible(ctx),
             "cryptographicDependencies" to VENDOR,
             "hndlRiskAssessment" to BANK,
             "cryptoAgility" to VENDOR,
@@ -204,14 +212,14 @@ public object RbiCsv {
             "cryptographicAssetType" to type,
             "cryptographicPrimitive" to primitive.ifEmpty { VENDOR },
             "algorithmAndVariant" to algorithmName(rows, a, name),
-            "keySizeSecurityParameters" to size(rows, a),
-            "modeAndPadding" to modeAndPadding(a),
+            "keySizeSecurityParameters" to size(ctx, rows, a),
+            "modeAndPadding" to modeAndPadding(ctx, a),
             "cryptographicLibraryModule" to library(ctx, a),
-            "usageContext" to usage(a),
-            "protocolAndVersion" to (if (p is ProtocolProps) protocol(name, p) else VENDOR),
-            "cipherSuite" to cipherSuites(p as? ProtocolProps),
-            "certificateDetails" to certificate(rows, a),
-            "keyManagementAndRotation" to keyManagement(a),
+            "usageContext" to usage(ctx, rows, a),
+            "protocolAndVersion" to (if (p is ProtocolProps) protocol(ctx, name, p) else VENDOR),
+            "cipherSuite" to cipherSuites(ctx, p as? ProtocolProps),
+            "certificateDetails" to certificate(ctx, rows, a),
+            "keyManagementAndRotation" to keyManagement(ctx, a),
             "quantumVulnerabilityStatus" to quantum(a.quantumStatus),
             "pqcHybridCompatibility" to when (a.quantumStatus) {
                 QuantumStatus.PQC -> pqcSeen(ctx, a, "PQC")
@@ -222,10 +230,19 @@ public object RbiCsv {
     }
 
     private fun pqcSeen(ctx: OutputContext, a: Asset, what: String): String = if (usedByApp(ctx, a)) {
-        "$what seen in the app's own code, configuration or signature; compatibility to be confirmed by the vendor"
+        "$what seen in the ${ctx.words.noun}'s own ${ownPlaces(ctx)}; compatibility to be confirmed by the vendor"
     } else {
-        "Contained in bundled or unattributed code; use by the app was not seen ${analysed(ctx)}. $VENDOR"
+        "Contained in bundled or unattributed code; use by the ${ctx.words.noun} was not seen ${analysed(ctx)}. $VENDOR"
     }
+
+    /** Where a use of the file's own can be seen: a library has no signature that is checked. */
+    private fun ownPlaces(ctx: OutputContext): String = if (ctx.words.library) "code or configuration" else "code, configuration or signature"
+
+    private fun notVisible(ctx: OutputContext): String = if (ctx.words.library) NOT_VISIBLE_LIBRARY else NOT_VISIBLE
+
+    /** `(platform default)`; a library's default is not one value. */
+    private fun defaulted(ctx: OutputContext): String =
+        if (ctx.words.library) " (platform default: ${Words.PLATFORM_DEPENDS})" else " (platform default)"
 
     /** True when the app (or the SDK under analysis) itself calls or configures [a]; all else is only contained. */
     private fun usedByApp(ctx: OutputContext, a: Asset): Boolean {
@@ -246,15 +263,15 @@ public object RbiCsv {
             .distinct().joinToString("; ").ifEmpty { VENDOR }
     }
 
-    private fun size(rows: Table9Rows, a: Asset): String = when (val p = a.props) {
+    private fun size(ctx: OutputContext, rows: Table9Rows, a: Asset): String = when (val p = a.props) {
         is AlgorithmProps -> listOfNotNull(
-            p.keySize?.let { "$it bits" + if (p.keySizeSource == "default") " (platform default)" else "" },
+            p.keySize?.let { "$it bits" + if (p.keySizeSource == "default") defaulted(ctx) else "" },
             p.curve?.takeIf { it !in NO_VALUE }?.let { "curve ${t(it)}" },
             p.paramSet?.takeIf { it !in NO_VALUE }?.let { "parameter set ${t(it)}" },
         ).joinToString("; ").ifEmpty { VENDOR }
         is KeyProps -> keySize(p)
         is SecretKeyProps -> "${p.secret.length * BITS_PER_BYTE} bits"
-        is KeyTemplateProps -> p.size?.let { "$it bits" + if (p.sizeSource == "default") " (platform default)" else "" } ?: VENDOR
+        is KeyTemplateProps -> p.size?.let { "$it bits" + if (p.sizeSource == "default") defaulted(ctx) else "" } ?: VENDOR
         is CertificateProps -> rows.related(a, RelationKind.PUBLIC_KEY).mapNotNull { it.props as? KeyProps }
             .map { "public key ${keySize(it)}" }.distinct().joinToString("; ").ifEmpty { VENDOR }
         is PinProps, is ProtocolProps -> VENDOR
@@ -263,10 +280,10 @@ public object RbiCsv {
     private fun keySize(p: KeyProps): String =
         listOfNotNull(p.size?.let { "$it bits" }, p.curve?.takeIf { it !in NO_VALUE }?.let { "curve ${t(it)}" }).joinToString("; ").ifEmpty { VENDOR }
 
-    private fun modeAndPadding(a: Asset): String {
+    private fun modeAndPadding(ctx: OutputContext, a: Asset): String {
         val parts = when (val p = a.props) {
             is AlgorithmProps -> listOfNotNull(
-                p.mode?.takeIf { it !in NO_VALUE }?.let { "mode ${t(it).uppercase(Locale.ROOT)}" + if (AlgFlag.DEFAULTED_MODE in p.flags) " (platform default)" else "" },
+                p.mode?.takeIf { it !in NO_VALUE }?.let { "mode ${t(it).uppercase(Locale.ROOT)}" + if (AlgFlag.DEFAULTED_MODE in p.flags) defaulted(ctx) else "" },
                 p.padding?.takeIf { it !in NO_VALUE }?.let { "padding ${t(it)}" }
                     ?: "padding set by the provider default".takeIf { AlgFlag.PROVIDER_DEFAULT_PADDING in p.flags },
             )
@@ -301,7 +318,7 @@ public object RbiCsv {
     }
 
     /** Only what the scan shows: no guess such as "data at rest". */
-    private fun usage(a: Asset): String {
+    private fun usage(ctx: OutputContext, rows: Table9Rows, a: Asset): String {
         val uses = when (val p = a.props) {
             is AlgorithmProps -> listOfNotNull(
                 "code signing".takeIf { AlgFlag.APK_SIGNING in p.flags },
@@ -327,32 +344,40 @@ public object RbiCsv {
             )
             is SecretKeyProps -> emptyList()
         }
-        return uses.distinct().joinToString("; ").ifEmpty { VENDOR }
+        // C12: where bundled material sits, next to what its role says.
+        val bundled = if (a.storedOnlyInLibraryOrNativeFiles) {
+            listOf("${Table9Rows.ONLY_BUNDLED} (${rows.owners(a).joinToString("; ")}): the scan does not show whether the ${ctx.words.noun} uses it")
+        } else {
+            emptyList()
+        }
+        return (uses.distinct() + bundled).joinToString("; ").ifEmpty { VENDOR }
     }
 
-    private fun protocol(name: String, p: ProtocolProps): String {
+    private fun protocol(ctx: OutputContext, name: String, p: ProtocolProps): String {
+        val noun = ctx.words.noun
         val versions = p.versions?.takeIf { it.isNotEmpty() }
         val known = versions.orEmpty().filter { it !in NO_VALUE }
         return when {
             known.size < versions.orEmpty().size && known.isEmpty() -> "$name: $NOT_DETERMINED"
-            known.size < versions.orEmpty().size -> "$name ${list(known)} (configured in the app); others: $NOT_DETERMINED"
-            versions != null -> "$name ${list(versions)} (configured in the app)"
+            known.size < versions.orEmpty().size -> "$name ${list(known)} (configured in the $noun); others: $NOT_DETERMINED"
+            versions != null -> "$name ${list(versions)} (configured in the $noun)"
+            ctx.words.library -> "$name, platform default: ${Words.PLATFORM_DEPENDS}; no version set by the library seen"
             p.platformRange != null -> "$name, platform default (${t(p.platformRange.orEmpty())}); no version set by the app seen"
             else -> "$name, platform default; no version set by the app seen"
         }
     }
 
-    private fun cipherSuites(p: ProtocolProps?): String {
+    private fun cipherSuites(ctx: OutputContext, p: ProtocolProps?): String {
         val suites = p?.cipherSuites.orEmpty()
         val known = suites.filter { it !in NO_VALUE }
         val configured = listOfNotNull(
             known.takeIf { it.isNotEmpty() }?.let { "Configured: ${list(it)}" },
             NOT_DETERMINED.takeIf { known.size < suites.size },
         )
-        return if (configured.isEmpty()) NOT_VISIBLE else "${configured.joinToString("; ")}. Negotiated suite: $NOT_VISIBLE"
+        return if (configured.isEmpty()) notVisible(ctx) else "${configured.joinToString("; ")}. Negotiated suite: ${notVisible(ctx)}"
     }
 
-    private fun certificate(rows: Table9Rows, a: Asset): String = when (val p = a.props) {
+    private fun certificate(ctx: OutputContext, rows: Table9Rows, a: Asset): String = when (val p = a.props) {
         is CertificateProps -> listOfNotNull(
             "SHA-256 ${t(p.sha256)}",
             p.subject?.let { "subject ${t(it)}" },
@@ -360,16 +385,16 @@ public object RbiCsv {
             p.notBefore?.let { "valid from ${Table9Rows.date(it)}" },
             p.notAfter?.let { "valid to ${Table9Rows.date(it)}" },
             rows.related(a, RelationKind.SIGNATURE_ALG).takeIf { it.isNotEmpty() }?.let { algs -> "signature algorithm ${algs.joinToString(", ") { t(it.name) }}" },
-            "pinned by key hash; certificate not in the app, details from the CBOMatic pin database".takeIf { p.fromPinDbOnly },
+            "pinned by key hash; certificate not in the ${ctx.words.noun}, details from the CBOMatic pin database".takeIf { p.fromPinDbOnly },
         ).joinToString("; ")
-        is PinProps -> "Pinned public key hash" + (if (p.hosts.isEmpty()) "" else " for ${list(p.hosts)}") + "; certificate $NOT_VISIBLE"
+        is PinProps -> "Pinned public key hash" + (if (p.hosts.isEmpty()) "" else " for ${list(p.hosts)}") + "; certificate ${notVisible(ctx)}"
         else -> VENDOR
     }
 
-    private fun keyManagement(a: Asset): String {
+    private fun keyManagement(ctx: OutputContext, a: Asset): String {
         val storage = when (val p = a.props) {
             is KeyTemplateProps -> Table9Rows.keyKindText(KeyKind.DEVICE_GENERATED_TEMPLATE)
-            is SecretKeyProps -> "${Table9Rows.keyKindText(KeyKind.HARDCODED_SECRET)} in the app"
+            is SecretKeyProps -> "${Table9Rows.keyKindText(KeyKind.HARDCODED_SECRET)} in the ${ctx.words.noun}"
             is KeyProps -> Table9Rows.keyKindText(p.keyKind)
             else -> null
         }
@@ -420,15 +445,19 @@ public object RbiCsv {
         } else {
             "${rated.replaceFirstChar { it.uppercase(Locale.ROOT) }} ${analysed(ctx)}: ${shown(weakNames)}."
         }
+        // F02a: "not weak" alone would read as "fine" while a key size or a raw RSA call is still open.
+        val openNames = RsaText.openNames(listed.map { it.asset }).map(::marked)
+        val open = if (openNames.isEmpty()) "" else " To check, not proven weak: ${shown(openNames)}."
+        val rsa = RsaText.sentence(ScanCounts(ctx.inventory))?.let { " $it" }.orEmpty()
         val pqc = pqc(ctx)
         return mapOf(
-            1 to "Inventory made by this scan of the app file, not the vendor's own inventory: " +
-                Table9Group.entries.joinToString("; ") { "${it.layoutName}: ${rows.count(it)}" } +
+            1 to "Inventory made by this scan of the ${ctx.words.noun} file, not the vendor's own inventory: " +
+                Table9Group.entries.joinToString("; ") { rows.countText(it) } +
                 " (see $ANNEX_III). Coverage: ${coverage(ctx)}.",
             2 to "$found Components that were not identified are not listed.",
-            3 to "$quantum The vendor's own assessment is not visible in an app.",
-            4 to "$weak $pqc Alignment with standards is not assessed by the scan.",
-            5 to "$pqc Development work and plans are not visible in an app.",
+            3 to "$quantum The vendor's own assessment is ${notVisible(ctx).lowercase(Locale.ROOT)}.",
+            4 to "$weak$open$rsa $pqc Alignment with standards is not assessed by the scan.",
+            5 to "$pqc Development work and plans are ${notVisible(ctx).lowercase(Locale.ROOT)}.",
             16 to "Library list only. $found The scan does not assess their quantum readiness.",
         )
     }
@@ -440,12 +469,12 @@ public object RbiCsv {
             .partition { usedByApp(ctx, it) }
         fun names(assets: List<Asset>) = shown(assets.map { named(it, t(it.name)) }.distinct().sorted())
         val seen = if (used.isEmpty()) {
-            "No use of PQC by the app seen ${analysed(ctx)}."
+            "No use of PQC by the ${ctx.words.noun} seen ${analysed(ctx)}."
         } else {
-            "PQC or hybrid seen in the app's own code, configuration or signature ${analysed(ctx)}: ${names(used)}."
+            "PQC or hybrid seen in the ${ctx.words.noun}'s own ${ownPlaces(ctx)} ${analysed(ctx)}: ${names(used)}."
         }
         if (contained.isEmpty()) return seen
-        return "$seen Contained in bundled or unattributed code, use by the app not seen: ${names(contained)}."
+        return "$seen Contained in bundled or unattributed code, use by the ${ctx.words.noun} not seen: ${names(contained)}."
     }
 
     // ---- helpers -----------------------------------------------------------------------------------------------

@@ -19,6 +19,7 @@ import dev.cbomatic.engine.runner.SpoolRecord
 import dev.cbomatic.engine.runner.SpoolWriter
 import dev.cbomatic.engine.runner.UnitStatus
 import dev.cbomatic.fixtures.CertBuilder
+import dev.cbomatic.outputs.xlsx.StrictXlsx
 import java.lang.management.ManagementFactory
 import java.lang.management.MemoryType
 import java.nio.file.Files
@@ -57,7 +58,7 @@ class ParentHeapTest {
     lateinit var dir: Path
 
     /** What the parent reads: [build] is the input file, [flood] the findings the child leaves in the spool instead of a scan's. */
-    enum class Input(val fileName: String, val build: () -> ByteArray, val flood: Flood? = null) {
+    enum class Input(val fileName: String, val build: () -> ByteArray, val flood: Flood? = null, val options: List<String> = emptyList()) {
         /** The largest table of contents and entry list that the parent itself reads. */
         TOC_BOMB("app.apks", HostileFixture.TOC_MESSAGE_BOMB.build),
 
@@ -70,6 +71,9 @@ class ParentHeapTest {
 
         /** Every key in its own native library: as many components as findings, ten times the component cap. */
         COMPONENTS_ABOVE_CAP("app.apk", { BaseApp.apk().build() }, Flood(Kind.LIBRARY_KEY, FINDINGS_CAP + EXTRA)),
+
+        /** The workbook on top of all other outputs: 20 000 assets, every sheet written twice (X01). */
+        WORKBOOK("app.apk", { BaseApp.apk().build() }, Flood(Kind.KEY, EXTRA), listOf("--format", "all,xlsx")),
     }
 
     enum class Kind { KEY, CERTIFICATE, LIBRARY_KEY }
@@ -94,7 +98,10 @@ class ParentHeapTest {
         assertEquals(4, summary.exitCode)
         val spool = Files.readAllLines(out.resolve(OutputFolder.SCAN_LOG)).single { it.startsWith(DyingChild.PREFIX) }
         println("ParentHeapTest $input: ${text.lines().single { it.startsWith("peak heap") }}; $spool; input ${Files.size(file)} bytes")
-        if (input.flood == null) {
+        if (input == Input.WORKBOOK) {
+            // Below the asset cap: every key is in the Keys sheet (disclaimer, options, header, rows, footnote block).
+            assertTrue(StrictXlsx.parts(Files.readAllBytes(out.resolve("submission/cbom.xlsx"))).getValue("xl/worksheets/sheet3.xml").size > EXTRA * 100)
+        } else if (input.flood == null) {
             CbomCheck.assertAllValid(work)
         } else {
             caps(input.flood, summary, out)
@@ -193,8 +200,9 @@ object ParentHeapProbe {
                 Thread.sleep(10)
             }
         }
-        val launcher = ParentHeapTest.Input.valueOf(args[2]).flood?.let { SpoolFloodChild.launcher(it) } ?: HostileScan.DYING
-        val (code, rec) = CliFx.unchecked(Path.of(args[0]), "scan", args[1], "-o", "out", launcher = launcher)
+        val input = ParentHeapTest.Input.valueOf(args[2])
+        val launcher = input.flood?.let { SpoolFloodChild.launcher(it) } ?: HostileScan.DYING
+        val (code, rec) = CliFx.unchecked(Path.of(args[0]), "scan", args[1], "-o", "out", *input.options.toTypedArray(), launcher = launcher)
         println(rec.errText.takeLast(ERROR_CHARS))
         println("peak heap: ${used.get() shr 20} MB used, ${live.get() shr 20} MB live after a collection, limit ${Runtime.getRuntime().maxMemory() shr 20} MB")
         exitProcess(code)

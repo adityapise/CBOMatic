@@ -105,6 +105,8 @@ public data class PrivateKeyFound(
     val keyType: String,
     val size: Int?,
     val derivedSpkiSha256: String?,
+    /** The OID of an EC key's named curve. Its size alone does not name one: P-224 and secp224k1 both have 224 bits (F02f). */
+    val curve: String? = null,
 ) : RawFinding
 
 /** A hard-coded secret key; only its shape (§5.5). */
@@ -138,6 +140,12 @@ public data class KeyTemplateFound(
     val alias: String?,
     val algorithm: String,
     val props: KeyTemplateProps,
+    /** RSA sizes the builder can set when more than one (`1024`, `4096`, `unknown`), and then [props] has no size. */
+    val sizes: List<String> = emptyList(),
+    /** The curve an EC key's builder names, when exactly one is readable; it decides the size (F02f). */
+    val curve: String? = null,
+    /** The builder sets a spec for an EC key, but its curve cannot be read; a size of 256 bits then names no curve (F02f). */
+    val curveUnread: Boolean = false,
 ) : RawFinding
 
 /** A pin (NSC, OkHttp, JS or native). */

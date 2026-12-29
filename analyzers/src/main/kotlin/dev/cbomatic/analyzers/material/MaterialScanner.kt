@@ -23,6 +23,7 @@ import dev.cbomatic.api.Purpose
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.Usage
 import dev.cbomatic.api.WorkCounter
+import java.math.BigInteger
 import java.util.Base64
 import java.util.Locale
 import org.bouncycastle.asn1.ASN1Primitive
@@ -78,6 +79,7 @@ public class MaterialScanner(
             return
         }
         val text = String(b, Charsets.ISO_8859_1)
+        textKeys(text)
         if (PemReader.hasPem(text)) pem(text) else der(b)
     }
 
@@ -91,6 +93,8 @@ public class MaterialScanner(
     public fun scanText(text: String, at: Origin, allowed: Set<Shape>) {
         if (text.length < MIN_ENCODED_CHARS) return
         origin = at
+        // JavaScript bundles are not read for these (F02c): only the callers that look for PKCS#1 keys.
+        if (Shape.PKCS1_PRIVATE in allowed) textKeys(text)
         if (PemReader.hasPem(text)) {
             pem(text)
             return
@@ -332,6 +336,53 @@ public class MaterialScanner(
 
     private fun looksLikeDer(b: ByteArray): Boolean = b.size >= 2 && (b[1].toInt() and 0xff) >= LONG_FORM
 
+    // --- JWK and XML -----------------------------------------------------------------------------------------------
+
+    /** RSA keys written as JWK or XML `RSAKeyValue`, when [text] is one such document (F02c). */
+    private fun textKeys(text: String) {
+        val read = RsaTextReader.read(text, maxNumberChars(), maxObjects + 1)
+        if (read.tooDeep) problems += WalkStatus.TOO_DEEP.code
+        read.keys.forEachIndexed { i, k ->
+            if (!countEmbedded()) return
+            textKey(k, loc("${k.label} #${i + 1}", k.offset.toLong()))
+        }
+    }
+
+    private fun textKey(k: RsaText, loc: Location) {
+        if (k.modulus == null || k.exponent == null) {
+            problems += KEY_UNSUPPORTED
+            return
+        }
+        val url = k.label == JWK
+        val n = number(k.modulus, url) ?: return
+        val e = number(k.exponent, url) ?: return
+        // Wrong form, so a placeholder and not a key: too short, or a number no RSA key has.
+        if (n.bitLength() <= MIN_MODULUS_BITS || !n.testBit(0) || e.bitLength() < 2 || !e.testBit(0)) return
+        val algorithm = AlgorithmIdentifier(PKCSObjectIdentifiers.rsaEncryption, DERNull.INSTANCE)
+        // A private value shorter than a quarter of the modulus is a placeholder: the key is the public one.
+        if (k.privateBytes.toLong() * Byte.SIZE_BITS * PRIVATE_SHARE >= n.bitLength()) {
+            emitPrivate(PrivateKeys.rsaNumbers(n, e, algorithm, limits), loc)
+        } else {
+            val der = bc { SubjectPublicKeyInfo(algorithm, RSAPublicKey(n, e)).encoded }
+            if (der == null) problems += MALFORMED else spki(der, loc)
+        }
+    }
+
+    /** The number [text] encodes: base64url in a JWK (RFC 7518), base64 in XML; null for anything else. */
+    private fun number(text: String, url: Boolean): BigInteger? {
+        val body = text.trimEnd('=')
+        if (body.isEmpty() || text.length - body.length > 2) return null
+        val bytes = try {
+            (if (url) Base64.getUrlDecoder() else Base64.getDecoder()).decode(body)
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        return BigInteger(1, bytes)
+    }
+
+    /** A number longer than twice the largest modulus, in characters, is not decoded. */
+    private fun maxNumberChars(): Int = limits.maxRsaModulusBits / 2
+
     // --- objects ---------------------------------------------------------------------------------------------------
 
     private fun cert(der: ByteArray, loc: Location) {
@@ -420,14 +471,18 @@ public class MaterialScanner(
                 problems += MALFORMED
                 return
             }
-            if (result.unsupported != null) problems += KEY_UNSUPPORTED
-            val conf = capped(if (result.derivedSpkiSha256 != null) Confidence.HIGH else Confidence.MEDIUM)
-            val symbol = "${loc.symbol} ${Redaction.privateKey(result.keyType, result.size)}"
-            findings += PrivateKeyFound(loc.copy(symbol = symbol), origin.hint, usage, conf, analyzer, result.keyType, result.size, result.derivedSpkiSha256)
+            emitPrivate(result, loc)
         } finally {
             der.fill(0)
             count(c)
         }
+    }
+
+    private fun emitPrivate(result: PrivateKeyShape, loc: Location) {
+        if (result.unsupported != null) problems += KEY_UNSUPPORTED
+        val conf = capped(if (result.derivedSpkiSha256 != null) Confidence.HIGH else Confidence.MEDIUM)
+        val symbol = "${loc.symbol} ${Redaction.privateKey(result.keyType, result.size)}"
+        findings += PrivateKeyFound(loc.copy(symbol = symbol), origin.hint, usage, conf, analyzer, result.keyType, result.size, result.derivedSpkiSha256, result.curve)
     }
 
     private fun encrypted(loc: Location, keyType: String) {
@@ -478,6 +533,11 @@ public class MaterialScanner(
         private const val BASE64_OUT = 4
         private const val PEM_SLACK = 4096
         private const val HEX = 16
+        private const val JWK = "JWK"
+
+        /** As for a PKCS#1 public key ([Shapes]): a modulus shorter than 64 bytes is not taken for a key. */
+        private const val MIN_MODULUS_BITS = 504
+        private const val PRIVATE_SHARE = 4
 
         /** §5.5: base64/hex strings of at least 64 characters are material candidates (DEX, JS, ELF, resources). */
         public const val MIN_ENCODED_CHARS: Int = 64

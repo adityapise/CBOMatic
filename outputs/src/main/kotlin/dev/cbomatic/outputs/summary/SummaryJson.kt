@@ -9,7 +9,9 @@ import dev.cbomatic.api.exit
 import dev.cbomatic.outputs.csv.Disclaimer
 import dev.cbomatic.outputs.csv.OutputContext
 import dev.cbomatic.outputs.cyclonedx.CdxAssets.Companion.date
+import dev.cbomatic.outputs.report.RsaText
 import dev.cbomatic.outputs.report.ScanCounts
+import dev.cbomatic.outputs.csv.Words
 import dev.cbomatic.outputs.sanitise.Sanitiser
 import java.util.Locale
 import java.util.SortedMap
@@ -77,9 +79,9 @@ public object SummaryJson {
                     put("whatToDo", s(t.hit.whatToDo))
                 }
             }))
-            put("exit", exit(inv.runInfo.exit))
-            put("warnings", warnings(warningCodes(inv.runInfo.warnings)))
-            put("diagnostics", JsonArray(inv.diagnostics.map { diagnostic(it.analyzer, it.code, it.status, it.affectedFiles) }))
+            put("exit", exit(inv.exit))
+            put("warnings", warnings(warningCodes(inv.runInfo.warnings), Words.of(inv)))
+            put("diagnostics", JsonArray(inv.diagnostics.map { diagnostic(it.analyzer, it.code, it.status, it.affectedFiles, Words.of(inv)) }))
             put("outputs", strings(outputs.sorted()))
             if (!ctx.reproducible && durationsMs != null) {
                 put("durationsMs", buildJsonObject { DURATION_KEYS.forEach { k -> put(k, durationsMs[k] ?: 0L) } })
@@ -98,8 +100,8 @@ public object SummaryJson {
         val others = root.getValue("diagnostics").jsonArray.filter { codeOf(it) != warning }
         val changed = mapOf(
             "exit" to exit(exit),
-            "warnings" to warnings((codes + warning).distinct().sorted()),
-            "diagnostics" to JsonArray(others + diagnostic("cli", warning, DiagnosticStatus.FAILED, exit.missing)),
+            "warnings" to warnings((codes + warning).distinct().sorted(), Words(exit.library)),
+            "diagnostics" to JsonArray(others + diagnostic("cli", warning, DiagnosticStatus.FAILED, exit.missing, Words(exit.library))),
         )
         return (json.encodeToString(JsonObject.serializer(), JsonObject(root + changed)) + "\n").toByteArray(Charsets.UTF_8)
     }
@@ -112,19 +114,19 @@ public object SummaryJson {
         put("reasons", strings(e.reasons))
     }
 
-    private fun warnings(codes: List<String>) = JsonArray(codes.map { buildJsonObject { code(it) } })
+    private fun warnings(codes: List<String>, words: Words) = JsonArray(codes.map { buildJsonObject { code(it, words) } })
 
-    private fun diagnostic(analyzer: String, code: String, status: DiagnosticStatus, files: List<String>) = buildJsonObject {
+    private fun diagnostic(analyzer: String, code: String, status: DiagnosticStatus, files: List<String>, words: Words) = buildJsonObject {
         put("analyzer", s(analyzer))
-        code(code)
+        code(code, words)
         put("status", status.name)
         put("affectedFiles", strings(files))
     }
 
     /** `code`, and next to it its `meaning`. */
-    private fun JsonObjectBuilder.code(code: String) {
+    private fun JsonObjectBuilder.code(code: String, words: Words) {
         put("code", s(code))
-        CodeMeanings.find(code)?.let { put("meaning", it.text) }
+        CodeMeanings.find(code)?.let { put("meaning", words.worded(it.text)) }
     }
 
     /** Distinct `CBM-…` codes of the warning lines, sorted (A.9 lists codes and meanings; the details are in the report). */
@@ -214,6 +216,7 @@ public object SummaryJson {
         put("capabilities", c.capabilities.size)
         put("componentNotes", c.notes.size)
         put("protectorFindings", c.protectorFindings)
+        put("rsaToday", buildJsonObject { RsaText.counts(c).forEach { (k, v) -> put(k, v) } })
     }
 
     private fun s(v: String): String = Sanitiser.json(v)

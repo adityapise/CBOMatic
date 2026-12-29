@@ -47,7 +47,7 @@ class HermesFixturesTest {
     @Test
     fun `each binary has the HBC magic and its version at offset 8`() {
         for (version in HermesFiles.VERSIONS) {
-            for (name in HermesFiles.SMALL + "long") {
+            for (name in HermesFiles.small(version) + "long") {
                 val bytes = HermesFiles.binary(version, name)
                 assertTrue(JsMaterial.isHbc(bytes), "$version/$name magic")
                 val at8 = ByteBuffer.wrap(bytes, 8, 4).order(ByteOrder.LITTLE_ENDIAN).int
@@ -72,6 +72,13 @@ class HermesFixturesTest {
             expect("interop", "Call2", "Call3", "GetByIdShort", "GetByVal", "CreateClosure", "LoadFromEnvironment")
             expect("libs", "Construct", "SelectObject", if (version == 96) "CreateThis" else "CreateThisForNew")
             expect("join", "JmpTrue", "Jmp", if (version == 96) "SwitchImm" else "UIntSwitchImm")
+            // What the dataflow has to handle.
+            expect("values", "PutByVal${if (version == 96) "" else "Loose"}", "Catch", "Add", "LoadFromEnvironment")
+            expect("values-O0", "StoreToEnvironment", "Catch")
+            for (file in listOf("traps", "traps-O0")) expect(file, "StoreToEnvironment", "LoadFromEnvironment", "JmpFalse")
+            if (version != 96) expect("classes", "CreateBaseClass", "CreateDerivedClass", "CreateThisForSuper")
+            expect("switch", "CreateGenerator", "CreateRegExp", "LoadConstBigInt", "LoadConstDouble", "LoadConstInt")
+            expect("switch", if (version == 96) "SaveGenerator" else "StringSwitchImm")
             expect("long.extract", "GetByIdLong")
             // 98 and 99 build object literals and set properties with other opcodes than 96.
             if (version == 96) {
@@ -97,7 +104,7 @@ class HermesFixturesTest {
         val files = Files.walk(HermesFiles.root).use { walk -> walk.asSequence().filter { it.isRegularFile() }.toList() }
         files.filter { it.parent.fileName.toString() == "src" }.forEach { assertTrue(it.readLines().size <= 40, "$it") }
         val (long, small) = files.partition { it.fileName.toString() == "long.hbc.gz" }
-        assertTrue(small.sumOf { it.fileSize() } <= 350 * 1024, "small files: ${small.sumOf { it.fileSize() }}")
+        assertTrue(small.sumOf { it.fileSize() } <= 600 * 1024, "small files: ${small.sumOf { it.fileSize() }}")
         assertTrue(long.sumOf { it.fileSize() } <= 1536 * 1024, "long: ${long.sumOf { it.fileSize() }}")
     }
 
@@ -114,7 +121,14 @@ class HermesFixturesTest {
 /** `src/test/resources/hbc` (its README says how the files are built). */
 internal object HermesFiles {
     val VERSIONS = listOf(96, 98, 99)
-    val SMALL = listOf("crypto", "crypto-O0", "decoy", "flow", "interop", "join", "libs", "metro", "mid")
+    private val SMALL = listOf("crypto", "decoy", "flow", "interop", "join", "libs", "metro", "mid", "switch", "traps", "values")
+    private val UNOPTIMISED = listOf("crypto", "interop", "join", "libs", "metro", "traps", "values")
+
+    /** The files of [version], without `long`. `classes` is for 98 and 99: the 96 compiler rejects `class`. */
+    fun small(version: Int): List<String> {
+        val classes = if (version == 96) emptyList() else listOf("classes")
+        return SMALL + classes + (UNOPTIMISED + classes).map { "$it-O0" }
+    }
     val root: Path = Path.of("src", "test", "resources", "hbc")
 
     fun binary(version: Int, name: String): ByteArray {

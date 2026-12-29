@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "tool": {
     "version": "0.1.0-dev",
-    "rulePack": "default 2026.12.0",
-    "rulePackDate": "2026-12-26",
+    "rulePack": "default 2026.12.1",
+    "rulePackDate": "2026-12-29",
     "pinDbDate": "2026-12-19",
     "registryLastUpdated": "2026-02-24",
     "identityScheme": 1
@@ -72,8 +72,8 @@
   "counts": {
     "assets": 66,
     "byStatus": {
-      "WEAK_NOW": 23,
-      "ACTION_REQUIRED": 2,
+      "WEAK_NOW": 22,
+      "ACTION_REQUIRED": 3,
       "QUANTUM_VULNERABLE": 17,
       "LEGACY": 2,
       "UNKNOWN": 7,
@@ -90,17 +90,17 @@
     },
     "bySeverity": {
       "CRITICAL": 2,
-      "HIGH": 11,
-      "MEDIUM": 19,
+      "HIGH": 10,
+      "MEDIUM": 20,
       "LOW": 21,
-      "INFO": 30
+      "INFO": 29
     },
     "byVendorAction": {
-      "Fix before release": 13,
-      "Plan (dated)": 37,
+      "Fix before release": 12,
+      "Plan (dated)": 38,
       "Depends on Android/Play": 5,
       "Depends on a library owner": 1,
-      "Information": 27
+      "Information": 26
     },
     "byGroup": {
       "algorithms": 49,
@@ -110,7 +110,14 @@
     },
     "capabilities": 0,
     "componentNotes": 1,
-    "protectorFindings": 0
+    "protectorFindings": 0,
+    "rsaToday": {
+      "WEAK_TODAY": 3,
+      "WEAK_ONLY_STORED": 0,
+      "CHECK": 1,
+      "NOT_DETERMINED": 4,
+      "FINE_TODAY": 4
+    }
   },
   "topActions": [
     {

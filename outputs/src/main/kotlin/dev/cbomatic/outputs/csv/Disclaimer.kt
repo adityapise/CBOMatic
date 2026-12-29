@@ -16,6 +16,10 @@ public object Disclaimer {
         "Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, " +
         "SBI or any bank."
 
+    /** The layout sentence of the PSB sheet of the workbook. */
+    internal const val PSB_LAYOUT: String = "Field names follow Addendum No. 1 to Punjab & Sind Bank GeM bid " +
+        "GEM/2026/B/7366718; CBOMatic is not affiliated with or endorsed by Punjab & Sind Bank, CERT-In, SBI or any bank."
+
     /**
      * The §7.6 text. Input-derived parts (file name, options) are capped here; the caller applies its target's
      * escaping to the whole text.

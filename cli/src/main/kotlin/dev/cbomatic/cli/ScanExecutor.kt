@@ -77,7 +77,13 @@ public class DefaultScanExecutor(
             throw OutputWriteException(result.errorPath ?: "?")
         }
         val finalDir = if (explicit == null && Files.isDirectory(outDir)) {
-            folder.finishDefault(outDir, folder.defaultName(result.appId, result.versionCode, fileName, clock.localToday()))
+            val day = clock.localToday()
+            val name = if (result.library) {
+                folder.defaultLibraryName(result.appId, result.versionName, fileName, day)
+            } else {
+                folder.defaultName(result.appId, result.versionCode, fileName, day)
+            }
+            folder.finishDefault(outDir, name)
         } else {
             outDir
         }
@@ -102,8 +108,8 @@ public class DefaultScanExecutor(
         private val log: ScanLog,
     ) {
         private val finished = result.exitCode in FINISHED_EXITS
-        private val bundle = BundleZip.fileName(result.appId, result.versionName, fileName(plan))
-        private var exit = RunExit(result.exitCode, result.exitReasons)
+        private val bundle = BundleZip.fileName(result.appId, result.versionName, fileName(plan), result.library)
+        private var exit = RunExit(result.exitCode, result.exitReasons, library = result.library)
 
         /** Outputs that could not be restated; each is named once. */
         private val stale = mutableSetOf<String>()
@@ -140,7 +146,7 @@ public class DefaultScanExecutor(
             } catch (e: OutputWriteException) {
                 if (!finished) throw e
                 log.warn(ErrorCatalogue.notWritten(relative))
-                exit = RunExit(ErrorCatalogue.exit(OutputWriteException.CODE), result.exitReasons + ParentFallback.REASON_OUTPUT_LOCKED, exit.missing + relative)
+                exit = RunExit(ErrorCatalogue.exit(OutputWriteException.CODE), result.exitReasons + ParentFallback.REASON_OUTPUT_LOCKED, exit.missing + relative, exit.library)
                 restate()
                 return false
             }

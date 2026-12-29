@@ -14,6 +14,9 @@ public object CoverageNotes {
         return signals.filterIndexed { i, _ -> i in top }
     }
 
+    /** A possibly weak RSA size first, the rest in the order given: a library's lists say it first. */
+    public fun rsaFirst(signals: List<CoverageSignal>): List<CoverageSignal> = signals.sortedBy { it.code != RSA_SIZE_MAY_BE_WEAK }
+
     /** C17 note codes: a method sets more than one key size or curve, or one that cannot be read. */
     public const val KEY_SIZE_NOT_CERTAIN: String = "KEY-SIZE-NOT-CERTAIN"
 
@@ -54,6 +57,24 @@ public object CoverageNotes {
     /** §5.8 coverage text with `--subject-packages`. */
     public const val SDK_IN_HOST: String = "SDK scanned inside a host app; code paths the host does not include are not analysed."
 
+    /** Said once in the report and the READ-ME of a library (A03a). */
+    public const val LIBRARY_NOT_CHECKED: String =
+        "Signature, permissions and network settings belong to the app that uses this library and were not checked. " +
+            "Libraries it needs but does not contain were not checked."
+
+    /** First line of every bank file of a library (A03b). */
+    public const val LIBRARY_SCANNED: String =
+        "Scanned: a library (AAR or JAR), not a whole app. The app that uses it needs its own CBOM."
+
+    /** What a platform default is for a library: nobody can say from the library file (A03b). */
+    public const val LIBRARY_PLATFORM_DEFAULT: String = "depends on the device and on the app that uses this library"
+
+    /** Signal of a library whose cryptography code chooses algorithms at run time; those calls are not listed. */
+    public const val RUNTIME_CALLS_NOT_LISTED: String = "LIB-RUNTIME-CALLS-NOT-LISTED"
+
+    private const val APP_SOURCES = "$CODE_WORD, native strings, NSC, signing and files"
+    private const val LIBRARY_SOURCES = "class files, native strings and files"
+
     private const val PERCENT = 100L
     private const val FULL_SHARE_BP = 10_000L
 
@@ -61,9 +82,9 @@ public object CoverageNotes {
     public fun frameworkNotAnalysed(f: Framework): String = "${f.notAnalysed} (${f.display}) is not analysed; only its strings are scanned."
 
     /** The §5.7 cross-platform text (stdout line, READ-ME-FIRST.txt, `CBM-W003`, Quickstart). */
-    public fun crossPlatform(f: Framework): String =
-        "${f.display} app: ${f.notAnalysed} is not analysed by CBOMatic v0.1. The CBOM lists what $CODE_WORD, native strings, NSC, " +
-            "signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you " +
+    public fun crossPlatform(f: Framework, library: Boolean = false): String =
+        "${f.display} ${if (library) "library" else "app"}: ${f.notAnalysed} is not analysed by CBOMatic v0.1. The CBOM lists what " +
+            "${if (library) LIBRARY_SOURCES else APP_SOURCES} show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you " +
             "have read the coverage section."
 
     /** A.15 basis points: `floor(analysed * 10000 / total)`; 100.00 when there is no code (`NO-CODE`), 0 for `NO-CODE-FOUND`. */

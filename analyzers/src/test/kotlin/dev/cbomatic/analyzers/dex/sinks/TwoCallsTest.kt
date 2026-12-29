@@ -57,11 +57,14 @@ class TwoCallsTest {
 
     private val unknown = ArgValue.Runtime to null
 
+    /** F02a: more than one possible RSA size is a list, and there is no `keySize`. */
+    private fun listed(vararg body: String) = params(*body).let { assertEquals(null, it["keySize"]); it["keySizes"] }
+
     private fun c(v: Any) = ArgValue.Const(v.toString())
 
     @Test
     fun `initialize 1024 then maybe 4096 is not RSA-4096`() =
-        assertEquals(unknown, sized(gen("RSA"), size(1024), maybe(size(4096)), generate))
+        assertEquals(c("1024,4096"), listed(gen("RSA"), size(1024), maybe(size(4096)), generate))
 
     @Test
     fun `a curve in each branch is not determined`() {
@@ -78,20 +81,20 @@ class TwoCallsTest {
 
     @Test
     fun `generate then initialize again is not determined`() =
-        assertEquals(unknown, sized(gen("RSA"), size(1024), generate, size(4096), generate))
+        assertEquals(c("1024,4096"), listed(gen("RSA"), size(1024), generate, size(4096), generate))
 
     @Test
     fun `int and spec mixed`() {
         assertEquals(c(2048) to null, sized(gen("RSA"), size(2048), rsaSpec(2048), initSpec))
-        assertEquals(unknown, sized(gen("RSA"), size(2048), rsaSpec(4096), initSpec))
+        assertEquals(c("2048,4096"), listed(gen("RSA"), size(2048), rsaSpec(4096), initSpec))
         val p = params(gen("EC"), size(256), ecSpec("secp384r1"), initSpec)
         assertEquals(ArgValue.Runtime to ArgValue.Runtime, p["keySize"] to p["curve"])
     }
 
     @Test
-    fun `a second call that cannot be read is not determined`() {
-        assertEquals(unknown, sized(gen("RSA"), size(2048), maybe(runtimeSize), generate))
-        assertEquals(unknown, sized(gen("RSA"), size(2048), maybe("move-object v4, v10\n$initSpec"), generate))
+    fun `a second call that cannot be read is named in the list`() {
+        assertEquals(c("2048,unknown"), listed(gen("RSA"), size(2048), maybe(runtimeSize), generate))
+        assertEquals(c("2048,unknown"), listed(gen("RSA"), size(2048), maybe("move-object v4, v10\n$initSpec"), generate))
     }
 
     private val builder = """
@@ -136,7 +139,8 @@ class TwoCallsTest {
         assertEquals(listOf("ECB", "GCM"), t.props.blockModes)
         assertEquals(listOf("OAEPPadding", "PKCS1Padding"), t.props.paddings)
         assertEquals(listOf("SHA-1", "SHA-256"), t.props.digests)
-        assertEquals(unknown, a.params["keySize"] to a.params["keySizeSource"])
+        assertEquals(c("2048,4096") to null, a.params["keySizes"] to a.params["keySize"])
+        assertEquals(listOf("2048", "4096"), t.sizes)
     }
 
     @Test
@@ -174,34 +178,32 @@ class TwoCallsTest {
     }
 
     private fun note(what: String, end: String = "") =
-        "The code sets more than one $what; the scan cannot tell which one is used$end. Check this place: com.bank.K.m"
-
-    private val weak = ", but all are below 2048 bits, so the list shows "
+        "The code can use more than one $what; the scan cannot tell which one is used$end. Check this place: com.bank.K.m"
 
     @Test
     fun `2048 then 1024 in a branch names both sizes`() {
-        assertEquals(unknown, sized(gen("RSA"), size(2048), maybe(size(1024)), generate))
+        assertEquals(c("1024,2048"), listed(gen("RSA"), size(2048), maybe(size(1024)), generate))
         assertEquals(listOf(note("RSA key size (1024, 2048)")), notes)
     }
 
     @Test
     fun `1024 then 4096 in a branch names both sizes`() {
-        assertEquals(unknown, sized(gen("RSA"), size(1024), maybe(size(4096)), generate))
+        assertEquals(c("1024,4096"), listed(gen("RSA"), size(1024), maybe(size(4096)), generate))
         assertEquals(listOf(note("RSA key size (1024, 4096)")), notes)
     }
 
     @Test
-    fun `1024 or 512 stays a weak key`() {
-        assertEquals(c(1024) to null, sized(gen("RSA"), either(size(1024), size(512)), generate))
-        assertEquals(listOf(note("RSA key size (512, 1024)", "${weak}1024")), notes)
+    fun `1024 or 512 is a list, from two calls or from one`() {
+        assertEquals(c("512,1024"), listed(gen("RSA"), either(size(1024), size(512)), generate))
+        assertEquals(listOf(note("RSA key size (512, 1024)", ", but all are below 2048 bits")), notes)
         val join = "const/16 v3, 1024\nif-eqz v9, :j\nconst/16 v3, 512\n:j\ninvoke-virtual {v1, v3}, Ljava/security/KeyPairGenerator;->initialize(I)V"
-        assertEquals(c(1024) to null, sized(gen("RSA"), join, generate), "one call, two values")
-        assertEquals(listOf(note("RSA key size (512, 1024)", "${weak}1024")), notes)
+        assertEquals(c("512,1024"), listed(gen("RSA"), join, generate), "one call, two values")
+        assertEquals(listOf(note("RSA key size (512, 1024)", ", but all are below 2048 bits")), notes)
     }
 
     @Test
     fun `2048 or a size that cannot be read says so`() {
-        assertEquals(unknown, sized(gen("RSA"), size(2048), maybe(runtimeSize), generate))
+        assertEquals(c("2048,unknown"), listed(gen("RSA"), size(2048), maybe(runtimeSize), generate))
         assertEquals(listOf(note("RSA key size (2048, and one that cannot be read)")), notes)
     }
 
@@ -218,7 +220,8 @@ class TwoCallsTest {
         params(gen("EC"), either("${ecSpec("secp192r1")}\n$initSpec", "${ecSpec("secp384r1")}\n$initSpec"))
         assertEquals(listOf(note("EC curve (secp192r1, secp384r1)")), notes)
         keystore("RSA", keySize(2048), maybe(keySize(4096)))
-        assertEquals(listOf(note("RSA key size (2048, 4096)")), notes)
+        // Said for the template and for the generator that takes it; the DEX analyzer keeps one note.
+        assertEquals(listOf(note("RSA key size (2048, 4096)")), notes.distinct())
     }
 
     private val setSpec = "invoke-virtual {v6, v4}, $b->setAlgorithmParameterSpec(Ljava/security/spec/AlgorithmParameterSpec;)$b"
@@ -245,15 +248,20 @@ class TwoCallsTest {
         assertEquals(noSize, specSizes(runtime, setSpec))
     }
 
+    /** C17 review: the size of a readable spec counts next to `setKeySize`. */
     @Test
-    fun `setKeySize wins over the Keystore spec`() =
-        assertEquals(observed(3072), specSizes(rsaSpec(1024), setSpec, keySize(3072)))
+    fun `setKeySize and a Keystore spec of another size are both kept`() {
+        val (t, a) = keystore("RSA", either(keySize(2048), "${rsaSpec(1024)}\n$setSpec"))
+        assertEquals(listOf("1024", "2048") to null, t.sizes to t.props.size)
+        assertEquals(c("1024,2048") to null, a.params["keySizes"] to a.params["keySize"])
+        assertEquals(listOf(note("RSA key size (1024, 2048)")), notes.distinct())
+    }
 
     @Test
-    fun `two weak Keystore sizes stay a weak key`() {
+    fun `two weak Keystore sizes are a list`() {
         val (t, a) = keystore("RSA", keySize(1024), maybe(keySize(512)))
-        assertEquals(1024 to "observed", t.props.size to t.props.sizeSource)
-        assertEquals(c(1024) to c("observed"), a.params["keySize"] to a.params["keySizeSource"])
-        assertEquals(listOf(note("RSA key size (512, 1024)", "${weak}1024")), notes.distinct())
+        assertEquals(listOf("512", "1024") to null, t.sizes to t.props.size)
+        assertEquals(c("512,1024"), a.params["keySizes"])
+        assertEquals(listOf(note("RSA key size (512, 1024)", ", but all are below 2048 bits")), notes.distinct())
     }
 }

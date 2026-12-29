@@ -1,5 +1,6 @@
 package dev.cbomatic.outputs.appendixt
 
+import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.outputs.Utf8Out
 import dev.cbomatic.outputs.csv.AppendixTMode
 import dev.cbomatic.outputs.csv.CsvDocument
@@ -10,6 +11,7 @@ import dev.cbomatic.outputs.csv.OutputContext
 import dev.cbomatic.outputs.csv.Table9Group
 import dev.cbomatic.outputs.csv.Table9Row
 import dev.cbomatic.outputs.csv.Table9Rows
+import dev.cbomatic.outputs.report.RsaText
 import dev.cbomatic.outputs.sanitise.Sanitiser
 import java.io.OutputStream
 import java.util.Locale
@@ -32,10 +34,10 @@ public object AppendixTCsv {
         return header(ctx) to data(ctx, rows).toList()
     }
 
-    private fun header(ctx: OutputContext): List<String> = ctx.layout.sbiAppendixT.columns + CsvLayout.COVERAGE
+    internal fun header(ctx: OutputContext): List<String> = ctx.layout.sbiAppendixT.columns + CsvLayout.COVERAGE
 
     /** The data rows of [table], built one at a time (`per-asset` mode repeats a block for every asset). */
-    private fun data(ctx: OutputContext, rows: Table9Rows): Sequence<List<String>> = sequence {
+    internal fun data(ctx: OutputContext, rows: Table9Rows): Sequence<List<String>> = sequence {
         val form = ctx.layout.sbiAppendixT
         val cov = rows.coverage
         for (g in form.groups) {
@@ -44,12 +46,17 @@ public object AppendixTCsv {
             val fields = ctx.layout.group(group.layoutName).fields
             if (ctx.appendixT == AppendixTMode.PER_ASSET && rows.count(group) > 0) {
                 rows.sequence(group).forEachIndexed { ai, r ->
-                    yield(listOf("$number.${ai + 1}", g.assetType, "", "", cov))
+                    val where = if (r.asset.storedOnlyInLibraryOrNativeFiles) {
+                        "${Table9Rows.ONLY_BUNDLED.replaceFirstChar { it.uppercase(Locale.ROOT) }}: ${rows.owners(r.asset).joinToString("; ")}"
+                    } else {
+                        ""
+                    }
+                    yield(listOf("$number.${ai + 1}", g.assetType, "", where, cov))
                     fields.forEachIndexed { fi, f -> yield(listOf("$number.${ai + 1}.${fi + 1}", "", f, r.table9[fi], cov)) }
                 }
             } else {
                 val assets = rows.rows(group)
-                yield(listOf(g.sr, g.assetType, "", "", cov))
+                yield(listOf(g.sr, g.assetType, "", if (rows.bundled(group) > 0) rows.countText(group) else "", cov))
                 fields.forEachIndexed { fi, f -> yield(listOf("$number.${fi + 1}", "", f, summary(rows, group, assets, fi), cov)) }
             }
         }
@@ -61,8 +68,15 @@ public object AppendixTCsv {
         inv.rows.forEachIndexed { i, label -> yield(listOf("$number.${i + 1}", "", label, values[i], cov)) }
     }
 
+    /** What the note rows of a library add: SBI's form is for a whole app. */
+    public const val LIBRARY_NOTE: String = "SBI's Appendix-T form covers the whole app. This file covers only the library."
+
+    internal fun notice(ctx: OutputContext): List<List<String>> =
+        if (ctx.words.library) listOf(listOf("# $LIBRARY_NOTE")) else emptyList()
+
     /** Writes the file to [out]. */
-    public fun write(ctx: OutputContext, rows: Table9Rows, out: OutputStream): Unit = CsvDocument.write(ctx, header(ctx), data(ctx, rows), out)
+    public fun write(ctx: OutputContext, rows: Table9Rows, out: OutputStream): Unit =
+        CsvDocument.write(ctx, header(ctx), data(ctx, rows), out, notice(ctx), below = rows.bundledNotice() + RsaText.notices(ctx))
 
     /** The encoded file. */
     public fun write(ctx: OutputContext, rows: Table9Rows = Table9Rows(ctx)): ByteArray = Utf8Out.bytes { write(ctx, rows, it) }
@@ -76,8 +90,9 @@ public object AppendixTCsv {
         if (assets.isEmpty()) return rows.emptyText(group)
         val values = assets.map { it.table9[field] }
         if (values.all { Fallback.isFootnoted(it) }) {
-            val single = values.distinct().singleOrNull() ?: Fallback.DECLARE
-            return "$single for all ${assets.size} assets"
+            val single = values.distinct().singleOrNull()
+            // A library's different footnoted values are listed: "declare it" would say what Table 9 does not.
+            if (single != null || !rows.library) return "${single ?: rows.fallback.DECLARE} for all ${assets.size} assets"
         }
         val distinct = values.filter { it.isNotEmpty() }.distinct().sortedWith(compareBy<String> { it.lowercase(Locale.ROOT) }.thenBy { it })
         val shown = distinct.take(MAX_VALUES).joinToString("; ")
@@ -89,7 +104,8 @@ public object AppendixTCsv {
     private fun inventory(ctx: OutputContext): List<String> {
         val inv = ctx.inventory
         val c = inv.coverage
-        val signals = c.signals.map { Sanitiser.cap(it.code) }.distinct()
+        val ordered = if (ctx.words.library) CoverageNotes.rsaFirst(c.signals) else c.signals
+        val signals = ordered.map { Sanitiser.cap(it.code) }.distinct()
         val coverage = "${c.level}, ${Disclaimer.share(inv)}% of code bytes" + if (signals.isEmpty()) "" else "; ${signals.joinToString("; ")}"
         val tool = inv.toolInfo
         val pack = if (tool.rulePack.custom) "custom policy" else "${Sanitiser.cap(tool.rulePack.id)} ${Sanitiser.cap(tool.rulePack.version)}"
@@ -97,7 +113,7 @@ public object AppendixTCsv {
             coverage,
             Sanitiser.cap(inv.subject.provenance.artefactRole),
             Sanitiser.cap(inv.subject.sha256),
-            ctx.product.author?.takeIf { it.isNotBlank() }?.let { Sanitiser.cap(it) } ?: Fallback.DECLARE,
+            ctx.product.author?.takeIf { it.isNotBlank() }?.let { Sanitiser.cap(it) } ?: ctx.fallback.DECLARE,
             "CBOMatic ${Sanitiser.cap(tool.version)}; rule pack $pack (${tool.rulePack.date})",
         )
     }

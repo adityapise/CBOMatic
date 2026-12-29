@@ -1,6 +1,7 @@
 package dev.cbomatic.outputs.csv
 
 import dev.cbomatic.api.ComponentKind
+import dev.cbomatic.api.LibrarySubject
 import dev.cbomatic.api.ProtocolProps
 import dev.cbomatic.api.StatusPolicy
 import dev.cbomatic.outputs.Utf8Out
@@ -24,6 +25,10 @@ public object ProductCsv {
     /** Index of `Version` in a Protocols row (Name, Asset Type, Version, …). */
     private const val PROTOCOL_VERSION_CELL = 2
     private val DEPENDENCY_KINDS = setOf(ComponentKind.LIBRARY, ComponentKind.NATIVE_LIB, ComponentKind.PROTECTOR)
+
+    private const val NOT_FOR_LIBRARY = "n/a (library)"
+    private const val VENDOR_DECLARE = "Vendor to declare"
+    private const val NOT_BUNDLED = "libraries it needs but does not contain were not checked"
 
     /** One product row: value and source (`observed`, `declared`, or empty for fixed and fallback texts). */
     private data class Cell(val value: String, val source: String)
@@ -65,19 +70,24 @@ public object ProductCsv {
 
     /** `Algorithms: 12; Keys: 3; Protocols: 2; Certificates: 4 (see certin-*.csv)`. */
     public fun assetCounts(rows: Table9Rows): String =
-        Table9Group.entries.joinToString("; ") { "${it.layoutName}: ${rows.count(it)}" } + " (see certin-*.csv)"
+        Table9Group.entries.joinToString("; ") { rows.countText(it) } + " (see certin-*.csv)"
 
     private fun table8(ctx: OutputContext, rows: Table9Rows): List<Cell> {
         val inv = ctx.inventory
         val s = inv.subject
+        val library = s.library
+        val fallback = ctx.fallback
         val sdk = s.sdkSubject
         val d = ctx.product
         val modelName = declared(d.name) ?: declared(sdk?.name)
-            ?: observed(ctx.appLabel) ?: observed(s.appId) ?: Cell(Fallback.DECLARE, "")
-        val version = declared(d.version) ?: declared(sdk?.version) ?: observed(versionText(s.versionName, s.versionCode)) ?: Cell(Fallback.DECLARE, "")
+            ?: library?.let { Cell(Sanitiser.cap(it.name), from(it.nameSource)) }
+            ?: observed(ctx.appLabel) ?: observed(s.appId) ?: Cell(fallback.DECLARE, "")
+        val version = declared(d.version) ?: declared(sdk?.version)
+            ?: library?.let { libraryVersion(it) }
+            ?: observed(versionText(s.versionName, s.versionCode)) ?: Cell(fallback.DECLARE, "")
         val vendor = listOfNotNull(d.supplier?.let { Sanitiser.cap(it) }, d.origin?.let { "origin: ${Sanitiser.cap(it)}" })
-            .joinToString("; ").ifEmpty { null }?.let { Cell(it, DECLARED) } ?: Cell(Fallback.DECLARE, "")
-        val license = declared(d.license) ?: Cell(Fallback.DECLARE, "")
+            .joinToString("; ").ifEmpty { null }?.let { Cell(it, DECLARED) } ?: Cell(fallback.DECLARE, "")
+        val license = declared(d.license) ?: Cell(fallback.DECLARE, "")
         val protocols = rows.rows(Table9Group.PROTOCOLS).map { r ->
             val p = r.asset.props as ProtocolProps
             "${r.name} (${Sanitiser.cap(p.stack)}): ${r.table9[PROTOCOL_VERSION_CELL]}"
@@ -86,6 +96,7 @@ public object ProductCsv {
             .map { c -> Sanitiser.cap(c.name) + (c.version?.let { " ${Sanitiser.cap(it)}" } ?: "") }
             .distinct().sortedWith(compareBy<String> { it.lowercase(Locale.ROOT) }.thenBy { it })
             .joinToString("; ").ifEmpty { NO_DEPENDENCIES }
+            .let { if (library == null) it else "$it; $NOT_BUNDLED" }
         return listOf(
             modelName,
             version,
@@ -97,24 +108,45 @@ public object ProductCsv {
             Cell(deps, OBSERVED),
             Cell(ENVIRONMENT, ""),
             Cell(VULNERABILITIES, ""),
-            Cell(ATTESTATIONS, ""),
+            // An app is handed over with a signed cover letter; nothing says so for a library.
+            Cell(if (library == null) ATTESTATIONS else VENDOR_DECLARE, ""),
         )
     }
 
     private fun list(rows: Table9Rows): List<Cell> = listOf(Cell(listText(rows), OBSERVED))
 
+    /** The version with where it came from; a version text found in the code is offered, never claimed. */
+    private fun libraryVersion(l: LibrarySubject): Cell = l.version?.let { Cell(Sanitiser.cap(it), from(l.versionSource)) }
+        ?: Cell(VENDOR_DECLARE + (l.codeVersion?.let { " (version text in the code: ${Sanitiser.cap(it)})" } ?: ""), "")
+
+    private fun from(source: String): String = if (source.startsWith("--") || source == "supplement") DECLARED else "$OBSERVED ($source)"
+
     private fun identity(ctx: OutputContext): List<Cell> {
         val s = ctx.inventory.subject
         val prov = s.provenance
+        val fallback = ctx.fallback
+        s.library?.let { l ->
+            // No version code or signer: they belong to the app that uses the library. An AAR's manifest has a package name.
+            val none = Cell(NOT_FOR_LIBRARY, "")
+            return listOf(
+                observed(l.manifestPackage) ?: none,
+                libraryVersion(l),
+                none,
+                Cell(Sanitiser.cap(s.sha256), OBSERVED),
+                none,
+                none,
+                Cell(Sanitiser.cap(prov.artefactRole), OBSERVED),
+            )
+        }
         val signers = prov.signerCerts.map { it.sha256 }.distinct().sorted().joinToString("; ") { Sanitiser.cap(it) }
         return listOf(
-            observed(s.appId) ?: Cell(Fallback.DECLARE, ""),
-            observed(s.versionName) ?: Cell(Fallback.DECLARE, ""),
-            observed(s.versionCode?.toString()) ?: Cell(Fallback.DECLARE, ""),
+            observed(s.appId) ?: Cell(fallback.DECLARE, ""),
+            observed(s.versionName) ?: Cell(fallback.DECLARE, ""),
+            observed(s.versionCode?.toString()) ?: Cell(fallback.DECLARE, ""),
             Cell(Sanitiser.cap(s.sha256), OBSERVED),
             Cell(signers.ifEmpty { NONE }, OBSERVED),
             // Only the flag or the supplement can set it (§5.4), so it is never observed.
-            declared(prov.appSigningCertSha256) ?: declared(ctx.product.appSigningCertSha256) ?: Cell(Fallback.DECLARE, ""),
+            declared(prov.appSigningCertSha256) ?: declared(ctx.product.appSigningCertSha256) ?: Cell(fallback.DECLARE, ""),
             Cell(Sanitiser.cap(prov.artefactRole), OBSERVED),
         )
     }

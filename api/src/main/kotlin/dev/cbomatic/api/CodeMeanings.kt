@@ -73,6 +73,7 @@ public object CodeMeanings {
             "the CBOM and reports are complete, but another file could not be written",
             "Close programs using the folder and run again if you need the file.",
         ),
+        "CBM-W012" to CodeMeaning("an option was ignored because it does not fit this input", "Remove it."),
     )
 
     private const val BY_HAND = "The vendor should check that file by hand."
@@ -84,6 +85,27 @@ public object CodeMeanings {
      * documents stay as they are. `ErrorCatalogueTest` checks that no source has such a code without a line here.
      */
     public val other: SortedMap<String, CodeMeaning> = sortedMapOf(
+        // class files of a library (AAR, JAR)
+        "D8-RUN-LIMIT" to CodeMeaning("a jar needed too many conversion runs, so part of its classes was not scanned", BY_HAND),
+        "D8-BYTE-LIMIT" to CodeMeaning("a jar took too much conversion work, so part of its classes was not scanned", BY_HAND),
+        "D8-OUT-OF-MEMORY" to CodeMeaning("there was not enough memory to convert a jar", "Set CBOMATIC_HEAP to more, for example 4g."),
+        "D8-CLASS-BYTE-CAP" to CodeMeaning("a jar has more class bytes than the limit; the classes after it were not scanned", BY_HAND),
+        "D8-CLASS-UNREADABLE" to CodeMeaning("class files are damaged in the archive and were not scanned", CHECK_BUILD),
+        "D8-OUTPUT-UNREADABLE" to CodeMeaning("the converted code of a jar could not be read", REPORT_IT),
+        "D8-NOT-A-CLASS" to CodeMeaning("files named .class are not whole class files and were not scanned", CHECK_BUILD),
+        "D8-NAME-MISMATCH" to CodeMeaning("class files hold a class with another name than the file and were not scanned", CHECK_BUILD),
+        "D8-DUPLICATE-CLASS" to CodeMeaning("a class is in the library twice; only the first copy was scanned", CHECK_BUILD),
+        "D8-TOO-NEW" to CodeMeaning("class files are for a newer Java than the tool reads and were not scanned", "Build for Java 21 or older."),
+        "D8-REJECTED" to CodeMeaning("the converter refused class files, so they were not scanned", CHECK_BUILD),
+        "D8-NOT-CONVERTED" to CodeMeaning("classes were left out after a jar's conversion stopped", BY_HAND),
+        "D8-WARNINGS" to CodeMeaning("the class converter warned about some classes"),
+        "LIB-MANIFEST-UNREADABLE" to CodeMeaning("the library's manifest could not be read", CHECK_BUILD),
+        "LIB-VALUES-UNREADABLE" to CodeMeaning("a resource file of the library could not be read for keys", BY_HAND),
+        "LIB-CRYPTO-PROVIDER" to CodeMeaning("the library implements cryptography itself, and the algorithms it offers are not listed"),
+        "LIB-RUNTIME-CALLS-NOT-LISTED" to CodeMeaning("crypto calls inside cryptography code whose algorithm is chosen at run time are not listed"),
+        "LIB-JAR-SIGNATURE" to CodeMeaning("the JAR is signed, and its signature was not checked"),
+        "LIB-OWN-LIBRARY" to CodeMeaning("the whole file is a known library"),
+        "LIB-EMPTY-CLASSES-JAR" to CodeMeaning("classes.jar holds no classes"),
         // keys and certificates in files
         "MATERIAL-TOO-MANY" to CodeMeaning("the file holds more keys and certificates than the limit; the rest were not listed", BY_HAND),
         "MATERIAL-TOO-LARGE" to CodeMeaning("a key in the file is larger than the limit and was not listed", BY_HAND),
@@ -107,9 +129,10 @@ public object CodeMeanings {
         "DEX-MALFORMED" to CodeMeaning("a code file is damaged and was not read", CHECK_BUILD),
         "DEX-CHAIN-BROKEN" to CodeMeaning("a main code file is damaged and was not read; Android may refuse to run the app", CHECK_BUILD),
         "DEX-CONTAINER-BAD-SECTION" to CodeMeaning("a code file has a damaged part and was not read", CHECK_BUILD),
+        "DEX-CALL-SITE-DAMAGED" to CodeMeaning("part of a code file is damaged, so some entries may be missing", CHECK_BUILD),
         "DEX-CONST-TRACKING-FAILED" to CodeMeaning("some values in the code could not be worked out, so a few entries may show less detail"),
         "RSA-SIZE-MAY-BE-WEAK" to CodeMeaning("the code can set an RSA key below 2048 bits, and the list does not show which size is used", "Check that place in the code."),
-        "KEY-SIZE-NOT-CERTAIN" to CodeMeaning("the code sets more than one key size or curve, so the list may not show the one in use", "Check that place in the code."),
+        "KEY-SIZE-NOT-CERTAIN" to CodeMeaning("the code can use more than one key size or curve, so the list may not show the one in use", "Check that place in the code."),
         "MANIFEST-MALFORMED" to CodeMeaning("an app settings file is damaged and was not read", CHECK_BUILD),
         "ELF-NOT-ELF" to CodeMeaning("a file named as a native library is not one"),
         "ELF-HEADER-TRUNCATED" to CodeMeaning("a native library is cut off at the start and was not read", CHECK_BUILD),
@@ -176,6 +199,26 @@ public object CodeMeanings {
         return "$code - " + (if (d == null) m else m.copy(meaning = "${m.meaning}: $d")).text
     }
 
+    /** A message about the scanned input, worded for a library. */
+    public fun forLibrary(text: String, keep: List<String> = emptyList()): String {
+        // The file names in [keep] are input, not wording: they are set aside and put back unchanged.
+        val names = keep.filter { it.isNotEmpty() }.sortedByDescending { it.length }
+        val masked = names.foldIndexed(text) { i, t, name -> t.replace(name, mark(i)) }
+        return names.foldIndexed(reworded(masked)) { i, t, name -> t.replace(mark(i), name) }
+    }
+
+    private fun mark(i: Int): String = "\u0000$i\u0000"
+
+    private fun reworded(text: String): String = text
+        // A library's coverage can be lower with all of its code read (a crypto provider), so no cause is claimed.
+        .replace("not all of the app's code could be read, so this list is a lower bound", "this list is a lower bound")
+        .replace("the app's", "the library's").replace("parts of the app", "parts of the library")
+        .replace("part of the app ", "part of the library ").replace("inside the app ", "inside the library ")
+        .replace("the app file", "the library file").replace("the app holds", "the library holds")
+        // The cross-platform sentence of CBM-W003: a library has no network settings or signing of its own.
+        .replace(" app: ", " library: ")
+        .replace("DEX, native strings, NSC, signing and files show", "class files, native strings and files show")
+
     /** `<code> - <meaning>` for a code of either table; any other text unchanged. */
     public fun labelled(code: String): String = find(code)?.let { "$code - ${it.meaning}" } ?: code
 
@@ -194,7 +237,8 @@ public object CodeMeanings {
             else -> null
         }.orEmpty()
         val partial = if (PARTIAL in e.reasons && e.code in listOf(0, 1, 5)) "; some parts of the app were not scanned, which --allow-partial accepts" else ""
-        return CodeMeaning("${x.label}: ${x.explanation}$which$partial", x.whatToDo)
+        val meaning = "${x.label}: ${x.explanation}$which$partial"
+        return CodeMeaning(if (e.library) forLibrary(meaning) else meaning, x.whatToDo)
     }
 }
 
@@ -202,7 +246,7 @@ public object CodeMeanings {
  * The exit of a run as every output states it (§4.5): the code, all reasons, and the files that could not be written
  * after a finished scan ([missing], relative paths; then the code is 3).
  */
-public data class RunExit(val code: Int, val reasons: List<String>, val missing: List<String> = emptyList()) {
+public data class RunExit(val code: Int, val reasons: List<String>, val missing: List<String> = emptyList(), val library: Boolean = false) {
     public val meaning: CodeMeaning get() = CodeMeanings.exit(this)
 
     /** `exit <code> - <meaning>`, for the stdout line. */
@@ -214,3 +258,6 @@ public data class RunExit(val code: Int, val reasons: List<String>, val missing:
 
 /** The exit the scan itself ended with. */
 public val RunInfo.exit: RunExit get() = RunExit(exitCode, exitReasons)
+
+/** [RunInfo.exit], worded for the kind of input. */
+public val Inventory.exit: RunExit get() = RunExit(runInfo.exitCode, runInfo.exitReasons, library = subject.kind.isLibrary)

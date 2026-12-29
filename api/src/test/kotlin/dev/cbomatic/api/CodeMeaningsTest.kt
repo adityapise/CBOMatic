@@ -10,7 +10,7 @@ class CodeMeaningsTest {
     @Test
     fun `every exit code, E code and W code has a meaning`() {
         assertEquals((0..5).toList(), CodeMeanings.exitCodes)
-        assertEquals((0..16).map { "CBM-E%03d".format(it) } + (1..11).map { "CBM-W%03d".format(it) }, CodeMeanings.codes.keys.toList())
+        assertEquals((0..16).map { "CBM-E%03d".format(it) } + (1..12).map { "CBM-W%03d".format(it) }, CodeMeanings.codes.keys.toList())
         val texts = CodeMeanings.exitCodes.map { RunExit(it, emptyList()).meaning } + CodeMeanings.codes.values
         for (m in texts) {
             assertTrue(m.meaning.isNotBlank() && !m.meaning.endsWith('.'), m.meaning)

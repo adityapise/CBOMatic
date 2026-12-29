@@ -55,6 +55,7 @@ public object DexIndexer {
     private const val CONTAINER_HEADER_SIZE = 0x78
     private const val NEWEST_KNOWN_VERSION = 41
     private const val CHECKPOINT_BATCH = 1024L
+    private const val MAX_SUPERCLASSES = 64
 
     /** A method with a `const-string` containing one of these keeps all its `const-string`s for the pin scan (P11b). */
     private val PIN_PREFIXES = listOf("sha256/", "sha1/")
@@ -106,8 +107,11 @@ public object DexIndexer {
 
     /**
      * [constStepsPerMethod] is the A.5 per-method constant-tracking budget: a method that runs out keeps `Runtime`
-     * arguments and is reported once through [onConstBudget] (not a unit failure). Every tracking step also counts
+     * arguments and is reported once through [onConstBudget] (not a unit failure). An `invoke-custom` call site that
+     * cannot be read keeps its instruction without a name and goes to [onDamagedCallSite] (the calling method). Every tracking step also counts
      * through [onInstructions], so the unit's instruction budget bounds the whole pass (P07 owner decision 1).
+     * [soleDex] says that no other DEX file of the input can write this file's static fields; only then, and only for a
+     * file with one section, a static that is neither final nor private is a constant (C08). Libraries pass false.
      */
     public fun build(
         bytes: ByteArray,
@@ -116,8 +120,10 @@ public object DexIndexer {
         onConstBudget: (String) -> Unit = {},
         markers: List<String> = emptyList(),
         onTrackerFailure: (String) -> Unit = {},
+        onDamagedCallSite: (String) -> Unit = {},
+        soleDex: Boolean = false,
         onInstructions: (Long) -> Unit = {},
-    ): DexIndex = build(bytes, entry, constStepsPerMethod, onConstBudget, markers, onTrackerFailure, onInstructions) { it.track() }
+    ): DexIndex = build(bytes, entry, constStepsPerMethod, onConstBudget, markers, onTrackerFailure, onInstructions, onDamagedCallSite, soleDex) { it.track() }
 
     /**
      * [track] runs the constant tracker of one method (a seam for tests). An unexpected runtime exception there costs
@@ -132,13 +138,15 @@ public object DexIndexer {
         markers: List<String>,
         onTrackerFailure: (String) -> Unit,
         onInstructions: (Long) -> Unit,
+        onDamagedCallSite: (String) -> Unit = {},
+        soleDex: Boolean = false,
         track: (ConstantTracker) -> Map<Int, ResolvedCall>?,
     ): DexIndex {
         val version = version(bytes) ?: throw DexMalformedException(MALFORMED)
         val data = if (isKnownVersion(version)) bytes else bestEffort(bytes)
         val offsets = sectionOffsets(data)
         val opcodes = Opcodes.forDexVersion(version(data) ?: NEWEST_KNOWN_VERSION)
-        val acc = Accumulator(entry, offsets.size, constStepsPerMethod, onConstBudget, markers, onTrackerFailure, track)
+        val acc = Accumulator(entry, offsets.size, soleDex && offsets.size == 1, constStepsPerMethod, onConstBudget, markers, onTrackerFailure, onDamagedCallSite, track)
         try {
             offsets.forEachIndexed { k, off -> acc.section(Section(opcodes, data, off), k, onInstructions) }
         } catch (e: DexMalformedException) {
@@ -155,10 +163,13 @@ public object DexIndexer {
     private class Accumulator(
         private val entry: String,
         private val sectionCount: Int,
+        /** No code that is not read here can write a static of this file (C08). */
+        private val soleDex: Boolean,
         private val constSteps: Long,
         private val onConstBudget: (String) -> Unit,
         private val markers: List<String>,
         private val onTrackerFailure: (String) -> Unit,
+        private val onDamagedCallSite: (String) -> Unit,
         private val track: (ConstantTracker) -> Map<Int, ResolvedCall>?,
     ) {
         val strings = sortedSetOf<String>()
@@ -190,14 +201,18 @@ public object DexIndexer {
             val clinits = mutableListOf<Pair<String, MethodImplementation>>()
             val sputs = HashMap<String, MutableList<String>>()
             val statics = HashMap<String, StaticValue>()
+            val declared = HashMap<String, Int>() // static fields of this section → access flags
+            val superclasses = HashMap<String, String?>()
             strings.addAll(dex.stringSection)
             types.addAll(dex.typeSection)
             for (c in dex.classes.sortedBy { it.type }) {
                 classes[c.type] = ClassInfo(c.type, c.superclass, c.interfaces.sorted(), c.accessFlags)
+                superclasses[c.type] = c.superclass
                 c.annotations.firstOrNull { it.type == ENCLOSING_METHOD }?.elements?.firstOrNull { it.name == "value" }?.let { el ->
                     (el.value as? MethodEncodedValue)?.value?.let { m -> enclosing[c.type] = symbol(m.definingClass, m.name, m.parameterTypes.map { it.toString() }, m.returnType) }
                 }
                 for (f in c.staticFields) {
+                    declared["${c.type}->${f.name}:${f.type}"] = f.accessFlags
                     if (AccessFlags.FINAL.isSet(f.accessFlags) || f.initialValue != null) {
                         constant(f.initialValue)?.let {
                             this.statics += StaticConstant(c.type, f.name, f.type, it)
@@ -289,7 +304,7 @@ public object DexIndexer {
                     ClassCodeStats(a.methods + b.methods, a.constStringMethods + b.constStringMethods, (a.noSpaceStrings + b.noSpaceStrings).sorted().distinct())
                 }
             }
-            constants(statics, clinits, sputs, tracked, sectionStart, onInstructions)
+            constants(statics, declared, superclasses, clinits, sputs, tracked, sectionStart, onInstructions)
         }
 
         /**
@@ -307,6 +322,8 @@ public object DexIndexer {
         /** Appendix C steps 4 then 1–3, 5: static fields from `static_values` and single `<clinit>` stores, then each sink method. */
         private fun constants(
             statics: HashMap<String, StaticValue>,
+            declared: Map<String, Int>,
+            superclasses: Map<String, String?>,
             clinits: List<Pair<String, MethodImplementation>>,
             sputs: Map<String, List<String>>,
             tracked: List<Pair<String, MethodImplementation>>,
@@ -314,8 +331,26 @@ public object DexIndexer {
             onInstructions: (Long) -> Unit,
         ) {
             if (tracked.isEmpty()) return
+            // A store can name a subclass of the class that declares the field (C08).
+            val writes = HashMap<String, MutableList<String>>()
+            val unplaced = HashSet<String>() // name:type of stores whose declaring class is not in this file
+            val aliased = HashSet<String>() // also stored under a subclass name, which clinitStores() keys separately
+            for ((reference, writers) in sputs) {
+                val field = declaration(reference, declared, superclasses)
+                if (field == null) {
+                    unplaced += reference.substringAfter("->")
+                    continue
+                }
+                if (field != reference) aliased += field
+                writes.getOrPut(field) { mutableListOf() } += writers
+            }
+            // Only a field that no unread code can overwrite is a constant; every other one stays TOP (C08).
+            val trusted = declared.filter { (field, flags) ->
+                (soleDex || AccessFlags.FINAL.isSet(flags) || AccessFlags.PRIVATE.isSet(flags)) && field.substringAfter("->") !in unplaced && field !in aliased
+            }.keys
+            statics.keys.retainAll(trusted)
             // A field written outside its own <clinit>, or more than once, is TOP.
-            for ((field, writers) in sputs) {
+            for ((field, writers) in writes) {
                 val owner = field.substringBefore("->")
                 if (writers.any { it != "$owner->$CLINIT" }) statics.remove(field)
             }
@@ -325,11 +360,11 @@ public object DexIndexer {
                 val stores = guarded(symbol, { failed = true }) { tracked(impl, statics, onInstructions) { it.clinitStores() } }
                 if (stores == null) {
                     // After a failure the fields this <clinit> writes are no longer known constants.
-                    if (failed) sputs.filterValues { symbol in it }.keys.forEach { statics.remove(it) }
+                    if (failed) writes.filterValues { symbol in it }.keys.forEach { statics.remove(it) }
                     continue
                 }
                 for ((field, values) in stores) {
-                    if (field.substringBefore("->") != owner || sputs[field].orEmpty().any { it != symbol }) continue
+                    if (field !in trusted || field.substringBefore("->") != owner || writes[field].orEmpty().any { it != symbol }) continue
                     if (values.size == 1) statics[field] = values[0] else statics.remove(field)
                 }
             }
@@ -338,21 +373,46 @@ public object DexIndexer {
             for ((symbol, impl) in tracked) {
                 var failed = false
                 var keyBits: Map<Int, Int> = emptyMap()
+                var specs: Map<Int, ArgSet> = emptyMap()
+                var spent = false // a second pass ran out of the step budget
                 val resolved = guarded(symbol, { failed = true }) {
-                    tracked(impl, statics, onInstructions) { t ->
+                    val parameters = PARAM.findAll(symbol.substringAfter('(').substringBefore(')')).map { it.value }.toList()
+                    tracked(impl, statics, onInstructions, parameters) { t ->
                         // Same step budget as the tracker; when it runs out or fails, the key sizes stay unknown.
-                        track(t)?.also { calls -> keyBits = guarded(symbol) { KeySizePass(t, calls).run() }.orEmpty() }
+                        track(t)?.also { calls ->
+                            keyBits = guarded(symbol) { KeySizePass(t, calls).run().also { spent = spent || it == null } }.orEmpty()
+                            val pass = KeySpecPass(t, calls)
+                            specs = guarded(symbol) { pass.run().also { spent = spent || it == null } } ?: pass.unknown()
+                        }
                     }
                 }
                 if (resolved == null) {
                     if (!failed) onConstBudget(symbol)
                     continue
                 }
+                if (spent) onConstBudget(symbol)
                 for ((index, call) in resolved) {
                     val p = position[symbol to index] ?: continue
                     callSites[p] = callSites[p].copy(resolvedArgs = call.args, argSources = call.sources, keyBits = keyBits[index])
                 }
+                // Also a call the tracker did not reach: it must not fall back to the straight-line origin.
+                for ((index, set) in specs) position[symbol to index]?.let { callSites[it] = callSites[it].copy(firstParam = set) }
             }
+        }
+
+        /**
+         * The static field of this section that [reference] writes: declared by the named class or by a superclass. Null
+         * when the chain leaves the section first, or is longer than [MAX_SUPERCLASSES] (a cycle, or a hostile file).
+         */
+        private fun declaration(reference: String, declared: Map<String, Int>, superclasses: Map<String, String?>): String? {
+            val member = reference.substringAfter("->")
+            var type: String? = reference.substringBefore("->")
+            repeat(MAX_SUPERCLASSES) {
+                val field = "$type->$member"
+                if (field in declared) return field
+                type = superclasses[type] ?: return null
+            }
+            return null
         }
 
         /**
@@ -376,11 +436,12 @@ public object DexIndexer {
             impl: MethodImplementation,
             statics: Map<String, StaticValue>,
             onInstructions: (Long) -> Unit,
+            parameters: List<String> = emptyList(),
             run: (ConstantTracker) -> T,
         ): T {
             val counter = WorkCounter(constSteps)
             var pending = 0L
-            val t = ConstantTracker(impl, HashMap(statics), SinkTable.TRACKED) {
+            val t = ConstantTracker(impl, HashMap(statics), SinkTable.TRACKED, callSiteGuard, parameters) {
                 if (++pending == CHECKPOINT_BATCH) {
                     onInstructions(pending)
                     pending = 0
@@ -416,6 +477,17 @@ public object DexIndexer {
                 is RegisterRangeInstruction -> (insn.startRegister until insn.startRegister + insn.registerCount).toList()
                 else -> emptyList()
             }
+            // A call site is read lazily from file content: one that cannot be read keeps the instruction, without a name.
+            return try {
+                reference(insn, kind, regs, loc, index, tracked)
+            } catch (e: RuntimeException) {
+                if (kind != InvokeKind.CUSTOM) throw e
+                onDamagedCallSite(loc.symbol!!)
+                CallSite("<call-site>", "<damaged>", "()V", emptyList(), loc, kind, regs, index, emptyList())
+            }
+        }
+
+        private fun reference(insn: Instruction, kind: InvokeKind, regs: List<Int>, loc: Location, index: Int, tracked: Registers): CallSite? {
             val ref = (insn as? ReferenceInstruction)?.reference ?: return null
             return when (ref) {
                 is MethodReference -> {
@@ -426,7 +498,8 @@ public object DexIndexer {
                     )
                 }
                 is CallSiteReference -> {
-                    callSiteGuard.check(ref)
+                    // Everything is read here, so damage is reported: the tracker only gives "unknown" for it.
+                    callSiteGuard.readAll(ref)
                     val params = ref.methodProto.parameterTypes.map { it.toString() }
                     if ((ref.methodHandle.memberReference as? MethodReference)?.definingClass == LAMBDA_METAFACTORY) {
                         val impl = ((ref.extraArguments.getOrNull(1) as? MethodHandleEncodedValue)?.value?.memberReference as? MethodReference)

@@ -1,0 +1,328 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: 0ffadba586a6c470d961f49072d62f5ffcc95990
+  Function count: 10
+  String count: 46
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 26
+  Value buffer size (bytes): 45
+  Shape table count: 5
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..2]: DSA
+s1[ASCII, 2..4]: AES
+s2[ASCII, 2..5]: AES-
+s3[ASCII, 6..7]: EC
+s4[ASCII, 6..8]: ECB
+s5[ASCII, 7..9]: CBC
+s6[ASCII, 16..21]: SHA256
+s7[ASCII, 22..24]: DES
+s8[ASCII, 24..27]: SHA1
+s9[ASCII, 28..29]: DH
+s10[ASCII, 30..32]: MD5
+s11[ASCII, 33..35]: RSA
+s12[ASCII, 36..36]: g
+s13[ASCII, 36..41]: global
+s14[ASCII, 40..40]: a
+s15[ASCII, 45..45]: b
+s16[ASCII, 46..46]: c
+s17[ASCII, 46..54]: crypto-js
+s18[ASCII, 54..59]: second
+s19[ASCII, 69..72]: read
+s20[ASCII, 72..72]: d
+s21[ASCII, 73..73]: f
+s22[ASCII, 73..77]: first
+s23[ASCII, 77..79]: two
+s24[ASCII, 79..81]: one
+s25[ASCII, 81..81]: e
+s26[ASCII, 90..90]: h
+i27[ASCII, 9..16] #8F5A96B1: CryptoJS
+i28[ASCII, 41..44] #63ED90A5: list
+i29[ASCII, 60..64] #2094DEA9: inner
+i30[ASCII, 64..70] #EB75CA32: require
+i31[ASCII, 81..87] #C765D706: exports
+i32[ASCII, 87..89] #B8E04B46: six
+i33[ASCII, 91..93] #8B3054B0: 2.5
+i34[ASCII, 94..101] #28B78278: captured
+i35[ASCII, 102..108] #587D0BFF: changed
+i36[ASCII, 109..116] #CD2B63AC: computed
+i37[ASCII, 117..122] #CB8DFA65: concat
+i38[ASCII, 123..127] #BE9E1F49: flags
+i39[ASCII, 127..130] #3AC6CE57: size
+i40[ASCII, 131..137] #30CCEBB5: guarded
+i41[ASCII, 138..141] #EFC200CF: loop
+i42[ASCII, 141..144] #6DB0C257: pick
+i43[ASCII, 145..148] #62DFA7E7: mode
+i44[ASCII, 149..154] #2A322C6E: module
+i45[ASCII, 155..159] #7403DEAA: outer
+
+Literal Value Buffer:
+[String 5]
+[int 128]
+null
+[double 1.500000]
+[int 4294967289]
+[int 100000]
+true
+false
+null
+null
+null
+[String 7]
+[String 11]
+[String 3]
+[String 24]
+[String 23]
+
+Object Key Buffer:
+[String 43]
+[String 39]
+[String 38]
+[String 43]
+[String 45]
+[String 28]
+[String 29]
+[int 1]
+[String 33]
+
+Object Shape Table:
+0[0, 3]
+1[7, 1]
+2[10, 2]
+3[15, 1]
+4[18, 2]
+
+Function<global>(1 params, 14 registers, 0 numbers, 1 non-pointers):
+    DeclareGlobalVar  "CryptoJS"
+    DeclareGlobalVar  "loop"
+    DeclareGlobalVar  "guarded"
+    DeclareGlobalVar  "changed"
+    DeclareGlobalVar  "computed"
+    DeclareGlobalVar  "pick"
+    DeclareGlobalVar  "concat"
+    DeclareGlobalVar  "six"
+    DeclareGlobalVar  "captured"
+    GetGlobalObject   r3
+    LoadConstUndefined r0
+    CreateClosure     r1, r0, Function<loop>
+    PutByIdLoose      r3, r1, 0, "loop"
+    CreateClosure     r1, r0, Function<guarded>
+    PutByIdLoose      r3, r1, 1, "guarded"
+    CreateClosure     r1, r0, Function<changed>
+    PutByIdLoose      r3, r1, 2, "changed"
+    CreateClosure     r1, r0, Function<computed>
+    PutByIdLoose      r3, r1, 3, "computed"
+    CreateClosure     r1, r0, Function<pick>
+    PutByIdLoose      r3, r1, 4, "pick"
+    CreateClosure     r1, r0, Function<concat>
+    PutByIdLoose      r3, r1, 5, "concat"
+    CreateClosure     r1, r0, Function<six>
+    PutByIdLoose      r3, r1, 6, "six"
+    CreateClosure     r1, r0, Function<captured>
+    PutByIdLoose      r3, r1, 7, "captured"
+    TryGetById        r2, r3, 0, "require"
+    LoadConstString   r1, "crypto-js"
+    Call2             r1, r2, r0, r1
+    PutByIdLoose      r3, r1, 8, "CryptoJS"
+    TryGetById        r2, r3, 1, "module"
+    GetByIdShort      r4, r3, 2, "loop"
+    NewArray          r1, 9
+    DefineOwnInDenseArray r1, r4, 0
+    GetByIdShort      r4, r3, 3, "guarded"
+    DefineOwnInDenseArray r1, r4, 1
+    GetByIdShort      r4, r3, 4, "changed"
+    DefineOwnInDenseArray r1, r4, 2
+    GetByIdShort      r4, r3, 5, "computed"
+    DefineOwnInDenseArray r1, r4, 3
+    GetByIdShort      r4, r3, 6, "pick"
+    DefineOwnInDenseArray r1, r4, 4
+    GetByIdShort      r4, r3, 7, "concat"
+    DefineOwnInDenseArray r1, r4, 5
+    GetByIdShort      r4, r3, 8, "six"
+    DefineOwnInDenseArray r1, r4, 6
+    GetByIdShort      r4, r3, 9, "captured"
+    DefineOwnInDenseArray r1, r4, 7
+    GetByIdShort      r3, r3, 10, "CryptoJS"
+    DefineOwnInDenseArray r1, r3, 8
+    PutByIdLoose      r2, r1, 9, "exports"
+    Ret               r1
+
+Function<loop>(3 params, 16 registers, 3 numbers, 1 non-pointers):
+    LoadParam         r6, 1
+    LoadConstZero     r0
+    Less              r3, r0, r6
+    LoadConstString   r5, "ECB"
+    LoadConstUInt8    r2, 1
+    LoadConstString   r4, "CBC"
+    JmpFalse          L1, r3
+L2:
+    AddN              r1, r0, r2
+    Less              r3, r1, r6
+    Mov               r0, r1
+    Mov               r5, r4
+    JmpTrue           L2, r3
+L1:
+    LoadParam         r4, 2
+    LoadConstUndefined r3
+    Call2             r4, r4, r3, r5
+    Ret               r3
+
+Function<guarded>(3 params, 13 registers, 0 numbers, 0 non-pointers):
+    LoadParam         r2, 1
+    LoadConstString   r0, "MD5"
+L4:
+    LoadParam         r3, 2
+    LoadConstString   r0, "SHA1"
+    LoadConstUndefined r1
+    Call1             r1, r3, r1
+    LoadConstString   r0, "SHA256"
+    Jmp               L2
+L1:
+    Catch             r1
+    Mov               r3, r0
+    LoadConstUndefined r1
+    Call2             r1, r2, r1, r3
+L2:
+    Mov               r1, r0
+    LoadConstUndefined r0
+    Call2             r1, r2, r0, r1
+    Ret               r0
+
+Exception Handlers:
+0: start = L4, end = L1, target = L1
+
+Function<changed>(3 params, 12 registers, 0 numbers, 1 non-pointers):
+    NewObjectWithBuffer r1, 0, 0
+    NewArrayWithBuffer r2, 7, 6, 9
+    LoadConstUndefined r0
+    DefineOwnByIndex  r2, r0, 6
+    PutOwnBySlotIdx   r1, r2, 2
+    LoadParam         r2, 1
+    Call2             r2, r2, r0, r1
+    GetByIdShort      r2, r1, 0, "mode"
+    LoadParam         r1, 2
+    Call2             r1, r1, r0, r2
+    Ret               r0
+
+Function<computed>(3 params, 16 registers, 0 numbers, 1 non-pointers):
+    NewObjectWithBuffer r1, 1, 0
+    LoadConstString   r3, "ECB"
+    LoadParam         r2, 1
+    PutByValLoose     r1, r2, r3
+    GetByIdShort      r4, r1, 0, "mode"
+    NewObjectWithBuffer r3, 2, 30
+    NewObjectWithBuffer r1, 3, 31
+    PutOwnBySlotIdx   r3, r1, 0
+    NewArrayWithBuffer r1, 2, 1, 34
+    NewArrayWithBuffer r2, 1, 1, 37
+    DefineOwnInDenseArray r1, r2, 1
+    PutOwnBySlotIdx   r3, r1, 1
+    LoadConstUndefined r0
+    NewObjectWithBuffer r2, 4, 40
+    LoadParam         r1, 2
+    Call4             r1, r1, r0, r4, r3, r2
+    Ret               r0
+
+Function<pick>(2 params, 3 registers, 0 numbers, 1 non-pointers):
+    LoadParam         r2, 1
+    LoadConstString   r1, "a"
+    JStrictEqual      L1, r1, r2
+    LoadConstString   r1, "b"
+    JStrictEqual      L2, r1, r2
+    LoadConstString   r1, "c"
+    JStrictEqual      L3, r1, r2
+    LoadConstString   r1, "d"
+    JStrictEqual      L4, r1, r2
+    LoadConstString   r1, "e"
+    JStrictEqual      L5, r1, r2
+    LoadConstString   r1, "f"
+    JStrictEqual      L6, r1, r2
+    LoadConstString   r1, "g"
+    JStrictEqual      L7, r1, r2
+    LoadConstString   r1, "h"
+    JStrictEqual      L8, r1, r2
+    LoadConstUndefined r0
+    Ret               r0
+L8:
+    LoadConstString   r1, "SHA1"
+    Ret               r1
+L7:
+    LoadConstString   r1, "MD5"
+    Ret               r1
+L6:
+    LoadConstString   r1, "DSA"
+    Ret               r1
+L5:
+    LoadConstString   r1, "DH"
+    Ret               r1
+L4:
+    LoadConstString   r1, "EC"
+    Ret               r1
+L3:
+    LoadConstString   r1, "RSA"
+    Ret               r1
+L2:
+    LoadConstString   r1, "DES"
+    Ret               r1
+L1:
+    LoadConstString   r1, "AES"
+    Ret               r1
+
+Function<concat>(3 params, 12 registers, 0 numbers, 1 non-pointers):
+    LoadConstString   r2, "AES-"
+    LoadParam         r1, 1
+    Add               r2, r2, r1
+    LoadConstUndefined r0
+    LoadParam         r1, 2
+    Call2             r1, r1, r0, r2
+    Ret               r0
+
+Function<six>(2 params, 21 registers, 2 numbers, 3 non-pointers):
+    LoadConstUndefined r2
+    LoadConstTrue     r8
+    LoadConstNull     r9
+    LoadConstDouble   r10, 3.5
+    LoadConstUInt8    r11, 2
+    LoadConstString   r12, "a"
+    LoadParam         r5, 1
+    LoadConstUndefined r13
+    LoadConstUndefined r7
+    Call              r5, r5, 7
+    Ret               r2
+
+Function<captured>(2 params, 13 registers, 0 numbers, 1 non-pointers):
+    CreateFunctionEnvironment r3, 1
+    LoadConstString   r1, "first"
+    StoreToEnvironment r3, 0, r1
+    CreateClosure     r1, r3, Function<read>
+    LoadConstUndefined r0
+    LoadParam         r2, 1
+    Call2             r2, r2, r0, r1
+    LoadConstString   r2, "second"
+    StoreToEnvironment r3, 0, r2
+    Ret               r1
+
+Function<read>(1 params, 1 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r0, 0
+    LoadFromEnvironment r0, r0, 0
+    Ret               r0
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

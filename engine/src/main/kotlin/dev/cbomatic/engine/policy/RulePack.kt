@@ -61,6 +61,8 @@ public data class Rule(
     val severityWhen: List<SeverityWhen> = emptyList(),
     val hndlRaise: Boolean = false,
     val suppressedBy: List<String> = emptyList(),
+    /** An [dev.cbomatic.engine.merge.RsaProof] name: the rule hits only if some place of the asset has it. */
+    val proof: String? = null,
     val actionOwner: ActionOwner? = null,
     val message: String? = null,
     val whatToDo: String? = null,

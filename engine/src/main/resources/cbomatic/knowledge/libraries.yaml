@@ -52,6 +52,20 @@
   suppressRuntimeCalls: true
   source: "own"
   licence: own
+- name: h2
+  display: "H2 Database"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["org.h2."]
+  source: "own"
+  licence: own
+- name: dropbox-sdk
+  display: "Dropbox SDK"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["com.dropbox.core."]
+  source: "own"
+  licence: own
 - name: conscrypt
   display: "Conscrypt"
   kind: LIBRARY

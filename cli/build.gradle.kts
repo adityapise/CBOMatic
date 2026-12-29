@@ -31,6 +31,7 @@ dependencies {
     testImplementation(project(":proto"))
     testImplementation(libs.bcprov)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly(libs.r8) // the tests of library scanning, which is off in the shipped tool (REL12)
 }
 
 // A.17: the launchers come from src/dist/bin (Gradle's generated start scripts are off); main class dev.cbomatic.cli.MainKt.
@@ -63,6 +64,7 @@ val thirdPartyNotices = tasks.register<ThirdPartyNotices>("thirdPartyNotices") {
     introduction.set(texts.file("introduction.txt"))
     this.texts.from(
         project(":analyzers").file("src/main/resources/cbomatic/pindb/NOTICE"), // the CCADB attribution and the CDLA text
+        project(":analyzers").file("src/main/resources/cbomatic/hermes/LICENSE"), // the opcode tables come from Hermes
         texts.file("protobuf-bsd-3-clause.txt"), texts.file("colormath-mit.txt"), texts.file("libffi-mit.txt"),
     )
     output.set(layout.buildDirectory.file("release/THIRD-PARTY-NOTICES.txt"))

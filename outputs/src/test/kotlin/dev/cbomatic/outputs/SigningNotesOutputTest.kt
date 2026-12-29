@@ -26,10 +26,10 @@ class SigningNotesOutputTest {
     @Test
     fun `an unknown signing block is an INFO row of findings_csv without an asset`() {
         val row = TestCsv.data(TestCsv.parse(FindingsCsv.write(Fx.ctx { it.copy(unknownSigningBlocks = listOf(block)) })))
-            .single { it[6] == SigningNotes.UNKNOWN_BLOCK }
+            .single { it[7] == SigningNotes.UNKNOWN_BLOCK }
         assertEquals(
             listOf(
-                "", block.detail, "", "", "INFO", "none", "UNKNOWN_SIGNING_BLOCK", "", "", "", "", "FULL", "APK Signing Block",
+                "", block.detail, "", "", "", "INFO", "none", "UNKNOWN_SIGNING_BLOCK", "", "", "", "", "FULL", "APK Signing Block",
                 SigningNotes.UNKNOWN_BLOCK_TODO,
             ),
             row,
@@ -63,9 +63,9 @@ class SigningNotesOutputTest {
     fun `hostile text in a block is data in every output`() {
         val hostile = UnknownSigningBlock("<img src=x>\u202E![](http://x.example/a)", "=1+1\u001B[31m<script>")
         val ctx = Fx.ctx { it.copy(unknownSigningBlocks = listOf(hostile)) }
-        val row = TestCsv.data(TestCsv.parse(FindingsCsv.write(ctx))).single { it[6] == SigningNotes.UNKNOWN_BLOCK }
+        val row = TestCsv.data(TestCsv.parse(FindingsCsv.write(ctx))).single { it[7] == SigningNotes.UNKNOWN_BLOCK }
         assertEquals("'=1+1\\u001B[31m<script>", row[1])
-        assertEquals("<img src=x>\\u202E![](http://x.example/a)", row[12])
+        assertEquals("<img src=x>\\u202E![](http://x.example/a)", row[13])
         assertTrue("`=1+1\\u001B[31m<script>` in `<img src=x>\\u202E![](http://x.example/a)`" in ReportMarkdown.text(ctx))
         val html = reportHtml(ctx)
         HtmlCheck.check(html)

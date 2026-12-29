@@ -22,6 +22,8 @@ public object SinkTable {
     public const val SSL_CONTEXT: String = "Ljavax/net/ssl/SSLContext;"
     public const val CERT_FACTORY: String = "Ljava/security/cert/CertificateFactory;"
     public const val KGPS_BUILDER: String = "Landroid/security/keystore/KeyGenParameterSpec\$Builder;"
+    /** The Keystore builder of Android 4.3 to 5.1, still in old libraries (F02c). */
+    public const val KPGS_OLD_BUILDER: String = "Landroid/security/KeyPairGeneratorSpec\$Builder;"
     public const val SECRET_KEY_SPEC: String = "Ljavax/crypto/spec/SecretKeySpec;"
     public const val IV_SPEC: String = "Ljavax/crypto/spec/IvParameterSpec;"
     public const val GCM_SPEC: String = "Ljavax/crypto/spec/GCMParameterSpec;"
@@ -31,6 +33,10 @@ public object SinkTable {
     public const val PKCS8_SPEC: String = "Ljava/security/spec/PKCS8EncodedKeySpec;"
     public const val EC_GEN_SPEC: String = "Ljava/security/spec/ECGenParameterSpec;"
     public const val RSA_GEN_SPEC: String = "Ljava/security/spec/RSAKeyGenParameterSpec;"
+    public const val RSA_PUBLIC_SPEC: String = "Ljava/security/spec/RSAPublicKeySpec;"
+    public const val RSA_PRIVATE_SPEC: String = "Ljava/security/spec/RSAPrivateKeySpec;"
+    /** Not a sink and not tracked by itself: a constant RSA modulus is one of these (F02c). */
+    public const val BIG_INTEGER: String = "Ljava/math/BigInteger;"
     public const val BYTE_INPUT: String = "Ljava/io/ByteArrayInputStream;"
     public const val TINK_TEMPLATES: String = "Lcom/google/crypto/tink/KeyTemplates;"
     public const val SSL_PARAMETERS: String = "Ljavax/net/ssl/SSLParameters;"
@@ -67,6 +73,7 @@ public object SinkTable {
     /** Every type the sink rules read; methods calling one of them get constant tracking (P07 owner decision 6). */
     public val TRACKED: Set<String> = (GET_INSTANCE + ROWS.flatMap { it.owners } + listOf(
         SSL_CONTEXT, CERT_FACTORY, EC_GEN_SPEC, RSA_GEN_SPEC, BYTE_INPUT, OAEP_SPEC, KGPS_BUILDER, KEY_FACTORY, PROVIDER,
+        RSA_PUBLIC_SPEC, RSA_PRIVATE_SPEC, KPGS_OLD_BUILDER,
     ) + DECODERS).toSet()
 
     /** `Ljavax/crypto/Cipher;` → `Cipher`. */

@@ -3,6 +3,9 @@ package dev.cbomatic.analyzers.dex
 import dev.cbomatic.analyzers.coverage.Obfuscation
 import dev.cbomatic.analyzers.dex.sinks.Attribution
 import dev.cbomatic.analyzers.dex.sinks.SinkRules
+import dev.cbomatic.analyzers.library.LibraryCode
+import dev.cbomatic.analyzers.library.LibraryFacts
+import dev.cbomatic.analyzers.library.LibraryPass
 import dev.cbomatic.analyzers.material.DexMaterial
 import dev.cbomatic.analyzers.pin.OkHttpPins
 import dev.cbomatic.analyzers.pin.PinLookup
@@ -34,15 +37,18 @@ public class DexAnalyzer : Analyzer {
     override val version: Int = 1
     override val platforms: Set<Platform> = setOf(Platform.ANDROID)
     override val requires: Set<FactKey<*>> = emptySet()
-    override val produces: Set<FactKey<*>> = setOf(DEX_FACTS)
+    override val produces: Set<FactKey<*>> = setOf(DEX_FACTS, LibraryFacts.KEY)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp || a.kind.isLibrary
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
-        val plan = DexSet.plan(a.entries())
+        // A library's class files are converted and read as one unit that runs alone: D8 needs most of the heap.
+        val classFiles = if (a.kind.isLibrary) a.entries().filter(LibraryCode::isClass) else emptyList()
+        val classUnit = if (classFiles.isEmpty()) emptyList() else listOf(WorkUnit(id, CLASS_UNIT, classFiles, Long.MAX_VALUE))
+        val plan = if (a.kind.isLibrary) DexSet.Plan(emptyList(), emptyList()) else DexSet.plan(a.entries())
         val meta = LibraryVersions.entries(a.entries())
         val metaUnit = if (meta.isEmpty()) emptyList() else listOf(WorkUnit(id, META_UNIT, meta, meta.sumOf { it.size }))
-        return ((plan.chain + plan.offChain).map { WorkUnit(id, it.display, listOf(it), it.size) } + metaUnit).sortedBy { it.key }
+        return ((plan.chain + plan.offChain).map { WorkUnit(id, it.display, listOf(it), it.size) } + classUnit + metaUnit).sortedBy { it.key }
     }
 
     override fun analyze(unit: WorkUnit, a: ArtifactView, ctx: AnalysisContext): AnalyzerResult {
@@ -50,6 +56,7 @@ public class DexAnalyzer : Analyzer {
             val found = LibraryVersions.findings(unit.entries, ctx.knowledge) { e -> a.bytes(e, minOf(e.size, ctx.limits.maxEntryBytes)) }
             return AnalyzerResult(found, emptyList(), emptyList())
         }
+        if (unit.key == CLASS_UNIT) return LibraryPass(this, ctx).run(unit, a)
         val e = unit.entries.single()
         val plan = DexSet.plan(a.entries())
         val offChain = plan.chain.none { it.container == e.container && it.path == e.path }
@@ -64,27 +71,40 @@ public class DexAnalyzer : Analyzer {
         val signals = mutableListOf<CoverageSignal>()
         // A.15 DYNAMIC-LOAD (REDUCED): DEX outside the ART chain.
         if (offChain) signals += CoverageSignal(OFF_CHAIN, OFF_CHAIN_DETAIL, CoverageLevel.REDUCED, listOf(shown))
-        val bytes = a.bytes(e, ctx.limits.maxDexBytes)
+        // C08: a library's statics can be written by the app that uses it.
+        val soleDex = a.kind.isAndroidApp && plan.chain.size + plan.offChain.size == 1
+        val pass = dex(a.bytes(e, ctx.limits.maxDexBytes), shown, offChain, ctx, soleDex)
+        pass.facts?.let { ctx.publish(DEX_FACTS, it) }
+        return pass.result.copy(coverageSignals = (signals + pass.result.coverageSignals).sortedBy { it.code })
+    }
+
+    /** What one DEX file gave; [facts] is null when it could not be read. */
+    internal class DexPass(val result: AnalyzerResult, val facts: DexFacts?)
+
+    /** The pass over one DEX file, from an app or made in memory from a library's classes; [shown] names it in outputs. */
+    internal fun dex(bytes: ByteArray, shown: String, offChain: Boolean, ctx: AnalysisContext, soleDex: Boolean): DexPass {
+        val signals = mutableListOf<CoverageSignal>()
         val libraries = LibraryDetector(ctx.knowledge)
         var trackerFailures = false
+        var damagedCallSites = false
         val index = try {
             if (bytes.isEmpty()) throw DexMalformedException(DexIndexer.MALFORMED)
             DexIndexer.build(
                 bytes, shown, ctx.budgets.constStepsPerMethod, { ctx.log.record(CONST_BUDGET_METHODS, shown) }, libraries.markers,
-                { trackerFailures = true },
+                { trackerFailures = true }, onDamagedCallSite = { damagedCallSites = true }, soleDex = soleDex,
             ) { n -> ctx.checkpoint(BudgetKind.DEX_INSTRUCTIONS, n) }
         } catch (ex: DexMalformedException) {
             // A broken chain member makes ART refuse the app's code (§5.1.2).
             val code = if (!offChain && ex.code == DexIndexer.MALFORMED) CHAIN_BROKEN else ex.code
             if (!offChain) signals += CoverageSignal(ANOMALOUS, CHAIN_BROKEN, CoverageLevel.REDUCED, listOf(shown))
-            return AnalyzerResult(emptyList(), signals.sortedBy { it.code }, listOf(AnalyzerDiagnostic(id, code, DiagnosticStatus.FAILED, listOf(shown))))
+            return DexPass(AnalyzerResult(emptyList(), signals.sortedBy { it.code }, listOf(AnalyzerDiagnostic(id, code, DiagnosticStatus.FAILED, listOf(shown)))), null)
         }
         if (!DexIndexer.isKnownVersion(index.version)) signals += CoverageSignal(VERSION_UNKNOWN, "DEX ${index.version}", CoverageLevel.REDUCED, listOf(shown))
         val built = DexFactsBuilder.build(index, offChain, ctx.thresholds.stringHighEntropyBits, ctx.thresholds.stringStatsMinLength)
         if (built.debuggableHints) signals += CoverageSignal(UNSHRUNK, UNSHRUNK_NOTE, null, listOf(shown))
         val usage = if (offChain) Usage.CAPABILITY else Usage.CALLED
         val uncertain = mutableSetOf<SinkRules.Uncertain>()
-        val calls = SinkRules(ctx.thresholds.android, Attribution.of(index), usage) { uncertain += it }.findings(index.callSites)
+        val calls = SinkRules(ctx.thresholds.android, Attribution.of(index), usage, SinkRules.KeyReading(ctx.limits, ctx.budgets.asn1NodesPerObject)) { uncertain += it }.findings(index.callSites)
         signals += uncertainNotes(uncertain, shown)
         val libs = libraries.findings(index)
         val (tls, other) = calls.partition { it is ProtocolConfigFound }
@@ -102,9 +122,13 @@ public class DexAnalyzer : Analyzer {
         val pins = OkHttpPins.scan(index, if (offChain) Usage.CAPABILITY else Usage.CONFIG, id)
         val findings = other + libs + material.findings + PinLookup.resolveAll(pins, ctx.asOf)
         val problems = material.problems + listOfNotNull(TRACKER_FAILED.takeIf { trackerFailures })
-        val diagnostics = problems.distinct().sorted().map { AnalyzerDiagnostic(id, it, DiagnosticStatus.SKIPPED, listOf(shown)) }
-        ctx.publish(DEX_FACTS, facts)
-        return AnalyzerResult(findings, signals.sortedBy { it.code }, diagnostics)
+        val diagnostics = problems.distinct().sorted().map { AnalyzerDiagnostic(id, it, DiagnosticStatus.SKIPPED, listOf(shown)) }.toMutableList()
+        // The file is partial: what a damaged call site did (a lambda, a joined name) is not known.
+        if (damagedCallSites) {
+            signals += CoverageSignal(ANOMALOUS, CALL_SITE_DAMAGED, CoverageLevel.REDUCED, listOf(shown))
+            diagnostics += AnalyzerDiagnostic(id, CALL_SITE_DAMAGED, DiagnosticStatus.FAILED, listOf(shown))
+        }
+        return DexPass(AnalyzerResult(findings, signals.sortedBy { it.code }, diagnostics), facts)
     }
 
     /**
@@ -140,6 +164,8 @@ public class DexAnalyzer : Analyzer {
     public companion object {
         /** The unit that reads Maven version metadata (P08 owner decision 4); never a DEX path. */
         public const val META_UNIT: String = "META-INF"
+        /** The one unit that converts and reads the class files of a library. */
+        public const val CLASS_UNIT: String = "classes"
         public val DEX_FACTS: FactKey<DexFacts> = FactKey("dexFacts", DexFacts::class)
         public const val LIMIT_HIT: String = "LIMIT-HIT"
         public const val LIMIT_DEX: String = "LIMIT-DEX"
@@ -149,6 +175,9 @@ public class DexAnalyzer : Analyzer {
         public const val CHAIN_BROKEN: String = "DEX-CHAIN-BROKEN"
         public const val ANOMALOUS: String = "ANOMALOUS-INPUT"
         public const val VERSION_UNKNOWN: String = "DEX-VERSION-UNKNOWN"
+
+        /** Diagnostic (FAILED) and `ANOMALOUS-INPUT` detail: an `invoke-custom` call site of this file cannot be read. */
+        public const val CALL_SITE_DAMAGED: String = "DEX-CALL-SITE-DAMAGED"
 
         /**
          * Diagnostic (SKIPPED, no level change): constant tracking failed in at least one method of this file; those

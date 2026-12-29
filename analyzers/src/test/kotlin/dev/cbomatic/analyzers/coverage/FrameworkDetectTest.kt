@@ -1,6 +1,5 @@
 package dev.cbomatic.analyzers.coverage
 
-import dev.cbomatic.fixtures.android.FakeContext
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.apk
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.ascii
 import dev.cbomatic.analyzers.coverage.CoverageTestSupport.run
@@ -14,7 +13,9 @@ import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.Framework
+import dev.cbomatic.api.PathGlob
 import dev.cbomatic.engine.coverage.CoverageCalculator
+import dev.cbomatic.fixtures.android.FakeContext
 import java.io.IOException
 import java.io.InputStream
 import kotlin.test.Test

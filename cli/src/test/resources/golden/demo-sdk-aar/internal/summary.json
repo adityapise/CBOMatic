@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "version": "0.1.0-dev",
+    "rulePack": "default 2026.12.1",
+    "rulePackDate": "2026-12-29",
+    "pinDbDate": "2026-12-19",
+    "registryLastUpdated": "2026-02-24",
+    "identityScheme": 1
+  },
+  "input": {
+    "fileName": "demo-sdk.aar",
+    "sha256": "65c9be4e0800681468a3080e6662f13821774af6874ed464387f47baf7dd5880",
+    "kind": "AAR",
+    "appId": null,
+    "versionName": "2.4.0",
+    "versionCode": null,
+    "artefactRole": "unknown"
+  },
+  "run": {
+    "timestamp": null,
+    "asOf": "2027-04-16",
+    "reproducible": true,
+    "deterministic": true,
+    "scanComplete": true,
+    "effectiveOptions": {
+      "allow-partial": "false",
+      "appendix-t": "summary",
+      "artefact-role": "unknown",
+      "author": "Golden Test",
+      "bundle": "false",
+      "fail-on": "none",
+      "fail-on-coverage": "minimal",
+      "format": "all",
+      "include-capabilities": "false",
+      "policy": "default",
+      "reproducible": "true",
+      "spec": "1.7",
+      "submission-columns": "table9",
+      "supplier": "Golden Test",
+      "timeout": "10m"
+    },
+    "nonDefaultOptions": [],
+    "supplementSha256": null,
+    "customPolicy": false
+  },
+  "coverage": {
+    "level": "FULL",
+    "codeBytesShare": "100.00",
+    "codeBytesAnalysed": 3846,
+    "codeBytesTotal": 3846,
+    "signals": [
+      {
+        "code": "CODE-SHARE",
+        "detail": "100.00% of code bytes analysed (3846 of 3846)",
+        "affects": null
+      },
+      {
+        "code": "LIB-BUILD-FILES",
+        "detail": "consumer rules, R.txt, lint.jar and api.jar are build files and were not checked as code (2 file(s), for example R.txt)",
+        "affects": null
+      }
+    ]
+  },
+  "counts": {
+    "assets": 14,
+    "byStatus": {
+      "WEAK_NOW": 3,
+      "ACTION_REQUIRED": 0,
+      "QUANTUM_VULNERABLE": 5,
+      "LEGACY": 2,
+      "UNKNOWN": 0,
+      "HYBRID": 0,
+      "PQC": 0,
+      "QUANTUM_RESISTANT": 4
+    },
+    "byQuantumStatus": {
+      "QUANTUM_VULNERABLE": 7,
+      "QUANTUM_RESISTANT": 5,
+      "PQC": 0,
+      "HYBRID": 0,
+      "UNKNOWN": 2
+    },
+    "bySeverity": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 1,
+      "LOW": 7,
+      "INFO": 6
+    },
+    "byVendorAction": {
+      "Fix before release": 2,
+      "Plan (dated)": 5,
+      "Depends on Android/Play": 2,
+      "Depends on a library owner": 1,
+      "Information": 6
+    },
+    "byGroup": {
+      "algorithms": 10,
+      "keys": 1,
+      "protocols": 2,
+      "certificates": 1
+    },
+    "capabilities": 0,
+    "componentNotes": 0,
+    "protectorFindings": 0,
+    "rsaToday": {
+      "WEAK_TODAY": 0,
+      "WEAK_ONLY_STORED": 0,
+      "CHECK": 0,
+      "NOT_DETERMINED": 1,
+      "FINE_TODAY": 2
+    }
+  },
+  "topActions": [
+    {
+      "ruleId": "FIND-TRUST-ALL",
+      "severity": "CRITICAL",
+      "bomRef": "proto:tls-platform:58233fadcd79dedf",
+      "asset": "TLS",
+      "whatToDo": "Remove the trust-all TrustManager and use the platform default. Pins in a Network Security Config are set by the app that uses this library."
+    },
+    {
+      "ruleId": "WEAK-TLS-LT12",
+      "severity": "HIGH",
+      "bomRef": "proto:tls-platform:4c7d35e1d0bb55ac",
+      "asset": "TLS",
+      "whatToDo": "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions."
+    },
+    {
+      "ruleId": "WEAK-AES-ECB",
+      "severity": "MEDIUM",
+      "bomRef": "alg:aes-ecb:91d19c95a17fa604",
+      "asset": "AES-ECB",
+      "whatToDo": "Use AES-GCM with a fresh random IV for every encryption."
+    },
+    {
+      "ruleId": "QV-TLS-KEX",
+      "severity": "LOW",
+      "bomRef": "proto:tls-platform:4c7d35e1d0bb55ac",
+      "asset": "TLS",
+      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+    },
+    {
+      "ruleId": "QV-TLS-KEX",
+      "severity": "LOW",
+      "bomRef": "proto:tls-platform:58233fadcd79dedf",
+      "asset": "TLS",
+      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+    }
+  ],
+  "exit": {
+    "code": 0,
+    "meaning": "OK: the scan finished and no check failed.",
+    "reasons": []
+  },
+  "warnings": [],
+  "diagnostics": [],
+  "outputs": [
+    "READ-ME-FIRST.txt",
+    "internal/findings.csv",
+    "internal/report.html",
+    "internal/report.md",
+    "internal/summary.json",
+    "submission/cbom.cdx.json",
+    "submission/certin-algorithms.csv",
+    "submission/certin-certificates.csv",
+    "submission/certin-keys.csv",
+    "submission/certin-product.csv",
+    "submission/certin-protocols.csv",
+    "submission/sbi-appendix-t.csv",
+    "submission/submission.html"
+  ]
+}

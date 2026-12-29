@@ -3,6 +3,13 @@ package dev.cbomatic.analyzers.dex.sinks
 import dev.cbomatic.analyzers.dex.CallSite
 import dev.cbomatic.analyzers.dex.ConstantTracker
 import dev.cbomatic.analyzers.dex.InvokeKind
+import dev.cbomatic.analyzers.cert.bc
+import dev.cbomatic.analyzers.material.Der
+import dev.cbomatic.analyzers.material.PrivateKeys
+import dev.cbomatic.analyzers.material.WalkStatus
+import dev.cbomatic.analyzers.signing.KeyCheck
+import dev.cbomatic.analyzers.signing.KeyLimits
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.BIG_INTEGER
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.BYTE_INPUT
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.CERT_FACTORY
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.CIPHER
@@ -17,11 +24,14 @@ import dev.cbomatic.analyzers.dex.sinks.SinkTable.KEY_AGREEMENT
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.KEY_FACTORY
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.KGPS_BUILDER
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.KPG
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.KPGS_OLD_BUILDER
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.MAC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.OAEP_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.PBE_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.PKCS8_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.RSA_GEN_SPEC
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.RSA_PRIVATE_SPEC
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.RSA_PUBLIC_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.SECRET_KEY_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.SECURE_RANDOM
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.SIGNATURE
@@ -38,16 +48,26 @@ import dev.cbomatic.api.AlgFlag
 import dev.cbomatic.api.AlgorithmUse
 import dev.cbomatic.api.AndroidDefaults
 import dev.cbomatic.api.ArgValue
+import dev.cbomatic.api.BudgetExceeded
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.KeyTemplateFound
 import dev.cbomatic.api.KeyTemplateProps
+import dev.cbomatic.api.Limits
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.ModelOrder
+import dev.cbomatic.api.PrivateKeyFound
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.Purpose
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.SecretKeyFound
 import dev.cbomatic.api.Usage
+import dev.cbomatic.api.WorkCounter
+import java.math.BigInteger
+import java.util.Base64
 import java.util.Locale
+import org.bouncycastle.asn1.ASN1Primitive
+import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers
+import org.bouncycastle.asn1.pkcs.PrivateKeyInfo
 
 /**
  * Turns [CallSite]s into [RawFinding]s for every v0.1 sink (§5.1.4), with follow-up calls on the same object in the
@@ -59,12 +79,32 @@ public class SinkRules(
     private val attribution: Attribution = Attribution.NONE,
     /** `CALLED`; `CAPABILITY` for DEX outside the ART chain (§5.1.2, §5.1.3). */
     private val usage: Usage = Usage.CALLED,
+    /** The §4.7 limits for constant keys; without them an encoded key is not read. */
+    private val keys: KeyReading? = null,
     /** Told, in plain words, where the code sets more than one key size or curve and which values (C17). */
     private val onUncertain: (Uncertain) -> Unit = {},
 ) {
 
+    /** What reading an encoded key needs: the §4.7 [limits] and the ASN.1 node budget of one object. */
+    public data class KeyReading(val limits: Limits, val asn1Nodes: Long)
+
+    /** A larger constant is no RSA key, checked before any arithmetic on it. */
+    private val maxRsaBits = keys?.limits?.maxRsaModulusBits ?: MAX_RSA_BITS
+
     /** [what] the code sets at [place]; [mayBeWeak] when an RSA size below 2048 is possible and no size is shown. */
     public data class Uncertain(val mayBeWeak: Boolean, val what: String, val place: String)
+
+    /** The RSA sizes one or more calls can set: the readable ones, and whether one of them is unreadable. */
+    private class Sizes(val bits: java.util.SortedSet<Int>, val unknown: Boolean) {
+        /** More than one possibility, at least one of them readable. */
+        val isList: Boolean get() = bits.isNotEmpty() && bits.size + (if (unknown) 1 else 0) > 1
+
+        /** Ascending, `unknown` last; a very long list keeps its smallest and largest, so no rule changes its answer. */
+        fun values(): List<String> = ends(bits).map { it.toString() } + listOfNotNull(UNKNOWN_SIZE.takeIf { unknown })
+    }
+
+    /** What one `initialize` / `init` call sets; [said] has one value per thing it may set, for the note. */
+    private class Setting(val params: Map<String, ArgValue>, val sizes: Sizes, val said: List<ArgValue?>)
 
     public fun findings(sites: List<CallSite>): List<RawFinding> {
         val out = mutableListOf<RawFinding>()
@@ -92,7 +132,29 @@ public class SinkRules(
         private fun receiver(s: CallSite): Int? = if (s.kind == InvokeKind.STATIC) null else root(s.argOrigins.firstOrNull())
 
         /** Calls whose receiver is the object made at [index]. */
-        private fun callsOn(index: Int) = sites.filter { it.instructionIndex != index && receiver(it) == index }
+        private fun callsOn(index: Int): List<CallSite> = byReceiver[index].orEmpty().filter { it.instructionIndex != index }
+
+        // Built once per method: a method with n builders on one generator asks for them n times (F02g).
+        private val byReceiver: Map<Int?, List<CallSite>> by lazy { this.sites.groupBy { receiver(it) } }
+
+        // Objects given to a method that is not the platform's own. Built once per method (F02h).
+        private val handedOn: Set<Int> by lazy {
+            this.sites.filter { s -> PLATFORM.none { s.ownerType.startsWith(it) } }.flatMap { s ->
+                s.argOrigins.drop(if (s.kind == InvokeKind.STATIC) 0 else 1).mapNotNull { root(it) }
+            }.toSet()
+        }
+
+        /** The first `initialize` / `init` call that may get the spec made by a `build()`, by the index of that `build()`. */
+        private val initOfSpec: Map<Int, CallSite> by lazy {
+            val first = mutableMapOf<Int, CallSite>()
+            for (g in this.sites) if (isInit(g)) specsOf(g).first.forEach { first.putIfAbsent(it.instructionIndex, g) }
+            first
+        }
+
+        /** [curvesDiffer] per generator. */
+        private val differing = mutableMapOf<Int, Boolean>()
+
+        private fun isInit(s: CallSite) = s.methodName == "initialize" || s.methodName == "init"
 
         /** The call that made argument [pos] of [s]. */
         private fun made(s: CallSite, pos: Int): CallSite? = root(s.argOrigins.getOrNull(pos))?.let { at[it] }
@@ -106,12 +168,33 @@ public class SinkRules(
 
         private fun isCall(s: CallSite?, owner: String, name: String) = s != null && s.ownerType == owner && s.methodName == name
 
+        /** Every key spec call [f] may get as its first parameter, on any path (F02g); true = also one that is not known. */
+        private fun specsOf(f: CallSite): Pair<List<CallSite>, Boolean> {
+            val set = f.firstParam ?: return listOfNotNull(made(f, 1)).let { it to it.isEmpty() }
+            // A `null`, or any other number, is no spec.
+            return set.calls.mapNotNull { at[it] } to (set.open || set.ints.isNotEmpty() || set.calls.isEmpty())
+        }
+
+        /**
+         * The RSA sizes the int parameter of [f] may have. Where the tracker cannot tell, the numbers of [KeySpecPass]
+         * are kept, and `Runtime` next to them for anything else.
+         */
+        private fun intValues(f: CallSite): List<ArgValue> {
+            val own = arg(f, 1)
+            val set = f.firstParam
+            if (own != ArgValue.Runtime || set == null) return listOf(own)
+            val numbers = set.ints.filter { it > 0 }.map { ArgValue.Const(it.toString()) }
+            if (numbers.isEmpty()) return listOf(own)
+            return numbers + listOfNotNull(ArgValue.Runtime.takeIf { set.open || set.calls.isNotEmpty() || set.ints.any { it <= 0 } })
+        }
+
         fun findings(): List<RawFinding> {
             for (s in sites) {
                 when {
                     s.methodName == "getInstance" && s.kind == InvokeKind.STATIC && s.ownerType in GET_INSTANCE -> getInstance(s)
                     s.methodName == "getInstance" && s.kind == InvokeKind.STATIC && s.ownerType == SSL_CONTEXT -> sslContext(s)
                     isCall(s, KGPS_BUILDER, "<init>") -> keyTemplate(s)
+                    isCall(s, KPGS_OLD_BUILDER, "<init>") -> oldKeyTemplate(s)
                     isCall(s, TINK_TEMPLATES, "get") -> add(s, "Tink.KeyTemplates.get", arg(s, 0), null)
                     s.ownerType in TLS_OWNERS && s.methodName in PROTOCOL_SETTERS -> protocols(s)
                     isCall(s, CERT_FACTORY, "generateCertificate") -> certificate(s)
@@ -122,6 +205,7 @@ public class SinkRules(
                 if (s.instructionIndex in consumed) continue
                 when {
                     isCall(s, SECRET_KEY_SPEC, "<init>") -> secretKeySpec(s)
+                    isCall(s, RSA_PUBLIC_SPEC, "<init>") || isCall(s, RSA_PRIVATE_SPEC, "<init>") -> rsaSpec(s)
                     isCall(s, GCM_SPEC, "<init>") -> gcmAlone(s)
                     isCall(s, PBE_SPEC, "<init>") -> add(s, "PBEKeySpec", ArgValue.Runtime, null, mutableMapOf<String, ArgValue>().also { pbe(s, it) }, pbeFlags(s))
                     isCall(s, X509_SPEC, "<init>") || isCall(s, PKCS8_SPEC, "<init>") ->
@@ -149,6 +233,158 @@ public class SinkRules(
             out += AlgorithmUse(s.location, null, usage, confidence, ANALYZER, api, alg, provider, params.toSortedMap(), flags.sorted(), purpose)
         }
 
+        // ---- constant RSA keys (F02c) -----------------------------------------------------------------------------
+
+        // One per `new BigInteger(..)` call (F02h): many specs may share one.
+        private val moduli = mutableMapOf<Int, Sizes>()
+
+        /** The bits of the modulus a `new BigInteger(..)` call makes; unknown unless it is a readable RSA modulus. */
+        private fun modulus(number: CallSite): Sizes = moduli.getOrPut(number.instructionIndex) {
+            val none = Sizes(sortedSetOf(), true)
+            if (!isCall(number, BIG_INTEGER, "<init>")) return@getOrPut none
+            val types = params(number)
+            val bits = when (types) {
+                listOf(STRING), listOf(STRING, "I") -> {
+                    val radix = if (types.size == 1) DECIMAL else Args.int(arg(number, 2))
+                    readable(arg(number, 1)).map { modulusOfText(it, radix) }
+                }
+                listOf("[B") -> readable(arg(number, 1)).map { modulusOfBytes(it, false) }
+                listOf("I", "[B") -> if (Args.int(arg(number, 1)) == 1) readable(arg(number, 2)).map { modulusOfBytes(it, true) } else emptyList()
+                else -> emptyList()
+            }
+            Sizes(bits.filterNotNull().toSortedSet(), bits.isEmpty() || null in bits)
+        }
+
+        private fun modulusOfText(text: String, radix: Int?): Int? {
+            // At most one digit per bit: a longer text is over the limit, and is never converted.
+            if (radix != DECIMAL && radix != HEX || text.length > maxRsaBits) return null
+            return rsaBits(text.toBigIntegerOrNull(radix))
+        }
+
+        /** [hex] as `BigInteger(byte[])` reads it (two's complement), or as a positive magnitude. */
+        private fun modulusOfBytes(hex: String, positive: Boolean): Int? {
+            if (hex.length > (maxRsaBits / BITS_PER_BYTE + 1) * 2) return null
+            val bytes = Args.hexBytes(hex)?.takeIf { it.isNotEmpty() } ?: return null
+            return rsaBits(if (positive) BigInteger(1, bytes) else BigInteger(bytes))
+        }
+
+        /** The size of [n] if it has the form of an RSA modulus: positive, odd and within the limits. */
+        private fun rsaBits(n: BigInteger?): Int? =
+            n?.takeIf { it.signum() > 0 && it.testBit(0) && it.bitLength() in MIN_MODULUS_BITS..maxRsaBits }?.bitLength()
+
+        /** The sizes the modulus of one `RSAPublicKeySpec` / `RSAPrivateKeySpec` may have, on any path. */
+        private fun specModulus(spec: CallSite): Sizes {
+            val (numbers, open) = specsOf(spec)
+            return union(numbers.map(::modulus) + listOfNotNull(Sizes(sortedSetOf(), true).takeIf { open }))
+        }
+
+        /**
+         * A key spec with a constant modulus is a key of that size. A private one whose exponent is also a constant is
+         * a shipped private key; only its size is kept, no number of it (§5.5).
+         */
+        private fun rsaSpec(s: CallSite) {
+            val sizes = specModulus(s)
+            if (sizes.bits.isEmpty()) return
+            val single = sizes.bits.singleOrNull()?.takeIf { !sizes.unknown }
+            val shipped = s.ownerType == RSA_PRIVATE_SPEC && made(s, 2)?.let { d ->
+                isCall(d, BIG_INTEGER, "<init>") && (1..params(d).size).all { Args.isConstant(arg(d, it)) }
+            } == true
+            if (shipped) out += PrivateKeyFound(s.location, null, usage, Confidence.HIGH, ANALYZER, "RSA", single, null)
+            if (shipped && single != null) return
+            val p = if (single != null) "keySize" to single.toString() else "keySizes" to sizes.values().joinToString(",")
+            add(s, "${simpleName(s.ownerType)}.<init>", ArgValue.Const("RSA"), null, mapOf(p.first to ArgValue.Const(p.second)), confidence = Confidence.HIGH)
+        }
+
+        // Once per call that makes a key (F02h): many inits may use one key.
+        private val keyBits = mutableMapOf<Int, Sizes>()
+
+        private val unknownSize = Sizes(sortedSetOf(), true)
+
+        /** The RSA sizes of the key or key spec that [maker] makes; unknown unless the app file holds the key. */
+        private fun sizeOfKey(maker: CallSite): Sizes = keyBits.getOrPut(maker.instructionIndex) {
+            // Stops a chain that leads back to itself.
+            keyBits[maker.instructionIndex] = unknownSize
+            when {
+                isCall(maker, RSA_PUBLIC_SPEC, "<init>") || isCall(maker, RSA_PRIVATE_SPEC, "<init>") -> specModulus(maker)
+                isCall(maker, X509_SPEC, "<init>") -> encodedSize(maker, private = false)
+                isCall(maker, PKCS8_SPEC, "<init>") -> encodedSize(maker, private = true)
+                isCall(maker, KEY_FACTORY, "generatePublic") || isCall(maker, KEY_FACTORY, "generatePrivate") -> {
+                    val (specs, open) = specsOf(maker)
+                    union(specs.map { if (it.methodName == "<init>") sizeOfKey(it) else unknownSize } + listOfNotNull(unknownSize.takeIf { open }))
+                }
+                else -> unknownSize
+            }
+        }
+
+        // Decoded once per decoder call and per constant, however many specs read it (F02h).
+        private val decoded = mutableMapOf<Pair<Int, Boolean>, Sizes>()
+        private val constantBytes = mutableMapOf<Pair<String, Boolean>, Sizes>()
+
+        /** The sizes of the constant bytes of an `X509EncodedKeySpec` / `PKCS8EncodedKeySpec`: given as such, or in Base64. */
+        private fun encodedSize(spec: CallSite, private: Boolean): Sizes {
+            val own = readable(arg(spec, 1))
+            if (own.isNotEmpty()) {
+                return union(own.map { hex ->
+                    constantBytes.getOrPut(hex to private) {
+                        one(hex.takeIf { it.length <= MAX_ENCODED }?.let { Args.hexBytes(it) }?.let { rsaSize(it, private) })
+                    }
+                })
+            }
+            val (decoders, open) = specsOf(spec)
+            val sizes = decoders.map { decodedSize(it, private) } + listOfNotNull(unknownSize.takeIf { open })
+            return if (sizes.isEmpty()) unknownSize else union(sizes)
+        }
+
+        private fun one(bits: Int?): Sizes = if (bits == null) unknownSize else Sizes(sortedSetOf(bits), false)
+
+        private fun decodedSize(d: CallSite, private: Boolean): Sizes = decoded.getOrPut(d.instructionIndex to private) {
+            val texts = if (d.ownerType in SinkTable.DECODERS && d.methodName == "decode") readable(arg(d, pos(d, 0))) else emptyList()
+            if (texts.isEmpty()) unknownSize else union(texts.map { text -> one(decode(text)?.let { rsaSize(it, private) }) })
+        }
+
+        private fun decode(text: String): ByteArray? {
+            if (text.length > MAX_ENCODED) return null
+            val decoder = if (text.any { it == '-' || it == '_' }) Base64.getUrlDecoder() else Base64.getMimeDecoder()
+            return try {
+                decoder.decode(text.trim())
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+
+        /** The size of an encoded RSA key within the limits, or null. A private encoding is cleared after reading. */
+        private fun rsaSize(der: ByteArray, private: Boolean): Int? {
+            val read = keys ?: return null
+            val bits = if (!private) {
+                (KeyLimits.checkSpki(der, read.limits, read.asn1Nodes) as? KeyCheck.Ok)?.takeIf { it.algorithm == "RSA" }?.size
+            } else {
+                val nodes = WorkCounter(read.asn1Nodes)
+                val shape = try {
+                    // The algorithm first: the public key of a DSA or EC key takes long to derive, and is not needed.
+                    if (Der.walk(der, nodes) == WalkStatus.OK && isRsaPrivate(der)) PrivateKeys.pkcs8(der, read.limits, nodes) else null
+                } catch (_: BudgetExceeded) {
+                    null
+                } finally {
+                    der.fill(0)
+                }
+                shape?.takeIf { it.keyType == "RSA" && it.unsupported == null }?.size
+            }
+            return bits?.takeIf { it in MIN_MODULUS_BITS..maxRsaBits }
+        }
+
+        private fun isRsaPrivate(der: ByteArray): Boolean =
+            bc { PrivateKeyInfo.getInstance(ASN1Primitive.fromByteArray(der)) }?.privateKeyAlgorithm?.algorithm.let {
+                it == PKCSObjectIdentifiers.rsaEncryption || it == PKCSObjectIdentifiers.id_RSASSA_PSS
+            }
+
+        /** The sizes of the key that [f] gets as its parameter [p]; a key from anywhere else is unknown. */
+        private fun usedKey(f: CallSite): Sizes {
+            val set = f.firstParam ?: return unknownSize
+            val made = set.calls.mapNotNull { at[it] }.map(::sizeOfKey)
+            val open = set.open || set.ints.isNotEmpty() || set.calls.isEmpty()
+            return union(made + listOfNotNull(unknownSize.takeIf { open }))
+        }
+
         private fun getInstance(g: CallSite) {
             val alg = arg(g, 0)
             val provider = when (params(g).getOrNull(1)) {
@@ -161,16 +397,28 @@ public class SinkRules(
             val functions = sortedSetOf<String>()
             var purpose: Purpose? = null
             var deviceInput = false
+            var textInput = false
+            // One entry per call that gives this cipher or signature a key (F02c).
+            val used = mutableListOf<Sizes>()
             // One entry per `initialize` / `init` call: what that call alone would set.
-            val generations = mutableListOf<Map<String, ArgValue>>()
+            val generations = mutableListOf<Setting>()
             val algName = Args.text(alg)
             for (f in callsOn(g.instructionIndex)) {
                 val ps = params(f)
                 when (g.ownerType) {
-                    CIPHER -> if (f.methodName == "init") cipherInit(f, ps, p, flags, functions)
+                    CIPHER -> when (f.methodName) {
+                        "init" -> {
+                            cipherInit(f, ps, p, flags, functions)
+                            if (ps.size >= 2) used += usedKey(f)
+                        }
+                        // What a raw RSA cipher encrypts is proven to be a text (F02a).
+                        "doFinal", "update" -> if (ps.firstOrNull() == "[B" && f.argSources.getOrNull(1) == ConstantTracker.TEXT_BYTES) textInput = true
+                    }
                     SIGNATURE -> when (f.methodName) {
-                        "initSign" -> functions += "sign"
-                        "initVerify" -> functions += "verify"
+                        "initSign", "initVerify" -> {
+                            functions += if (f.methodName == "initSign") "sign" else "verify"
+                            used += usedKey(f)
+                        }
                     }
                     KPG -> when (f.methodName) {
                         "initialize" -> generations += generatorInit(f, ps, algName)
@@ -209,10 +457,34 @@ public class SinkRules(
                 }
             }
             oneSetting(generations, algName, p, g.location)
+            // The other method may set the cipher up again (F02c): what it then does, and with which key, is not known.
+            if (g.ownerType == CIPHER && g.instructionIndex in handedOn) {
+                p["modeUnknown"] = ArgValue.Const("true")
+                if (used.isNotEmpty()) used += unknownSize
+            }
+            // Every possible name is RSA: a size must not land on a name that may be AES.
+            val names = possibleNames(alg)
+            val rsaUse = names.isNotEmpty() &&
+                (g.ownerType == CIPHER && names.all { it.startsWith("RSA") } || g.ownerType == SIGNATURE && names.all { "RSA" in it })
+            if (rsaUse) {
+                val sizes = union(used)
+                if (sizes.isList) {
+                    p["keySizes"] = ArgValue.Const(sizes.values().joinToString(","))
+                } else if (!sizes.unknown) {
+                    sizes.bits.singleOrNull()?.let { p["keySize"] = ArgValue.Const(it.toString()) }
+                }
+            }
             // Appendix C step 5: a device identifier hashed into a key.
             if (purpose == Purpose.KEY_DERIVATION && deviceInput) flags += AlgFlag.KDF_INPUT_DEVICE_ID
             if (g.ownerType == DIGEST && purpose == null) purpose = Purpose.UNKNOWN
             if (functions.isNotEmpty()) p["functions"] = ArgValue.Const(functions.joinToString(","))
+            // Only the RSA rules read these three (F02a).
+            val rsa = g.ownerType == CIPHER && possibleNames(alg).any { it.startsWith("RSA") }
+            if (rsa && textInput) p["textInput"] = ArgValue.Const("true")
+            if (!rsa) {
+                p.remove("privateKey")
+                p.remove("modeUnknown")
+            }
             if (g.ownerType == CIPHER && algName != null) cipherDefaults(algName, p, flags)
             if (g.ownerType == CIPHER && g.keyBits != null && keyLengthIsAesSize(alg)) p["keySize"] = ArgValue.Const(g.keyBits.toString())
             add(g, "${simpleName(g.ownerType)}.getInstance", alg, provider, p, flags, purpose)
@@ -226,7 +498,19 @@ public class SinkRules(
 
         /** `Cipher.init(mode, key[, spec | params][, random])`: observed function, IV and GCM tag. */
         private fun cipherInit(f: CallSite, ps: List<String>, p: MutableMap<String, ArgValue>, flags: MutableSet<AlgFlag>, functions: MutableSet<String>) {
-            Args.int(arg(f, 1))?.let { mode -> CIPHER_MODES[mode]?.let { functions += it } }
+            // The declared type of the key argument (F02a): the `Certificate` form takes its public key.
+            val role = if (ps.getOrNull(1) == CERTIFICATE) ConstantTracker.PUBLIC_KEY else f.argSources.getOrNull(2)
+            if (role == ConstantTracker.PRIVATE_KEY) p["privateKey"] = ArgValue.Const("true")
+            val mode = Args.int(arg(f, 1))?.let { CIPHER_MODES[it] }
+            if (mode == null) p["modeUnknown"] = ArgValue.Const("true")
+            mode?.let { named ->
+                // Encrypting with a private key signs; decrypting with a public key verifies.
+                functions += when {
+                    named == "encrypt" && role == ConstantTracker.PRIVATE_KEY -> "sign"
+                    named == "decrypt" && role == ConstantTracker.PUBLIC_KEY -> "verify"
+                    else -> named
+                }
+            }
             val key = made(f, 2)?.takeIf { isCall(it, SECRET_KEY_SPEC, "<init>") }
             var iv: ArgValue? = null
             for (i in 2 until ps.size) {
@@ -277,52 +561,74 @@ public class SinkRules(
         private fun gcmAlone(s: CallSite) {
             val p = mutableMapOf<String, ArgValue>()
             gcm(s, p, mutableSetOf())
-            if (aesInMethod()) p["cipher"] = ArgValue.Const("AES")
+            if (aesInMethod) p["cipher"] = ArgValue.Const("AES")
             add(s, "GCMParameterSpec", ArgValue.Const("GCM"), null, p)
         }
 
         /** An AES name on a `SecretKeySpec`, `Cipher.getInstance` or `KeyGenerator.getInstance` of this method. */
-        private fun aesInMethod(): Boolean = sites.any { k ->
-            val name = when {
-                isCall(k, SECRET_KEY_SPEC, "<init>") -> Args.text(arg(k, params(k).size))
-                k.methodName == "getInstance" && k.kind == InvokeKind.STATIC && (k.ownerType == CIPHER || k.ownerType == KEYGEN) -> Args.text(arg(k, 0))
-                else -> null
+        private val aesInMethod: Boolean by lazy {
+            this.sites.any { k ->
+                val name = when {
+                    isCall(k, SECRET_KEY_SPEC, "<init>") -> Args.text(arg(k, params(k).size))
+                    k.methodName == "getInstance" && k.kind == InvokeKind.STATIC && (k.ownerType == CIPHER || k.ownerType == KEYGEN) -> Args.text(arg(k, 0))
+                    else -> null
+                }
+                name != null && AES_NAME.containsMatchIn(name.trim().uppercase(Locale.ROOT))
             }
-            name != null && AES_NAME.containsMatchIn(name.trim().uppercase(Locale.ROOT))
         }
 
         /**
          * The key size and curve of all `initialize` / `init` calls on one generator (C17). Branches are not followed, so
-         * any call may be the one that runs: calls that differ, or one without a readable value, give `Runtime`.
+         * any call may be the one that runs: calls that differ, or one without a readable value, give `Runtime`. For RSA
+         * every size the calls can set is kept (F02a): more than one gives the list `keySizes` and no `keySize`.
          */
-        private fun oneSetting(calls: List<Map<String, ArgValue>>, alg: String?, p: MutableMap<String, ArgValue>, loc: Location) {
-            val sizes = calls.map { it["keySize"] }
-            settle(sizes, alg)?.let { p["keySize"] = it }
-            oneValue(calls.map { it["curve"] })?.let { p["curve"] = it }
-            // A curve says more than the size next to it (a Keystore spec has both: the default size and the curve).
-            uncertain(calls.map { it["curve"] ?: it["keySize"] }, alg, loc, settled = p["keySize"])
-            // The source is known only for a determined size that every call got the same way.
-            if (p["keySize"] is ArgValue.Const) calls.map { it["keySizeSource"] }.distinct().singleOrNull()?.let { p["keySizeSource"] = it }
+        private fun oneSetting(calls: List<Setting>, alg: String?, p: MutableMap<String, ArgValue>, loc: Location) {
+            val params = calls.map { it.params }
+            val sizes = params.map { it["keySize"] }
+            if (isRsa(alg) && calls.isNotEmpty()) {
+                val all = union(calls.map { it.sizes })
+                if (all.isList) p["keySizes"] = ArgValue.Const(all.values().joinToString(",")) else p["keySize"] = all.bits.singleOrNull()?.takeIf { !all.unknown }
+                    ?.let { ArgValue.Const(it.toString()) } ?: ArgValue.Runtime
+            } else {
+                oneValue(sizes)?.let { p["keySize"] = it }
+            }
+            oneValue(params.map { it["curve"] })?.let { p["curve"] = it }
+            dropUnseenSize(p, params)
+            uncertain(calls.flatMap { it.said }, alg, loc, settled = p["keySize"])
+            // The source is known only for a determined size or curve that every call got the same way.
+            if (determined(p)) params.map { it["keySizeSource"] }.distinct().singleOrNull()?.let { p["keySizeSource"] = it }
         }
+
+        private fun argOf(values: List<String>): ArgValue? = when (values.size) {
+            0 -> null
+            1 -> ArgValue.Const(values[0])
+            else -> ArgValue.Possible(values.map { ArgValue.Const(it) }.sortedWith(ModelOrder.const))
+        }
+
+        private fun isRsa(alg: String?): Boolean = alg?.uppercase(Locale.ROOT)?.startsWith("RSA") == true
+
+        private fun possibleNames(alg: ArgValue): List<String> = when (alg) {
+            is ArgValue.Const -> listOf(alg.v)
+            is ArgValue.Possible -> alg.values.map { it.v }
+            else -> emptyList()
+        }.map { it.trim().uppercase(Locale.ROOT) }
+
+        /** The sizes of one value: a value that is no positive number is unreadable. */
+        private fun sizesOf(v: ArgValue?): Sizes {
+            val bits = readable(v).map { it.toIntOrNull()?.takeIf { n -> n > 0 } }
+            return Sizes(bits.filterNotNull().toSortedSet(), bits.isEmpty() || null in bits)
+        }
+
+        /**
+         * Keeps only the sizes that [Sizes.values] shows (F02h): the calls of one builder can share one union, and no
+         * union grows with their number. The smallest and the largest stay, so a weak size is never dropped.
+         */
+        private fun union(all: List<Sizes>): Sizes = Sizes(ends(all.flatMap { it.bits }.toSortedSet()).toSortedSet(), all.any { it.unknown })
 
         private fun readable(v: ArgValue?): List<String> = when (v) {
             is ArgValue.Const -> listOf(v.v)
             is ArgValue.Possible -> v.values.map { it.v }
             else -> emptyList()
-        }
-
-        /**
-         * One size for all calls: the value they agree on. RSA sizes that are all readable and all below
-         * [RSA_WEAK_BELOW] give the largest: the key is weak whichever call runs, so the finding stays.
-         */
-        private fun settle(sizes: List<ArgValue?>, alg: String?): ArgValue? {
-            if (alg?.uppercase(Locale.ROOT)?.startsWith("RSA") == true && sizes.isNotEmpty()) {
-                val bits = sizes.map { v -> readable(v).map { it.toIntOrNull() } }
-                if (bits.all { b -> b.isNotEmpty() && b.all { it != null && it in 1 until RSA_WEAK_BELOW } }) {
-                    return ArgValue.Const(bits.flatten().maxOf { it!! }.toString())
-                }
-            }
-            return oneValue(sizes)
         }
 
         /**
@@ -341,42 +647,104 @@ public class SinkRules(
             val name = alg?.uppercase(Locale.ROOT)?.let { "$it " }.orEmpty()
             val list = found.joinToString(", ") + if (unreadable) ", and one that cannot be read" else ""
             val shown = Args.int(settled)
-            val mayBeWeak = shown == null && alg?.uppercase(Locale.ROOT)?.startsWith("RSA") == true &&
-                found.any { v -> v.toIntOrNull()?.let { it in 1 until RSA_WEAK_BELOW } == true }
-            val end = if (shown == null) "" else ", but all are below $RSA_WEAK_BELOW bits, so the list shows $shown"
+            fun weak(v: String) = v.toIntOrNull()?.let { it in 1 until RSA_WEAK_BELOW } == true
+            // Every size readable and too short: the key is weak whichever is used, and the size rule says so.
+            val allWeak = isRsa(alg) && !unreadable && found.all(::weak)
+            val mayBeWeak = shown == null && isRsa(alg) && !allWeak && found.any(::weak)
+            val below = if (allWeak) ", but all are below $RSA_WEAK_BELOW bits" else ""
             for (place in attribution.locate(loc)) {
                 val where = place.symbol?.substringBefore('(')?.replace(";->", ".")?.removePrefix("L")?.replace('/', '.') ?: place.file
-                onUncertain(Uncertain(mayBeWeak, "The code sets more than one $name$noun ($list); the scan cannot tell which one is used$end", where))
+                onUncertain(Uncertain(mayBeWeak, "The code can use more than one $name$noun ($list); the scan cannot tell which one is used$below", where))
             }
         }
 
         /** `KeyPairGenerator.initialize` / `KeyGenerator.init`: the key size, curve or Keystore template of one call. */
-        private fun generatorInit(f: CallSite, ps: List<String>, alg: String?): Map<String, ArgValue> {
+        private fun generatorInit(f: CallSite, ps: List<String>, alg: String?): Setting = when (ps.firstOrNull()) {
+            "I" -> {
+                val p = mapOf("keySize" to arg(f, 1))
+                setting(p, union((if (isRsa(alg)) intValues(f) else listOf(arg(f, 1))).map(::sizesOf)))
+            }
+            null -> setting(emptyMap())
+            else -> {
+                // A branch may choose the spec (F02g): each one counts.
+                val (specs, open) = specsOf(f)
+                val parts = specs.map { specSetting(it, alg) } + listOfNotNull(setting(emptyMap()).takeIf { open })
+                parts.singleOrNull() ?: anyOf(parts)
+            }
+        }
+
+        private fun setting(p: Map<String, ArgValue>, sizes: Sizes = sizesOf(p["keySize"])): Setting {
+            // A curve says more than the size next to it (a Keystore spec has both: the default size and the curve).
+            val curve = p["curve"]
+            val said = curve ?: argOf(sizes.values().filter { it != UNKNOWN_SIZE }) ?: p["keySize"]
+            val unreadable = sizes.unknown && curve == null && sizes.bits.isNotEmpty()
+            return Setting(p, sizes, listOfNotNull(said, ArgValue.Runtime.takeIf { unreadable }).ifEmpty { listOf(null) })
+        }
+
+        /** One call that may get any of [parts]: a value counts only if all of them agree. */
+        private fun anyOf(parts: List<Setting>): Setting {
             val p = mutableMapOf<String, ArgValue>()
-            when (ps.firstOrNull()) {
-                "I" -> p["keySize"] = arg(f, 1)
-                null -> Unit
-                else -> {
-                    val spec = made(f, 1) ?: return p
-                    when {
-                        isCall(spec, EC_GEN_SPEC, "<init>") -> p["curve"] = arg(spec, 1)
-                        isCall(spec, RSA_GEN_SPEC, "<init>") -> p["keySize"] = arg(spec, 1)
-                        isCall(spec, KGPS_BUILDER, "build") -> {
-                            val t = template(spec.argOrigins.firstOrNull()?.let { root(it) }?.let { at[it] } ?: return p, alg)
-                            t.curve?.let { p["curve"] = it }
-                            // The platform default applies only when no size is set and the curve is not in doubt.
-                            val default = alg?.takeIf { t.curve == null || t.curve is ArgValue.Const }
-                                ?.let { defaults.keystoreKeySize[it.uppercase()] }
-                            val size = t.keySize ?: default?.let { ArgValue.Const(it.toString()) }
-                            if (size != null) {
-                                p["keySize"] = size
-                                if (size is ArgValue.Const) p["keySizeSource"] = ArgValue.Const(if (t.keySize != null) "observed" else "default")
-                            }
+            for (key in listOf("keySize", "curve")) oneValue(parts.map { it.params[key] })?.let { p[key] = it }
+            if (determined(p)) parts.map { it.params["keySizeSource"] }.distinct().singleOrNull()?.let { p["keySizeSource"] = it }
+            dropUnseenSize(p, parts.map { it.params })
+            return Setting(p, union(parts.map { it.sizes }), parts.flatMap { it.said })
+        }
+
+        /** A readable size, or no size at all and a readable curve, which then gives it (F02f). */
+        private fun determined(p: Map<String, ArgValue>): Boolean =
+            p["keySize"] is ArgValue.Const || (p["keySize"] == null && p["curve"] is ArgValue.Const)
+
+        /**
+         * F02g: where the curves differ, a size stays only if the code states it in every part. A platform default next
+         * to no curve would name a P-256 key that may not exist.
+         */
+        private fun dropUnseenSize(p: MutableMap<String, ArgValue>, parts: List<Map<String, ArgValue>>) {
+            if (p["curve"] != ArgValue.Runtime || parts.all { it["keySizeSource"] == ArgValue.Const("observed") }) return
+            // A default next to a part without a size is no size either (F02f).
+            if (p["keySize"] is ArgValue.Const || parts.any { it["keySizeSource"] == ArgValue.Const("default") }) p.remove("keySize")
+            p.remove("keySizeSource")
+        }
+
+        private fun specSetting(spec: CallSite, alg: String?): Setting {
+            val p = mutableMapOf<String, ArgValue>()
+            var sizes: Sizes? = null
+            when {
+                isCall(spec, EC_GEN_SPEC, "<init>") -> p["curve"] = arg(spec, 1)
+                isCall(spec, RSA_GEN_SPEC, "<init>") -> {
+                    p["keySize"] = arg(spec, 1)
+                    sizes = union(intValues(spec).map(::sizesOf))
+                }
+                isCall(spec, KPGS_OLD_BUILDER, "build") -> spec.argOrigins.firstOrNull()?.let { root(it) }?.let { at[it] }?.let { builder ->
+                    // The size as for the new builder, and no platform default: without a stated size it is not determined.
+                    val t = template(builder, alg)
+                    t.curve?.let { p["curve"] = it }
+                    // A key type that is not the generator's: the size may belong to another algorithm.
+                    if (t.stated && !(isRsa(alg) && t.otherKeyType)) {
+                        t.size?.let {
+                            p["keySize"] = it
+                            if (it is ArgValue.Const) p["keySizeSource"] = ArgValue.Const("observed")
                         }
+                        sizes = t.sizes
+                    }
+                }
+                isCall(spec, KGPS_BUILDER, "build") -> spec.argOrigins.firstOrNull()?.let { root(it) }?.let { at[it] }?.let { builder ->
+                    val t = template(builder, alg)
+                    t.curve?.let { p["curve"] = it }
+                    // The platform default applies only when the builder sets neither a size nor a spec (F02f).
+                    val default = alg?.takeIf { t.plain }?.let { defaults.keystoreKeySize[it.uppercase()] }
+                    val size = if (t.stated) t.size else default?.let { ArgValue.Const(it.toString()) }
+                    sizes = if (t.stated) t.sizes else sizesOf(size)
+                    if (size != null) {
+                        p["keySize"] = size
+                        if (size is ArgValue.Const) p["keySizeSource"] = ArgValue.Const(if (t.stated) "observed" else "default")
+                        // Android gives ed25519 and x25519 256 bits as well: the size does not say which curve it is.
+                        if (size == AMBIGUOUS_EC_SIZE && isEc(alg) && t.curve !is ArgValue.Const && t.specSet) p["curve"] = ArgValue.Runtime
+                    } else if (isEc(alg) && t.curve is ArgValue.Const) {
+                        p["keySizeSource"] = ArgValue.Const("observed")
                     }
                 }
             }
-            return p
+            return setting(p, sizes ?: sizesOf(p["keySize"]))
         }
 
         /**
@@ -490,53 +858,97 @@ public class SinkRules(
             add(s, "CertificateFactory.generateCertificate", type, null, sortedMapOf("material" to bytes), confidence = if (Args.isConstant(bytes)) Confidence.HIGH else Confidence.LOW)
         }
 
-        private inner class Template(val keySize: ArgValue?, val curve: ArgValue?)
+        /**
+         * What a Keystore builder sets: one entry per size it may set, and the curve its specs name. [plain] when it sets
+         * neither a size nor a spec, and only then the platform default applies (F02f). [stated] when the code states a
+         * size; then [size] is the one all calls agree on (`Runtime` when they differ) and [sizes] is their union.
+         */
+        private inner class Template(
+            val stated: Boolean, val size: ArgValue?, val sizes: Sizes, val curve: ArgValue?, val plain: Boolean, val specSet: Boolean,
+            /** A `setKeyType` call of the old builder that is unreadable or names another algorithm. */
+            val otherKeyType: Boolean,
+        )
 
-        private fun template(builder: CallSite, alg: String?): Template {
+        // One per builder and algorithm (F02h): a builder with n setters whose spec goes to n calls is read once.
+        private val templates = mutableMapOf<Pair<Int, String?>, Template>()
+
+        private fun template(builder: CallSite, alg: String?): Template = templates.getOrPut(builder.instructionIndex to alg) {
             val calls = callsOn(builder.instructionIndex)
-            return Template(settle(builderSizes(calls, alg), alg), curve(calls))
+            val sizes = builderSizes(calls, alg)
+            val other = calls.any { it.methodName == "setKeyType" && !Args.text(arg(it, 1)).equals(alg, ignoreCase = true) }
+            Template(sizes.isNotEmpty(), oneValue(sizes), union(sizes.map(::sizesOf)), curve(calls), plain(calls), specSet(calls), other)
         }
+
+        private fun plain(calls: List<CallSite>) = calls.none { it.methodName == "setKeySize" || it.methodName == "setAlgorithmParameterSpec" }
+
+        private fun specSet(calls: List<CallSite>) = calls.any { it.methodName == "setAlgorithmParameterSpec" }
+
+        private fun isEc(alg: String?): Boolean = alg?.uppercase(Locale.ROOT) in EC_NAMES
 
         /**
-         * The sizes a builder sets: `setKeySize` wins; else, for RSA, the size of each `setAlgorithmParameterSpec`,
-         * `Runtime` where the spec cannot be read. Empty when the platform default applies.
+         * The sizes a builder sets: `setKeySize` and, for RSA, the sizes of its `RSAKeyGenParameterSpec`s (C17 review).
+         * Without `setKeySize`, each `setAlgorithmParameterSpec` of an RSA builder counts, `Runtime` where the spec
+         * cannot be read. Empty when no size is stated.
          */
         private fun builderSizes(calls: List<CallSite>, alg: String?): List<ArgValue> {
-            val set = calls.filter { it.methodName == "setKeySize" }.map { arg(it, 1) }
-            if (set.isNotEmpty()) return set
-            val specs = calls.filter { it.methodName == "setAlgorithmParameterSpec" }.map { made(it, 1) }
-            val rsa = alg?.uppercase(Locale.ROOT)?.startsWith("RSA") == true || specs.any { isCall(it, RSA_GEN_SPEC, "<init>") }
-            if (!rsa) return emptyList()
-            return specs.map { s -> s?.takeIf { isCall(it, RSA_GEN_SPEC, "<init>") }?.let { arg(it, 1) } ?: ArgValue.Runtime }
+            val set = calls.filter { it.methodName == "setKeySize" }.flatMap { if (isRsa(alg)) intValues(it) else listOf(arg(it, 1)) }
+            val specs = calls.filter { it.methodName == "setAlgorithmParameterSpec" }.map { specsOf(it) }
+            val ofSpecs = specs.flatMap { (made, open) ->
+                made.flatMap { if (isCall(it, RSA_GEN_SPEC, "<init>")) intValues(it) else listOf(ArgValue.Runtime) } +
+                    listOfNotNull(ArgValue.Runtime.takeIf { open })
+            }
+            if (set.isNotEmpty()) return set + ofSpecs.filter { readable(it).isNotEmpty() }
+            val rsa = isRsa(alg) || specs.any { (made, _) -> made.any { isCall(it, RSA_GEN_SPEC, "<init>") } }
+            return if (rsa) ofSpecs else emptyList()
         }
 
-        /** The curve of each `setAlgorithmParameterSpec` call of the builder; null where it names none. */
-        private fun curves(calls: List<CallSite>): List<ArgValue?> = calls.filter { it.methodName == "setAlgorithmParameterSpec" }
-            .map { f -> made(f, 1)?.takeIf { isCall(it, EC_GEN_SPEC, "<init>") }?.let { arg(it, 1) } }
+        /** The curve of each spec a `setAlgorithmParameterSpec` call of the builder may get; null where it names none. */
+        private fun curves(calls: List<CallSite>): List<ArgValue?> = calls.filter { it.methodName == "setAlgorithmParameterSpec" }.flatMap { f ->
+            val (made, open) = specsOf(f)
+            made.map { s -> if (isCall(s, EC_GEN_SPEC, "<init>")) arg(s, 1) else null } +
+                if (open) listOf<ArgValue?>(null) else emptyList()
+        }
 
         private fun curve(calls: List<CallSite>): ArgValue? = oneValue(curves(calls))
 
         /** The value all calls agree on; `Runtime` when they differ. */
         private fun oneValue(values: List<ArgValue?>): ArgValue? = values.distinct().let { if (it.size > 1) ArgValue.Runtime else it.singleOrNull() }
 
+        /** Whether the specs that all `initialize` / `init` calls on [generator] may get name curves that differ (F02g). */
+        private fun curvesDiffer(generator: CallSite): Boolean = differing.getOrPut(generator.instructionIndex) {
+            val curves = callsOn(generator.instructionIndex).filter(::isInit).flatMap { call ->
+                val (specs, open) = specsOf(call)
+                specs.map { curveOf(it) } + if (open) listOf<ArgValue?>(null) else emptyList()
+            }
+            oneValue(curves) == ArgValue.Runtime
+        }
+
+        private fun curveOf(spec: CallSite): ArgValue? = when {
+            isCall(spec, EC_GEN_SPEC, "<init>") -> arg(spec, 1)
+            // The curve does not depend on the algorithm; the kept template saves reading the builder again (F02h).
+            isCall(spec, KGPS_BUILDER, "build") -> spec.argOrigins.firstOrNull()?.let { root(it) }?.let { at[it] }?.let { template(it, null).curve }
+            else -> null
+        }
+
         /** A `KeyGenParameterSpec.Builder` chain → one Keystore key template (§5.1.4 row 2; sizes from M0-09 F4). */
         private fun keyTemplate(b: CallSite) {
             val calls = callsOn(b.instructionIndex)
             val build = calls.firstOrNull { it.methodName == "build" }
-            val generator = build?.let { bd ->
-                sites.firstOrNull { g -> (g.methodName == "initialize" || g.methodName == "init") && root(g.argOrigins.getOrNull(1)) == bd.instructionIndex }
-            }?.let { receiver(it) }?.let { at[it] }
-            val alg = generator?.let { Args.text(arg(it, 0)) }
+            val generator = build?.let { initOfSpec[it.instructionIndex] }?.let { receiver(it) }?.let { at[it] }
+            // With no generator here, only what the builder itself proves names the algorithm.
+            val alg = if (generator != null) Args.text(arg(generator, 0)) else "RSA".takeIf { onlyRsaFits(calls) }
             fun all(name: String) = calls.filter { it.methodName == name }
             // A yes/no setting that the calls give differently is not known (C17).
             fun flag(name: String) = all(name).map { Args.bool(arg(it, 1)) }.distinct().singleOrNull()
             val sizes = builderSizes(calls, alg)
-            val observed = Args.int(settle(sizes, alg))
+            val all = union(sizes.map(::sizesOf))
+            val list = if (isRsa(alg) && all.isList) all.values() else emptyList()
+            val observed = if (list.isEmpty()) Args.int(oneValue(sizes)) ?: all.bits.singleOrNull()?.takeIf { isRsa(alg) && !all.unknown } else null
             uncertain(sizes, alg, b.location, settled = observed?.let { ArgValue.Const(it.toString()) })
             uncertain(curves(calls), alg, b.location, settled = null)
-            // A size that is set but not determined, or two curves, never get the platform default.
+            // A size or spec that is set, or a generator whose curves differ, never gets the platform default.
             val curve = curve(calls)
-            val defaultAllowed = sizes.isEmpty() && (curve == null || curve is ArgValue.Const)
+            val defaultAllowed = generator != null && plain(calls) && !curvesDiffer(generator)
             val size = observed ?: alg?.takeIf { defaultAllowed }?.let { defaults.keystoreKeySize[it.uppercase()] }
             val sizeSource = when {
                 observed != null -> "observed"
@@ -554,7 +966,62 @@ public class SinkRules(
                 if (authDiffers) null else flag(auth) ?: true.takeIf { all("setUserAuthenticationParameters").isNotEmpty() },
                 flag("setUnlockedDeviceRequired"), true.takeIf { all("setAttestationChallenge").isNotEmpty() },
             )
-            out += KeyTemplateFound(b.location, null, usage, if (alg != null) Confidence.HIGH else Confidence.LOW, ANALYZER, alias, alg ?: RUNTIME, props)
+            val ecCurve = (curve as? ArgValue.Const)?.v?.takeIf { isEc(alg) }
+            val confidence = when {
+                alg == null -> Confidence.LOW
+                generator == null -> Confidence.MEDIUM
+                else -> Confidence.HIGH
+            }
+            out += KeyTemplateFound(b.location, null, usage, confidence, ANALYZER, alias, alg ?: RUNTIME, props, list, ecCurve, isEc(alg) && ecCurve == null && specSet(calls))
+        }
+
+        /**
+         * The builder names something only an RSA key takes (an `RSAKeyGenParameterSpec`, an RSA padding, the key type
+         * RSA), and everything else it sets is readable and fits RSA too (F02c). Branches are not followed, so one call
+         * for another algorithm is enough to leave the algorithm open.
+         */
+        private fun onlyRsaFits(calls: List<CallSite>): Boolean {
+            var hint = false
+            for (c in calls) {
+                when (c.methodName) {
+                    "setAlgorithmParameterSpec" -> {
+                        val (specs, open) = specsOf(c)
+                        if (open || specs.isEmpty() || !specs.all { isCall(it, RSA_GEN_SPEC, "<init>") }) return false
+                        hint = true
+                    }
+                    "setEncryptionPaddings", "setSignaturePaddings" -> {
+                        val paddings = Args.strings(arg(c, 1)) ?: return false
+                        if (!paddings.all { it in RSA_PADDINGS }) return false
+                        if (paddings.isNotEmpty()) hint = true
+                    }
+                    "setBlockModes" -> if (Args.strings(arg(c, 1))?.all { it == "ECB" } != true) return false
+                    "setKeyType" -> {
+                        if (!Args.text(arg(c, 1)).equals("RSA", ignoreCase = true)) return false
+                        hint = true
+                    }
+                }
+            }
+            return hint
+        }
+
+        /**
+         * An old `KeyPairGeneratorSpec.Builder` whose spec goes to no generator of this method (with one, the generator
+         * gets the size). A template is made only when the builder itself says RSA.
+         */
+        private fun oldKeyTemplate(b: CallSite) {
+            val calls = callsOn(b.instructionIndex)
+            val build = calls.firstOrNull { it.methodName == "build" }
+            if (build != null && initOfSpec[build.instructionIndex] != null) return
+            if (!onlyRsaFits(calls)) return
+            val sizes = builderSizes(calls, "RSA")
+            val all = union(sizes.map(::sizesOf))
+            val list = if (all.isList) all.values() else emptyList()
+            val observed = all.bits.singleOrNull()?.takeIf { !all.unknown }
+            uncertain(sizes, "RSA", b.location, settled = observed?.let { ArgValue.Const(it.toString()) })
+            val alias = calls.filter { it.methodName == "setAlias" }.map { Args.text(arg(it, 1)) }.distinct().singleOrNull()
+            val source = if (observed != null) "observed" else "unknown"
+            val props = KeyTemplateProps(alias, observed, source, emptyList(), emptyList(), emptyList(), emptyList(), null, null, null, null)
+            out += KeyTemplateFound(b.location, null, usage, Confidence.MEDIUM, ANALYZER, alias, "RSA", props, list, null, false)
         }
 
         private fun purposes(v: ArgValue): List<String> {
@@ -573,11 +1040,19 @@ public class SinkRules(
         is AlgorithmUse -> f.copy(loc = loc, componentHint = hint)
         is SecretKeyFound -> f.copy(loc = loc, componentHint = hint)
         is KeyTemplateFound -> f.copy(loc = loc, componentHint = hint)
+        is PrivateKeyFound -> f.copy(loc = loc, componentHint = hint)
         is ProtocolConfigFound -> f.copy(loc = loc, componentHint = hint)
         else -> f
     }
 
     public companion object {
+        /** The values a list of sizes shows: all of them, or the smallest and the largest half of [SIZES_SHOWN]. */
+        private fun ends(bits: Collection<Int>): List<Int> {
+            val all = bits.toList()
+            return if (all.size <= SIZES_SHOWN) all else all.take(SIZES_SHOWN / 2) + all.takeLast(SIZES_SHOWN / 2)
+        }
+
+
         public const val ANALYZER: String = "dex"
         private const val RUNTIME = "runtime"
         /** The algorithm text of an API that takes none (`new SecureRandom(seed)`): the platform default DRBG. */
@@ -588,9 +1063,27 @@ public class SinkRules(
         private const val MAX_CHAIN = 64
         /** RSA keys below this size are weak (`WEAK-RSA-LT2048`). */
         private const val RSA_WEAK_BELOW = 2048
+        /** Smaller odd numbers are not read as a modulus. */
+        private const val MIN_MODULUS_BITS = 256
+        /** The longest text read as an encoded key; the tracker keeps no longer constant. */
+        private const val MAX_ENCODED = 4096
+        /** `limits.maxRsaModulusBits` as shipped. */
+        private const val MAX_RSA_BITS = 16384
+        private const val DECIMAL = 10
+        private const val HEX = 16
+        private const val BITS_PER_BYTE = 8
+        /** `KeyProperties` paddings that only RSA keys take. */
+        private val RSA_PADDINGS = setOf("PKCS1Padding", "OAEPPadding", "PKCS1", "PSS")
+        /** Owners that do not set up a cipher they are given. */
+        private val PLATFORM = listOf("Ljava/", "Ljavax/", "Landroid/", "Lkotlin/jvm/internal/Intrinsics;")
+        private const val UNKNOWN_SIZE = "unknown"
+        private const val SIZES_SHOWN = 16
+        private const val CERTIFICATE = "Ljava/security/cert/Certificate;"
         private val PARAM_TYPE = Regex("\\[*(?:L[^;]+;|[ZBSCIJFDV])")
         private val OAEP = Regex("^OAEPWith(.+)AndMGF1Padding$", RegexOption.IGNORE_CASE)
         private val AES_NAME = Regex("^AES(_(128|192|256))?(/|$)")
+        private val EC_NAMES = setOf("EC", "ECDSA", "ECDH")
+        private val AMBIGUOUS_EC_SIZE = ArgValue.Const("256")
         private val DOUBLE_KEY_MODES = setOf("XTS", "SIV")
         private val TLS_OWNERS = setOf(SSL_PARAMETERS, SSL_SOCKET, SSL_ENGINE, SSL_SERVER_SOCKET)
         private val PROTOCOL_SETTERS = setOf("setProtocols", "setCipherSuites", "setEnabledProtocols", "setEnabledCipherSuites")

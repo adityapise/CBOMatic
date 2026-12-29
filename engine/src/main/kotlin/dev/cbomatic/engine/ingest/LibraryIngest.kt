@@ -22,7 +22,7 @@ public data class LibraryClass(val container: String, val name: String) {
 /**
  * Safe reading of an AAR or JAR (DESIGN Appendix D "AAR and JAR input"). An AAR is the input, its `classes.jar` and
  * its `libs/<name>.jar`; a JAR is the input alone. Nested archives go through [NestedOpener] (§4.7). No class is parsed
- * or run. Not reachable by users: [InputKindDetector] still answers `CBM-E002`.
+ * or run.
  *
  * Android's install rules do not apply to libraries, so each [ZipProblem] code is decided on its own:
  *
@@ -72,12 +72,12 @@ public object LibraryIngest {
     }
 
     /** [spillDir] takes nested jars over 64 MB (§4.6). */
-    public fun open(path: Path, limits: Limits, objectLimits: ObjectLimits, spillDir: Path): Opened {
+    public fun open(path: Path, limits: Limits, objectLimits: ObjectLimits, spillDir: Path?): Opened {
         if (!Files.isRegularFile(path) || !Files.isReadable(path)) throw IngestException(IngestCodes.MISSING, "INPUT-MISSING", "cannot read the input")
         return open(FileSource(path), limits, objectLimits, spillDir)
     }
 
-    internal fun open(source: ByteSource, limits: Limits, objectLimits: ObjectLimits, spillDir: Path): Opened {
+    internal fun open(source: ByteSource, limits: Limits, objectLimits: ObjectLimits, spillDir: Path?): Opened {
         val archives = mutableListOf<ZipArchive>()
         try {
             return Reader(limits, objectLimits, spillDir, archives).read(source)
@@ -94,10 +94,10 @@ public object LibraryIngest {
 
     private fun refusal(detail: String): IngestException {
         val message = when {
-            detail == "LIB-NO-CLASSES" || detail == "LIB-AAR-NO-CLASSES-JAR" -> "this library has no class files that can be scanned"
-            detail == "LIB-WEB-ARCHIVE" || detail == "LIB-BOOT-ARCHIVE" -> "this is a server application archive, not a library"
-            detail.startsWith("LIMIT-") -> "this library file is over a scan limit"
-            else -> "this library file cannot be read safely"
+            detail == "LIB-NO-CLASSES" || detail == "LIB-AAR-NO-CLASSES-JAR" -> "it has no class files that can be scanned"
+            detail == "LIB-WEB-ARCHIVE" || detail == "LIB-BOOT-ARCHIVE" -> "it is a server application archive, not a library"
+            detail.startsWith("LIMIT-") -> "it is over a scan limit"
+            else -> "it cannot be read safely"
         }
         return IngestException(IngestCodes.AAR_JAR, detail, message)
     }
@@ -105,7 +105,7 @@ public object LibraryIngest {
     private class Reader(
         private val limits: Limits,
         private val objectLimits: ObjectLimits,
-        private val spillDir: Path,
+        private val spillDir: Path?,
         private val archives: MutableList<ZipArchive>,
     ) {
         private val signals = mutableListOf<CoverageSignal>()

@@ -396,6 +396,7 @@ class AesKeySizeTest {
         val hit = mutableListOf<String>()
         val site = DexIndexer.build(dex, "classes.dex", constStepsPerMethod = instructions + 2, onConstBudget = { hit += it }).callSites.first()
         assertEquals(ArgValue.Const("AES/GCM/NoPadding") to null, site.resolvedArgs[0] to site.keyBits)
-        assertEquals(emptyList(), hit)
+        // The constants are done, the sizes are not: that is said, once (F02g).
+        assertEquals(listOf("Lcom/bank/T;->m()V"), hit)
     }
 }

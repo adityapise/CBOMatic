@@ -1,0 +1,368 @@
+Bytecode File Information:
+  Bytecode version number: 96
+  Source hash: 347037c1f2eb246bfa869fdb545e0e85da5af190
+  Function count: 10
+  String count: 23
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..7]: CryptoJS
+s2[ASCII, 8..13]: EvpKDF
+s3[ASCII, 14..21]: Salted__
+s4[ASCII, 22..27]: global
+i5[ASCII, 28..30] #503E2D12: AES
+i6[ASCII, 31..33] #D2D5F2E9: CBC
+i7[ASCII, 34..36] #50ABB630: ECB
+i8[ASCII, 37..39] #FDDAE4AD: __d
+i9[ASCII, 40..49] #AB1C2C6B: __esModule
+i10[ASCII, 50..71] #99F2930E: _interopRequireDefault
+i11[ASCII, 72..94] #63B86E97: _interopRequireWildcard
+i12[ASCII, 95..101] #47441A08: default
+i13[ASCII, 102..108] #4A9C5802: encrypt
+i14[ASCII, 109..115] #C765D706: exports
+i15[ASCII, 116..121] #D2CB1065: header
+i16[ASCII, 122..127] #62CF8ACC: inline
+i17[ASCII, 128..130] #D4400BF0: kdf
+i18[ASCII, 131..134] #62DFA7E7: mode
+i19[ASCII, 135..138] #E7ECD7B6: name
+i20[ASCII, 139..148] #D0EC8C26: viaDefault
+i21[ASCII, 149..160] #FCD86B3C: viaImportAll
+i22[ASCII, 161..171] #982A7FCF: viaWildcard
+
+Array Buffer:
+[int 1]
+Function<global>(1 params, 18 registers, 0 symbols):
+    DeclareGlobalVar  "_interopRequireDe"...
+    DeclareGlobalVar  "_interopRequireWi"...
+    CreateEnvironment r4
+    CreateClosure     r1, r4, Function<_interopRequireDefault>
+    GetGlobalObject   r2
+    PutById           r2, r1, 1, "_interopRequireDe"...
+    CreateClosure     r1, r4, Function<_interopRequireWildcard>
+    GetGlobalObject   r2
+    PutById           r2, r1, 2, "_interopRequireWi"...
+    LoadConstUndefined r2
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 1, "__d"
+    CreateClosure     r3, r4, Function<>
+    NewArrayWithBuffer r7, 1, 1, 0
+    LoadConstUndefined r6
+    LoadConstZero     r5
+    Mov               r11, r6
+    Mov               r10, r3
+    Mov               r9, r5
+    Mov               r8, r7
+    Call              r2, r2, 4
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 1, "__d"
+    CreateClosure     r4, r4, Function<>
+    NewArray          r6, 0
+    LoadConstUndefined r3
+    LoadConstUInt8    r5, 1
+    Mov               r11, r3
+    Mov               r10, r4
+    Mov               r9, r5
+    Mov               r8, r6
+    Call              r2, r2, 4
+    Mov               r1, r2
+    Ret               r1
+
+Function<_interopRequireDefault>(2 params, 5 registers, 1 symbols):
+    CreateEnvironment r3
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadFromEnvironment r2, r3, 0
+    JmpFalse          L1, r2
+    LoadFromEnvironment r2, r3, 0
+    GetByIdShort      r2, r2, 1, "__esModule"
+    JmpTrue           L2, r2
+L1:
+    NewObject         r2
+    LoadFromEnvironment r4, r3, 0
+    PutNewOwnByIdShort r2, r4, "default"
+    Mov               r0, r2
+    Jmp               L3
+L2:
+    LoadFromEnvironment r2, r3, 0
+    Mov               r0, r2
+L3:
+    Mov               r2, r0
+    Ret               r2
+
+Function<_interopRequireWildcard>(2 params, 11 registers, 3 symbols):
+    CreateEnvironment r2
+    LoadParam         r3, 1
+    StoreToEnvironment r2, 0, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r2, 1, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r2, 2, r3
+    LoadFromEnvironment r3, r2, 0
+    JmpFalse          L1, r3
+    LoadFromEnvironment r3, r2, 0
+    GetByIdShort      r3, r3, 1, "__esModule"
+    JmpTrue           L2, r3
+L1:
+    NewObject         r3
+    LoadFromEnvironment r4, r2, 0
+    PutNewOwnByIdShort r3, r4, "default"
+    StoreToEnvironment r2, 1, r3
+    LoadFromEnvironment r3, r2, 0
+    Mov               r7, r3
+    GetPNameList      r10, r7, r8, r9
+    JmpUndefined      L3, r10
+L4:
+    GetNextPName      r6, r10, r7, r8, r9
+    JmpUndefined      L3, r6
+    Mov               r3, r6
+    StoreToEnvironment r2, 2, r3
+    LoadFromEnvironment r3, r2, 1
+    LoadFromEnvironment r4, r2, 2
+    LoadFromEnvironment r1, r2, 0
+    LoadFromEnvironment r5, r2, 2
+    GetByVal          r1, r1, r5
+    PutByVal          r3, r4, r1
+    Jmp               L4
+L3:
+    LoadFromEnvironment r1, r2, 1
+    Ret               r1
+L2:
+    LoadFromEnvironment r1, r2, 0
+    Ret               r1
+
+Function<>(8 params, 17 registers, 10 symbols):
+    CreateEnvironment r1
+    LoadParam         r8, 1
+    LoadParam         r7, 2
+    LoadParam         r6, 3
+    LoadParam         r2, 4
+    LoadParam         r4, 5
+    LoadParam         r5, 6
+    LoadParam         r3, 7
+    StoreToEnvironment r1, 0, r8
+    StoreToEnvironment r1, 1, r7
+    StoreToEnvironment r1, 2, r6
+    StoreToEnvironment r1, 3, r2
+    StoreToEnvironment r1, 4, r4
+    StoreToEnvironment r1, 5, r5
+    StoreToEnvironment r1, 6, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r1, 7, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r1, 8, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r1, 9, r3
+    GetGlobalObject   r3
+    GetByIdShort      r3, r3, 1, "_interopRequireDe"...
+    LoadFromEnvironment r5, r1, 1
+    LoadFromEnvironment r4, r1, 6
+    LoadConstZero     r2
+    GetByVal          r4, r4, r2
+    LoadConstUndefined r2
+    Mov               r10, r2
+    Mov               r9, r4
+    Call              r5, r5, 2
+    LoadConstUndefined r2
+    Mov               r10, r2
+    Mov               r9, r5
+    Call              r3, r3, 2
+    StoreToEnvironment r1, 7, r3
+    GetGlobalObject   r3
+    GetByIdShort      r3, r3, 2, "_interopRequireWi"...
+    LoadFromEnvironment r2, r1, 1
+    LoadFromEnvironment r5, r1, 6
+    LoadConstZero     r4
+    GetByVal          r5, r5, r4
+    LoadConstUndefined r4
+    Mov               r10, r4
+    Mov               r9, r5
+    Call              r2, r2, 2
+    LoadConstUndefined r4
+    Mov               r10, r4
+    Mov               r9, r2
+    Call              r3, r3, 2
+    StoreToEnvironment r1, 8, r3
+    LoadFromEnvironment r3, r1, 3
+    LoadFromEnvironment r4, r1, 6
+    LoadConstZero     r2
+    GetByVal          r4, r4, r2
+    LoadConstUndefined r2
+    Mov               r10, r2
+    Mov               r9, r4
+    Call              r3, r3, 2
+    StoreToEnvironment r1, 9, r3
+    LoadFromEnvironment r3, r1, 5
+    CreateClosure     r2, r1, Function<>
+    PutById           r3, r2, 1, "viaDefault"
+    LoadFromEnvironment r2, r1, 5
+    CreateClosure     r3, r1, Function<>
+    PutById           r2, r3, 2, "viaWildcard"
+    LoadFromEnvironment r3, r1, 5
+    CreateClosure     r2, r1, Function<>
+    PutById           r3, r2, 3, "viaImportAll"
+    LoadFromEnvironment r2, r1, 5
+    CreateClosure     r1, r1, Function<>
+    PutById           r2, r1, 4, "inline"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(3 params, 14 registers, 2 symbols):
+    CreateEnvironment r4
+    LoadParam         r1, 1
+    LoadParam         r2, 2
+    StoreToEnvironment r4, 0, r1
+    StoreToEnvironment r4, 1, r2
+    GetEnvironment    r2, 0
+    LoadFromEnvironment r2, r2, 7
+    GetByIdShort      r2, r2, 1, "default"
+    GetByIdShort      r2, r2, 2, "AES"
+    GetByIdShort      r1, r2, 3, "encrypt"
+    LoadFromEnvironment r3, r4, 0
+    LoadFromEnvironment r4, r4, 1
+    Mov               r7, r2
+    Mov               r6, r3
+    Mov               r5, r4
+    Call              r1, r1, 3
+    Ret               r1
+
+Function<>(3 params, 14 registers, 2 symbols):
+    CreateEnvironment r4
+    LoadParam         r1, 1
+    LoadParam         r2, 2
+    StoreToEnvironment r4, 0, r1
+    StoreToEnvironment r4, 1, r2
+    GetEnvironment    r2, 0
+    LoadFromEnvironment r2, r2, 8
+    GetByIdShort      r2, r2, 1, "default"
+    GetByIdShort      r2, r2, 2, "AES"
+    GetByIdShort      r1, r2, 3, "encrypt"
+    LoadFromEnvironment r3, r4, 0
+    LoadFromEnvironment r4, r4, 1
+    Mov               r7, r2
+    Mov               r6, r3
+    Mov               r5, r4
+    Call              r1, r1, 3
+    Ret               r1
+
+Function<>(3 params, 14 registers, 2 symbols):
+    CreateEnvironment r4
+    LoadParam         r1, 1
+    LoadParam         r2, 2
+    StoreToEnvironment r4, 0, r1
+    StoreToEnvironment r4, 1, r2
+    GetEnvironment    r2, 0
+    LoadFromEnvironment r2, r2, 9
+    GetByIdShort      r2, r2, 1, "AES"
+    GetByIdShort      r1, r2, 2, "encrypt"
+    LoadFromEnvironment r3, r4, 0
+    LoadFromEnvironment r4, r4, 1
+    Mov               r7, r2
+    Mov               r6, r3
+    Mov               r5, r4
+    Call              r1, r1, 3
+    Ret               r1
+
+Function<>(3 params, 14 registers, 2 symbols):
+    CreateEnvironment r4
+    LoadParam         r3, 1
+    LoadParam         r2, 2
+    StoreToEnvironment r4, 0, r3
+    StoreToEnvironment r4, 1, r2
+    GetEnvironment    r2, 0
+    LoadFromEnvironment r2, r2, 1
+    GetEnvironment    r3, 0
+    LoadFromEnvironment r3, r3, 6
+    LoadConstZero     r1
+    GetByVal          r3, r3, r1
+    LoadConstUndefined r1
+    Mov               r7, r1
+    Mov               r6, r3
+    Call              r2, r2, 2
+    GetByIdShort      r2, r2, 1, "AES"
+    GetByIdShort      r1, r2, 2, "encrypt"
+    LoadFromEnvironment r3, r4, 0
+    LoadFromEnvironment r4, r4, 1
+    Mov               r7, r2
+    Mov               r6, r3
+    Mov               r5, r4
+    Call              r1, r1, 3
+    Ret               r1
+
+Function<>(8 params, 9 registers, 7 symbols):
+    CreateEnvironment r4
+    LoadParam         r8, 1
+    LoadParam         r7, 2
+    LoadParam         r6, 3
+    LoadParam         r5, 4
+    LoadParam         r3, 5
+    LoadParam         r1, 6
+    LoadParam         r2, 7
+    StoreToEnvironment r4, 0, r8
+    StoreToEnvironment r4, 1, r7
+    StoreToEnvironment r4, 2, r6
+    StoreToEnvironment r4, 3, r5
+    StoreToEnvironment r4, 4, r3
+    StoreToEnvironment r4, 5, r1
+    StoreToEnvironment r4, 6, r2
+    LoadFromEnvironment r2, r4, 4
+    NewObject         r1
+    LoadConstString   r3, "CryptoJS"
+    PutNewOwnByIdShort r1, r3, "name"
+    LoadConstString   r3, "Salted__"
+    PutNewOwnByIdShort r1, r3, "header"
+    LoadConstString   r3, "EvpKDF"
+    PutNewOwnByIdShort r1, r3, "kdf"
+    NewObject         r3
+    NewObject         r5
+    PutNewOwnByIdShort r3, r5, "ECB"
+    NewObject         r5
+    PutNewOwnByIdShort r3, r5, "CBC"
+    PutNewOwnByIdShort r1, r3, "mode"
+    NewObject         r3
+    CreateClosure     r4, r4, Function<encrypt>
+    PutNewOwnByIdShort r3, r4, "encrypt"
+    PutNewOwnByIdShort r1, r3, "AES"
+    PutById           r2, r1, 1, "exports"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<encrypt>(4 params, 5 registers, 3 symbols):
+    CreateEnvironment r1
+    LoadParam         r4, 1
+    LoadParam         r3, 2
+    LoadParam         r2, 3
+    StoreToEnvironment r1, 0, r4
+    StoreToEnvironment r1, 1, r3
+    StoreToEnvironment r1, 2, r2
+    LoadFromEnvironment r1, r1, 0
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+
+Debug scope descriptor table:
+  0x0000  end of debug scope descriptor table
+
+Textified callees table:
+  0x0000  end of textified callees table
+
+Debug string table:
+  0x0000  end of debug string table

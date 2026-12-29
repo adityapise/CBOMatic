@@ -38,7 +38,8 @@ class ExitPlaces(private val out: Path, private val code: Int) {
         }
     }
 
-    private fun text(file: String): String = Files.readString(out.resolve(file))
+    // Lenient decoding: the workbook is a ZIP, and its stored XML holds the texts as they are.
+    private fun text(file: String): String = String(Files.readAllBytes(out.resolve(file)), Charsets.UTF_8)
 
     companion object {
         private const val SUBMISSION = "submission/submission.html"

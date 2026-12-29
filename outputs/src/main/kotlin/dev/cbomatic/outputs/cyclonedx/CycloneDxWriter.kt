@@ -4,6 +4,7 @@ import dev.cbomatic.api.BomRefs
 import dev.cbomatic.api.Component
 import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.CoverageLevel
+import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.api.Inventory
 import dev.cbomatic.api.ScanSubject
 import dev.cbomatic.api.UnobservableReason
@@ -110,7 +111,8 @@ public object CycloneDxWriter {
         private val subject: ScanSubject = inv.subject
         private val sdk = subject.sdkSubject
         private val sdkName: String? = sdk?.let { it.name ?: it.packages.joinToString(", ").ifEmpty { null } }
-        private val subjectRef: String = BomRefs.subjectRef(sdkName ?: subject.appId, subject.fileName, subject.sha256)
+        private val library = subject.library
+        private val subjectRef: String = BomRefs.subjectRef(library?.name ?: sdkName ?: subject.appId, subject.fileName, subject.sha256)
 
         /** The top-level keys in document order. */
         fun members(random: () -> UUID): List<Pair<String, Member>> = listOf(
@@ -127,7 +129,9 @@ public object CycloneDxWriter {
                 JsonArray(
                     listOf(
                         buildJsonObject {
-                            put("aggregate", if (inv.coverage.level == CoverageLevel.FULL) "complete" else "incomplete")
+                            // A library's list never covers the libraries it needs, so it is never "complete".
+                            val complete = inv.coverage.level == CoverageLevel.FULL && inv.subject.library == null
+                            put("aggregate", if (complete) "complete" else "incomplete")
                             put("assemblies", strings(listOf(subjectRef)))
                         },
                     ),
@@ -175,11 +179,19 @@ public object CycloneDxWriter {
             val prov = subject.provenance
             val props = CdxProps()
             // C17: the key size notes are in the CBOM, as no asset in it shows the values.
-            inv.coverage.signals.filter { it.code in dev.cbomatic.api.CoverageNotes.KEY_SIZE_CODES }
+            inv.coverage.signals.filter { library == null && it.code in CoverageNotes.KEY_SIZE_CODES }
                 .forEach { props.dc("coverageSignal:${it.code}", s(it.detail)) }
             prov.signerCerts.forEach { props.dc("signerCert:${kebab(it.role)}", s(it.sha256)) }
             val appSigning = prov.appSigningCertSha256
-            if (appSigning != null) {
+            if (library != null) {
+                // No signer, app-signing, host-app or permission fields: they belong to the app that uses the library.
+                props.dc("nameSource", library.nameSource)
+                props.dc("versionSource", library.versionSource)
+                // The app vendor may get only this file: it says itself what was not checked and why coverage is lower.
+                props.dc("scope", "${CoverageNotes.LIBRARY_SCANNED} ${CoverageNotes.LIBRARY_NOT_CHECKED}")
+                if (library.version == null) library.codeVersion?.let { props.dc("versionTextInCode", s(it)) }
+                CoverageNotes.rsaFirst(inv.coverage.signals).forEach { props.dc("coverageSignal:${it.code}", s(it.detail)) }
+            } else if (appSigning != null) {
                 props.dc(APP_SIGNING, s(appSigning))
                 props.dc("provenance:$APP_SIGNING", "declared")
             } else {
@@ -191,10 +203,19 @@ public object CycloneDxWriter {
                 appVersion()?.let { props.dc("hostVersion", it) }
             }
             return buildJsonObject {
-                put("type", if (sdk != null) "library" else "application")
+                put("type", if (sdk != null || library != null) "library" else "application")
                 put("bom-ref", subjectRef)
-                put("name", s(sdkName ?: subject.appId ?: subject.fileName))
-                (if (sdk != null) sdk.version?.let { s(it) } else appVersion())?.let { put("version", it) }
+                put("name", s(library?.name ?: sdkName ?: subject.appId ?: subject.fileName))
+                val version = when {
+                    library != null -> library.version?.let { s(it) }
+                    sdk != null -> sdk.version?.let { s(it) }
+                    else -> appVersion()
+                }
+                version?.let { put("version", it) }
+                purl()?.let { (group, purl) ->
+                    put("group", group)
+                    put("purl", purl)
+                }
                 hash(subject.sha256)?.let { put("hashes", JsonArray(listOf(it))) }
                 val children = prov.entryHashes.mapNotNull { (path, sha) ->
                     hash(sha)?.let { h ->
@@ -209,6 +230,18 @@ public object CycloneDxWriter {
                 if (children.isNotEmpty()) put("components", JsonArray(children))
                 if (!props.isEmpty()) put("properties", props.json())
             }
+        }
+
+        /**
+         * Maven group and `pkg:maven/...` of a library, only when group, name and version all come from one accepted
+         * `pom.properties`. Text that would need escaping in a purl gives none.
+         */
+        private fun purl(): Pair<String, String>? {
+            val l = library ?: return null
+            val group = l.group ?: return null
+            val version = l.version ?: return null
+            if (listOf(group, l.name, version).any { !MAVEN_PART.matches(it) }) return null
+            return group to "pkg:maven/$group/${l.name}@$version"
         }
 
         /** `versionName (versionCode)`; either part alone when the other is unknown. */
@@ -297,6 +330,7 @@ public object CycloneDxWriter {
         }
     }
 
+    private val MAVEN_PART = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,199}")
     private const val INDENT = "  "
     private const val APP_SIGNING = "appSigningCertSha256"
     private const val CUSTOM_POLICY = "custom policy"

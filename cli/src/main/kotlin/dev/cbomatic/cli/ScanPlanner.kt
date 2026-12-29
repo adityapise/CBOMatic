@@ -141,8 +141,8 @@ public class ScanPlanner(
     }
 
     /**
-     * `--format` (A.6): repeatable and comma lists, aliases, duplicates removed, order ignored; null = all. `rbi` is not
-     * part of `all`: `all,rbi` gives the full list with `rbi` added.
+     * `--format` (A.6): repeatable and comma lists, aliases, duplicates removed, order ignored; null = all. `rbi` and `xlsx` are
+     * not part of `all`: `all,rbi` gives the full list with `rbi` added.
      */
     private fun formats(values: List<String>): Set<String>? {
         val tokens = list(values).map { aliases[it] ?: it }
@@ -195,7 +195,7 @@ public class ScanPlanner(
         public const val ALL: String = "all"
         public const val CUSTOM: String = "custom"
         public const val HEAP_ENV: String = "CBOMATIC_HEAP"
-        private const val FORMAT_HELP = "cdx, csv, appendix-t, submission-html, report-html, report-md, findings, summary, all, rbi (not part of all)"
+        private const val FORMAT_HELP = "cdx, csv, appendix-t, submission-html, report-html, report-md, findings, summary, all, rbi and xlsx (not part of all)"
         private val aliases = mapOf("md" to "report-md", "html" to "report-html")
         private val datePattern = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
         private val durationPattern = Regex("^([0-9]+)(s|m|h)$")

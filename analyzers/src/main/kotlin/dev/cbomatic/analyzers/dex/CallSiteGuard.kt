@@ -3,6 +3,18 @@ package dev.cbomatic.analyzers.dex
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.dexbacked.reference.DexBackedCallSiteReference
 import com.android.tools.smali.dexlib2.iface.reference.CallSiteReference
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodProtoReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.Reference
+import com.android.tools.smali.dexlib2.iface.value.EncodedValue
+import com.android.tools.smali.dexlib2.iface.value.EnumEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.FieldEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.MethodEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.MethodHandleEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.MethodTypeEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.TypeEncodedValue
 
 /**
  * Bounds a call site before dexlib2 reads it. A getter of dexlib2 builds the whole item list, nested values included,
@@ -12,6 +24,60 @@ import com.android.tools.smali.dexlib2.iface.reference.CallSiteReference
  */
 internal class CallSiteGuard {
     private val answers = HashMap<Pair<DexBackedDexFile, Int>, Boolean>()
+
+    private val readable = HashMap<Pair<DexBackedDexFile, Int>, Boolean>()
+
+    /**
+     * [check], then reads everything the site names, once per site: dexlib2 reads a string or a method only when asked,
+     * so a damaged index shows only then. Throws for a damaged site.
+     */
+    fun readAll(site: CallSiteReference) {
+        check(site)
+        if (site !is DexBackedCallSiteReference) return
+        require(readable.getOrPut(site.dexFile to site.callSiteIndex) { everythingReads(site) }) { "call site" }
+    }
+
+    private fun everythingReads(site: CallSiteReference): Boolean = try {
+        site.methodName
+        read(site.methodProto)
+        read(site.methodHandle.memberReference)
+        site.extraArguments.forEach(::read)
+        true
+    } catch (e: RuntimeException) {
+        false
+    }
+
+    private fun read(v: EncodedValue) {
+        when (v) {
+            is StringEncodedValue -> v.value
+            is TypeEncodedValue -> v.value
+            is MethodTypeEncodedValue -> read(v.value)
+            is MethodHandleEncodedValue -> read(v.value.memberReference)
+            is MethodEncodedValue -> read(v.value)
+            is FieldEncodedValue -> read(v.value)
+            is EnumEncodedValue -> read(v.value)
+        }
+    }
+
+    private fun read(r: Reference) {
+        when (r) {
+            is MethodReference -> {
+                r.definingClass
+                r.name
+                for (p in r.parameterTypes) require(p.toString().isNotEmpty())
+                r.returnType
+            }
+            is FieldReference -> {
+                r.definingClass
+                r.name
+                r.type
+            }
+            is MethodProtoReference -> {
+                for (p in r.parameterTypes) require(p.toString().isNotEmpty())
+                r.returnType
+            }
+        }
+    }
 
     /** Throws [IllegalArgumentException] for a call site that is too large, nested or not inside the file. */
     fun check(site: CallSiteReference) {

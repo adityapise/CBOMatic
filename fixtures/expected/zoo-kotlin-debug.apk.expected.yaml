@@ -315,9 +315,9 @@ expect:
     usage: CALLED
     owner: APP
     minConfidence: HIGH
-    status: WEAK_NOW
+    status: ACTION_REQUIRED
     quantumStatus: QUANTUM_VULNERABLE
-    rules: [QV-RSA, WEAK-RSA-RAW]
+    rules: [CHECK-RSA-RAW, QV-RSA]
     symbol: "Lzoo/cases/Kt021RsaRaw;"
   - case: kt022
     asset: { type: ALGORITHM, name: SHA-384 }

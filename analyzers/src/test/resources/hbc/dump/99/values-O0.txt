@@ -1,0 +1,437 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: 0ffadba586a6c470d961f49072d62f5ffcc95990
+  Function count: 10
+  String count: 46
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 0
+  Value buffer size (bytes): 27
+  Shape table count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..2]: AES
+s1[ASCII, 3..6]: AES-
+s2[ASCII, 7..9]: CBC
+s3[ASCII, 10..12]: DES
+s4[ASCII, 13..14]: DH
+s5[ASCII, 15..17]: DSA
+s6[ASCII, 18..19]: EC
+s7[ASCII, 20..22]: ECB
+s8[ASCII, 23..25]: MD5
+s9[ASCII, 26..28]: RSA
+s10[ASCII, 29..32]: SHA1
+s11[ASCII, 33..38]: SHA256
+s12[ASCII, 39..39]: a
+s13[ASCII, 40..40]: b
+s14[ASCII, 41..41]: c
+s15[ASCII, 42..50]: crypto-js
+s16[ASCII, 51..51]: d
+s17[ASCII, 52..52]: e
+s18[ASCII, 53..53]: f
+s19[ASCII, 54..58]: first
+s20[ASCII, 59..59]: g
+s21[ASCII, 60..65]: global
+s22[ASCII, 66..66]: h
+s23[ASCII, 67..69]: one
+s24[ASCII, 70..73]: read
+s25[ASCII, 74..79]: second
+s26[ASCII, 80..82]: two
+i27[ASCII, 83..85] #8B3054B0: 2.5
+i28[ASCII, 86..93] #8F5A96B1: CryptoJS
+i29[ASCII, 94..101] #28B78278: captured
+i30[ASCII, 102..108] #587D0BFF: changed
+i31[ASCII, 109..116] #CD2B63AC: computed
+i32[ASCII, 117..122] #CB8DFA65: concat
+i33[ASCII, 123..129] #C765D706: exports
+i34[ASCII, 130..134] #BE9E1F49: flags
+i35[ASCII, 135..141] #30CCEBB5: guarded
+i36[ASCII, 142..146] #2094DEA9: inner
+i37[ASCII, 147..150] #63ED90A5: list
+i38[ASCII, 151..154] #EFC200CF: loop
+i39[ASCII, 155..158] #62DFA7E7: mode
+i40[ASCII, 159..164] #2A322C6E: module
+i41[ASCII, 165..169] #7403DEAA: outer
+i42[ASCII, 170..173] #6DB0C257: pick
+i43[ASCII, 174..180] #EB75CA32: require
+i44[ASCII, 181..183] #B8E04B46: six
+i45[ASCII, 184..187] #3AC6CE57: size
+
+Literal Value Buffer:
+[double 1.500000]
+[int 4294967289]
+[int 100000]
+true
+false
+null
+[String 6]
+[String 9]
+
+Function<global>(1 params, 14 registers, 0 numbers, 0 non-pointers):
+    CreateTopLevelEnvironment r1, 0
+    DeclareGlobalVar  "CryptoJS"
+    DeclareGlobalVar  "loop"
+    DeclareGlobalVar  "guarded"
+    DeclareGlobalVar  "changed"
+    DeclareGlobalVar  "computed"
+    DeclareGlobalVar  "pick"
+    DeclareGlobalVar  "concat"
+    DeclareGlobalVar  "six"
+    DeclareGlobalVar  "captured"
+    CreateClosure     r3, r1, Function<loop>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 0, "loop"
+    CreateClosure     r3, r1, Function<guarded>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 1, "guarded"
+    CreateClosure     r3, r1, Function<changed>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 2, "changed"
+    CreateClosure     r3, r1, Function<computed>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 3, "computed"
+    CreateClosure     r3, r1, Function<pick>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 4, "pick"
+    CreateClosure     r3, r1, Function<concat>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 5, "concat"
+    CreateClosure     r3, r1, Function<six>
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 6, "six"
+    CreateClosure     r1, r1, Function<captured>
+    GetGlobalObject   r3
+    PutByIdLoose      r3, r1, 7, "captured"
+    LoadConstUndefined r3
+    Mov               r1, r3
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 0, "require"
+    LoadConstUndefined r4
+    LoadConstString   r2, "crypto-js"
+    Call2             r3, r3, r4, r2
+    GetGlobalObject   r4
+    PutByIdLoose      r4, r3, 8, "CryptoJS"
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 1, "module"
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 2, "loop"
+    NewArray          r2, 9
+    DefineOwnInDenseArray r2, r4, 0
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 3, "guarded"
+    DefineOwnInDenseArray r2, r4, 1
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 4, "changed"
+    DefineOwnInDenseArray r2, r4, 2
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 5, "computed"
+    DefineOwnInDenseArray r2, r4, 3
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 6, "pick"
+    DefineOwnInDenseArray r2, r4, 4
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 7, "concat"
+    DefineOwnInDenseArray r2, r4, 5
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 8, "six"
+    DefineOwnInDenseArray r2, r4, 6
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 9, "captured"
+    DefineOwnInDenseArray r2, r4, 7
+    GetGlobalObject   r4
+    GetByIdShort      r4, r4, 10, "CryptoJS"
+    DefineOwnInDenseArray r2, r4, 8
+    PutByIdLoose      r3, r2, 9, "exports"
+    Mov               r1, r2
+    Ret               r1
+
+Function<loop>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r4, r1, 4
+    LoadParam         r1, 1
+    StoreToEnvironment r4, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r4, 1, r1
+    LoadConstUndefined r1
+    StoreNPToEnvironment r4, 2, r1
+    LoadConstUndefined r1
+    StoreNPToEnvironment r4, 3, r1
+    LoadConstString   r1, "ECB"
+    StoreToEnvironment r4, 2, r1
+    LoadConstZero     r1
+    StoreNPToEnvironment r4, 3, r1
+    LoadFromEnvironment r1, r4, 3
+    LoadFromEnvironment r3, r4, 0
+    Less              r1, r1, r3
+    JmpFalse          L1, r1
+L2:
+    LoadConstString   r1, "CBC"
+    StoreToEnvironment r4, 2, r1
+    LoadFromEnvironment r1, r4, 3
+    ToNumeric         r1, r1
+    Inc               r1, r1
+    StoreToEnvironment r4, 3, r1
+    LoadFromEnvironment r1, r4, 3
+    LoadFromEnvironment r3, r4, 0
+    Less              r1, r1, r3
+    JmpTrue           L2, r1
+L1:
+    LoadFromEnvironment r1, r4, 1
+    LoadFromEnvironment r3, r4, 2
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r3
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<guarded>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r4, r1, 4
+    LoadParam         r1, 1
+    StoreToEnvironment r4, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r4, 1, r1
+    LoadConstUndefined r1
+    StoreNPToEnvironment r4, 2, r1
+    LoadConstString   r1, "MD5"
+    StoreToEnvironment r4, 2, r1
+L4:
+    LoadConstString   r1, "SHA1"
+    StoreToEnvironment r4, 2, r1
+    LoadFromEnvironment r1, r4, 1
+    LoadConstUndefined r2
+    Call1             r0, r1, r2
+    LoadConstString   r1, "SHA256"
+    StoreToEnvironment r4, 2, r1
+L5:
+    Jmp               L2
+L1:
+    Catch             r1
+    StoreToEnvironment r4, 3, r1
+    LoadFromEnvironment r1, r4, 0
+    LoadFromEnvironment r2, r4, 2
+    LoadConstUndefined r3
+    Call2             r0, r1, r3, r2
+L2:
+    LoadFromEnvironment r1, r4, 0
+    LoadFromEnvironment r3, r4, 2
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r3
+    LoadConstUndefined r1
+    Ret               r1
+
+Exception Handlers:
+0: start = L4, end = L5, target = L1
+
+Function<changed>(3 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r3, r3, 3
+    LoadParam         r1, 1
+    StoreToEnvironment r3, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r3, 1, r1
+    LoadConstUndefined r1
+    StoreNPToEnvironment r3, 2, r1
+    NewObject         r1
+    LoadConstString   r4, "CBC"
+    DefineOwnById     r1, r4, 0, 39
+    LoadConstUInt8    r4, 128
+    DefineOwnById     r1, r4, 1, 45
+    NewArrayWithBuffer r4, 7, 6, 0
+    LoadConstUndefined r2
+    DefineOwnByIndex  r4, r2, 6
+    DefineOwnById     r1, r4, 2, 34
+    StoreToEnvironment r3, 2, r1
+    LoadFromEnvironment r1, r3, 0
+    LoadFromEnvironment r4, r3, 2
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r4
+    LoadFromEnvironment r1, r3, 1
+    LoadFromEnvironment r3, r3, 2
+    GetByIdShort      r3, r3, 0, "mode"
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r3
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<computed>(3 params, 17 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r3, r3, 3
+    LoadParam         r4, 1
+    StoreToEnvironment r3, 0, r4
+    LoadParam         r4, 2
+    StoreToEnvironment r3, 1, r4
+    LoadConstUndefined r4
+    StoreNPToEnvironment r3, 2, r4
+    NewObject         r4
+    LoadConstString   r2, "CBC"
+    DefineOwnById     r4, r2, 0, 39
+    StoreToEnvironment r3, 2, r4
+    LoadFromEnvironment r4, r3, 2
+    LoadFromEnvironment r2, r3, 0
+    LoadConstString   r1, "ECB"
+    PutByValLoose     r4, r2, r1
+    LoadFromEnvironment r1, r3, 1
+    LoadFromEnvironment r3, r3, 2
+    GetByIdShort      r3, r3, 0, "mode"
+    NewObject         r4
+    NewObject         r2
+    LoadConstString   r5, "DES"
+    DefineOwnById     r2, r5, 1, 36
+    DefineOwnById     r4, r2, 2, 41
+    NewArrayWithBuffer r2, 1, 1, 21
+    NewArrayWithBuffer r5, 2, 1, 24
+    DefineOwnInDenseArray r5, r2, 1
+    DefineOwnById     r4, r5, 3, 37
+    NewObject         r5
+    LoadConstString   r2, "one"
+    DefineOwnByIndex  r5, r2, 1
+    LoadConstString   r2, "two"
+    DefineOwnById     r5, r2, 4, 27
+    LoadConstUndefined r2
+    Call4             r0, r1, r2, r3, r4, r5
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<pick>(2 params, 4 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 1
+    LoadParam         r3, 1
+    StoreToEnvironment r1, 0, r3
+    LoadFromEnvironment r2, r1, 0
+    LoadConstString   r1, "a"
+    StrictEq          r1, r1, r2
+    JmpTrueLong       L1, r1
+    LoadConstString   r1, "b"
+    StrictEq          r1, r1, r2
+    JmpTrue           L2, r1
+    LoadConstString   r1, "c"
+    StrictEq          r1, r1, r2
+    JmpTrue           L3, r1
+    LoadConstString   r1, "d"
+    StrictEq          r1, r1, r2
+    JmpTrue           L4, r1
+    LoadConstString   r1, "e"
+    StrictEq          r1, r1, r2
+    JmpTrue           L5, r1
+    LoadConstString   r1, "f"
+    StrictEq          r1, r1, r2
+    JmpTrue           L6, r1
+    LoadConstString   r1, "g"
+    StrictEq          r1, r1, r2
+    JmpTrue           L7, r1
+    LoadConstString   r1, "h"
+    StrictEq          r1, r1, r2
+    JmpTrue           L8, r1
+    LoadConstUndefined r1
+    Ret               r1
+L8:
+    LoadConstString   r1, "SHA1"
+    Ret               r1
+L7:
+    LoadConstString   r1, "MD5"
+    Ret               r1
+L6:
+    LoadConstString   r1, "DSA"
+    Ret               r1
+L5:
+    LoadConstString   r1, "DH"
+    Ret               r1
+L4:
+    LoadConstString   r1, "EC"
+    Ret               r1
+L3:
+    LoadConstString   r1, "RSA"
+    Ret               r1
+L2:
+    LoadConstString   r1, "DES"
+    Ret               r1
+L1:
+    LoadConstString   r1, "AES"
+    Ret               r1
+
+Function<concat>(3 params, 13 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r2, r2, 2
+    LoadParam         r1, 1
+    StoreToEnvironment r2, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r2, 1, r1
+    LoadFromEnvironment r1, r2, 1
+    LoadFromEnvironment r2, r2, 0
+    LoadConstString   r3, "AES-"
+    Add               r3, r3, r2
+    LoadConstUndefined r2
+    Call2             r0, r1, r2, r3
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<six>(2 params, 23 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadFromEnvironment r1, r1, 0
+    LoadConstUndefined r2
+    LoadConstString   r3, "a"
+    LoadConstUInt8    r4, 2
+    LoadConstDouble   r5, 3.5
+    LoadConstNull     r6
+    LoadConstTrue     r7
+    LoadConstUndefined r8
+    Mov               r15, r2
+    Mov               r14, r3
+    Mov               r13, r4
+    Mov               r12, r5
+    Mov               r11, r6
+    Mov               r10, r7
+    Mov               r9, r8
+    Call              r0, r1, 7
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<captured>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 3
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r1, 1, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r1, 2, r2
+    LoadConstString   r2, "first"
+    StoreToEnvironment r1, 1, r2
+    CreateClosure     r2, r1, Function<read>
+    StoreToEnvironment r1, 2, r2
+    LoadFromEnvironment r2, r1, 0
+    LoadFromEnvironment r4, r1, 2
+    LoadConstUndefined r3
+    Call2             r0, r2, r3, r4
+    LoadConstString   r2, "second"
+    StoreToEnvironment r1, 1, r2
+    LoadFromEnvironment r1, r1, 2
+    Ret               r1
+
+Function<read>(1 params, 2 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r0, r1, 0
+    LoadFromEnvironment r1, r1, 1
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

@@ -1,6 +1,8 @@
 > Coverage: FULL (100.00% of code bytes) · Confidential: contains security-sensitive information
 
 # CBOMatic report: `dev.droidcbom.zoo.kotlin` `0.1-zoo` (1)
+RSA in this file: 3 weak today, 0 weak but only stored in bundled code, 1 to check, 4 not determined, 4 fine today. 'Fine today' means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate's own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.
+
 
 ## Header
 
@@ -15,7 +17,7 @@
 | Generated on | reproducible build |
 | Artefact role | `unknown` |
 | Tool | CBOMatic `0.1.0-dev` |
-| Rule pack | `default 2026.12.0` (2026-12-26) |
+| Rule pack | `default 2026.12.1` (2026-12-29) |
 | Pin-db date | 2026-12-19 |
 | Scan complete | yes |
 | Exit | 0 - OK: the scan finished and no check failed. |
@@ -35,8 +37,8 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 
 | Status | Assets |
 |---|---|
-| WEAK_NOW | 23 |
-| ACTION_REQUIRED | 2 |
+| WEAK_NOW | 22 |
+| ACTION_REQUIRED | 3 |
 | QUANTUM_VULNERABLE | 17 |
 | LEGACY | 2 |
 | UNKNOWN | 7 |
@@ -55,10 +57,10 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Severity | Rule hits |
 |---|---|
 | CRITICAL | 2 |
-| HIGH | 11 |
-| MEDIUM | 19 |
+| HIGH | 10 |
+| MEDIUM | 20 |
 | LOW | 21 |
-| INFO | 30 |
+| INFO | 29 |
 
 ### Fix before release
 
@@ -68,8 +70,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 - HIGH `FIND-HARDCODED-KEY` on asset `AES-256-bit-hardcoded-key` (`secret:aes-256-bit-hardcoded-key:b50750c441e56df7`): Hard-coded symmetric key: anyone with the APK can extract it.
 - HIGH `WEAK-STATIC-IV` on asset `AES-GCM` (`alg:aes-gcm:908f024c75c58b64`): Constant IV/nonce.
 - HIGH `FIND-HARDCODED-KEY` on asset `HmacSHA256-128-bit-hardcoded-key` (`secret:hmacsha256-128-bit-hardcoded-key:86014a069197c6c8`): Hard-coded symmetric key: anyone with the APK can extract it. The key is low-entropy (guessable).
-- HIGH `WEAK-RSA-RAW` on asset `RSA` (`alg:rsa:1f79fa0c1cd15cda`): RSA without padding (textbook RSA) is deterministic and malleable.
-- HIGH `WEAK-RSA-LT2048` on asset `RSA-1024` (`alg:rsa-1024:b292c97846d0f39b`): RSA key shorter than 2048 bits.
+- HIGH `WEAK-RSA-LT2048` on asset `RSA-1024` (`alg:rsa-1024:b292c97846d0f39b`): RSA key shorter than 2048 bits: weak today. Found at: `classes5.dex Lzoo/cases/Kt012RsaKpg1024;->run(Landroid/content/Context;)V @7`.
 - HIGH `WEAK-DIGEST-AS-KDF` on asset `SHA-256` (`alg:sha-256:93cc15dd4bec740c`): A plain hash is used to derive a key; this is fast to brute-force.
 - HIGH `WEAK-DIGEST-AS-KDF` on asset `SHA-384` (`alg:sha-384:fbfd7588e29bee53`): A plain hash is used to derive a key; this is fast to brute-force.
 - HIGH `WEAK-TLS-LT12` on asset `TLS` (`proto:tls-platform:4c7d35e1d0bb55ac`): The app explicitly asks for a TLS/SSL version below TLS 1.2.
@@ -92,9 +93,10 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 - MEDIUM `PIN-SHA1` on asset `pinned key sha1/Kw7VzxkK…` (`pin:sha1-pin:8b2db3399ca19614`): OkHttp pin uses a SHA-1 hash of the key.
 - MEDIUM `PIN-EXPIRY` on asset `pinned key sha256/u7n6fnBR…` (`pin:sha256-pin:d2e30d6abde3b383`): The pin-set expiration date is past or near. Pinning is disabled after 2027-05-01 (Android fails open).
 - MEDIUM `PIN-NO-BACKUP` on asset `pinned key sha256/u7n6fnBR…` (`pin:sha256-pin:d2e30d6abde3b383`): The pin set has only one pin, so a key change on the server breaks the app.
-- MEDIUM `QV-RSA` on asset `RSA-PKCS1-1.5` (`alg:rsa-pkcs1-1-5:12cb5ee87d18637b`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- MEDIUM `WEAK-RSA-PKCS1V15-ENC` on asset `RSA-PKCS1-1.5` (`alg:rsa-pkcs1-1-5:12cb5ee87d18637b`): RSA encryption with PKCS\#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023.
-- MEDIUM `WEAK-SHA1-SIG` on asset `RSA-PKCS1-1.5-SHA-1` (`alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e`): SHA-1 in a signature that is relied on; SHA-1 collisions are practical.
+- MEDIUM `CHECK-RSA-RAW` on asset `RSA` (`alg:rsa:1f79fa0c1cd15cda`): This RSA call adds no padding itself. That is safe only if the code pads the data first, as some signature libraries do. Found at: `classes5.dex Lzoo/cases/Kt021RsaRaw;->run(Landroid/content/Context;)V @7`.
+- MEDIUM `QV-RSA` on asset `RSA-PKCS1-1.5` (`alg:rsa-pkcs1-1-5:12cb5ee87d18637b`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @22`.
+- MEDIUM `WEAK-RSA-PKCS1V15-ENC` on asset `RSA-PKCS1-1.5` (`alg:rsa-pkcs1-1-5:12cb5ee87d18637b`): RSA encryption with PKCS\#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. Found at: `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @22`.
+- MEDIUM `WEAK-SHA1-SIG` on asset `RSA-PKCS1-1.5-SHA-1` (`alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e`): SHA-1 in a signature that is relied on; SHA-1 collisions are practical. Found at: `classes5.dex Lzoo/cases/Kt016SigSha1Rsa;->run(Landroid/content/Context;)V @7`.
 - MEDIUM `NSC-CLEARTEXT` on asset `TLS` (`proto:tls-platform:58233fadcd79dedf`): Cleartext (unencrypted) HTTP traffic is permitted, explicitly or by default.
 - MEDIUM `NSC-OVERRIDE-PINS` on asset `TLS` (`proto:tls-platform:58233fadcd79dedf`): The Network Security Config lets user-installed CAs bypass the pins (overridePins="true").
 - LOW `QV-EC` on asset `EC-P-256` (`alg:ec-p-256:6fedd82cc8976d69`): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm).
@@ -102,23 +104,23 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 - LOW `QV-ECDSA` on asset `ECDSA-P-384-SHA-384` (`alg:ecdsa-p-384-sha-384:5e1a216375769e4b`): ECDSA can be broken by a large quantum computer (Shor's algorithm).
 - LOW `QV-ECDSA` on asset `ECDSA-SHA-256` (`alg:ecdsa-sha-256:3ec1db58c66ff6eb`): ECDSA can be broken by a large quantum computer (Shor's algorithm).
 - LOW `LEGACY-SHA1-KDF` on asset `PBKDF2-SHA-1` (`alg:pbkdf2-sha-1:ff0cb7cd431512cd`): SHA-1 in HMAC/KDF: deprecated through 2030, legacy use after (SP 800-131A r3 ipd, draft).
-- LOW `QV-RSA` on asset `RSA` (`alg:rsa:04041aa7bd43230c`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA` (`alg:rsa:1f79fa0c1cd15cda`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-1024` (`alg:rsa-1024:b292c97846d0f39b`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-2048` (`alg:rsa-2048:1df1f75371fb69d4`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-3072` (`alg:rsa-3072:3e464a8fd7553d14`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-4096` (`alg:rsa-4096:74ef03ebd349319c`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-OAEP-SHA-1-MGF1-SHA-1` (`alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-OAEP-SHA-256-MGF1-SHA-256` (`alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-1` (`alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e`): RSA can be broken by a large quantum computer (Shor's algorithm).
-- LOW `QV-RSA` on asset `RSA-PSS-SHA-384-MGF1-SHA-384` (`alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa`): RSA can be broken by a large quantum computer (Shor's algorithm).
+- LOW `QV-RSA` on asset `RSA` (`alg:rsa:04041aa7bd43230c`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt052Material;->run(Landroid/content/Context;)V @77`.
+- LOW `QV-RSA` on asset `RSA` (`alg:rsa:1f79fa0c1cd15cda`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt021RsaRaw;->run(Landroid/content/Context;)V @7`.
+- LOW `QV-RSA` on asset `RSA-1024` (`alg:rsa-1024:b292c97846d0f39b`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. Found at: `classes5.dex Lzoo/cases/Kt012RsaKpg1024;->run(Landroid/content/Context;)V @7`.
+- LOW `QV-RSA` on asset `RSA-2048` (`alg:rsa-2048:1df1f75371fb69d4`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @967268; classes5.dex Lzoo/cases/Kt038KeystoreDefault;->run(Landroid/content/Context;)V @10; classes5.dex Lzoo/cases/Kt038KeystoreDefault;->run(Landroid/content/Context;)V @49`.
+- LOW `QV-RSA` on asset `RSA-3072` (`alg:rsa-3072:3e464a8fd7553d14`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @7`.
+- LOW `QV-RSA` on asset `RSA-4096` (`alg:rsa-4096:74ef03ebd349319c`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `res/raw/pub.der DER object #1 @0`.
+- LOW `QV-RSA` on asset `RSA-OAEP-SHA-1-MGF1-SHA-1` (`alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt019RsaOaep;->run(Landroid/content/Context;)V @7`.
+- LOW `QV-RSA` on asset `RSA-OAEP-SHA-256-MGF1-SHA-256` (`alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt018RsaOaepSha256;->run(Landroid/content/Context;)V @7`.
+- LOW `QV-RSA` on asset `RSA-PKCS1-1.5-SHA-1` (`alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt016SigSha1Rsa;->run(Landroid/content/Context;)V @7`.
+- LOW `QV-RSA` on asset `RSA-PSS-SHA-384-MGF1-SHA-384` (`alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt017SigRsaPss;->run(Landroid/content/Context;)V @7`.
 - LOW `LEGACY-SHA1-OTHER` on asset `SHA-1` (`alg:sha-1:5af4f07de95bf363`): SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed.
 - INFO `RNG-SEED-SUPPLEMENTAL` on asset `platform-default` (`alg:platform-default:c511c3e030b773cd`): Android's default SecureRandom (Conscrypt OpenSSLRandom; also SHA1PRNG without a provider on Android 7+) ignores setSeed: the constant seed has no effect. Remove it.
 - INFO `RNG-SEED-SUPPLEMENTAL` on asset `SHA1PRNG` (`alg:sha1prng:c73e2728c3f2ea1f`): Android's default SecureRandom (Conscrypt OpenSSLRandom; also SHA1PRNG without a provider on Android 7+) ignores setSeed: the constant seed has no effect. Remove it.
 
 ### Depends on Android/Play or a library owner
 
-- LOW `QV-RSA` (Depends on Android/Play) on asset `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`): RSA can be broken by a large quantum computer (Shor's algorithm). No PQC option for this today; tracked for crypto-agility.
+- LOW `QV-RSA` (Depends on Android/Play) on asset `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. No PQC option for this today; tracked for crypto-agility. Found at: `APK Signing Block v2 signer 1 @967268; APK Signing Block v2 signer 1, algorithm 0x0103 @967268`.
 - LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:4c7d35e1d0bb55ac`): Classical TLS key exchange; with stack=platform this depends on the device's Android version. No PQC option for this today; tracked for crypto-agility.
 - LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:58233fadcd79dedf`): Classical TLS key exchange; with stack=platform this depends on the device's Android version. No PQC option for this today; tracked for crypto-agility.
 - LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:d1daca1ec5dc60bf`): Classical TLS key exchange; with stack=platform this depends on the device's Android version. No PQC option for this today; tracked for crypto-agility.
@@ -144,7 +146,6 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 - INFO `MAC-OK` on asset `HMAC-SHA-256` (`alg:hmac-sha-256:a26bc9d21ab4bf12`): HMAC with SHA-2 or SHA-3; no quantum action needed.
 - INFO `MAC-OK` on asset `HMAC-SHA-512` (`alg:hmac-sha-512:b03837f514877dae`): HMAC with SHA-2 or SHA-3; no quantum action needed.
 - INFO `RNG-OK` on asset `platform-default` (`alg:platform-default:c511c3e030b773cd`): Random number generator built on a hash or block cipher; no quantum action needed.
-- INFO `SELF-SIG-INFO` on asset `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it.
 - INFO `UNKNOWN-ALG` on asset `runtime` (`alg:runtime:33a59ce1ad5a152c`): Algorithm not classified by any rule.
 - INFO `UNKNOWN-ALG` on asset `runtime` (`alg:runtime:9e4d104d9e023cb1`): Algorithm not classified by any rule.
 - INFO `UNKNOWN-ALG` on asset `runtime` (`alg:runtime:a0051ddd66b4ee2a`): Algorithm not classified by any rule.
@@ -447,7 +448,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt013EcKpgP256;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `EC-P-384` (`alg:ec-p-384:e0af885185ef65d9`)
 
@@ -462,7 +463,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `assets/certs/ca.pem PEM CERTIFICATE #1` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `ECDSA-P-384-SHA-384` (`alg:ecdsa-p-384-sha-384:5e1a216375769e4b`)
 
@@ -477,7 +478,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `assets/certs/ca.pem PEM CERTIFICATE #1` |
 | Source | observed |
 
-- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 - INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
 
 ### Algorithms: `ECDSA-SHA-256` (`alg:ecdsa-sha-256:3ec1db58c66ff6eb`)
@@ -493,7 +494,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt015SigEcdsa;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `HMAC-SHA-256` (`alg:hmac-sha-256:a26bc9d21ab4bf12`)
 
@@ -593,6 +594,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | NOT DETERMINED: key size |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -600,23 +602,24 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt052Material;->run(Landroid/content/Context;)V @77` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt052Material;->run(Landroid/content/Context;)V @77`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA` (`alg:rsa:1f79fa0c1cd15cda`)
 
 | Field | Value |
 |---|---|
-| Status | WEAK_NOW |
+| Status | ACTION_REQUIRED |
 | Quantum status | QUANTUM_VULNERABLE |
-| Highest severity | HIGH |
+| RSA today | CHECK: could be weak |
+| Highest severity | MEDIUM |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
 | Confidence | HIGH |
 | Evidence | `classes5.dex Lzoo/cases/Kt021RsaRaw;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- HIGH `WEAK-RSA-RAW` (Fix before release): RSA without padding (textbook RSA) is deterministic and malleable. What to do: Use RSA-OAEP for encryption or RSA-PSS for signatures instead of NoPadding. CWE: `CWE-780`. Sources: RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- MEDIUM `CHECK-RSA-RAW` (Plan (dated)): This RSA call adds no padding itself. That is safe only if the code pads the data first, as some signature libraries do. Found at: `classes5.dex Lzoo/cases/Kt021RsaRaw;->run(Landroid/content/Context;)V @7`. What to do: Check that OAEP or PSS padding is applied before this call; otherwise use RSA-OAEP or RSA-PSS. Sources: NIST SP 800-131A Rev. 2.
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt021RsaRaw;->run(Landroid/content/Context;)V @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-1024` (`alg:rsa-1024:b292c97846d0f39b`)
 
@@ -624,6 +627,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | WEAK_NOW |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | WEAK TODAY |
 | Highest severity | HIGH |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -631,8 +635,8 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt012RsaKpg1024;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- HIGH `WEAK-RSA-LT2048` (Fix before release): RSA key shorter than 2048 bits. What to do: Use RSA keys of at least 2048 bits (3072 for keys that must last past 2030), and plan the move to ML-KEM or ML-DSA. CWE: `CWE-326`. Sources: NIST SP 800-131A Rev. 2; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- HIGH `WEAK-RSA-LT2048` (Fix before release): RSA key shorter than 2048 bits: weak today. Found at: `classes5.dex Lzoo/cases/Kt012RsaKpg1024;->run(Landroid/content/Context;)V @7`. What to do: Use RSA keys of at least 2048 bits (3072 for keys that must last past 2030), and plan the move to ML-KEM or ML-DSA. CWE: `CWE-326`. Sources: NIST SP 800-131A Rev. 2; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. Found at: `classes5.dex Lzoo/cases/Kt012RsaKpg1024;->run(Landroid/content/Context;)V @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-2048` (`alg:rsa-2048:1df1f75371fb69d4`)
 
@@ -640,6 +644,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED, CONFIG |
@@ -647,7 +652,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `APK Signing Block v2 signer 1 @967268; classes5.dex Lzoo/cases/Kt038KeystoreDefault;->run(Landroid/content/Context;)V @10; classes5.dex Lzoo/cases/Kt038KeystoreDefault;->run(Landroid/content/Context;)V @49` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @967268; classes5.dex Lzoo/cases/Kt038KeystoreDefault;->run(Landroid/content/Context;)V @10; classes5.dex Lzoo/cases/Kt038KeystoreDefault;->run(Landroid/content/Context;)V @49`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-3072` (`alg:rsa-3072:3e464a8fd7553d14`)
 
@@ -655,6 +660,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -662,7 +668,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-4096` (`alg:rsa-4096:74ef03ebd349319c`)
 
@@ -670,6 +676,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CONFIG |
@@ -677,7 +684,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `res/raw/pub.der DER object #1 @0` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `res/raw/pub.der DER object #1 @0`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-OAEP-SHA-1-MGF1-SHA-1` (`alg:rsa-oaep-sha-1-mgf1-sha-1:e7df7d0de0c045eb`)
 
@@ -685,6 +692,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | NOT DETERMINED: key size |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -692,7 +700,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt019RsaOaep;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt019RsaOaep;->run(Landroid/content/Context;)V @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-OAEP-SHA-256-MGF1-SHA-256` (`alg:rsa-oaep-sha-256-mgf1-sha-256:4f12f8a7c8a498c5`)
 
@@ -700,6 +708,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | NOT DETERMINED: key size |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -707,7 +716,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt018RsaOaepSha256;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt018RsaOaepSha256;->run(Landroid/content/Context;)V @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-PKCS1-1.5` (`alg:rsa-pkcs1-1-5:12cb5ee87d18637b`)
 
@@ -715,6 +724,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | WEAK_NOW |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | WEAK TODAY |
 | Highest severity | MEDIUM |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -722,8 +732,8 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @22` |
 | Source | observed |
 
-- MEDIUM `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
-- MEDIUM `WEAK-RSA-PKCS1V15-ENC` (Plan (dated)): RSA encryption with PKCS\#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. What to do: Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM. CWE: `CWE-780`. Sources: NIST SP 800-131A Rev. 2 §6 Table 5: PKCS1-v1\_5 padding disallowed after 2023; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
+- MEDIUM `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @22`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- MEDIUM `WEAK-RSA-PKCS1V15-ENC` (Plan (dated)): RSA encryption with PKCS\#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. Found at: `classes5.dex Lzoo/cases/Kt020RsaPkcs1Encrypt;->run(Landroid/content/Context;)V @22`. What to do: Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM. CWE: `CWE-780`. Sources: NIST SP 800-131A Rev. 2 §6 Table 5: PKCS1-v1\_5 padding disallowed after 2023; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-1` (`alg:rsa-pkcs1-1-5-sha-1:ac4d3cb49e18e52e`)
 
@@ -731,6 +741,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | WEAK_NOW |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | WEAK TODAY |
 | Highest severity | MEDIUM |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -738,8 +749,8 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt016SigSha1Rsa;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- MEDIUM `WEAK-SHA1-SIG` (Plan (dated)): SHA-1 in a signature that is relied on; SHA-1 collisions are practical. What to do: Sign with SHA-256 or stronger and stop accepting SHA-1-based signatures. CWE: `CWE-328`. Sources: NIST SP 800-131A Rev. 2; NIST IR 8547 (final, Oct 2026); RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- MEDIUM `WEAK-SHA1-SIG` (Plan (dated)): SHA-1 in a signature that is relied on; SHA-1 collisions are practical. Found at: `classes5.dex Lzoo/cases/Kt016SigSha1Rsa;->run(Landroid/content/Context;)V @7`. What to do: Sign with SHA-256 or stronger and stop accepting SHA-1-based signatures. CWE: `CWE-328`. Sources: NIST SP 800-131A Rev. 2; NIST IR 8547 (final, Oct 2026); RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt016SigSha1Rsa;->run(Landroid/content/Context;)V @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`)
 
@@ -747,6 +758,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | FINE TODAY, quantum-vulnerable |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CONFIG |
@@ -754,8 +766,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `APK Signing Block v2 signer 1 @967268; APK Signing Block v2 signer 1, algorithm 0x0103 @967268` |
 | Source | observed |
 
-- LOW `QV-RSA` (Depends on Android/Play): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
-- INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
+- LOW `QV-RSA` (Depends on Android/Play): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @967268; APK Signing Block v2 signer 1, algorithm 0x0103 @967268`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-PSS-SHA-384-MGF1-SHA-384` (`alg:rsa-pss-sha-384-mgf1-sha-384:bb5508ff48e545aa`)
 
@@ -763,6 +774,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 |---|---|
 | Status | QUANTUM_VULNERABLE |
 | Quantum status | QUANTUM_VULNERABLE |
+| RSA today | NOT DETERMINED: key size |
 | Highest severity | LOW |
 | Owner | `zoo-kotlin` |
 | Usage | CALLED |
@@ -770,7 +782,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Evidence | `classes5.dex Lzoo/cases/Kt017SigRsaPss;->run(Landroid/content/Context;)V @7` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): RSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes5.dex Lzoo/cases/Kt017SigRsaPss;->run(Landroid/content/Context;)V @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `runtime` (`alg:runtime:33a59ce1ad5a152c`)
 
@@ -1110,7 +1122,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Source | observed |
 
 - HIGH `WEAK-TLS-LT12` (Fix before release): The app explicitly asks for a TLS/SSL version below TLS 1.2. What to do: Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions. CWE: `CWE-327`. Sources: RFC 8996; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Protocols: `TLS` (`proto:tls-platform:58233fadcd79dedf`)
 
@@ -1129,7 +1141,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 - CRITICAL `FIND-TRUST-ALL` (Fix before release): A TrustManager accepts every certificate, so anyone on the network can read and change the traffic. What to do: Remove the trust-all TrustManager and use the platform default, or pin your own keys in the Network Security Config. CWE: `CWE-295`. Sources: OWASP MASVS-NETWORK; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
 - MEDIUM `NSC-CLEARTEXT` (Plan (dated)): Cleartext (unencrypted) HTTP traffic is permitted, explicitly or by default. What to do: Set cleartextTrafficPermitted="false" in the Network Security Config and use HTTPS for every host. CWE: `CWE-319`. Sources: hxxps://developer[.]android[.]com/privacy-and-security/security-config; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
 - MEDIUM `NSC-OVERRIDE-PINS` (Plan (dated)): The Network Security Config lets user-installed CAs bypass the pins (overridePins="true"). What to do: Remove overridePins="true", or limit it to a debug-overrides block. CWE: `CWE-295`. Sources: hxxps://developer[.]android[.]com/privacy-and-security/security-config.
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Protocols: `TLS` (`proto:tls-platform:d1daca1ec5dc60bf`)
 
@@ -1145,7 +1157,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Source | observed |
 
 - HIGH `WEAK-TLS-LT12` (Fix before release): The app explicitly asks for a TLS/SSL version below TLS 1.2. What to do: Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions. CWE: `CWE-327`. Sources: RFC 8996; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Protocols: `TLS` (`proto:tls-platform:ea7118c48d566069`)
 
@@ -1161,7 +1173,7 @@ Assets counted: 66 (CALLED/CONFIG only; protector findings are listed separately
 | Source | observed |
 
 - HIGH `WEAK-TLS-LT12` (Fix before release): The app explicitly asks for a TLS/SSL version below TLS 1.2. What to do: Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions. CWE: `CWE-327`. Sources: RFC 8996; RBI/DoS/2026-27/410 para 140 (binding on banks; applies to vendors through their bank contract).
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. CWE: `CWE-327`. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Certificates: `apk-signer:41d39f1caa8fea37` (`cert:android-debug:f5b5703cd3773efd`)
 
@@ -1238,4 +1250,4 @@ Method and limits, text version 1.
 
 ## Disclaimer
 
-Generated by CBOMatic `0.1.0-dev` with rule pack `2026.12.0` on reproducible build, evaluated as of 2027-04-16, from static analysis of `zoo-kotlin-debug.apk` (SHA-256 `a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a`). Coverage: FULL (100.00% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
+Generated by CBOMatic `0.1.0-dev` with rule pack `2026.12.1` on reproducible build, evaluated as of 2027-04-16, from static analysis of `zoo-kotlin-debug.apk` (SHA-256 `a075dbdc2a00bd5a7e75f534839fbf801337dbb7b0a952176f7510c5217b174a`). Coverage: FULL (100.00% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.

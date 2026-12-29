@@ -136,7 +136,7 @@ public object ChildMain {
                 ),
                 out,
             )
-            ChildResult(tail.exitCode, tail.exitReasons, tail.scanComplete, tail.resultLine, tail.warnings, tail.appId, tail.versionName, tail.versionCode)
+            ChildResult(tail.exitCode, tail.exitReasons, tail.scanComplete, tail.resultLine, tail.warnings, tail.appId, tail.versionName, tail.versionCode, library = tail.library)
         } catch (e: OutputWriteException) {
             // §8.1: an output stayed locked after the retries -> CBM-E010, exit 3; the parent reports it.
             ChildResult(ExitPolicy.INTERNAL, listOf(ParentFallback.REASON_OUTPUT_LOCKED), scanComplete, errorCode = OutputWriteException.CODE, errorPath = e.relativePath)

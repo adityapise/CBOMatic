@@ -66,6 +66,14 @@ coverage:
   obf-decryptor-share-percent: 20        # and at least this share of the methods with const-string
   obf-reflection-per-thousand-methods: 10  # OBF-REFLECTION
 
+# AAR and JAR input (DESIGN Appendix D): class files are converted to DEX with D8, per jar.
+library:
+  min-api: 28                      # fixed for every library (26 Dec 2026)
+  retries: 1                       # whole-jar retries without the named bad classes, then halving
+  runs: 64                         # D8 runs per jar
+  input-factor: 8                  # D8 is given at most this many times the jar's class bytes
+  class-bytes-per-jar: 64m         # classes beyond this are not analysed
+
 # Android platform defaults (§5.1.5), measured in M0-09 on Android 7, 9, 14, 16 and 17 emulators.
 androidDefaults:
   cipher:                          # bare Cipher.getInstance names

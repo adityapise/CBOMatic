@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 
 /**
- * §10 #10, A.18: the full output of four scans, byte for byte (minus `scan.log`). Only `./gradlew test -PupdateGoldens`
+ * §10 #10, A.18: the full output of six scans, byte for byte (minus `scan.log`). Only `./gradlew test -PupdateGoldens`
  * rewrites the goldens; the owner reviews the diff.
  */
 class GoldenTest {
@@ -34,13 +34,13 @@ class GoldenTest {
         if (Goldens.updating) return // the other test checks the new files before it writes them
         requireGolden(golden)
         val tree = OutputTree.read(golden.dir)
-        assertEquals(OutputTree.FILES, tree.files.keys.toList())
+        assertEquals(golden.files, tree.files.keys.toList())
         assertFalse(Files.exists(golden.dir.resolve(OutputFolder.SCAN_LOG)), "scan.log must not be checked in")
         assertEquals(emptyList(), LocalTraces.find(tree))
     }
 
     @Test
-    fun `only the four goldens are checked in`() {
+    fun `only the listed goldens are checked in`() {
         if (Goldens.updating) return
         val folders = Files.list(Goldens.root).use { s -> s.map { it.fileName.toString() }.sorted().toList() }
         assertEquals(Golden.entries.map { it.folder }.sorted(), folders)

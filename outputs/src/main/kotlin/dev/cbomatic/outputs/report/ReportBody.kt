@@ -6,6 +6,7 @@ import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.CoverageLevel
 import dev.cbomatic.api.CoverageNotes
+import dev.cbomatic.api.RuleHit
 import dev.cbomatic.api.Severity
 import dev.cbomatic.api.SigningNotes
 import dev.cbomatic.api.UnknownSigningBlock
@@ -41,13 +42,19 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
 
     fun render() {
         val sub = inv.subject
-        val name = sub.appId ?: sub.fileName
-        val version = sub.versionName ?: UNKNOWN
+        val name = sub.library?.name ?: sub.appId ?: sub.fileName
+        val version = sub.versionName ?: if (sub.library != null) "not determined" else UNKNOWN
+        val build = if (sub.library != null) "" else " (${sub.versionCode ?: 0})"
+        val between = if (sub.library != null && sub.versionName == null) ", version " else " "
         m.begin(
             ReportMarkdown.coverageText(inv),
-            "CBOMatic report: ${code(name)} ${code(version)} (${sub.versionCode ?: 0})",
-            "CBOMatic report: $name $version (${sub.versionCode ?: 0})",
+            "CBOMatic report: ${code(name)}$between${code(version)}$build",
+            "CBOMatic report: $name$between$version$build",
         )
+        RsaText.sentence(counts)?.let {
+            m.para(o(it))
+            m.gap()
+        }
         header()
         summary()
         assets()
@@ -55,13 +62,15 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         protector()
         coverage()
         m.h2("method-and-limits", "Method and limits")
-        m.fixedText(ReportMarkdown.METHOD_AND_LIMITS)
+        m.fixedText(if (inv.subject.library != null) ReportMarkdown.LIBRARY_METHOD_AND_LIMITS else ReportMarkdown.METHOD_AND_LIMITS)
         m.h2("disclaimer", "Disclaimer")
         m.para(Disclaimer.text(ctx, { code(it) }, { code(it) }))
         m.end()
     }
 
     // ---- header -------------------------------------------------------------------------------------------------
+
+    private val assetsByRef by lazy { inv.assets.associateBy { it.bomRef } }
 
     private fun header() {
         m.h2("header", "Header")
@@ -73,8 +82,20 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
                 "Artefact" to cell(sub.fileName),
                 "SHA-256" to cell(sub.sha256),
                 "Input kind" to sub.kind.id.uppercase(Locale.ROOT),
-                "Package" to (sub.appId?.let { cell(it) } ?: UNKNOWN),
-                "Version" to "${sub.versionName?.let { cell(it) } ?: UNKNOWN} (${sub.versionCode ?: 0})",
+            ) + (
+                sub.library?.let { l ->
+                    listOf(
+                        "Library" to "${cell(l.name)} (from ${o(l.nameSource)})",
+                        "Version" to (
+                            l.version?.let { "${cell(it)} (from ${o(l.versionSource)})" }
+                                ?: ("not determined" + (l.codeVersion?.let { " (version text in the code: ${cell(it)})" } ?: ""))
+                            ),
+                    )
+                } ?: listOf(
+                    "Package" to (sub.appId?.let { cell(it) } ?: UNKNOWN),
+                    "Version" to "${sub.versionName?.let { cell(it) } ?: UNKNOWN} (${sub.versionCode ?: 0})",
+                )
+            ) + listOf(
                 "Evaluation date" to inv.runInfo.asOf.toString(),
                 "Generated on" to (if (ctx.reproducible || ctx.runDate == null) Disclaimer.REPRODUCIBLE_DATE else ctx.runDate.toString()),
                 "Artefact role" to cell(sub.provenance.artefactRole),
@@ -82,7 +103,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
                 "Rule pack" to "${cell(SummaryJson.rulePack(inv))} (${t.rulePack.date})",
                 "Pin-db date" to t.pinDbDate.toString(),
                 "Scan complete" to if (inv.runInfo.scanComplete) "yes" else "no (partial scan)",
-                "Exit" to ResultLines.reportCell(inv.runInfo.exit, m),
+                "Exit" to ResultLines.reportCell(inv.exit, m),
             ) + listOfNotNull(
                 ctx.aabAppSigning { cell(it) }?.let { "App-signing certificate" to it },
                 sub.sdkSubject?.let { s -> "SDK subject" to (s.name?.let { cell(it) } ?: cell(s.packages.joinToString(", "))) },
@@ -90,9 +111,10 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         )
         m.gap()
         val notes = buildList {
+            if (sub.library != null) add(o(CoverageNotes.LIBRARY_NOT_CHECKED))
             if (inv.runInfo.warnings.any { it.startsWith("CBM-W001") }) add(o("Debug build: SBI expects a release build."))
             if (sub.provenance.artefactRole == "shipped" && CoverageNotes.protectorNames(inv.coverage).isNotEmpty()) add(o(CoverageNotes.PROTECTED_HEADER))
-            CoverageNotes.frameworks(inv.coverage).forEach { add(o(CoverageNotes.crossPlatform(it))) }
+            CoverageNotes.frameworks(inv.coverage).forEach { add(o(CoverageNotes.crossPlatform(it, sub.library != null))) }
         }
         m.bullets(notes)
         if (inv.runInfo.warnings.isNotEmpty()) {
@@ -124,7 +146,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         if (top.isEmpty()) m.para(NONE)
         m.numbered(
             top.map { a ->
-                "${a.hit.severity} ${code(a.hit.ruleId)} on ${code(counts.nameOf(a.bomRef))} (${code(a.bomRef)}): ${prose(a.hit.whatToDo)}"
+                "${a.hit.severity} ${code(a.hit.ruleId)} on ${code(counts.nameOf(a.bomRef))} (${code(a.bomRef)}): ${prose(a.hit.whatToDo)}${foundAt(a.bomRef, a.hit)}"
             },
         )
         m.h3("dated-deadlines", "Dated deadlines")
@@ -155,15 +177,32 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
                 val where = if (h.onComponent) "component" else "asset"
                 val tag = if (actions.size > 1) " (${o(VendorAction.of(h.hit).label)})" else ""
                 val platform = if (h.hit.actionOwner == ActionOwner.PLATFORM) " $PLATFORM_NOTE." else ""
-                "${h.hit.severity} ${code(h.hit.ruleId)}$tag on $where ${code(h.name)} (${code(h.ref)}): ${prose(h.hit.message)}$platform"
+                "${h.hit.severity} ${code(h.hit.ruleId)}$tag on $where ${code(h.name)} (${code(h.ref)}): ${prose(h.hit.message)}$platform${foundAt(h.ref, h.hit)}"
             } + facts,
         )
+    }
+
+    /**
+     * F02a: a hit that only some places of its asset prove names them, so no other place is blamed. F02b: every hit on
+     * an RSA entry names its places, and QV-RSA also those where the use is not known.
+     */
+    private fun foundAt(ref: String, hit: RuleHit): String {
+        val a = assetsByRef[ref] ?: return ""
+        val at = when {
+            hit.places.isNotEmpty() -> a.copy(occurrences = hit.places, occurrencesOmitted = hit.placesOmitted)
+            a.rsaToday != null && a.occurrences.isNotEmpty() -> a
+            else -> return ""
+        }
+        val open = rows.useNotKnown(a, hit)
+        return " Found at: ${code(rows.evidence(at))}." +
+            if (open.isEmpty()) "" else " Use not known at: ${code(rows.useNotKnownPlaces(a))}."
     }
 
     // ---- assets -------------------------------------------------------------------------------------------------
 
     private fun assets() {
         m.h2("assets", "Assets")
+        if (rows.anyBundled) m.para(o(rows.bundledNote))
         Table9Group.entries.forEach { g ->
             val inGroup = counts.counted.filter { (Table9Rows.groupOf(it) ?: Table9Group.KEYS) == g }
                 .sortedWith(compareBy<Asset> { it.name.lowercase(Locale.ROOT) }.thenBy { it.bomRef.lowercase(Locale.ROOT) }.thenBy { it.bomRef })
@@ -184,6 +223,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
             listOfNotNull(
                 "Status" to a.status.name,
                 "Quantum status" to a.quantumStatus.name,
+                a.rsaToday?.let { "RSA today" to o(it.text) },
                 a.statusInheritedFrom?.let { "Status inherited from" to cell(it) },
                 "Highest severity" to worst,
                 "Owner" to rows.owners(a).joinToString(", ") { cell(it) }.ifEmpty { "none" },
@@ -199,7 +239,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
             a.ruleHits.map { h ->
                 val cwe = if (h.cwe.isEmpty()) "" else " CWE: " + h.cwe.joinToString(", ") { code(it) } + "."
                 val sources = if (h.sources.isEmpty()) "" else " Sources: " + h.sources.joinToString("; ") { prose(it) } + "."
-                "${h.severity} ${code(h.ruleId)} (${o(VendorAction.of(h).label)}): ${prose(h.message)} What to do: ${prose(h.whatToDo)}$cwe$sources"
+                "${h.severity} ${code(h.ruleId)} (${o(VendorAction.of(h).label)}): ${prose(h.message)}${foundAt(a.bomRef, h)} What to do: ${prose(h.whatToDo)}$cwe$sources"
             },
         )
     }
@@ -226,10 +266,10 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         m.h2("protector-findings", "Protector findings")
         val comps = inv.components.filter { it.kind == ComponentKind.PROTECTOR }
         if (comps.isEmpty() && counts.protectorHits.isEmpty()) {
-            m.para(o("No protector findings. These are kept out of the app's counts."))
+            m.para(o(if (inv.subject.library != null) CodeMeanings.forLibrary(PROTECTOR_NONE) else PROTECTOR_NONE))
             return
         }
-        m.para(o("Kept out of the app's counts."))
+        m.para(o(if (inv.subject.library != null) CodeMeanings.forLibrary(PROTECTOR_KEPT) else PROTECTOR_KEPT))
         m.gap()
         m.bullets(
             comps.asSequence().map { c -> "Protector ${code(listOfNotNull(c.name, c.version).joinToString(" "))}" } +
@@ -258,7 +298,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         } else {
             m.table(
                 listOf("Signal", "Affects", "Detail"),
-                c.signals.map { s -> listOf(cell(s.code), s.affects?.name ?: "note", if (s.detail.isBlank()) "" else cell(CodeMeanings.labelled(s.detail))) },
+                c.signals.map { s -> listOf(cell(s.code), s.affects?.name ?: "note", if (s.detail.isBlank()) "" else cell(ctx.words.worded(CodeMeanings.labelled(s.detail)))) },
             )
         }
         m.gap()
@@ -279,7 +319,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         } else {
             m.table(
                 listOf("Analyzer", "Code", "Status", "Files"),
-                inv.diagnostics.map { d -> listOf(cell(d.analyzer), cell(CodeMeanings.labelled(d.code)),d.status.toString(), d.affectedFiles.joinToString(", ") { cell(it) }) },
+                inv.diagnostics.map { d -> listOf(cell(d.analyzer), cell(ctx.words.worded(CodeMeanings.labelled(d.code))),d.status.toString(), d.affectedFiles.joinToString(", ") { cell(it) }) },
             )
         }
     }
@@ -290,6 +330,8 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
         m.table(listOf(left, right), pairs.map { (k, v) -> listOf(k, v) })
 
     private companion object {
+        const val PROTECTOR_NONE: String = "No protector findings. These are kept out of the app's counts."
+        const val PROTECTOR_KEPT: String = "Kept out of the app's counts."
         const val PLATFORM_NOTE = "No PQC option for this today; tracked for crypto-agility"
         const val NONE = "None."
         const val UNKNOWN = "unknown"

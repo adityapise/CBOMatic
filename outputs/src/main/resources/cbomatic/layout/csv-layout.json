@@ -54,5 +54,25 @@
         "Coverage of this inventory", "Artefact role", "Scanned artefact SHA-256", "Author of CBOM data", "Tool and rule pack"
       ]
     }
+  },
+  "psbDeclaration": {
+    "comment": "Copied from page 4 of the addendum, 27 Dec 2026. The line break after \"open-\" in item 5 is joined.",
+    "source": "Addendum No. 1 dated 08.04.2026 to Punjab & Sind Bank GeM bid GEM/2026/B/7366718, https://punjabandsind.bank.in/system/uploads/corrigendum/7932_2026040817312982448.pdf",
+    "sheet": "Component declaration (PSB)",
+    "fields": [
+      "Component / Software name",
+      "Version and supplier / manufacturer",
+      "Component type (application/library/firmware/container, etc.)",
+      "Dependency type (direct/transitive)",
+      "License details (including open-source)",
+      "Usage / purpose within the system",
+      "Cryptographic assets/algorithms used (for CBOM)",
+      "Key length / strength (where applicable)",
+      "Known vulnerabilities (CVE details, if any)",
+      "Compliance status (CERT-In / RBI / industry standards)",
+      "Last update/review date",
+      "Applicability (Yes/Not Applicable with justification)",
+      "Risk/mitigation measures (if applicable)"
+    ]
   }
 }

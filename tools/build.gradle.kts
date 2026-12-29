@@ -34,6 +34,19 @@ tasks.register<JavaExec>("generateRegistry") {
     args(registryVendorDir.asFile.path, registryOutput.asFile.path)
 }
 
+// The Hermes opcode tables, from the vendored BytecodeList.def files.
+// HermesOpcodeGeneratorTest fails the build when the checked-in file differs from a fresh run.
+val hermesVendorDir = layout.projectDirectory.dir("src/main/resources/hermes")
+val hermesOutput = rootProject.layout.projectDirectory.file("analyzers/src/main/resources/cbomatic/hermes/opcodes.txt")
+
+tasks.register<JavaExec>("generateHermesOpcodes") {
+    group = "cbomatic"
+    description = "Writes analyzers/src/main/resources/cbomatic/hermes/opcodes.txt from the BytecodeList.def files."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("dev.cbomatic.tools.hermes.HermesOpcodeGeneratorKt")
+    args(hermesVendorDir.asFile.path, hermesOutput.asFile.path)
+}
+
 // DESIGN A.13 / P11a: regenerates the checked-in IANA cipher-suite table from a LOCAL copy of the IANA registry CSV
 // (https://www.iana.org/assignments/tls-parameters/tls-parameters-4.csv, downloaded by the owner; never fetched here).
 // Source: -Piana=<file>, else the vendored copy below once it is checked in.
@@ -105,7 +118,7 @@ tasks.register<JavaExec>("samples") {
     mainClass.set("dev.cbomatic.tools.samples.Samples")
     val work = layout.buildDirectory.dir("samples")
     argumentProviders += CommandLineArgumentProvider {
-        listOf(cliHome.asFile.path, repoRoot.asFile.path, corpusCache.get(), work.get().asFile.path, "2026-12-26")
+        listOf(cliHome.asFile.path, repoRoot.asFile.path, corpusCache.get(), work.get().asFile.path, "2026-12-29")
     }
 }
 
@@ -152,4 +165,6 @@ tasks.withType<Test>().configureEach {
     systemProperty("cbomatic.registryOutput", registryOutput.asFile.path)
     inputs.dir(registryVendorDir)
     inputs.file(registryOutput)
+    inputs.dir(hermesVendorDir)
+    inputs.files(hermesOutput) // files, not file: the generator may not have run yet
 }

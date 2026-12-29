@@ -18,7 +18,31 @@ import dev.cbomatic.api.RawFinding
  * [file] is the native file name for a library found in a native library: the merger keys native-library components by
  * (library name, file name) (§5.6, Appendix I #36).
  */
-public data class Owner(val kind: ComponentKind, val name: String, val version: String? = null, val library: String? = null, val file: String? = null)
+public data class Owner(
+    val kind: ComponentKind,
+    val name: String,
+    val version: String? = null,
+    val library: String? = null,
+    val file: String? = null,
+    /**
+     * True only when the place itself says who owns it: a known package prefix, a `nativeLibs` glob, a protector rule,
+     * an unidentified native file or a `libs/` jar. A subtree guessed from a Provider, a marker string or a native
+     * method name can hold app classes after renaming (C12).
+     */
+    val certain: Boolean = false,
+)
+
+/**
+ * The owners of a library scan: the library itself is `SDK_UNDER_ANALYSIS`; what sits in `libs/<name>.jar` is `LIBRARY`,
+ * named by [jarNames] (by container: Maven `artifactId`, else the file name without its version) or else its file name.
+ */
+public data class LibraryOwners(
+    val name: String,
+    val version: String?,
+    val jarNames: Map<String, String>,
+    /** Known libraries that are the scanned file itself: their code outside `libs/` is the library's, not a dependency's. */
+    val own: List<String> = emptyList(),
+)
 
 /** A finding with its owner. */
 public data class AttributedFinding(val finding: RawFinding, val owner: Owner)
@@ -59,11 +83,22 @@ public data class AttributionResult(
  */
 public class Attributor(private val knowledge: Knowledge) {
 
-    public fun attribute(findings: List<RawFinding>, signals: List<CoverageSignal>, product: ProductFacts?, options: AnalysisOptions): AttributionResult {
+    public fun attribute(
+        findings: List<RawFinding>, signals: List<CoverageSignal>, product: ProductFacts?, options: AnalysisOptions, library: LibraryOwners? = null,
+    ): AttributionResult {
+        val own = library?.own.orEmpty().toSet()
+        @Suppress("NAME_SHADOWING")
+        val findings = findings.map { if (it is LibraryFound) ownProvider(it, own) else it }
         val found = findings.filterIsInstance<LibraryFound>()
-        val libraries = libraries(found)
+        val libraries = libraries(found).map { l ->
+            if (library == null || l.name !in own || l.file != null) {
+                l
+            } else {
+                l.copy(kind = ComponentKind.SDK_UNDER_ANALYSIS, display = library.name, version = library.version)
+            }
+        }
         val offChain = signals.filter { it.code == OFF_CHAIN && it.detail == OFF_CHAIN_DETAIL }.flatMap { it.entries }.toSet()
-        val ctx = Scope(libraries, product, options, stringOnlySubtrees(found))
+        val ctx = Scope(libraries, product, options, stringOnlySubtrees(found), library)
         var suppressed = 0
         val out = mutableListOf<AttributedFinding>()
         for (f in findings) {
@@ -72,7 +107,8 @@ public class Attributor(private val knowledge: Knowledge) {
                 f.loc.file in offChain -> Owner(ComponentKind.DYNAMIC_LOAD_CANDIDATE, f.loc.file)
                 else -> ctx.owner(f)
             }
-            val inProvider = owner.kind == ComponentKind.LIBRARY && ctx.suppresses(owner.library) || ctx.inUnknownProvider(f.componentHint)
+            val providerOwner = owner.kind == ComponentKind.LIBRARY || owner.library in own
+            val inProvider = providerOwner && ctx.suppresses(owner.library) || ctx.inUnknownProvider(f.componentHint)
             if (f is AlgorithmUse && f.rawAlgorithm == ArgValue.Runtime && inProvider) {
                 suppressed++
                 continue
@@ -80,6 +116,19 @@ public class Attributor(private val knowledge: Knowledge) {
             out += AttributedFinding(cacheKey(f), owner)
         }
         return AttributionResult(out, libraries, suppressed)
+    }
+
+    /**
+     * A `Provider` of an unknown name inside the own classes of a scanned crypto library (BouncyCastle's
+     * `BCFIPS_FIXED_RNG`) is that library, not a second one.
+     */
+    private fun ownProvider(f: LibraryFound, own: Set<String>): LibraryFound {
+        val hint = f.componentHint ?: return f
+        if (known(f.name) != null || f.loc.file.startsWith(LIBS) || !f.markers.all { it.startsWith(STRUCTURAL) }) return f
+        val lib = knowledge.enabledLibraries.firstOrNull { l ->
+            l.name in own && l.suppressRuntimeCalls && l.packagePrefixes.any { under(hint, it.trimEnd('.')) }
+        } ?: return f
+        return f.copy(name = lib.name, version = null)
     }
 
     /**
@@ -98,6 +147,7 @@ public class Attributor(private val knowledge: Knowledge) {
         private val product: ProductFacts?,
         options: AnalysisOptions,
         private val stringOnly: Set<String>,
+        private val scanned: LibraryOwners?,
     ) {
         private val subjects = options.subjectPackages.map { it.trimEnd('.') }.filter { it.isNotEmpty() }
         private val app = product?.appPackages.orEmpty().map { it.trimEnd('.') }
@@ -123,36 +173,50 @@ public class Attributor(private val knowledge: Knowledge) {
 
         fun owner(f: RawFinding): Owner {
             val hint = f.componentHint
-            if (hint == null || hint in CONFIG_HINTS || f is InputFact) return appOwner()
+            if (hint == null || hint in CONFIG_HINTS || f is InputFact) return if (scanned == null) appOwner() else scannedOwner(f, scanned)
             if (isPath(hint)) return nativeOwner(hint)
             subjects.firstOrNull { under(hint, it) }?.let { return Owner(ComponentKind.SDK_UNDER_ANALYSIS, it) }
-            knowledge.protectors.firstOrNull { p -> p.classPrefixes.any { hint.startsWith(it) } }?.let { return Owner(ComponentKind.PROTECTOR, it.name) }
+            knowledge.protectors.firstOrNull { p -> p.classPrefixes.any { hint.startsWith(it) } }?.let { return Owner(ComponentKind.PROTECTOR, it.name, certain = true) }
             val appPkg = app.filter { under(hint, it) }.maxByOrNull { it.length }
             val lib = librarySubtrees.filter { under(hint, it.first) && !(it.first in stringOnly && it.first !in knownPrefixes) }
                 .maxByOrNull { it.first.length }
             return when {
-                lib != null && (appPkg == null || lib.first.length > appPkg.length) -> libraryOwner(lib.second)
+                lib != null && scanned != null && lib.second in scanned.own -> {
+                    val by = scannedOwner(f, scanned)
+                    if (by.kind == ComponentKind.LIBRARY) by else by.copy(library = lib.second)
+                }
+                lib != null && (appPkg == null || lib.first.length > appPkg.length) ->
+                    libraryOwner(lib.second, certain = known(lib.second)?.packagePrefixes.orEmpty().any { under(hint, it.trimEnd('.')) })
                 appPkg != null -> appOwner()
+                scanned != null -> scannedOwner(f, scanned)
                 else -> Owner(ComponentKind.UNATTRIBUTED, "")
             }
+        }
+
+        /** By where the finding sits: a bundled `libs` jar, or the library under analysis itself. */
+        private fun scannedOwner(f: RawFinding, lib: LibraryOwners): Owner {
+            val container = f.loc.file.substringBefore("!/", "")
+            if (!container.startsWith(LIBS)) return Owner(ComponentKind.SDK_UNDER_ANALYSIS, lib.name, lib.version)
+            // `:analyzers` names all bundled jars together, so that two of them never share a name.
+            return Owner(ComponentKind.LIBRARY, lib.jarNames[container] ?: container.removePrefix(LIBS), certain = true)
         }
 
         private fun appOwner() = Owner(ComponentKind.APP, product?.appId ?: "")
 
         /** The library [name]; in native file [file] when given (that copy's version), else its first detection. */
-        private fun libraryOwner(name: String, file: String? = null): Owner {
+        private fun libraryOwner(name: String, file: String? = null, certain: Boolean): Owner {
             val all = byName[name].orEmpty()
             val d = all.firstOrNull { it.file == file } ?: all.firstOrNull()
             val k = known(name)
-            return Owner(d?.kind ?: k?.kind ?: ComponentKind.LIBRARY, d?.display ?: k?.display ?: name, d?.version, name, file)
+            return Owner(d?.kind ?: k?.kind ?: ComponentKind.LIBRARY, d?.display ?: k?.display ?: name, d?.version, name, file, certain)
         }
 
         /** A native-library path hint: knowledge `nativeLibs` globs, then protector globs; otherwise its own `NATIVE_LIB`. */
         private fun nativeOwner(path: String): Owner {
             val file = path.substringAfterLast('/')
-            knowledge.enabledLibraries.firstOrNull { l -> l.nativeLibs.any { glob(it).matches(file) } }?.let { return libraryOwner(it.name, file) }
-            knowledge.protectors.firstOrNull { p -> p.nativeLibs.any { glob(it).matches(file) } }?.let { return Owner(ComponentKind.PROTECTOR, it.name) }
-            return Owner(ComponentKind.NATIVE_LIB, file)
+            knowledge.enabledLibraries.firstOrNull { l -> l.nativeLibs.any { glob(it).matches(file) } }?.let { return libraryOwner(it.name, file, certain = true) }
+            knowledge.protectors.firstOrNull { p -> p.nativeLibs.any { glob(it).matches(file) } }?.let { return Owner(ComponentKind.PROTECTOR, it.name, certain = true) }
+            return Owner(ComponentKind.NATIVE_LIB, file, certain = true)
         }
     }
 
@@ -197,6 +261,8 @@ public class Attributor(private val knowledge: Knowledge) {
     }
 
     public companion object {
+        private const val LIBS = "libs/"
+
         /** Diagnostic counter for [AttributionResult.suppressedRuntimeCalls] (P08 owner decision 5). */
         public const val SUPPRESSED_RUNTIME_CALLS: String = "SUPPRESSED_RUNTIME_CALLS"
 

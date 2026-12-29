@@ -98,7 +98,7 @@ class AllCbomsValidTest {
         if (Goldens.updating) return // GoldenTest rewrites them in the same run
         assertEquals(Golden.entries.size, CbomCheck.assertAllValid(Goldens.root).size)
         val levels = Golden.entries.map { CbomView(it.dir.resolve("submission").resolve("cbom.cdx.json")).metadataProperty("coverageLevel") }
-        assertEquals(listOf("FULL", "REDUCED", "REDUCED", "REDUCED"), levels)
+        assertEquals(listOf("FULL", "REDUCED", "REDUCED", "REDUCED", "FULL", "FULL"), levels)
     }
 
     @Test

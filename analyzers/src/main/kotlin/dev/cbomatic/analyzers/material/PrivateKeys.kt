@@ -29,9 +29,9 @@ import org.bouncycastle.crypto.params.X448PrivateKeyParameters
 
 /**
  * What may leave the analyzer about a private key (§5.5): its type, size and the SHA-256 of the DERIVED public key
- * (SubjectPublicKeyInfo DER). [unsupported] is a fixed reason when a §4.7 key limit stopped the derivation.
+ * (SubjectPublicKeyInfo DER), for EC also the OID of the named [curve]. [unsupported] is a fixed reason when a §4.7 key limit stopped the derivation.
  */
-public data class PrivateKeyShape(val keyType: String, val size: Int?, val derivedSpkiSha256: String?, val unsupported: String? = null)
+public data class PrivateKeyShape(val keyType: String, val size: Int?, val derivedSpkiSha256: String?, val unsupported: String? = null, val curve: String? = null)
 
 /**
  * Derives the public key of a private key with Bouncy Castle's low-level ASN.1 and math classes (no JCA provider) and
@@ -95,24 +95,28 @@ public object PrivateKeys {
         return dsa(v[1], v[2], v[3], v[5], limits)
     }
 
-    private fun rsa(k: RSAPrivateKey, alg: AlgorithmIdentifier, limits: Limits): PrivateKeyShape {
-        val bits = k.modulus.bitLength()
+    private fun rsa(k: RSAPrivateKey, alg: AlgorithmIdentifier, limits: Limits): PrivateKeyShape =
+        rsaNumbers(k.modulus, k.publicExponent, alg, limits)
+
+    /** An RSA private key known by its two public numbers (the private ones are not needed). */
+    internal fun rsaNumbers(modulus: BigInteger, exponent: BigInteger, alg: AlgorithmIdentifier, limits: Limits): PrivateKeyShape {
+        val bits = modulus.bitLength()
         if (bits > limits.maxRsaModulusBits) return PrivateKeyShape("RSA", null, null, "RSA modulus above ${limits.maxRsaModulusBits} bits")
-        if (k.publicExponent.signum() <= 0 || k.publicExponent > BigInteger.valueOf(limits.maxRsaPublicExponent)) {
+        if (exponent.signum() <= 0 || exponent > BigInteger.valueOf(limits.maxRsaPublicExponent)) {
             return PrivateKeyShape("RSA", bits, null, "RSA public exponent out of range")
         }
         // The public key is in the private key structure: no arithmetic at all.
-        val spki = SubjectPublicKeyInfo(alg, RSAPublicKey(k.modulus, k.publicExponent)).encoded
+        val spki = SubjectPublicKeyInfo(alg, RSAPublicKey(modulus, exponent)).encoded
         return PrivateKeyShape("RSA", bits, Hashing.sha256Hex(spki))
     }
 
     private fun ec(d: BigInteger, curve: ASN1ObjectIdentifier): PrivateKeyShape {
-        val params = ECNamedCurveTable.getByOID(curve) ?: return PrivateKeyShape("EC", null, null, "EC curve not known")
+        val params = ECNamedCurveTable.getByOID(curve) ?: return PrivateKeyShape("EC", null, null, "EC curve not known", curve.id)
         val size = params.curve.fieldSize
-        if (d.signum() <= 0 || d >= params.n) return PrivateKeyShape("EC", size, null, "EC private value out of range")
+        if (d.signum() <= 0 || d >= params.n) return PrivateKeyShape("EC", size, null, "EC private value out of range", curve.id)
         val q = params.g.multiply(d).normalize().getEncoded(false)
         val spki = SubjectPublicKeyInfo(AlgorithmIdentifier(X9ObjectIdentifiers.id_ecPublicKey, curve), q).encoded
-        return PrivateKeyShape("EC", size, Hashing.sha256Hex(spki))
+        return PrivateKeyShape("EC", size, Hashing.sha256Hex(spki), curve = curve.id)
     }
 
     private fun dsa(p: BigInteger, q: BigInteger, g: BigInteger, x: BigInteger, limits: Limits): PrivateKeyShape {

@@ -120,7 +120,7 @@ class AtomicWriteTest {
 
     private val out: Path get() = dir.resolve("out")
 
-    private fun assertComplete() = assertEquals(emptySet(), DefaultOutputSuite().ownedFiles.filterNot { "rbi-annex" in it }.toSet() - HostileScan.files(out).toSet(), "every output stays")
+    private fun assertComplete() = assertEquals(emptySet(), DefaultOutputSuite().ownedFiles.filterNot { "rbi-annex" in it || it.endsWith(".xlsx") }.toSet() - HostileScan.files(out).toSet(), "every output stays")
 
     /** Exit 3, its reason and the warning are in `summary.json`; the diagnostics entry names [missing]. */
     private fun assertNoted(vararg missing: String) {

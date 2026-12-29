@@ -187,6 +187,16 @@ expect:
     quantumStatus: QUANTUM_RESISTANT
     rules: [SYM-OK]
     symbol: "Lzoo/cases/Jv010StaticField;"
+  - case: jv010
+    asset: { type: ALGORITHM, name: "<runtime>" }
+    fields: { primitive: unknown, keySize: runtime }
+    usage: CALLED
+    owner: APP
+    minConfidence: LOW
+    status: UNKNOWN
+    rules: [UNKNOWN-ALG]
+    symbol: "Lzoo/cases/Jv010StaticField;"
+    note: "what is reported for the known miss: a runtime-determined Cipher"
   - case: jv010-v01
     asset: { type: ALGORITHM, name: AES-CBC }
     sameAssetAs: jv002-v01
@@ -307,9 +317,9 @@ expect:
     usage: CALLED
     owner: APP
     minConfidence: HIGH
-    status: WEAK_NOW
+    status: ACTION_REQUIRED
     quantumStatus: QUANTUM_VULNERABLE
-    rules: [QV-RSA, WEAK-RSA-RAW]
+    rules: [CHECK-RSA-RAW, QV-RSA]
     symbol: "Lzoo/cases/Jv021RsaRaw;"
   - case: jv022
     asset: { type: ALGORITHM, name: SHA-384 }
@@ -768,7 +778,8 @@ knownMisses:
   - { case: jv007, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-OFB (jv007-v01)" }
   - { case: jv008, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CTR (jv008-v01)" }
   - { case: jv009, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CTR (jv009-v01)" }
-  - { case: jv010, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC (jv010-v01)" }
+  - { case: jv010, field: asset, reason: "the transformation is a non-final, non-private static in a multi-DEX app: another file may write it (C08), so a runtime-determined Cipher is reported; and the key size is not observable (Zoo.rnd return value, §5.1.2 rows 4-5)" }
+  - { case: jv010-v01, field: symbol, reason: "non-final, non-private static in a multi-DEX app: another file may write it (C08)" }
   - { case: jv028, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 reports AES-CBC with CONST_IV (jv028-v01)" }
   - { case: jv029, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5; only AES keys made in the same method give a size); v0.1 merges it into AES-GCM (jv029-v01), whose tag length is that of case 031" }
   - { case: jv030, field: asset, reason: "key size not observable (Zoo.rnd return value, §5.1.2 rows 4-5); and IV_EQUALS_KEY needs value identity of a runtime array, while v0.1 compares constant values only (Appendix C value sets); v0.1 reports AES-CBC (jv030-v01)" }

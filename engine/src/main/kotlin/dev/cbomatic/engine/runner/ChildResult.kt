@@ -21,6 +21,8 @@ public data class ChildResult(
     val errorCode: String? = null,
     /** The relative output path [errorCode] is about. */
     val errorPath: String? = null,
+    /** The input is an AAR or JAR: the CLI words the exit line for a library. */
+    val library: Boolean = false,
 )
 
 /** Fixed names inside the scan temp folder. */

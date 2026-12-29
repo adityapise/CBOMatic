@@ -1,0 +1,18 @@
+hit:
+  - case: "1024 or 2048"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "1024,2048" } } }
+    expect: { status: ACTION_REQUIRED, quantumStatus: QUANTUM_VULNERABLE, severity: MEDIUM, actionOwner: vendor-now, messageContains: "(1024 or 2048)" }
+  - case: "1024 or one that cannot be read"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "1024,unknown" } } }
+    expect: { messageContains: "(1024 or unknown)" }
+noHit:
+  - case: "all below 2048"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "512,1024" } } }
+  - case: "all from 2048"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "2048,4096" } } }
+  - case: "2048 or one that cannot be read"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, properties: { "cbomatic:keySizes": "2048,unknown" } } }
+  - case: "one size below 2048"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other, keySize: 1024 } }
+  - case: "no size"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: other } }

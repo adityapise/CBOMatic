@@ -32,11 +32,12 @@ object TailFx {
         maxAssets: Int = Int.MAX_VALUE,
         maxComponents: Int = Int.MAX_VALUE,
         allowPartial: Boolean = false,
+        scanComplete: Boolean = true,
     ): Written {
         val s = TestOptions.defaults.settings()
         val input = TailInput(
             fileName = "app.apk", inputSha256 = "ab".repeat(32), inputKind = InputKind.APK, asOf = TestOptions.asOf, toolInfo = TestOptions.tool,
-            results = results, scanComplete = true, deterministic = true,
+            results = results, scanComplete = scanComplete, deterministic = true,
             gates = ExitGates(failOnCoverage = FailOnCoverage.NONE, allowPartial = allowPartial), warnings = emptyList(),
             nonDefaultOptions = emptyList(), effectiveOptions = sortedMapOf(OptionKeys.REPRODUCIBLE to "true"),
             objectLimits = s.objectLimits.copy(assetsPerInventory = maxAssets, componentsPerInventory = maxComponents),thresholds = s.thresholds,

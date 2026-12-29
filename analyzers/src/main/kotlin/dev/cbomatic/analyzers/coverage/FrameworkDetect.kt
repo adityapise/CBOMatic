@@ -5,6 +5,7 @@ import dev.cbomatic.api.DotnetStoreEntry
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.Framework
 import dev.cbomatic.api.FrameworkData
+import dev.cbomatic.api.PathGlob
 
 /**
  * Cross-platform frameworks and their code-bearing entries (§5.7, A.16 `frameworks.yaml`, M0-11). A framework is

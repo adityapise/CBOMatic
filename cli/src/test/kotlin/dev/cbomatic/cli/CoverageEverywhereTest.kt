@@ -30,7 +30,7 @@ class CoverageEverywhereTest {
     /** Scans the app of [level] into [out]; returns the stdout line. */
     private fun scan(level: Level, vararg options: String): String {
         Files.write(dir.resolve(level.app.fileName), level.app.build())
-        val run = InstalledCli(dir).run("scan", level.app.fileName, "-o", "out", "--format", "all,rbi", *options)
+        val run = InstalledCli(dir).run("scan", level.app.fileName, "-o", "out", "--format", "all,rbi,xlsx", *options)
         assertEquals(level.exit, run.code, run.stderr)
         return run.resultLine()
     }
@@ -64,11 +64,13 @@ class CoverageEverywhereTest {
         assertEquals(DefaultOutputSuite().ownedFiles.sorted(), places.checks.keys.sorted(), "an output without a coverage check")
         for ((file, check) in places.checks) {
             val path = out.resolve(file)
-            val text = Files.readString(path)
+            // ISO 8859-1 keeps every byte of the workbook; its entries are stored, so the text is there as it is.
+            val charset = if (file.endsWith(".xlsx")) Charsets.ISO_8859_1 else Charsets.UTF_8
+            val text = Files.readString(path, charset)
             assertTrue("REDUCED" in text, file)
-            Files.writeString(path, text.replace("REDUCED", "MINIMAL"))
+            Files.writeString(path, text.replace("REDUCED", "MINIMAL"), charset)
             assertFailsWith<AssertionError>("$file: a wrong level is not seen") { check(file) }
-            Files.writeString(path, text)
+            Files.writeString(path, text, charset)
             check(file)
         }
         assertFailsWith<AssertionError> { places.assertStdout(line.replace("REDUCED", "MINIMAL")) }

@@ -32,7 +32,7 @@ public class MaterialAnalyzer : Analyzer {
     override val requires: Set<FactKey<*>> = emptySet()
     override val produces: Set<FactKey<*>> = emptySet()
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp || a.kind.isLibrary
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val nested = a.containers.filter { it.isNotEmpty() && !it.endsWith("/") }.toSet()
@@ -94,6 +94,8 @@ public class MaterialAnalyzer : Analyzer {
             if (p.endsWith("/")) return false
             val name = p.substringAfterLast('/')
             val lower = name.lowercase(Locale.ROOT)
+            // A library's class files are read as code; its native libraries are the native analyzer's.
+            if (kind.isLibrary && (lower.endsWith(".class") || lower.endsWith(".so"))) return false
             if (lower.endsWith(".dex") || p == V1Signature.MANIFEST || V1Signature.isBlockFile(p) || lower.endsWith(".sf")) return false
             val aabModule = kind == InputKind.AAB && e.container.endsWith("/")
             return when {

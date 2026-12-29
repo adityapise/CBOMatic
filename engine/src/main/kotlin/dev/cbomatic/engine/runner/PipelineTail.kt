@@ -8,6 +8,7 @@ import dev.cbomatic.api.Asset
 import dev.cbomatic.api.CbomaticInternalException
 import dev.cbomatic.api.CertRole
 import dev.cbomatic.api.CertificateProps
+import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.Coverage
 import dev.cbomatic.api.CoverageEvidence
 import dev.cbomatic.api.CoverageLevel
@@ -32,12 +33,14 @@ import dev.cbomatic.api.SignerCertRef
 import dev.cbomatic.api.Thresholds
 import dev.cbomatic.api.ToolInfo
 import dev.cbomatic.api.TopActionRef
+import dev.cbomatic.engine.attribute.LibraryOwners
 import dev.cbomatic.engine.ingest.IngestCodes
 import dev.cbomatic.engine.knowledge.KnowledgeLoader
 import dev.cbomatic.engine.merge.MergeSubject
 import dev.cbomatic.engine.normalise.Normaliser
 import dev.cbomatic.engine.normalise.Registry
 import dev.cbomatic.engine.policy.InventoryPipeline
+import dev.cbomatic.engine.policy.LibraryWording
 import dev.cbomatic.engine.policy.LoadedPack
 import dev.cbomatic.engine.policy.PipelineInput
 import dev.cbomatic.engine.policy.PolicyDefaults
@@ -221,6 +224,8 @@ public data class TailResult(
     val versionCode: Long? = null,
     /** The input's `scanComplete`, but false when assets were dropped above the asset cap (A.5). */
     val scanComplete: Boolean = false,
+    /** The input is an AAR or JAR: the CLI words the exit line for a library. */
+    val library: Boolean = false,
 )
 
 /** Normaliser → policy → exit decision → writers, as seen by the runner (§4 diagram). */
@@ -255,8 +260,12 @@ public class OutputPipelineTail(
 
     override fun write(input: TailInput, outDir: Path): TailResult {
         val writers = suite ?: throw CbomaticInternalException("CBM-E000", "no output writers on the class path")
-        val opts = input.effectiveOptions
-        val pack = input.policyPath?.let { RuleYamlLoader.fromPath(it) } ?: loadPack(opts[OptionKeys.POLICY])
+        val kind = input.inputKind ?: InputKind.UNDETERMINED
+        // Options that only make sense for an app are dropped for a library, and the run says so.
+        val ignored = if (kind.isLibrary) APP_ONLY_OPTIONS.filter { key -> input.effectiveOptions[key].let { it != null && it != "false" } } else emptyList()
+        val opts = if (kind.isLibrary) (input.effectiveOptions - APP_ONLY_OPTIONS.toSet()).toSortedMap() else input.effectiveOptions
+        val loaded = input.policyPath?.let { RuleYamlLoader.fromPath(it) } ?: loadPack(opts[OptionKeys.POLICY])
+        val pack = if (kind.isLibrary) LibraryWording.apply(loaded) else loaded
         val pipeline = InventoryPipeline(
             KnowledgeLoader.bundled(), Normaliser(Registry.bundled(), input.thresholds.android), pack, PolicyDefaults.bundled(),
             input.objectLimits.occurrencesPerAsset, input.objectLimits.assetsPerInventory, input.objectLimits.componentsPerInventory,
@@ -264,22 +273,30 @@ public class OutputPipelineTail(
         val product = input.results.product
         val options = OptionKeys.analysisOptions(opts)
         val findings = input.results.takeFindings()
+        val library = if (kind.isLibrary) LibrarySubjects.resolve(opts, product?.library, input.fileName) else null
+        val owners = library?.let { LibraryOwners(it.name, it.version, product?.library?.jarNames.orEmpty(), product?.library?.ownLibraries.orEmpty()) }
+        // Read before the run, which drops the findings.
+        val libraryFound = findings.filterIsInstance<LibraryFound>()
+        val ownNotes = ownLibraryNotes(owners, libraryFound)
         val out = pipeline.run(
             PipelineInput(
                 findings = findings,
                 signals = input.results.signals,
                 product = product,
                 options = options,
-                subject = MergeSubject(product?.appId, product?.versionName, input.fileName),
+                subject = MergeSubject(library?.name ?: product?.appId, library?.version ?: product?.versionName, input.fileName, library != null),
+                library = owners,
                 asOf = input.asOf,
                 pinDbDate = input.toolInfo.pinDbDate,
                 includeCapabilities = opts[OptionKeys.INCLUDE_CAPABILITIES].toBoolean(),
                 supplement = input.supplement,
                 onCollected = findings::clear,
+                allPlacesSeen = input.scanComplete && input.results.findingsDropped == 0L,
             ),
         )
         val caps = listOf(Cap(ASSET_CAP, "asset", out.assetsDropped), Cap(COMPONENT_CAP, "component", out.componentsDropped)).filter { it.dropped > 0 }
-        val coverage = if (caps.isEmpty()) input.coverage else capCoverage(input, caps)
+        val computed = if (caps.isEmpty()) input.coverage else capCoverage(input, caps)
+        val coverage = if (library == null) computed else withNotes(withSuppressed(computed, out.suppressedRuntimeCalls), ownNotes)
         val findingsDropped = input.results.findingsDropped
         val scanComplete = input.scanComplete && caps.isEmpty() && findingsDropped == 0L
         val diagnostics = input.results.diagnostics
@@ -295,18 +312,27 @@ public class OutputPipelineTail(
             if (findingsDropped > 0) add(capWarning(findingsDropped, "finding"))
             caps.forEach { add(capWarning(it.dropped.toLong(), it.noun)) }
         }
-        val warnings = (runWarnings + out.warnings).distinct().sorted()
-        val kind = input.inputKind ?: InputKind.APK
+        val worded = if (!kind.isLibrary) {
+            runWarnings
+        } else {
+            runWarnings.map { CodeMeanings.forLibrary(it) } + listOfNotNull(
+                ignored.takeIf { it.isNotEmpty() }?.let { names -> CodeMeanings.line("CBM-W012", names.joinToString(", ") { "--$it" }) },
+            )
+        }
+        val warnings = (worded + out.warnings).distinct().sorted()
         val subject = ScanSubject(
             fileName = input.fileName,
             sha256 = input.inputSha256,
             kind = kind,
             platform = kind.platform,
             appId = product?.appId,
-            versionName = product?.versionName,
+            versionName = library?.version ?: product?.versionName,
             versionCode = product?.versionCode,
             provenance = ArtefactProvenance(input.inputSha256, input.pieceSha256, signerCerts(out.assets), options.appSigningCertSha256, options.artefactRole),
             sdkSubject = sdkSubject(opts, options),
+            library = library?.let { l ->
+                if (l.version != null) l else l.copy(codeVersion = ownVersion(owners, libraryFound))
+            },
         )
         val tool = input.toolInfo.copy(rulePack = pack.ref)
         val run = RunInfo(
@@ -330,8 +356,11 @@ public class OutputPipelineTail(
         )
         Files.createDirectories(outDir)
         writers.write(inv, request) { path, content -> files.write(outDir, path, content) }
+        // A library's default folder and bundle are named by its own name and version.
         return TailResult(
-            decision.code, decision.reasons, writers.resultLine(inv), warnings, product?.appId, product?.versionName, product?.versionCode, scanComplete,
+            decision.code, decision.reasons, writers.resultLine(inv), warnings, library?.name ?: product?.appId,
+            if (library != null) library.version else product?.versionName, product?.versionCode, scanComplete,
+            library = kind.isLibrary,
         )
     }
 
@@ -352,6 +381,39 @@ public class OutputPipelineTail(
         )
         return ExitPolicy.coverage(results, input.thresholds.coverage, scanAborted = false, anomalousInput = input.anomalousInput)
     }
+
+    /** A library's own cryptography code drops run-time calls (§5.1.3); the report says how many. No level change. */
+    private fun withSuppressed(coverage: Coverage, count: Int): Coverage {
+        if (count == 0) return coverage
+        val note = CoverageSignal(
+            CoverageNotes.RUNTIME_CALLS_NOT_LISTED,
+            "$count crypto call(s) inside cryptography code choose the algorithm at run time and are not listed",
+            null, emptyList(),
+        )
+        return coverage.copy(signals = (coverage.signals + note).sortedWith(ModelOrder.signal))
+    }
+
+    /** Says which known library the whole file is, so that its findings being the file's own can be checked. */
+    private fun ownLibraryNotes(owners: LibraryOwners?, found: List<LibraryFound>): List<CoverageSignal> = owners?.own.orEmpty().map { name ->
+        val display = KnowledgeLoader.bundled().enabledLibraries.firstOrNull { it.name == name }?.display ?: name
+        val version = versionOf(name, found)
+        val named = if (version == null) display else "$display $version"
+        CoverageSignal(
+            "LIB-OWN-LIBRARY", "All classes of this file belong to the known library $named; its findings are listed as this library's own.",
+            null, emptyList(),
+        )
+    }
+
+    /** The version text found in the code of [name] when it is the scanned file itself (not in `libs/`). */
+    private fun versionOf(name: String, found: List<LibraryFound>): String? =
+        found.filter { it.name == name && !it.loc.file.startsWith("libs/") }.mapNotNull { it.version }.minOrNull()
+
+    /** [versionOf] the one known library this file is; null when it is none or several. */
+    private fun ownVersion(owners: LibraryOwners?, found: List<LibraryFound>): String? =
+        owners?.own?.singleOrNull()?.let { versionOf(it, found) }
+
+    private fun withNotes(coverage: Coverage, notes: List<CoverageSignal>): Coverage =
+        if (notes.isEmpty()) coverage else coverage.copy(signals = (coverage.signals + notes).sortedWith(ModelOrder.signal))
 
     private fun capWarning(dropped: Long, noun: String): String = ExitPolicy.partial("$dropped ${noun}s above the $noun cap are not listed")
 
@@ -388,6 +450,9 @@ public class OutputPipelineTail(
     }
 
     public companion object {
+        /** Ignored with `CBM-W012` for an AAR or JAR. */
+        private val APP_ONLY_OPTIONS = listOf(OptionKeys.SUBJECT_PACKAGES, OptionKeys.SUBJECT_ONLY, OptionKeys.APP_SIGNING_CERT, OptionKeys.FORCE_ANOMALOUS)
+
         /** Diagnostic of the `assets-per-inventory` cap (A.5). */
         public const val ASSET_CAP: String = "ASSET-CAP"
 

@@ -4,7 +4,6 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.MethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -65,7 +64,7 @@ public data class MethodBody(val ops: List<BodyOp>, val tries: List<TryRange>) {
                     op == Opcode.RETURN_VOID || op == Opcode.RETURN_VOID_BARRIER || op == Opcode.RETURN_VOID_NO_BARRIER -> BodyOp(OpKind.RETURN_VOID)
                     op == Opcode.RETURN || op == Opcode.RETURN_OBJECT || op == Opcode.RETURN_WIDE -> BodyOp(OpKind.RETURN, register = reg)
                     op == Opcode.THROW -> BodyOp(OpKind.THROW)
-                    op.name.startsWith("invoke") -> BodyOp(OpKind.INVOKE, target = ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.let(::symbol))
+                    op.name.startsWith("invoke") -> BodyOp(OpKind.INVOKE, target = (reference(insn) as? MethodReference)?.let(::symbol))
                     op.name.startsWith("move-result") -> BodyOp(OpKind.MOVE_RESULT, register = reg)
                     insn is SwitchPayload || op == Opcode.ARRAY_PAYLOAD -> BodyOp(OpKind.PAYLOAD)
                     op == Opcode.PACKED_SWITCH || op == Opcode.SPARSE_SWITCH -> {

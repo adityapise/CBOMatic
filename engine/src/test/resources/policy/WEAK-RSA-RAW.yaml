@@ -1,8 +1,18 @@
 hit:
   - case: "RSA/ECB/NoPadding"
-    asset: { type: ALGORITHM, props: { raw: RSA/ECB/NoPadding, base: RSA, taxonomy: RSA, primitive: pke, padding: raw } }
+    asset: { type: ALGORITHM, props: { raw: RSA/ECB/NoPadding, base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [wrap] } }
     expect: { status: WEAK_NOW, severity: HIGH }
+  - case: "encrypts a text"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [encrypt] }, textInput: true }
 noHit:
+  - case: "function not seen"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw } }
+  - case: "encrypts bytes that are not a text"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [encrypt] } }
+  - case: "a private key at the same place"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [encrypt] }, textInput: true, privateKey: true }
+  - case: "verification only"
+    asset: { type: ALGORITHM, props: { base: RSA, taxonomy: RSA, primitive: pke, padding: raw, functions: [verify] } }
   - case: "bare RSA (provider default padding)"
     asset: { type: ALGORITHM, props: { raw: RSA, base: RSA, taxonomy: RSA, primitive: pke, flags: [PROVIDER_DEFAULT_PADDING] } }
   - case: "AES/CBC/NoPadding has no padding field"

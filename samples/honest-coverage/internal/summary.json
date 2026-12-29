@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "tool": {
-    "version": "0.1.1",
-    "rulePack": "default 2026.12.0",
-    "rulePackDate": "2026-12-26",
+    "version": "0.1.2",
+    "rulePack": "default 2026.12.1",
+    "rulePackDate": "2026-12-29",
     "pinDbDate": "2026-12-19",
     "registryLastUpdated": "2026-02-24",
     "identityScheme": 1
@@ -19,7 +19,7 @@
   },
   "run": {
     "timestamp": null,
-    "asOf": "2026-12-26",
+    "asOf": "2026-12-29",
     "reproducible": true,
     "deterministic": true,
     "scanComplete": true,
@@ -73,11 +73,11 @@
     ]
   },
   "counts": {
-    "assets": 81,
+    "assets": 82,
     "byStatus": {
       "WEAK_NOW": 0,
       "ACTION_REQUIRED": 0,
-      "QUANTUM_VULNERABLE": 63,
+      "QUANTUM_VULNERABLE": 64,
       "LEGACY": 1,
       "UNKNOWN": 8,
       "HYBRID": 0,
@@ -85,7 +85,7 @@
       "QUANTUM_RESISTANT": 9
     },
     "byQuantumStatus": {
-      "QUANTUM_VULNERABLE": 63,
+      "QUANTUM_VULNERABLE": 64,
       "QUANTUM_RESISTANT": 9,
       "PQC": 0,
       "HYBRID": 0,
@@ -96,24 +96,31 @@
       "HIGH": 0,
       "MEDIUM": 1,
       "LOW": 15,
-      "INFO": 18
+      "INFO": 17
     },
     "byVendorAction": {
       "Fix before release": 0,
       "Plan (dated)": 13,
       "Depends on Android/Play": 3,
       "Depends on a library owner": 0,
-      "Information": 18
+      "Information": 17
     },
     "byGroup": {
       "algorithms": 27,
-      "keys": 27,
+      "keys": 28,
       "protocols": 3,
       "certificates": 24
     },
     "capabilities": 0,
     "componentNotes": 0,
-    "protectorFindings": 0
+    "protectorFindings": 0,
+    "rsaToday": {
+      "WEAK_TODAY": 0,
+      "WEAK_ONLY_STORED": 0,
+      "CHECK": 0,
+      "NOT_DETERMINED": 2,
+      "FINE_TODAY": 5
+    }
   },
   "topActions": [
     {
@@ -121,7 +128,7 @@
       "severity": "MEDIUM",
       "bomRef": "alg:rsa-oaep:6162d31445252c29",
       "asset": "RSA-OAEP",
-      "whatToDo": "Plan a move from RSA to ML-KEM for key transport or ML-DSA for signatures (or a hybrid of both), and record the plan with a date."
+      "whatToDo": "Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date."
     },
     {
       "ruleId": "QV-TLS-KEX",

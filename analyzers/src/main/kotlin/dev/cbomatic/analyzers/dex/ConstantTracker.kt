@@ -1,5 +1,6 @@
 package dev.cbomatic.analyzers.dex
 
+import com.android.tools.smali.dexlib2.MethodHandleType
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.MethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -13,10 +14,13 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.ArrayPayload
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
+import com.android.tools.smali.dexlib2.iface.reference.CallSiteReference
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.iface.value.EncodedValue
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import dev.cbomatic.api.ArgValue
 import dev.cbomatic.api.ModelOrder
 
@@ -33,8 +37,11 @@ internal data class KRef(val id: Int) : K
 /** Abstract register value (Appendix C step 1): a set of at most 16 constants, or TOP. */
 internal sealed interface Abs
 
-/** TOP; [dev] = the value comes from a device identifier (step 5). */
-internal data class Top(val dev: Boolean) : Abs
+/**
+ * TOP; [dev] = the value comes from a device identifier (step 5); [tag] = what is known of it anyway (F02a): the
+ * declared type says it is a private or public key, or it is the bytes of a text (`String.getBytes`).
+ */
+internal data class Top(val dev: Boolean, val tag: String? = null) : Abs
 
 internal data class Vals(val set: Set<K>) : Abs
 
@@ -54,6 +61,14 @@ internal data class HTop(val dev: Boolean) : H
 /** A static field's constant value: a scalar set, or an array snapshot (step 4). */
 public class StaticValue internal constructor(internal val abs: Abs, internal val array: HArr?)
 
+/** The referenced item; null when the instruction has none or an `invoke-custom` call site cannot be read. */
+internal fun reference(insn: Instruction): Any? = try {
+    (insn as? ReferenceInstruction)?.reference
+} catch (e: RuntimeException) {
+    if (insn.opcode != Opcode.INVOKE_CUSTOM && insn.opcode != Opcode.INVOKE_CUSTOM_RANGE) throw e
+    null
+}
+
 /** What the tracker found for one invoke: positional arguments as [ArgValue] and their source markers. */
 public data class ResolvedCall(val args: List<ArgValue>, val sources: List<String?>)
 
@@ -66,6 +81,9 @@ public class ConstantTracker internal constructor(
     private val impl: MethodImplementation,
     private val statics: Map<String, StaticValue>,
     private val sinkOwners: Set<String>,
+    private val callSiteGuard: CallSiteGuard = CallSiteGuard(),
+    /** Declared parameter types of the method: they are its last registers. */
+    private val parameters: List<String> = emptyList(),
     internal val onStep: () -> Boolean,
 ) {
     internal val insns: List<Instruction> = impl.instructions.toList()
@@ -101,7 +119,7 @@ public class ConstantTracker internal constructor(
     private fun trackInternal(stores: MutableMap<String, MutableList<StaticValue>>?): Map<Int, ResolvedCall>? {
         if (insns.isEmpty()) return emptyMap()
         val pre = arrayOfNulls<State>(insns.size)
-        pre[0] = State(Array(impl.registerCount) { TOP }, emptyMap(), null)
+        pre[0] = State(entryRegisters(), emptyMap(), null)
         val work = java.util.TreeSet<Int>().apply { add(0) }
         val handlers = handlerEdges()
         while (work.isNotEmpty()) {
@@ -122,7 +140,7 @@ public class ConstantTracker internal constructor(
         val result = HashMap<Int, ResolvedCall>()
         insns.forEachIndexed { i, insn ->
             val s = pre[i] ?: return@forEachIndexed
-            val ref = (insn as? ReferenceInstruction)?.reference
+            val ref = reference(insn)
             if (insn.opcode.name.startsWith("invoke") && ref is MethodReference) {
                 result[i] = resolve(insn, ref, s)
             }
@@ -136,6 +154,16 @@ public class ConstantTracker internal constructor(
             }
         }
         return result
+    }
+
+    private fun entryRegisters(): Array<Abs> {
+        val regs = Array<Abs>(impl.registerCount) { TOP }
+        var r = impl.registerCount - parameters.sumOf { if (it == "J" || it == "D") 2 else 1 }
+        for (p in parameters) {
+            KEY_ROLES[p]?.let { if (r in regs.indices) regs[r] = Top(false, it) }
+            r += if (p == "J" || p == "D") 2 else 1
+        }
+        return regs
     }
 
     // ---- control flow ----------------------------------------------------------------------------------------------
@@ -175,8 +203,18 @@ public class ConstantTracker internal constructor(
 
     private fun joinAbs(a: Abs, b: Abs): Abs = when {
         a == b -> a
-        a is Top || b is Top -> Top((a as? Top)?.dev == true || (b as? Top)?.dev == true)
+        a is Top || b is Top -> Top((a as? Top)?.dev == true || (b as? Top)?.dev == true, joinTag(a, b))
         else -> vals((a as Vals).set + (b as Vals).set)
+    }
+
+    /** A tag holds only if it holds on both paths; a `null` key on one path does not change the role. */
+    private fun joinTag(a: Abs, b: Abs): String? {
+        fun tag(v: Abs, other: Abs) = when {
+            v is Top -> v.tag
+            (v as Vals).set.all { it == KNum(0) } -> (other as? Top)?.tag?.takeIf { it != TEXT_BYTES }
+            else -> null
+        }
+        return tag(a, b)?.takeIf { it == tag(b, a) }
     }
 
     private fun joinH(a: H, b: H): H = when {
@@ -214,7 +252,11 @@ public class ConstantTracker internal constructor(
                 set(a, one(KStr(((insn as ReferenceInstruction).reference as StringReference).string)))
             op in MOVES && insn is TwoRegisterInstruction -> set(insn.registerA, s.regs[insn.registerB], op.setsWideRegister())
             op.name.startsWith("move-result") && a != null -> set(a, s.result ?: TOP, op.setsWideRegister())
-            op == Opcode.CHECK_CAST -> Unit
+            // A cast to a key type says which role the key has.
+            op == Opcode.CHECK_CAST && a != null -> {
+                val role = KEY_ROLES[((insn as ReferenceInstruction).reference as? TypeReference)?.type.orEmpty()]
+                (regs[a] as? Top)?.let { if (role != null) set(a, Top(it.dev, role)) }
+            }
             op == Opcode.NEW_ARRAY && insn is TwoRegisterInstruction -> {
                 val type = ((insn as ReferenceInstruction).reference as TypeReference).type
                 val len = single(s.regs[insn.registerB]) as? KNum
@@ -265,12 +307,24 @@ public class ConstantTracker internal constructor(
             }
             op.name.startsWith("sget") && a != null -> {
                 val f = (insn as ReferenceInstruction).reference as FieldReference
-                set(a, staticValue(f, i, heap), op.setsWideRegister())
+                val v = staticValue(f, i, heap)
+                set(a, KEY_ROLES[f.type]?.let { if (v is Top) Top(v.dev, it) else v } ?: v, op.setsWideRegister())
             }
-            op.name.startsWith("invoke") -> result = invoke(i, insn, s, regs, heap)
+            op == Opcode.IGET_OBJECT && insn is TwoRegisterInstruction -> {
+                val f = (insn as ReferenceInstruction).reference as FieldReference
+                set(insn.registerA, KEY_ROLES[f.type]?.let { Top(false, it) } ?: TOP)
+            }
+            op.name.startsWith("invoke") -> result = declared(reference(insn) as? MethodReference, invoke(i, insn, s, regs, heap))
             a != null && op.setsRegister() -> set(a, TOP, op.setsWideRegister())
         }
         return State(regs, heap, result)
+    }
+
+    /** What the return type of [m] says about its result [v]. */
+    private fun declared(m: MethodReference?, v: Abs): Abs {
+        if (m == null || v !is Top) return v
+        val tag = KEY_ROLES[m.returnType] ?: TEXT_BYTES.takeIf { m.definingClass == STRING && m.name == "getBytes" && m.returnType == "[B" }
+        return if (tag != null) Top(v.dev, tag) else v
     }
 
     private fun orInt(insn: Instruction, s: State, set: (Int, Abs, Boolean) -> Unit) {
@@ -302,11 +356,13 @@ public class ConstantTracker internal constructor(
 
     /** Models the calls of steps 2–3 and 5; any other call returns TOP and makes the arrays and builders it receives TOP. */
     private fun invoke(i: Int, insn: Instruction, s: State, regs: Array<Abs>, heap: MutableMap<Int, H>): Abs {
-        val m = (insn as ReferenceInstruction).reference as? MethodReference ?: return TOP
+        val ref = reference(insn)
+        if (ref is CallSiteReference) return concat(ref, registers(insn), s, heap)
+        val m = ref as? MethodReference ?: return TOP
         val rs = registers(insn)
         val static = insn.opcode.name.startsWith("invoke-static")
         val args = firsts(rs, m, static).map { r -> r?.let { s.regs[it] } ?: TOP }
-        val dev = args.any { it is Top && it.dev } || args.any { v -> refsOf(v).any { (heap[it] as? HTop)?.dev == true } }
+        val dev = fromDevice(args, heap)
         val recv = if (static) null else args.firstOrNull()
         val p = m.parameterTypes.map { it.toString() }
         val params = if (static) args else args.drop(1)
@@ -401,6 +457,82 @@ public class ConstantTracker internal constructor(
         }
     }
 
+    private fun fromDevice(args: List<Abs>, heap: Map<Int, H>): Boolean =
+        args.any { it is Top && it.dev } || args.any { v -> refsOf(v).any { (heap[it] as? HTop)?.dev == true } }
+
+    /**
+     * A string `+` of Java 9 and newer: `invoke-custom` bootstrapped by `StringConcatFactory`, resolved as
+     * `StringBuilder.append` is (A02c). The call site is file content: a damaged one, or one the factory would refuse,
+     * gives an unknown value. Another bootstrap method gives TOP.
+     */
+    private fun concat(site: CallSiteReference, rs: List<Int>, s: State, heap: Map<Int, H>): Abs = try {
+        callSiteGuard.check(site)
+        val handle = site.methodHandle
+        val bootstrap = handle.memberReference as? MethodReference
+        if (handle.methodHandleType != MethodHandleType.INVOKE_STATIC || bootstrap?.definingClass != CONCAT_FACTORY || !isConcatBootstrap(bootstrap)) {
+            TOP
+        } else {
+            val proto = site.methodProto
+            val types = proto.parameterTypes.takeIf { it.size <= MAX_CONCAT_ARGS }?.map { it.toString() }
+            val slots = types?.fold(0) { n, t -> n + if (t == "J" || t == "D") 2 else 1 }
+            if (types == null || slots == null || slots > MAX_CONCAT_ARGS || slots != rs.size || proto.returnType != STRING) {
+                TOP
+            } else {
+                var next = 0
+                val args = types.map { t ->
+                    val v = s.regs.getOrNull(rs[next]) ?: TOP
+                    next += if (t == "J" || t == "D") 2 else 1
+                    v
+                }
+                // Strings are decoded only when the recipe asks for them.
+                val extra = site.extraArguments.takeIf { it.size <= MAX_CONCAT_ARGS + 1 }
+                val text = when {
+                    extra == null -> null
+                    bootstrap.name == MAKE_CONCAT -> if (extra.isEmpty()) join(ARG_MARK.toString().repeat(types.size), emptyList(), args, types, heap) else null
+                    else -> (extra.firstOrNull() as? StringEncodedValue)?.let { join(it.value, extra.drop(1), args, types, heap) }
+                }
+                text?.let { one(KStr(it)) } ?: Top(fromDevice(args, heap))
+            }
+        }
+    } catch (e: RuntimeException) {
+        TOP
+    }
+
+    /** `makeConcat` or `makeConcatWithConstants` with the exact parameters of `StringConcatFactory`. */
+    private fun isConcatBootstrap(m: MethodReference): Boolean {
+        val expected = when (m.name) {
+            MAKE_CONCAT -> CONCAT_PARAMS
+            MAKE_CONCAT_WITH_CONSTANTS -> CONCAT_WITH_CONSTANTS_PARAMS
+            else -> return false
+        }
+        val params = m.parameterTypes
+        return m.returnType == CALL_SITE && params.size == expected.size && params.map { it.toString() } == expected
+    }
+
+    /**
+     * The joined text: each \u0001 of [recipe] takes the next argument, each \u0002 the next constant. Null when a part is
+     * unknown, the marks do not match the arguments and constants, or the recipe or the result is too long.
+     */
+    private fun join(recipe: String, constants: List<EncodedValue>, args: List<Abs>, types: List<String>, heap: Map<Int, H>): String? {
+        if (recipe.length > MAX_TEXT) return null
+        val out = StringBuilder()
+        var a = 0
+        var c = 0
+        for (ch in recipe) {
+            when (ch) {
+                ARG_MARK -> {
+                    // An array joins as `[C@..`, not as its content.
+                    val t = types.getOrNull(a)?.takeIf { !it.startsWith("[") } ?: return null
+                    out.append(text(args[a++], t, heap) ?: return null)
+                }
+                CONSTANT_MARK -> out.append((constants.getOrNull(c++) as? StringEncodedValue)?.value ?: return null)
+                else -> out.append(ch)
+            }
+            if (out.length > MAX_TEXT) return null
+        }
+        return out.toString().takeIf { a == args.size && c == constants.size }
+    }
+
     private fun strings(a: Abs?, b: Abs?, f: (String, String) -> String): Abs? {
         val xs = (a as? Vals)?.set?.map { (it as? KStr)?.s ?: return null } ?: return null
         val ys = (b as? Vals)?.set?.map { (it as? KStr)?.s ?: return null } ?: return null
@@ -457,12 +589,20 @@ public class ConstantTracker internal constructor(
             args += argValue(v, types[k], s.heap)
             sources += when {
                 (v is Top && v.dev) || refsOf(v).any { (s.heap[it] as? HTop)?.dev == true } -> DEVICE_ID
+                v is Top && v.tag != null -> v.tag
+                // The bytes of a constant text are tracked as an array made by `getBytes`.
+                refsOf(v).let { refs -> refs.isNotEmpty() && refs.all(::fromText) } -> TEXT_BYTES
                 // An object argument that is `const 0` on every path is `null` (TRI01-6: `KeyStore.load(null, ..)`).
                 types[k].length > 1 && (v as? Vals)?.set?.let { set -> set.isNotEmpty() && set.all { it == KNum(0) } } == true -> NULL_REF
                 else -> null
             }
         }
         return ResolvedCall(args, sources)
+    }
+
+    private fun fromText(index: Int): Boolean {
+        val m = insns.getOrNull(index)?.let { reference(it) as? MethodReference } ?: return false
+        return m.definingClass == STRING && m.name == "getBytes"
     }
 
     private fun argValue(v: Abs, type: String, heap: Map<Int, H>): ArgValue {
@@ -538,6 +678,14 @@ public class ConstantTracker internal constructor(
 
         /** [CallSite.argSources] marker: the object argument is `null` on every path (TRI01-6). */
         public const val NULL_REF: String = "null"
+
+        /** [CallSite.argSources] markers (F02a): the declared type of a key, and the bytes of a text. */
+        public const val PRIVATE_KEY: String = "private-key"
+        public const val PUBLIC_KEY: String = "public-key"
+        public const val TEXT_BYTES: String = "text-bytes"
+        private val KEY_ROLES: Map<String, String> = listOf("PrivateKey", "interfaces/RSAPrivateKey", "interfaces/RSAPrivateCrtKey", "interfaces/RSAMultiPrimePrivateCrtKey")
+            .associate { "Ljava/security/$it;" to PRIVATE_KEY } +
+            listOf("PublicKey", "interfaces/RSAPublicKey").associate { "Ljava/security/$it;" to PUBLIC_KEY }
         private const val MAX_VALUES = 16
         private const val MAX_ARRAY = 4096L
         private const val MAX_TEXT = 4096
@@ -546,6 +694,17 @@ public class ConstantTracker internal constructor(
         private const val STRING = "Ljava/lang/String;"
         private const val CHAR_SEQUENCE = "Ljava/lang/CharSequence;"
         private const val STRING_BUILDER = "Ljava/lang/StringBuilder;"
+        private const val CONCAT_FACTORY = "Ljava/lang/invoke/StringConcatFactory;"
+        private const val MAKE_CONCAT = "makeConcat"
+        private const val MAKE_CONCAT_WITH_CONSTANTS = "makeConcatWithConstants"
+        private const val ARG_MARK = '\u0001'
+        private const val CONSTANT_MARK = '\u0002'
+        private const val CALL_SITE = "Ljava/lang/invoke/CallSite;"
+        private val CONCAT_PARAMS = listOf("Ljava/lang/invoke/MethodHandles\$Lookup;", STRING, "Ljava/lang/invoke/MethodType;")
+        private val CONCAT_WITH_CONSTANTS_PARAMS = CONCAT_PARAMS + listOf(STRING, "[Ljava/lang/Object;")
+
+        /** `StringConcatFactory`'s own limit of argument slots. */
+        private const val MAX_CONCAT_ARGS = 200
         private const val CHARSET = "Ljava/nio/charset/Charset;"
         private const val CHARSETS = "Ljava/nio/charset/StandardCharsets;"
         private const val KOTLIN_CHARSETS = "Lkotlin/text/Charsets;"

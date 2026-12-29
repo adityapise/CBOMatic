@@ -1,5 +1,8 @@
 package dev.cbomatic.analyzers.tls
 
+import dev.cbomatic.analyzers.library.LibraryCode
+import dev.cbomatic.analyzers.library.LibraryFacts
+import dev.cbomatic.api.CodeFinding
 import dev.cbomatic.analyzers.cert.CertLimits
 import dev.cbomatic.analyzers.dex.DexAnalyzer
 import dev.cbomatic.analyzers.dex.LibraryVersions
@@ -43,10 +46,10 @@ public class TlsAnalyzer : Analyzer {
     override val id: String = ID
     override val version: Int = 1
     override val platforms: Set<Platform> = setOf(Platform.ANDROID)
-    override val requires: Set<FactKey<*>> = setOf(ManifestAnalyzer.MANIFESTS, DexAnalyzer.DEX_FACTS, NativeAnalyzer.NATIVE_LIBS)
+    override val requires: Set<FactKey<*>> = setOf(ManifestAnalyzer.MANIFESTS, DexAnalyzer.DEX_FACTS, NativeAnalyzer.NATIVE_LIBS, LibraryFacts.KEY)
     override val produces: Set<FactKey<*>> = setOf(TLS_FACTS)
 
-    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp
+    override fun accepts(a: ArtifactView): Boolean = a.kind.isAndroidApp || a.kind.isLibrary
 
     override fun units(a: ArtifactView, ctx: AnalysisContext): List<WorkUnit> {
         val entries = a.entries().filter { it.path == ManifestAnalyzer.manifestPath(it.container) } + conscryptMeta(a.entries())
@@ -91,6 +94,8 @@ public class TlsAnalyzer : Analyzer {
         val hierarchy = TlsHierarchy.of(dex.map { it.supertypes })
         val subclasses = dex.flatMap { f -> TlsCodeDetector.allowAllSubclasses(f.entry, f.definedClasses, hierarchy, if (f.offChain) Usage.CAPABILITY else Usage.CALLED) }
         TlsCodeDetector.resolve(dex.flatMap { it.tlsCode }, hierarchy, subclasses).forEach { c -> findings += c.copy(stack = stacks.javaStack) }
+        // A subclass found by the hierarchy is located at its DEX file; in a library that is the jar, so name the class entry.
+        ctx.fact(LibraryFacts.KEY)?.let { lib -> findings.replaceAll { if (it is CodeFinding) LibraryCode.relocate(it, lib.classes) else it } }
         var nscPins = 0
         if (base != null) {
             val limits = CertLimits(ctx.limits.maxCertBytes, ctx.objectLimits.certificatesPerEntry, ctx.budgets.asn1NodesPerObject)

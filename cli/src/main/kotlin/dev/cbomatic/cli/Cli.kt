@@ -93,12 +93,18 @@ public class Cli(
 
     /**
      * Ingest errors arrive as "CBM-E005 ZIP-DUPLICATE: Android would refuse this file": keep only the A.19 check name (and
-     * the Janus rule). An `INPUT-…` name says nothing that the meaning of the code does not say.
+     * the Janus rule). An `INPUT-…` name says nothing that the meaning of the code does not say. A refused library gets the
+     * plain reason, with the check name only where the reason alone does not say which check it was.
      */
     private fun ingestDetail(code: String, detail: String?): String? {
         if (detail == null || !detail.startsWith("$code ")) return detail
         val check = detail.removePrefix("$code ").substringBefore(':')
         if (check.startsWith("INPUT-")) return null
+        if (code == ErrorCatalogue.E002) {
+            val name = check.substringBefore(' ')
+            val reason = detail.substringAfter(": ")
+            return if (name.endsWith("NO-CLASSES") || name.endsWith("NO-CLASSES-JAR")) reason else "$reason ($name)"
+        }
         return if (JanusCheck.RULE in detail) "$check, ${JanusCheck.RULE}" else check
     }
 

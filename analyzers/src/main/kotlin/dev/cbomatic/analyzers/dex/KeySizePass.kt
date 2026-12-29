@@ -278,7 +278,7 @@ internal class KeySizePass(private val tracker: ConstantTracker, private val cal
     private fun known(o: Obj) = V(setOf(o), false)
 
     private fun method(insn: Instruction): MethodReference? =
-        if (insn.opcode.name.startsWith("invoke")) (insn as? ReferenceInstruction)?.reference as? MethodReference else null
+        if (insn.opcode.name.startsWith("invoke")) reference(insn) as? MethodReference else null
 
     private fun isCipherInit(m: MethodReference?) = m != null && m.definingClass == SinkTable.CIPHER && m.name == "init" && m.parameterTypes.size >= 2
 

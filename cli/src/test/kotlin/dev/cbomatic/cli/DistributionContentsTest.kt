@@ -69,6 +69,7 @@ class DistributionContentsTest {
             assertEquals(1, jars.count { it.matches(Regex("$module(-[0-9].*)?\\.jar")) }, "$module in $jars")
         }
         assertFalse(jars.any { it.startsWith("tools") }, "the :tools module is never shipped")
+        assertFalse(jars.any { it.startsWith("r8") }, "D8 is only for library scans, which are off: $jars")
         // A fat JAR would hold our classes next to the libraries' ones and lose the signature files.
         for ((name, file) in installed) {
             val names = ZipInputStream(ByteArrayInputStream(read(zip, "lib/$name"))).use { z -> generateSequence { z.nextEntry }.map { it.name }.toList() }

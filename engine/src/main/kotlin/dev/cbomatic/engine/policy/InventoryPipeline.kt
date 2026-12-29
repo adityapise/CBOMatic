@@ -7,9 +7,11 @@ import dev.cbomatic.api.Component
 import dev.cbomatic.api.ComponentNote
 import dev.cbomatic.api.Coverage
 import dev.cbomatic.api.CoverageSignal
+import dev.cbomatic.api.FrameworkData
 import dev.cbomatic.api.Inventory
 import dev.cbomatic.api.Knowledge
 import dev.cbomatic.api.PackRef
+import dev.cbomatic.api.PathGlob
 import dev.cbomatic.api.ProductFacts
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.RunInfo
@@ -18,6 +20,7 @@ import dev.cbomatic.api.Severity
 import dev.cbomatic.api.ToolInfo
 import dev.cbomatic.api.UnknownSigningBlock
 import dev.cbomatic.engine.attribute.Attributor
+import dev.cbomatic.engine.attribute.LibraryOwners
 import dev.cbomatic.engine.merge.MergeOptions
 import dev.cbomatic.engine.merge.MergeSubject
 import dev.cbomatic.engine.merge.Merger
@@ -41,6 +44,10 @@ public data class PipelineInput(
     val includeCapabilities: Boolean = false,
     /** Called as soon as [findings] are sorted into assets and no longer read, so that the caller can free them. */
     val onCollected: () -> Unit = {},
+    /** Set for an AAR or JAR: who owns its code. */
+    val library: LibraryOwners? = null,
+    /** [MergeOptions.allPlacesSeen]. */
+    val allPlacesSeen: Boolean = true,
 )
 
 /**
@@ -118,13 +125,21 @@ public class InventoryPipeline(
 
     /** The collected findings and the number of suppressed call sites; nothing else of the attribution outlives this call. */
     private fun collect(input: PipelineInput): Pair<Merger.Collected, Int> {
-        val attribution = Attributor(knowledge).attribute(input.findings, input.signals, input.product, input.options)
+        val attribution = Attributor(knowledge).attribute(input.findings, input.signals, input.product, input.options, input.library)
         val options = MergeOptions(
             maxOccurrencesPerAsset = maxOccurrencesPerAsset,
             cronetPqDefaultFromMajor = defaults.cronetPqDefaultFromChromium,
             includeCapabilities = input.includeCapabilities,
             subjectOnly = input.options.subjectOnly && input.options.subjectPackages.isNotEmpty(),
+            compiledAppCode = compiledAppCode(knowledge.frameworks),
+            allPlacesSeen = input.allPlacesSeen,
         )
         return Merger(normaliser, options).collect(attribution, input.product, input.subject) to attribution.suppressedRuntimeCalls
+    }
+
+    internal companion object {
+        /** `codeEntries` of every framework and the .NET assembly stores: where an app's own compiled code sits (C12). */
+        fun compiledAppCode(data: FrameworkData): List<PathGlob> =
+            (data.frameworks.flatMap { it.codeEntries } + data.dotnetAssemblyStore?.entries.orEmpty().map { it.glob }).map(::PathGlob)
     }
 }

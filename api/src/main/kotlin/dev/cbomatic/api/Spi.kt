@@ -241,6 +241,23 @@ public data class Thresholds(
     val nsc: NscDefaults,
     /** Coverage-level thresholds of A.15 (`defaults.yaml` `coverage:`). */
     val coverage: CoverageThresholds,
+    /** How the class files of an AAR or JAR are converted (`defaults.yaml` `library:`). */
+    val library: LibraryThresholds,
+)
+
+/** D8 settings for library input; the bounds keep one bad jar from running for hours. */
+@ExperimentalCbomaticApi
+@Serializable
+public data class LibraryThresholds(
+    val minApi: Int,
+    /** Whole-jar retries after D8 names bad classes, before the jar is halved. */
+    val retries: Int,
+    /** D8 runs per jar. */
+    val runs: Int,
+    /** D8 is given at most this many times a jar's class bytes. */
+    val inputFactor: Int,
+    /** Class bytes of one jar that are read; the classes after that are not analysed. */
+    val classBytesPerJar: Long,
 )
 
 /**

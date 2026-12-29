@@ -24,6 +24,7 @@ import dev.cbomatic.outputs.html.SubmissionHtml
 import dev.cbomatic.outputs.readme.ReadMeFirst
 import dev.cbomatic.outputs.report.ReportMarkdown
 import dev.cbomatic.outputs.summary.SummaryJson
+import dev.cbomatic.outputs.xlsx.XlsxWorkbook
 import java.io.OutputStream
 import java.util.UUID
 
@@ -53,6 +54,7 @@ public class DefaultOutputSuite : OutputSuite {
             val serial = if (ctx.reproducible) CdxSerial.reproducible(inv) else CdxSerial.random { uuid }
             CsvOutputs.rbi(ctx, serial.takeIf { CDX in formats }, rows).forEach { (path, content) -> emit(path, content) }
         }
+        if (XLSX in formats) emit(XlsxWorkbook.PATH) { XlsxWorkbook.write(ctx, rows, it) }
         if (CDX in formats) emit(CycloneDxWriter.PATH) { out -> CycloneDxWriter.write(ctx, out) { uuid } }
         if (SUBMISSION_HTML in formats) emit(SubmissionHtml.PATH) { SubmissionHtml.write(ctx, rows, it) }
         if (REPORT_MD in formats) emit(ReportMarkdown.PATH) { ReportMarkdown.write(ctx, it) }
@@ -81,6 +83,9 @@ public class DefaultOutputSuite : OutputSuite {
 
         /** RBI committee report layout (Annex III and V drafts). */
         public const val RBI: String = "rbi"
+
+        /** `submission/cbom.xlsx`: the CSV tables and the PSB form in one workbook. */
+        public const val XLSX: String = "xlsx"
         private const val FULL = "full"
         private const val PER_ASSET = "per-asset"
 
@@ -88,7 +93,7 @@ public class DefaultOutputSuite : OutputSuite {
         public val FORMATS: Set<String> = setOf(CDX, CSV, APPENDIX_T, FINDINGS, SUBMISSION_HTML, REPORT_MD, REPORT_HTML, SUMMARY)
 
         /** Tokens that must be named: `all` does not select them. */
-        public val OPT_IN: Set<String> = setOf(RBI)
+        public val OPT_IN: Set<String> = setOf(RBI, XLSX)
 
         /** Every file path any format can produce (CSV names come from the layout file). */
         private val ALL_PATHS: List<String> by lazy {
@@ -96,7 +101,7 @@ public class DefaultOutputSuite : OutputSuite {
             Table9Group.entries.map { "$sub/${CsvLayout.DEFAULT.group(it.layoutName).file}" } +
                 "$sub/${ProductCsv.FILE_NAME}" + "$sub/${AppendixTCsv.FILE_NAME}" + "${CsvOutputs.INTERNAL}/${FindingsCsv.FILE_NAME}" +
                 "${CsvOutputs.INTERNAL}/${RbiCsv.ANNEX_III}" + "${CsvOutputs.INTERNAL}/${RbiCsv.ANNEX_V}" +
-                CycloneDxWriter.PATH + SubmissionHtml.PATH + ReportMarkdown.PATH + ReportHtml.PATH + SummaryJson.PATH
+                XlsxWorkbook.PATH + CycloneDxWriter.PATH + SubmissionHtml.PATH + ReportMarkdown.PATH + ReportHtml.PATH + SummaryJson.PATH
         }
 
         /** Product declarations, `--submission-columns` and `--appendix-t` from the run's effective options (P20). */

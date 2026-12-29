@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'"/>
+<title>CBOMatic report: demo-sdk 2.4.0</title>
+<style>
+body { font-family: sans-serif; font-size: 10pt; color: #000; background: #fff; margin: 1.5em; }
+h1 { font-size: 16pt; } h2 { font-size: 13pt; } h3 { font-size: 11pt; }
+table { border-collapse: collapse; width: 100%; margin: 0.5em 0; }
+th, td { border: 1px solid #888; padding: 2px 4px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eee; }
+code { font-family: monospace; overflow-wrap: anywhere; }
+.banner { font-weight: bold; border: 1px solid #888; padding: 0.3em; }
+.coverage { border: 3px solid #2e7d32; padding: 0.5em; margin: 0.5em 0; }
+.coverage.not-full { border-color: #c62828; background: #fdecea; color: #b71c1c; }
+.sign td { height: 3em; }
+.sign td:first-child { width: 30%; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@page { margin: 12mm; }
+@media print { section { break-before: page; } }
+@media print { section:first-of-type { break-before: auto; } }
+</style>
+</head>
+<body>
+<p class="banner">Coverage: FULL &#40;100.00% of code bytes) · Confidential: contains security-sensitive information</p>
+<h1>CBOMatic report: <code>demo-sdk</code> <code>2.4.0</code></h1>
+<p>RSA in this file: 0 weak today, 0 weak but only stored in bundled code, 0 to check, 1 not determined, 1 fine today. &#39;Fine today&#39; means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate&#39;s own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.</p>
+<section id="header">
+<h2>Header</h2>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Artefact</td><td><code>demo-sdk.jar</code></td></tr>
+<tr><td>SHA-256</td><td><code>48983454c1c3a09d25f967e887ee990532bdc1b24f1cb1977e3a58f5b58423e4</code></td></tr>
+<tr><td>Input kind</td><td>JAR</td></tr>
+<tr><td>Library</td><td><code>demo-sdk</code> (from pom.properties)</td></tr>
+<tr><td>Version</td><td><code>2.4.0</code> (from pom.properties)</td></tr>
+<tr><td>Evaluation date</td><td>2027-04-16</td></tr>
+<tr><td>Generated on</td><td>reproducible build</td></tr>
+<tr><td>Artefact role</td><td><code>unknown</code></td></tr>
+<tr><td>Tool</td><td>CBOMatic <code>0.1.0-dev</code></td></tr>
+<tr><td>Rule pack</td><td><code>default 2026.12.1</code> (2026-12-29)</td></tr>
+<tr><td>Pin-db date</td><td>2026-12-19</td></tr>
+<tr><td>Scan complete</td><td>yes</td></tr>
+<tr><td>Exit</td><td>0 - OK: the scan finished and no check failed.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Signature, permissions and network settings belong to the app that uses this library and were not checked. Libraries it needs but does not contain were not checked.</li>
+</ul>
+</section>
+<section id="summary">
+<h2>Summary</h2>
+<h3 id="counts">Counts by status, quantum status and severity</h3>
+<p>Assets counted: 11 (CALLED/CONFIG only; protector findings are listed separately).</p>
+<table>
+<thead><tr><th>Status</th><th>Assets</th></tr></thead>
+<tbody>
+<tr><td>WEAK_NOW</td><td>3</td></tr>
+<tr><td>ACTION_REQUIRED</td><td>0</td></tr>
+<tr><td>QUANTUM_VULNERABLE</td><td>2</td></tr>
+<tr><td>LEGACY</td><td>2</td></tr>
+<tr><td>UNKNOWN</td><td>0</td></tr>
+<tr><td>HYBRID</td><td>0</td></tr>
+<tr><td>PQC</td><td>0</td></tr>
+<tr><td>QUANTUM_RESISTANT</td><td>4</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Quantum status</th><th>Assets</th></tr></thead>
+<tbody>
+<tr><td>QUANTUM_VULNERABLE</td><td>4</td></tr>
+<tr><td>QUANTUM_RESISTANT</td><td>5</td></tr>
+<tr><td>PQC</td><td>0</td></tr>
+<tr><td>HYBRID</td><td>0</td></tr>
+<tr><td>UNKNOWN</td><td>2</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Severity</th><th>Rule hits</th></tr></thead>
+<tbody>
+<tr><td>CRITICAL</td><td>1</td></tr>
+<tr><td>HIGH</td><td>1</td></tr>
+<tr><td>MEDIUM</td><td>1</td></tr>
+<tr><td>LOW</td><td>6</td></tr>
+<tr><td>INFO</td><td>5</td></tr>
+</tbody>
+</table>
+<h3 id="fix-before-release">Fix before release</h3>
+<ul>
+<li>CRITICAL <code>FIND-TRUST-ALL</code> on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): A TrustManager accepts every certificate, so anyone on the network can read and change the traffic.</li>
+<li>HIGH <code>WEAK-TLS-LT12</code> on asset <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>): This library explicitly asks for a TLS/SSL version below TLS 1.2.</li>
+</ul>
+<h3 id="plan-dated">Plan &#40;dated)</h3>
+<ul>
+<li>MEDIUM <code>WEAK-AES-ECB</code> on asset <code>AES-ECB</code> (<code>alg:aes-ecb:91d19c95a17fa604</code>): AES in ECB mode leaks patterns of the plaintext.</li>
+<li>LOW <code>LEGACY-MD5-OTHER</code> on asset <code>MD5</code> (<code>alg:md5:1282fea507fd8281</code>): MD5 outside signatures and key derivation; acceptable only where collision resistance is not needed.</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;sign&#40;[B)[B</code>.</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-PKCS1-1.5-SHA-256</code> (<code>alg:rsa-pkcs1-1-5-sha-256:c5f8209f34f5a99e</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: <code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;sign&#40;[B)[B</code>.</li>
+<li>LOW <code>LEGACY-SHA1-OTHER</code> on asset <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>): SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed.</li>
+</ul>
+<h3 id="depends-on-platform-or-library">Depends on Android/Play or a library owner</h3>
+<ul>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
+</ul>
+<h3 id="information">Information</h3>
+<ul>
+<li>INFO <code>SYM-OK</code> on asset <code>AES</code> (<code>alg:aes:0c70a96da5607a80</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-256</code> (<code>alg:aes-256:3079453204441955</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-256-GCM</code> (<code>alg:aes-256-gcm:b1f33ad78f553788</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-ECB</code> (<code>alg:aes-ecb:91d19c95a17fa604</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>MAC-OK</code> on asset <code>HMAC-SHA-256</code> (<code>alg:hmac-sha-256:a26bc9d21ab4bf12</code>): HMAC with SHA-2 or SHA-3; no quantum action needed.</li>
+</ul>
+<h3 id="top-5-actions">Top 5 actions</h3>
+<ol>
+<li>CRITICAL <code>FIND-TRUST-ALL</code> on <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): Remove the trust-all TrustManager and use the platform default. Pins in a Network Security Config are set by the app that uses this library.</li>
+<li>HIGH <code>WEAK-TLS-LT12</code> on <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>): Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions.</li>
+<li>MEDIUM <code>WEAK-AES-ECB</code> on <code>AES-ECB</code> (<code>alg:aes-ecb:91d19c95a17fa604</code>): Use AES-GCM with a fresh random IV for every encryption.</li>
+<li>LOW <code>QV-TLS-KEX</code> on <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.</li>
+<li>LOW <code>QV-TLS-KEX</code> on <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.</li>
+</ol>
+<h3 id="dated-deadlines">Dated deadlines</h3>
+<table>
+<thead><tr><th>Rule</th><th>Deprecated after</th><th>Disallowed after</th><th>Jurisdiction</th></tr></thead>
+<tbody>
+<tr><td><code>QV-RSA</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+<tr><td><code>QV-TLS-KEX</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+</tbody>
+</table>
+</section>
+<section id="assets">
+<h2>Assets</h2>
+<h3 id="asset-1">Algorithms: <code>AES</code> (<code>alg:aes:0c70a96da5607a80</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;legacy&#40;[B[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-2">Algorithms: <code>AES-256</code> (<code>alg:aes-256:3079453204441955</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;seal&#40;[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-3">Algorithms: <code>AES-256-GCM</code> (<code>alg:aes-256-gcm:b1f33ad78f553788</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;seal&#40;[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-4">Algorithms: <code>AES-ECB</code> (<code>alg:aes-ecb:91d19c95a17fa604</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;legacy&#40;[B[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-AES-ECB</code> (Plan &#40;dated)): AES in ECB mode leaks patterns of the plaintext. What to do: Use AES-GCM with a fresh random IV for every encryption. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 3 initial public draft &#40;Oct 2024) §2.2 Table 2: ECB disallowed for data encryption; NIST SP 800-38A; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-5">Algorithms: <code>HMAC-SHA-256</code> (<code>alg:hmac-sha-256:a26bc9d21ab4bf12</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;tag&#40;[B[B)[B; com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;tag&#40;[B[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>MAC-OK</code> (Information): HMAC with SHA-2 or SHA-3; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-6">Algorithms: <code>MD5</code> (<code>alg:md5:1282fea507fd8281</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>LEGACY</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/util/Checksums.class Lcom/example/util/Checksums;-&gt;md5&#40;[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>LEGACY-MD5-OTHER</code> (Plan &#40;dated)): MD5 outside signatures and key derivation; acceptable only where collision resistance is not needed. What to do: Check that this use does not need collision resistance, and plan a move to SHA-256. CWE: <code>CWE-328</code>. Sources: NIST IR 8547 &#40;final, Oct 2026).</li>
+</ul>
+<h3 id="asset-7">Algorithms: <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>RSA today</td><td>FINE TODAY, quantum-vulnerable</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;sign&#40;[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;sign&#40;[B)[B</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-8">Algorithms: <code>RSA-PKCS1-1.5-SHA-256</code> (<code>alg:rsa-pkcs1-1-5-sha-256:c5f8209f34f5a99e</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>RSA today</td><td>NOT DETERMINED: key size</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;sign&#40;[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: <code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;sign&#40;[B)[B</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-9">Algorithms: <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>LEGACY</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayCrypto.class Lcom/example/paysdk/PayCrypto;-&gt;fingerprint&#40;[B)[B</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>LEGACY-SHA1-OTHER</code> (Plan &#40;dated)): SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed. What to do: Check that this use does not need collision resistance, and plan a move to SHA-256. CWE: <code>CWE-328</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); NIST SP 800-131A Rev. 2 §9.</li>
+</ul>
+<p>No Keys found in analysed code &#40;coverage: FULL, 100.00% of code bytes).</p>
+<h3 id="asset-10">Protocols: <code>TLS</code> (<code>proto:tls-platform:4c7d35e1d0bb55ac</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayTls.class Lcom/example/paysdk/PayTls;-&gt;context&#40;)Ljavax/net/ssl/SSLContext;</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-TLS-LT12</code> (Fix before release): This library explicitly asks for a TLS/SSL version below TLS 1.2. What to do: Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client &#40;setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions. CWE: <code>CWE-327</code>. Sources: RFC 8996; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-11">Protocols: <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>CRITICAL</td></tr>
+<tr><td>Owner</td><td><code>demo-sdk</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>com/example/paysdk/PayTls$AcceptAll.class Lcom/example/paysdk/PayTls$AcceptAll;-&gt;checkServerTrusted&#40;[Ljava/security/cert/X509Certificate;Ljava/lang/String;)V</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>CRITICAL <code>FIND-TRUST-ALL</code> (Fix before release): A TrustManager accepts every certificate, so anyone on the network can read and change the traffic. What to do: Remove the trust-all TrustManager and use the platform default. Pins in a Network Security Config are set by the app that uses this library. CWE: <code>CWE-295</code>. Sources: OWASP MASVS-NETWORK; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<p>No Certificates found in analysed code &#40;coverage: FULL, 100.00% of code bytes).</p>
+</section>
+<section id="library-capabilities">
+<h2>Library capabilities (not evidence of use)</h2>
+<p>None found.</p>
+</section>
+<section id="protector-findings">
+<h2>Protector findings</h2>
+<p>No protector findings. These are kept out of the library&#39;s counts.</p>
+</section>
+<section id="coverage">
+<h2>Coverage</h2>
+<p>Coverage: FULL (100.00% of code bytes analysed: 3846 of 3846 bytes). Scan complete: yes.</p>
+<table>
+<thead><tr><th>Signal</th><th>Affects</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td><code>CODE-SHARE</code></td><td>note</td><td><code>100.00% of code bytes analysed &#40;3846 of 3846)</code></td></tr>
+</tbody>
+</table>
+<p>Not analysed:</p>
+<ul>
+<li><code>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</code></li>
+<li><code>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</code></li>
+<li><code>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites &#40;strings are scanned, code is not).</code></li>
+</ul>
+<ul>
+<li>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</li>
+<li>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites &#40;strings are scanned, code is not).</li>
+<li>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</li>
+</ul>
+<p>Analyzer failures: none.</p>
+</section>
+<section id="method-and-limits">
+<h2>Method and limits</h2>
+<p>Method and limits, text version 1.</p>
+<ul>
+<li>CBOMatic performs static analysis of the library file &#40;AAR or JAR); its class files are converted to DEX in memory. It does not run the library, does not decompile it to source and does not observe network traffic.</li>
+<li>Usage kinds: CALLED means the library&#39;s code calls a crypto API with this algorithm; CONFIG means a configuration file &#40;for example the network security config) selects it; CAPABILITY: The code is in this library. The scan found no call that uses it. Counts and tables cover CALLED and CONFIG only.</li>
+<li>Coverage states how much of the code was analysed &#40;share of code bytes, with signals such as protectors, frameworks and code loaded at runtime). When coverage is not FULL, the inventory is a lower bound.</li>
+<li>Values that cannot be seen in the library file are marked with footnotes [F1] to [F7] in the CSV files; vendor statements from the supplement file are marked as declared.</li>
+<li>Quantum-vulnerability findings are not CVEs. Status and quantum status follow the rule pack named in the disclaimer and the evaluation date.</li>
+<li>This report is an inventory aid, not an audit opinion or a certification.</li>
+</ul>
+</section>
+<section id="disclaimer">
+<h2>Disclaimer</h2>
+<p>Generated by CBOMatic <code>0.1.0-dev</code> with rule pack <code>2026.12.1</code> on reproducible build, evaluated as of 2027-04-16, from static analysis of <code>demo-sdk.jar</code> (SHA-256 <code>48983454c1c3a09d25f967e887ee990532bdc1b24f1cb1977e3a58f5b58423e4</code>). Coverage: FULL (100.00% of code bytes analysed). Artefact role: <code>unknown</code>. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.</p>
+</section>
+</body>
+</html>

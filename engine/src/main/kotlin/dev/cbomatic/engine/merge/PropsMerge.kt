@@ -11,6 +11,7 @@ import dev.cbomatic.api.Purpose
 import dev.cbomatic.api.SecretKeyProps
 import dev.cbomatic.engine.normalise.Normaliser
 import java.util.Locale
+import java.util.SortedMap
 
 /**
  * Merges the properties of findings that share one identity key (§6.2: one asset, many occurrences). Identity fields are
@@ -50,8 +51,23 @@ internal object PropsMerge {
             hndl = Normaliser.hndl(first.primitive, functions),
             flags = a.flatMap { it.flags }.distinct().sorted(),
             keySizeSource = if (a.any { it.keySizeSource == OBSERVED }) OBSERVED else firstOf(a.map { it.keySizeSource }),
-            properties = a.reversed().fold(sortedMapOf()) { m, p -> m.apply { putAll(p.properties) } },
+            properties = properties(a),
         )
+    }
+
+    /**
+     * The first value of each property. Different raw curve names are all listed, `unknown` for a part that names none:
+     * one name must not speak for a key with another curve or one that cannot be read (F02f).
+     */
+    private fun properties(a: List<AlgorithmProps>): SortedMap<String, String> {
+        val all = a.reversed().fold(sortedMapOf<String, String>()) { m, p -> m.apply { putAll(p.properties) } }
+        val curves = a.map { it.properties[Normaliser.RAW_CURVE] }.distinct()
+        if (curves.size > 1) {
+            val names = curves.filterNotNull().sorted()
+            val open = null in curves || names.size > MAX_RAW_CURVES
+            all[Normaliser.RAW_CURVE] = (names.take(MAX_RAW_CURVES) + listOfNotNull("unknown".takeIf { open })).joinToString(",")
+        }
+        return all
     }
 
     private fun certificate(c: List<CertificateProps>): CertificateProps {
@@ -78,6 +94,7 @@ internal object PropsMerge {
 
     private fun template(t: List<KeyTemplateProps>): KeyTemplateProps = t.first().copy(
         size = t.firstNotNullOfOrNull { it.size },
+        sizeSource = if (t.any { it.sizeSource == OBSERVED }) OBSERVED else t.first().sizeSource,
         purposes = t.flatMap { it.purposes }.distinct().sorted(),
         blockModes = t.flatMap { it.blockModes }.distinct().sorted(),
         paddings = t.flatMap { it.paddings }.distinct().sorted(),
@@ -116,6 +133,9 @@ internal object PropsMerge {
     private fun firstOf(v: List<String?>): String? = v.filterNotNull().minOrNull()
 
     private const val OBSERVED = "observed"
+
+    /** A file with many curve names cannot grow the text. */
+    private const val MAX_RAW_CURVES = 8
     private val PURPOSE_ORDER: List<Purpose?> = listOf(Purpose.SIGNATURE, Purpose.KEY_DERIVATION, Purpose.INTEGRITY, Purpose.UNKNOWN, null, Purpose.CACHE_KEY)
 }
 

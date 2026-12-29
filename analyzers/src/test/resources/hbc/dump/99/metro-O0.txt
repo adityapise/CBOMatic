@@ -1,0 +1,199 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: 8cb7c60268f851300a314e3fa5a5688e8bb0e58a
+  Function count: 6
+  String count: 12
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 0
+  Value buffer size (bytes): 9
+  Shape table count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..5]: global
+s2[ASCII, 6..26]: test-key-not-a-secret
+i3[ASCII, 27..29] #503E2D12: AES
+i4[ASCII, 30..32] #50ABB630: ECB
+i5[ASCII, 33..35] #FDDAE4AD: __d
+i6[ASCII, 36..42] #47441A08: default
+i7[ASCII, 43..49] #4A9C5802: encrypt
+i8[ASCII, 50..56] #C765D706: exports
+i9[ASCII, 57..59] #D4703C24: key
+i10[ASCII, 60..63] #62DFA7E7: mode
+i11[ASCII, 64..67] #3B81F200: seal
+
+Literal Value Buffer:
+[int 1]
+[int 2]
+
+Function<global>(1 params, 19 registers, 0 numbers, 0 non-pointers):
+    CreateTopLevelEnvironment r4, 0
+    LoadConstUndefined r2
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r7, r4, Function<>
+    NewArrayWithBuffer r5, 2, 2, 0
+    LoadConstUndefined r3
+    LoadConstZero     r6
+    Call4             r2, r2, r3, r7, r6, r5
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r3, r4, Function<>
+    NewArray          r7, 0
+    LoadConstUndefined r6
+    LoadConstUInt8    r5, 1
+    Call4             r2, r2, r6, r3, r5, r7
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r4, r4, Function<>
+    NewArray          r6, 0
+    LoadConstUndefined r3
+    LoadConstUInt8    r5, 2
+    Call4             r2, r2, r3, r4, r5, r6
+    Mov               r1, r2
+    Ret               r1
+
+Function<>(8 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 9
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r1, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r1, 2, r2
+    LoadParam         r2, 4
+    StoreToEnvironment r1, 3, r2
+    LoadParam         r2, 5
+    StoreToEnvironment r1, 4, r2
+    LoadParam         r2, 6
+    StoreToEnvironment r1, 5, r2
+    LoadParam         r2, 7
+    StoreToEnvironment r1, 6, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r1, 7, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r1, 8, r2
+    LoadFromEnvironment r2, r1, 1
+    LoadFromEnvironment r3, r1, 6
+    GetByIndex        r3, r3, 0
+    LoadConstUndefined r4
+    Call2             r2, r2, r4, r3
+    StoreToEnvironment r1, 7, r2
+    LoadFromEnvironment r2, r1, 2
+    LoadFromEnvironment r4, r1, 6
+    GetByIndex        r4, r4, 1
+    LoadConstUndefined r3
+    Call2             r2, r2, r3, r4
+    StoreToEnvironment r1, 8, r2
+    LoadFromEnvironment r2, r1, 5
+    CreateClosure     r1, r1, Function<>
+    PutByIdLoose      r2, r1, 0, "seal"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(8 params, 5 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r4, 0
+    CreateEnvironment r4, r4, 7
+    LoadParam         r2, 1
+    StoreToEnvironment r4, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r4, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r4, 2, r2
+    LoadParam         r2, 4
+    StoreToEnvironment r4, 3, r2
+    LoadParam         r2, 5
+    StoreToEnvironment r4, 4, r2
+    LoadParam         r2, 6
+    StoreToEnvironment r4, 5, r2
+    LoadParam         r2, 7
+    StoreToEnvironment r4, 6, r2
+    LoadFromEnvironment r2, r4, 4
+    NewObject         r1
+    NewObject         r3
+    CreateClosure     r4, r4, Function<encrypt>
+    DefineOwnById     r3, r4, 0, 7
+    DefineOwnById     r1, r3, 1, 3
+    NewObject         r3
+    LoadConstUInt8    r4, 1
+    DefineOwnById     r3, r4, 2, 4
+    DefineOwnById     r1, r3, 3, 10
+    PutByIdLoose      r2, r1, 4, "exports"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(8 params, 4 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r2, r2, 7
+    LoadParam         r1, 1
+    StoreToEnvironment r2, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r2, 1, r1
+    LoadParam         r1, 3
+    StoreToEnvironment r2, 2, r1
+    LoadParam         r1, 4
+    StoreToEnvironment r2, 3, r1
+    LoadParam         r1, 5
+    StoreToEnvironment r2, 4, r1
+    LoadParam         r1, 6
+    StoreToEnvironment r2, 5, r1
+    LoadParam         r1, 7
+    StoreToEnvironment r2, 6, r1
+    LoadFromEnvironment r2, r2, 5
+    NewObject         r1
+    LoadConstString   r3, "test-key-not-a-se"...
+    DefineOwnById     r1, r3, 0, 9
+    PutByIdLoose      r2, r1, 1, "default"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(2 params, 18 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r6, 0
+    CreateEnvironment r3, r6, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadFromEnvironment r2, r6, 7
+    GetByIdShort      r2, r2, 0, "AES"
+    GetByIdShort      r1, r2, 1, "encrypt"
+    LoadFromEnvironment r3, r3, 0
+    LoadFromEnvironment r4, r6, 8
+    GetByIdShort      r4, r4, 2, "key"
+    NewObject         r5
+    LoadFromEnvironment r6, r6, 7
+    GetByIdShort      r6, r6, 3, "mode"
+    GetByIdShort      r6, r6, 4, "ECB"
+    DefineOwnById     r5, r6, 0, 10
+    Call4             r1, r1, r2, r3, r4, r5
+    Ret               r1
+
+Function<encrypt>(2 params, 3 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadFromEnvironment r1, r1, 0
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

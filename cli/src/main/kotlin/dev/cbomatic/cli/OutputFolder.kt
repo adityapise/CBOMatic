@@ -36,6 +36,12 @@ public class OutputFolder(private val ownedFiles: Set<String>) {
         return clean("${id}_${versionCode ?: 0}_${localDate.format(DateTimeFormatter.ofPattern("yyyyMMdd", Locale.ROOT))}")
     }
 
+    /** [defaultName] of an AAR or JAR: `<name>[_<version>]_<yyyyMMdd>`. */
+    public fun defaultLibraryName(name: String?, version: String?, inputFileName: String, localDate: LocalDate): String {
+        val date = "_" + localDate.format(DateTimeFormatter.ofPattern("yyyyMMdd", Locale.ROOT))
+        return libraryName(name, version, inputFileName, MAX_NAME - date.length) + date
+    }
+
     /** Renames [staging] to [name] (or `name_2`, …) under the same root; returns the final folder. */
     public fun finishDefault(staging: Path, name: String, move: (Path, Path) -> Unit = { a, b -> Files.move(a, b, StandardCopyOption.ATOMIC_MOVE) }): Path {
         repeat(AtomicFileWriter.RETRIES + 1) { i ->
@@ -133,6 +139,24 @@ public class OutputFolder(private val ownedFiles: Set<String>) {
 
         /** `[A-Za-z0-9._-]` only, cut to [MAX_NAME] characters (§8.1). */
         public fun clean(name: String): String = unsafe.replace(name, "_").take(MAX_NAME)
+
+        private val reserved = Regex("(?i)^(con|prn|aux|nul|com[0-9]|lpt[0-9])($|[._].*)")
+
+        private val extension = Regex("(?i)\\.(jar|aar)$")
+
+        /**
+         * `<name>[_<version>]` of a library, sanitised and at most [max] characters; a missing version is left out, a long
+         * name is cut before the version. A name taken from the file name loses `.jar` or `.aar`. A name that Windows keeps
+         * for a device, or that would read as an option (`-rf`), gets `_` in front.
+         */
+        public fun libraryName(name: String?, version: String?, inputFileName: String, max: Int = MAX_NAME): String {
+            val given = name?.takeIf { it.isNotBlank() && it != inputFileName }
+            val id = given ?: inputFileName.replace(extension, "").ifEmpty { inputFileName }
+            val suffix = version?.takeIf { it.isNotBlank() }?.let { clean("_$it").take(max / 2) }.orEmpty()
+            val head = unsafe.replace(id, "_")
+            val guarded = if (head.startsWith("-") || reserved.matches(head + suffix)) "_$head" else head
+            return guarded.take(max - suffix.length) + suffix
+        }
 
         private fun e006(detail: String): Nothing = throw UsageException(ErrorCatalogue.E006, detail)
     }

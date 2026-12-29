@@ -1,0 +1,142 @@
+Bytecode File Information:
+  Bytecode version number: 96
+  Source hash: 916da176e4299eb89ef52c0c429639e232c9e174
+  Function count: 5
+  String count: 14
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..2]: ECB
+s2[ASCII, 1..3]: CBC
+s3[ASCII, 11..19]: crypto-js
+s4[ASCII, 23..28]: global
+i5[ASCII, 3..10] #8F5A96B1: CryptoJS
+i6[ASCII, 19..22] #3AC6CE57: size
+i7[ASCII, 29..37] #5B71ECCC: byClosure
+i8[ASCII, 36..42] #EB75CA32: require
+i9[ASCII, 43..46] #62DFA7E7: mode
+i10[ASCII, 46..52] #C765D706: exports
+i11[ASCII, 53..58] #2A322C6E: module
+i12[ASCII, 59..67] #512427B6: oneBranch
+i13[ASCII, 68..75] #1B7AAD93: previous
+
+Array Buffer:
+Function<global>(1 params, 12 registers, 0 symbols):
+    DeclareGlobalVar  "CryptoJS"
+    DeclareGlobalVar  "byClosure"
+    DeclareGlobalVar  "previous"
+    DeclareGlobalVar  "oneBranch"
+    CreateEnvironment r0
+    CreateClosure     r1, r0, Function<byClosure>
+    GetGlobalObject   r2
+    PutById           r2, r1, 1, "byClosure"
+    CreateClosure     r1, r0, Function<previous>
+    PutById           r2, r1, 2, "previous"
+    CreateClosure     r0, r0, Function<oneBranch>
+    PutById           r2, r0, 3, "oneBranch"
+    TryGetById        r3, r2, 1, "require"
+    LoadConstUndefined r1
+    LoadConstString   r0, "crypto-js"
+    Call2             r0, r3, r1, r0
+    PutById           r2, r0, 4, "CryptoJS"
+    TryGetById        r1, r2, 2, "module"
+    GetByIdShort      r3, r2, 3, "byClosure"
+    NewArray          r0, 4
+    PutOwnByIndex     r0, r3, 0
+    GetByIdShort      r3, r2, 4, "previous"
+    PutOwnByIndex     r0, r3, 1
+    GetByIdShort      r3, r2, 5, "oneBranch"
+    PutOwnByIndex     r0, r3, 2
+    GetByIdShort      r2, r2, 6, "CryptoJS"
+    PutOwnByIndex     r0, r2, 3
+    PutById           r1, r0, 5, "exports"
+    Ret               r0
+
+Function<byClosure>(3 params, 12 registers, 1 symbols):
+    CreateEnvironment r1
+    LoadConstString   r0, "ECB"
+    StoreToEnvironment r1, 0, r0
+    LoadParam         r3, 2
+    LoadConstUndefined r0
+    CreateClosure     r2, r1, Function<>
+    Call2             r2, r3, r0, r2
+    LoadFromEnvironment r2, r1, 0
+    LoadParam         r1, 1
+    Call2             r1, r1, r0, r2
+    Ret               r0
+
+Function<>(1 params, 2 registers, 0 symbols):
+    GetEnvironment    r1, 0
+    LoadConstString   r0, "CBC"
+    StoreToEnvironment r1, 0, r0
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<previous>(3 params, 19 registers, 0 symbols):
+    LoadParam         r6, 1
+    LoadParam         r5, 2
+    LoadConstZero     r4
+    Less              r7, r4, r6
+    LoadConstString   r2, "CBC"
+    LoadConstUndefined r0
+    LoadConstString   r1, "ECB"
+    LoadConstNull     r3
+    JmpFalse          L1, r7
+L3:
+    NewObject         r8
+    PutNewOwnByIdShort r8, r1, "mode"
+    Mov               r9, r3
+    Mov               r7, r4
+    JmpFalse          L2, r9
+    GetByIdShort      r9, r9, 1, "mode"
+    Call2             r9, r5, r0, r9
+L2:
+    PutById           r8, r2, 1, "mode"
+    Inc               r4, r7
+    Mov               r3, r8
+    JLess             L3, r4, r6
+L1:
+    Ret               r0
+
+Function<oneBranch>(3 params, 11 registers, 0 symbols):
+    NewObject         r0
+    LoadConstUInt8    r1, 128
+    PutNewOwnByIdShort r0, r1, "size"
+    LoadParam         r1, 1
+    JmpFalse          L1, r1
+    LoadConstString   r1, "ECB"
+    PutById           r0, r1, 1, "mode"
+L1:
+    GetByIdShort      r2, r0, 1, "mode"
+    LoadParam         r1, 2
+    LoadConstUndefined r0
+    Call2             r1, r1, r0, r2
+    Ret               r0
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+
+Debug scope descriptor table:
+  0x0000  end of debug scope descriptor table
+
+Textified callees table:
+  0x0000  end of textified callees table
+
+Debug string table:
+  0x0000  end of debug string table

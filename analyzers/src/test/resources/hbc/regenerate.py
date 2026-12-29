@@ -14,7 +14,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 # bytecode version -> compiler package version
 COMPILERS = {96: "0.17.0", 98: "250829098.0.19", 99: "260318099.0.9"}
-SMALL = ["crypto", "decoy", "flow", "interop", "join", "libs", "metro", "mid"]
+SMALL = ["classes", "crypto", "decoy", "flow", "interop", "join", "libs", "metro", "mid", "switch", "traps", "values"]
+# 96 rejects `class`.
+SINCE = {"classes": 98}
+# Also built without -O, as <name>-O0.
+UNOPTIMISED = ["classes", "crypto", "interop", "join", "libs", "metro", "traps", "values"]
 COMPILE = ["-emit-binary", "-O", "-g0"]
 COMPILE_O0 = ["-emit-binary", "-O0", "-g0"]
 DUMP = ["-b", "-dump-bytecode"]
@@ -55,6 +59,24 @@ def dump(compiler, data):
     return text.replace(b"\r\n", b"\n")
 
 
+def instructions(compiler, data):
+    """(count, SHA-256) of all instructions with offset and raw operands: `-pretty=false` lines, functions separated
+    by "F". The text of a double differs between C libraries and is replaced."""
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, "in.hbc").write_bytes(data)
+        text = run(compiler, [*DUMP, "-pretty=false", "in.hbc"], tmp).decode("latin-1")
+    lines, count = [], 0
+    for line in text.replace("\r\n", "\n").split("\n"):
+        if re.match(r"\w*<.*>\(\d+ params", line):
+            lines.append("F")
+        found = re.match(r"\[@ (\d+)\] (.*)$", line)
+        if found:
+            operands = re.sub(r"[^ ]+<Double>", "_<Double>", found.group(2).rstrip())
+            lines.append(found.group(1) + " " + operands)
+            count += 1
+    return count, hashlib.sha256("".join(l + "\n" for l in lines).encode("latin-1")).hexdigest()
+
+
 def extract(text):
     lines = text.split(b"\n")
     seen, kept = set(), []
@@ -72,6 +94,7 @@ def sha256(path):
 
 def main(compilers):
     lock = ["# Written by regenerate.py. HermesFixturesTest checks every line."]
+    digests = ["# version file instructions sha256, from `-b -dump-bytecode -pretty=false` (see regenerate.py)."]
     for version, package in COMPILERS.items():
         compiler = compilers / package / "package" / "hermesc" / "win64-bin" / "hermesc.exe"
         about = run(compiler, ["--version"], compilers).decode()
@@ -80,15 +103,19 @@ def main(compilers):
         lock.append("compiler %d package=%s release=%s sha256=%s" % (version, package, release, sha256(compiler)))
         out = ROOT / "dump" / str(version)
         out.mkdir(parents=True, exist_ok=True)
-        builds = [(name, name, COMPILE) for name in SMALL] + [("crypto", "crypto-O0", COMPILE_O0)]
+        builds = [(name, name, COMPILE) for name in SMALL if version >= SINCE.get(name, 0)]
+        builds += [(name, name + "-O0", COMPILE_O0) for name in UNOPTIMISED if version >= SINCE.get(name, 0)]
         for source, name, options in builds:
             js = (source + ".js", (ROOT / "src" / (source + ".js")).read_bytes())
             data = compile_to(compiler, options, js, ROOT / "bin" / str(version) / (name + ".hbc"))
             (out / (name + ".txt")).write_bytes(dump(compiler, data))
+            digests.append("%d %s %d %s" % (version, name, *instructions(compiler, data)))
         packed = ROOT / "bin" / str(version) / "long.hbc.gz"
         data = compile_to(compiler, COMPILE, ("long.js", long_source(version).encode()), packed)
         packed.write_bytes(gzip.compress(data, 9, mtime=0))
         (out / "long.extract.txt").write_bytes(extract(dump(compiler, data)))
+        digests.append("%d long %d %s" % (version, *instructions(compiler, data)))
+    (ROOT / "instructions.txt").write_bytes(("\n".join(digests) + "\n").encode())
     lock.append("options compile %s" % " ".join(COMPILE))
     lock.append("options compile-O0 %s" % " ".join(COMPILE_O0))
     lock.append("options dump %s" % " ".join(DUMP))

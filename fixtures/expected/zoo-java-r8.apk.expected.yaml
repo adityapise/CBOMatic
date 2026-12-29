@@ -291,9 +291,9 @@ expect:
     usage: CALLED
     owner: UNATTRIBUTED
     minConfidence: HIGH
-    status: WEAK_NOW
+    status: ACTION_REQUIRED
     quantumStatus: QUANTUM_VULNERABLE
-    rules: [QV-RSA, WEAK-RSA-RAW]
+    rules: [CHECK-RSA-RAW, QV-RSA]
   - case: jv022
     asset: { type: ALGORITHM, name: SHA-384 }
     fields: { primitive: hash, purpose: key-derivation, flags: [KDF_INPUT_CONST] }
