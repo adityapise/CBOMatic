@@ -174,6 +174,7 @@ All codes: [docs/exit-codes.md](docs/exit-codes.md). All options: `cbomatic scan
 | [Exit codes and messages](docs/exit-codes.md) | What does this code mean? |
 | [FAQ for bank reviewers](docs/faq-bank-reviewers.md) | I received a CBOMatic CBOM. How do I read it? |
 | [Security pack](docs/security-pack.md) | Is the tool safe to run on a confidential build? |
+| [Architecture](docs/architecture.md) | How does it work inside, and which test proves each promise? |
 | [Sample outputs](samples/README.md) | What do the results of a scan look like? |
 | [Validation report](docs/validation/v0.1.md) | How well does it detect, and what does it miss? |
 
