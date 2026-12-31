@@ -223,7 +223,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
             listOfNotNull(
                 "Status" to a.status.name,
                 "Quantum status" to a.quantumStatus.name,
-                a.rsaToday?.let { "RSA today" to o(it.text) },
+                a.rsaToday?.let { "RSA today" to o(RsaText.withSizeNote(it.text, a, rows.shippedRsaSizes)) },
                 a.statusInheritedFrom?.let { "Status inherited from" to cell(it) },
                 "Highest severity" to worst,
                 "Owner" to rows.owners(a).joinToString(", ") { cell(it) }.ifEmpty { "none" },

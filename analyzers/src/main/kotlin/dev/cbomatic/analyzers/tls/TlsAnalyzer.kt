@@ -13,10 +13,14 @@ import dev.cbomatic.analyzers.native.NativeAnalyzer
 import dev.cbomatic.analyzers.pin.PinLookup
 import dev.cbomatic.api.AnalysisContext
 import dev.cbomatic.api.Analyzer
+import dev.cbomatic.api.AnalyzerDiagnostic
 import dev.cbomatic.api.AnalyzerResult
 import dev.cbomatic.api.ArtifactView
+import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.Confidence
+import dev.cbomatic.api.CoverageLevel
 import dev.cbomatic.api.CoverageSignal
+import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.FactKey
 import dev.cbomatic.api.InputFact
@@ -97,6 +101,8 @@ public class TlsAnalyzer : Analyzer {
         // A subclass found by the hierarchy is located at its DEX file; in a library that is the jar, so name the class entry.
         ctx.fact(LibraryFacts.KEY)?.let { lib -> findings.replaceAll { if (it is CodeFinding) LibraryCode.relocate(it, lib.classes) else it } }
         var nscPins = 0
+        val diagnostics = mutableListOf<AnalyzerDiagnostic>()
+        val signals = mutableListOf<CoverageSignal>()
         if (base != null) {
             val limits = CertLimits(ctx.limits.maxCertBytes, ctx.objectLimits.certificatesPerEntry, ctx.budgets.asn1NodesPerObject)
             val byPath = entries.filter { it.container == base.container }.associateBy { it.path }
@@ -111,13 +117,17 @@ public class TlsAnalyzer : Analyzer {
             val nsc = NscFindings(base, defaults, range, limits, io).build()
             findings += PinLookup.resolveAll(nsc.findings, ctx.asOf)
             nscPins = nsc.pinCount
+            // The diagnostic counts as a failed unit; the signal says in the reports what is missing.
+            listOfNotNull(NscFindings.NOT_READ.takeIf { nsc.notRead }, NscFindings.CLEARTEXT_UNRESOLVED.takeIf { nsc.cleartextUnknown }).forEach { code ->
+                diagnostics += AnalyzerDiagnostic(ID, code, DiagnosticStatus.FAILED, listOf(base.manifestEntry))
+                signals += CoverageSignal(code, CodeMeanings.of(code).meaning, CoverageLevel.REDUCED, listOf(base.manifestEntry))
+            }
         }
         stacks.bundled.forEach { b ->
             findings += stackFinding(Location(b.entry, null, null), b.path, b.stack)
         }
         stacks.dart?.let { entry -> findings += stackFinding(Location(entry, null, null), pathOf(entries, entry), TlsStacks.DART) }
 
-        val signals = mutableListOf<CoverageSignal>()
         val scoped = listOfNotNull(stacks.dart, base?.manifestEntry?.takeIf { stacks.dotnet })
         if (stacks.dart != null || stacks.dotnet) signals += CoverageSignal(NSC_SCOPE, NSC_SCOPE_NOTE, null, scoped.sorted().distinct())
         val credited = stacks.platformClients.isNotEmpty()
@@ -127,7 +137,7 @@ public class TlsAnalyzer : Analyzer {
             )
         }
         ctx.publish(TLS_FACTS, TlsFacts(stacks, nscPins, nscPins > 0 && credited))
-        return AnalyzerResult(findings.sortedWith(ORDER), signals, emptyList())
+        return AnalyzerResult(findings.sortedWith(ORDER), signals, diagnostics)
     }
 
     /** A protocol finding for a TLS stack the app bundles: versions unknown statically, so all lists stay null. */

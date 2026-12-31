@@ -68,6 +68,8 @@ public data class ManifestData(
     override val splitTypes: List<String> = emptyList(),
     override val playSplitsRequired: Boolean = false,
     override val launcherAliasTargets: List<String> = emptyList(),
+    /** `usesCleartextTraffic` names a resource that was not read: [usesCleartextTraffic] is null and means nothing. */
+    val usesCleartextUnresolved: Boolean = false,
 ) : ManifestModel
 
 /** One configuration of an XML resource: qualifiers (`""` = default), container-relative path, parsed tree. */
@@ -84,8 +86,14 @@ public interface ResourceTable {
     /** `@raw/…` and other file resources, in the same order. */
     public fun resolveFile(ref: ResRef): List<ResolvedFile>
 
+    /** True if a configuration of [ref] is not a file but, say, an alias to another resource: [resolveFile] leaves it out. */
+    public fun hasOtherThanFiles(ref: ResRef): Boolean = false
+
     /** Name of a resource ID, or null if the table does not define it. */
     public fun name(id: Int): ResRef?
+
+    /** A bool resource, or null if the table cannot tell: not there, not a bool, or configurations that differ. */
+    public fun boolValue(id: Int): Boolean? = null
 
     /** String resources: name → value, default configuration only (material scan, P14b). */
     public fun strings(): Sequence<Pair<String, String>>

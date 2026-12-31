@@ -35,7 +35,7 @@ $app = Join-Path $root 'fixtures/bin/demo-bank-r8-universal.apk'
 
 # ---- the blocks of the README ----------------------------------------------------------------------------------------
 
-$versionLine = "`$version = '0.1.2'"
+$versionLine = "`$version = '0.1.3'"
 $pathLine = "[Environment]::SetEnvironmentVariable('Path', `"`$userPath;`$bin`", 'User')"
 $pathStandIn = "`$env:README_USER_PATH = `"`$userPath;`$bin`""
 

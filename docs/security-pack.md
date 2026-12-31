@@ -104,7 +104,7 @@ connection, so do this on another computer if necessary. Replace `OWNER/REPOSITO
 downloaded the file:
 
 ```
-gh attestation verify cbomatic-0.1.2-windows-x64.zip --repo OWNER/REPOSITORY
+gh attestation verify cbomatic-0.1.3-windows-x64.zip --repo OWNER/REPOSITORY
 ```
 
 **No Windows code signature in v0.1.** `cbomatic.bat` and our `.jar` files have no Authenticode signature. If your company

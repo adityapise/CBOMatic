@@ -15,6 +15,7 @@ import dev.cbomatic.outputs.csv.CsvDocument
 import dev.cbomatic.outputs.csv.CsvLayout
 import dev.cbomatic.outputs.csv.OutputContext
 import dev.cbomatic.outputs.csv.Table9Rows
+import dev.cbomatic.outputs.report.RsaText
 import dev.cbomatic.outputs.sanitise.Sanitiser
 import java.io.OutputStream
 import java.util.Locale
@@ -50,10 +51,17 @@ public object FindingsCsv {
     private fun cells(a: Asset, name: String, h: RuleHit, rows: Table9Rows): List<String> {
         // A hit that only some places prove names those places, their owners, usage and confidence (F02a).
         val at = if (h.places.isEmpty()) a else a.copy(occurrences = h.places, occurrencesOmitted = h.placesOmitted)
-        return listOf(a.bomRef, name, a.status.name, a.quantumStatus.name, RsaToday.ofRow(a, h)?.text ?: notOfRow(a, rows)) + hit(h) + listOf(
+        return listOf(a.bomRef, name, a.status.name, a.quantumStatus.name, rsaCell(a, h, rows)) + hit(h) + listOf(
             rows.owners(at).joinToString("; "), rows.usages(at).joinToString("; "), rows.confidences(at).joinToString("; "),
             rows.coverage, rows.evidence(at), Sanitiser.cap(h.whatToDo) + rows.useNotKnown(a, h),
         )
+    }
+
+    /** F02m: a shipped private key that is or may be RSA, and the algorithm of its size, do not read as fine. */
+    private fun rsaCell(a: Asset, h: RuleHit, rows: Table9Rows): String {
+        rows.keyWarnings[a.bomRef]?.let { return it }
+        val value = RsaToday.ofRow(a, h) ?: return notOfRow(a, rows)
+        return RsaText.withSizeNote(value.text, a, rows.shippedRsaSizes)
     }
 
     /** F02b: a key has no value of its own; the row of its RSA algorithm has it. */

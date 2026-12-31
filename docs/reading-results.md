@@ -65,6 +65,15 @@ needs a migration plan, not an urgent fix. A finding about the APK file itself (
 Other algorithms show `n/a`, and a row of an RSA key shows `see the algorithm row`. In
 `findings.csv` the row of a check says "to check" even when another place of the same entry is weak.
 
+A private key inside the file changes this. Anyone with the file can copy it, so it does not wait for a migration plan:
+
+- The row of a shipped private RSA key shows `PRIVATE KEY IN THE FILE: replace it now`. A private key whose type the
+  scan cannot read, such as an encrypted PKCS#8 key, shows `PRIVATE KEY IN THE FILE, may be RSA: replace it now`.
+- The RSA entry of the size of such an RSA key adds `a private key of this size is in the file, see the row of the key`.
+- The RSA sentence starts with the number of these keys ("at least", because keys that cannot be told apart are counted
+  once), and says that RSA marked fine today needs a migration plan, not an urgent fix, unless its private key is in
+  the file.
+
 The two check rules:
 
 - `CHECK-RSA-SIZE`: the code can use more than one key size and at least one is below 2048 bits, or one size is below

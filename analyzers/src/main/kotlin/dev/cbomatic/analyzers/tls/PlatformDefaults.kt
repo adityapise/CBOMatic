@@ -25,6 +25,9 @@ public class PlatformDefaults(private val d: NscDefaults) {
         return CleartextDefault(false, older)
     }
 
+    /** Whether `usesCleartextTraffic` of an app of this targetSdk counts at all. */
+    public fun usesCleartextCounts(targetSdk: Int?): Boolean = (targetSdk ?: 0) < d.usesCleartextIgnoredFromTargetSdk
+
     /** User CAs are trusted by default in release builds only below this targetSdk. */
     public fun userCaTrustedByDefault(targetSdk: Int?): Boolean = (targetSdk ?: 0) < d.userCaDefaultOffFromTargetSdk
 

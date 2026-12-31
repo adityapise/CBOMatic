@@ -157,6 +157,12 @@ and below the algorithm table a small table gives the value per entry, with the 
 `CHECK-RSA-SIZE` (more than one possible key size) or `CHECK-RSA-RAW` (an RSA call that adds no padding itself): they are
 not proven weak and not proven safe. See [reading results](reading-results.md).
 
+When a private RSA key, or a private key of unknown type, is inside the file, the sentence starts with their number.
+The rows of these keys say to replace them now: in the "Key kind" column of `certin-keys.csv` and the Keys table of
+`submission.html`, in "RSA today" of `findings.csv`, and in the key management cell of RBI Annex III, which also has the
+number in a row above its table. The RSA entry of the size of a shipped RSA key is marked in `findings.csv`, in the
+table of `submission.html` and in Annex III.
+
 ## SBI Appendix-T
 
 File `sbi-appendix-t.csv`, in the layout of RFP SBI/CC/DB/DB-Consumer/I&SP/RFP/2026-27/02, page 188. Groups 1 to 4 are the

@@ -34,9 +34,12 @@ public object ManifestReader {
             .mapNotNull { a -> a.attr(AndroidAttr.TARGET_ACTIVITY)?.let { fullClass(pkg, text(it.value)) } }.distinct().sorted()
         val permissions = (root.children("uses-permission") + root.children("uses-permission-sdk-23"))
             .mapNotNull { e -> e.attr(AndroidAttr.NAME)?.let { text(it.value) } }.distinct().sorted()
-        val nscRef = (app?.attr(AndroidAttr.NETWORK_SECURITY_CONFIG)?.value as? AttrValue.Ref)?.let { ref ->
-            table?.name(ref.id) ?: ResRef(ref.id, "xml", "0x%08x".format(ref.id))
+        val nscRef = (app?.attr(AndroidAttr.NETWORK_SECURITY_CONFIG)?.value as? AttrValue.Ref)?.takeUnless { it.isNull }?.let { ref ->
+            table?.name(ref.id) ?: ResRef(ref.id, "xml", ref.name.substringAfter('/').ifEmpty { "0x%08x".format(ref.id) })
         }
+        val cleartext = app?.attr(AndroidAttr.USES_CLEARTEXT)
+        val cleartextRef = (cleartext?.value as? AttrValue.Ref)?.takeUnless { it.isNull }
+        val usesCleartext = if (cleartextRef != null) table?.boolValue(cleartextRef.id) else bool(cleartext)
         val label = app?.attr(AndroidAttr.LABEL)?.value?.let { v ->
             when (v) {
                 is AttrValue.Ref -> stringValue(v.id)
@@ -50,7 +53,7 @@ public object ManifestReader {
             minSdk = int(usesSdk?.attr(AndroidAttr.MIN_SDK))?.toInt(),
             targetSdk = int(usesSdk?.attr(AndroidAttr.TARGET_SDK))?.toInt(),
             debuggable = bool(app?.attr(AndroidAttr.DEBUGGABLE)) ?: false,
-            usesCleartextTraffic = bool(app?.attr(AndroidAttr.USES_CLEARTEXT)),
+            usesCleartextTraffic = usesCleartext,
             hasCode = bool(app?.attr(AndroidAttr.HAS_CODE)) ?: true,
             label = label,
             networkSecurityConfig = nscRef,
@@ -66,6 +69,7 @@ public object ManifestReader {
                 m.attr(AndroidAttr.NAME)?.let { text(it.value) } == PLAY_SPLITS_REQUIRED && bool(m.attr(AndroidAttr.VALUE)) == true
             },
             launcherAliasTargets = aliasTargets,
+            usesCleartextUnresolved = cleartextRef != null && usesCleartext == null,
         )
     }
 

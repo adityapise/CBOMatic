@@ -36,6 +36,9 @@ public class ScanCounts(private val inv: Inventory) {
 
     private fun protectorNote(n: ComponentNote): Boolean = kinds[n.componentRef] == ComponentKind.PROTECTOR
 
+    /** Every asset, for what is said about the file as a whole. */
+    internal val all: List<Asset> get() = inv.assets
+
     /** Assets that count, in Inventory order (bomRef). */
     public val counted: List<Asset> = inv.assets.filter { !protectorOwned(it) && Table9Rows.listed(it) }
 

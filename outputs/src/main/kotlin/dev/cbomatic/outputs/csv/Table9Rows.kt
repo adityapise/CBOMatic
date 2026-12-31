@@ -25,6 +25,7 @@ import dev.cbomatic.api.RuleHit
 import dev.cbomatic.api.SecretKeyProps
 import dev.cbomatic.api.Status
 import dev.cbomatic.api.Usage
+import dev.cbomatic.outputs.report.RsaText
 import dev.cbomatic.outputs.sanitise.Sanitiser
 import java.time.Instant
 import java.time.ZoneOffset
@@ -105,6 +106,10 @@ public class Table9Rows(private val ctx: OutputContext) {
 
     /** True when any listed asset carries the mark. */
     internal val anyBundled: Boolean get() = Table9Group.entries.any { bundled(it) > 0 }
+
+    /** F02m: the words for the rows of shipped private keys, and the sizes of the RSA ones. */
+    internal val keyWarnings: Map<String, String> by lazy { RsaText.keyWarnings(inv.assets) }
+    internal val shippedRsaSizes: Set<Int> by lazy { RsaText.shippedSizes(inv.assets) }
 
     /** `Certificates: 24`, with `, of which 23 only stored in library or native files` when the mark is on any of them. */
     internal fun countText(group: Table9Group): String {
@@ -277,7 +282,7 @@ public class Table9Rows(private val ctx: OutputContext) {
     }
 
     private fun keyKind(a: Asset): String = when (val p = a.props) {
-        is KeyProps -> keyKindText(p.keyKind)
+        is KeyProps -> keyKindText(p.keyKind) + keyWarnings[a.bomRef]?.let { "; $it" }.orEmpty()
         is SecretKeyProps -> keyKindText(KeyKind.HARDCODED_SECRET)
         is KeyTemplateProps -> keyKindText(KeyKind.DEVICE_GENERATED_TEMPLATE)
         is PinProps -> keyKindText(KeyKind.PINNED_KEY_HASH)

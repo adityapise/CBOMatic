@@ -134,6 +134,8 @@ public object CodeMeanings {
         "RSA-SIZE-MAY-BE-WEAK" to CodeMeaning("the code can set an RSA key below 2048 bits, and the list does not show which size is used", "Check that place in the code."),
         "KEY-SIZE-NOT-CERTAIN" to CodeMeaning("the code can use more than one key size or curve, so the list may not show the one in use", "Check that place in the code."),
         "MANIFEST-MALFORMED" to CodeMeaning("an app settings file is damaged and was not read", CHECK_BUILD),
+        "NSC-CLEARTEXT-UNRESOLVED" to CodeMeaning("the app takes its cleartext setting from a resource that was not read or has more than one value; whether cleartext traffic is allowed is not known", CHECK_BUILD),
+        "NSC-NOT-READ" to CodeMeaning("the app has its own network settings, but they were not read, or only in part; cleartext and pins are not fully known", CHECK_BUILD),
         "ELF-NOT-ELF" to CodeMeaning("a file named as a native library is not one"),
         "ELF-HEADER-TRUNCATED" to CodeMeaning("a native library is cut off at the start and was not read", CHECK_BUILD),
         "ELF-BAD-IDENT" to CodeMeaning("a native library is of an unknown kind and was not read"),

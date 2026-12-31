@@ -45,7 +45,8 @@ internal object PbXmlConvert {
             val v = if (a.hasCompiledItem()) {
                 val item = a.compiledItem
                 when {
-                    item.hasRef() -> AttrValue.Ref(item.ref.id)
+                    // The name only where it is all there is: a reference that aapt2 did not link.
+                    item.hasRef() -> AttrValue.Ref(item.ref.id, if (item.ref.id == 0) item.ref.name else "")
                     item.hasPrim() -> prim(item.prim, a.value)
                     else -> AttrValue.Str(a.value)
                 }
@@ -86,8 +87,13 @@ internal class PbTable(t: Resources.ResourceTable, private val readXml: (String)
 
     fun stringValue(id: Int): String? = configs(id).firstOrNull { it.second.hasStr() }?.second?.str?.value
 
+    override fun boolValue(id: Int): Boolean? =
+        configs(id).map { (_, item) -> item.takeIf { it.hasPrim() && it.prim.hasBooleanValue() }?.prim?.booleanValue }.distinct().singleOrNull()
+
     override fun resolveFile(ref: ResRef): List<ResolvedFile> =
         configs(ref.id).filter { it.second.hasFile() }.map { ResolvedFile(it.first, it.second.file.path) }.distinct()
+
+    override fun hasOtherThanFiles(ref: ResRef): Boolean = configs(ref.id).any { !it.second.hasFile() }
 
     override fun resolveXml(ref: ResRef): List<ResolvedXml> =
         resolveFile(ref).mapNotNull { f -> readXml(f.path)?.let { ResolvedXml(f.qualifiers, f.path, it) } }

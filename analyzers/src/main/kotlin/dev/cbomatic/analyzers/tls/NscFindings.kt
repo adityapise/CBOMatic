@@ -29,7 +29,14 @@ public interface NscIo {
 }
 
 /** Everything NSC-derived for the app's base manifest (§5.3, A.19): CONFIG findings, pins, trust-anchor certificates, INFO facts. */
-public class NscResult(public val findings: List<RawFinding>, public val pinCount: Int)
+public class NscResult(
+    public val findings: List<RawFinding>,
+    public val pinCount: Int,
+    /** The manifest names a network security file, and no configuration of it was read, or only a part of them. */
+    public val notRead: Boolean = false,
+    /** Cleartext depends on `usesCleartextTraffic`, and its resource was not read. */
+    public val cleartextUnknown: Boolean = false,
+)
 
 /**
  * Builds the NSC findings of one manifest. Every NSC-derived protocol finding has `stack` and `appliesToStack` =
@@ -47,30 +54,50 @@ public class NscFindings(
     private val model = facts.model
     private val out = mutableListOf<RawFinding>()
     private var pins = 0
+    private var partial = false
 
     public fun build(): NscResult {
         val ref = model.networkSecurityConfig
         val res = facts.resources
         val configs = if (ref != null && res != null) resolve(res, ref) else emptyList()
         val clear = defaults.cleartext(model.minSdk, model.targetSdk, model.usesCleartextTraffic, nscPresent = configs.isNotEmpty())
-        if (configs.isEmpty()) {
-            if (INTERNET in model.permissions) {
-                noNsc(clear.permitted)
-                if (!clear.permitted) olderDevices(clear, facts.manifestEntry)
-            }
-        } else {
+        // The app's own settings replace the platform defaults: not reading them says nothing about either (C21).
+        val notRead = ref != null && configs.isEmpty()
+        val cleartextUnknown = ref == null && model.usesCleartextUnresolved && INTERNET in model.permissions &&
+            defaults.usesCleartextCounts(model.targetSdk)
+        if (configs.isNotEmpty()) {
             nsc(configs, clear)
+        } else if (!notRead && !cleartextUnknown && INTERNET in model.permissions) {
+            noNsc(clear.permitted)
+            if (!clear.permitted) olderDevices(clear, facts.manifestEntry)
         }
-        if (res != null) unused(res, ref)
-        return NscResult(out, pins)
+        // An alias may lead to any of the other files, so none of them is called unused.
+        if (res != null && (ref == null || !hasAlias(res, ref))) unused(res, ref)
+        return NscResult(out, pins, notRead || partial, cleartextUnknown)
     }
 
+    /** The configurations of [ref] that are network security files; [partial] if the resource has more than these. */
     private fun resolve(res: ResourceTable, ref: ResRef): List<ResolvedXml> = try {
-        res.resolveXml(ref).also { if (it.isEmpty()) io.log(UNRESOLVED, facts.manifestEntry) }
+        val files = res.resolveFile(ref)
+        val all = res.resolveXml(ref)
+        if (all.isEmpty()) io.log(UNRESOLVED, facts.manifestEntry)
+        val (configs, other) = all.partition { it.xml.name == NscParser.ROOT }
+        other.forEach { io.log(NscParser.NOT_NSC, display(it.path)) }
+        partial = configs.isNotEmpty() && (other.isNotEmpty() || all.size < files.size || hasAlias(res, ref))
+        configs
     } catch (e: RuntimeException) {
         // Front ends throw MalformedResourceException / ParseLimitException (unchecked) on a bad NSC file.
         io.log(MALFORMED, facts.manifestEntry)
         emptyList()
+    } catch (e: IOException) {
+        io.log(MALFORMED, facts.manifestEntry)
+        emptyList()
+    }
+
+    private fun hasAlias(res: ResourceTable, ref: ResRef): Boolean = try {
+        res.hasOtherThanFiles(ref)
+    } catch (e: RuntimeException) {
+        false // the table is malformed at this entry: resolve() has named it
     }
 
     /** No NSC: one platform configuration from the A.19 defaults, only if the app may use the network at all. */
@@ -185,5 +212,10 @@ public class NscFindings(
         public const val MALFORMED: String = "NSC-MALFORMED"
         public const val RAW_UNRESOLVED: String = "NSC-RAW-UNRESOLVED"
         public const val RAW_TOO_LARGE: String = "NSC-RAW-TOO-LARGE"
+        /** A `FAILED` diagnostic on the manifest ([NscResult.notRead]). */
+        public const val NOT_READ: String = "NSC-NOT-READ"
+
+        /** A `FAILED` diagnostic on the manifest ([NscResult.cleartextUnknown]). */
+        public const val CLEARTEXT_UNRESOLVED: String = "NSC-CLEARTEXT-UNRESOLVED"
     }
 }

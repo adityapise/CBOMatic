@@ -9,7 +9,10 @@ public sealed interface AttrValue {
     public data class Bool(val value: Boolean) : AttrValue
 
     /** A resource reference (`@xml/…`, `@string/…`). */
-    public data class Ref(val id: Int) : AttrValue
+    public data class Ref(val id: Int, val name: String = "") : AttrValue {
+        /** `@null` is a reference to nothing: ID 0, and in an AAB no name either. */
+        public val isNull: Boolean get() = id == 0 && name.isEmpty()
+    }
 
     /** Any other compiled value (dimension, colour, …), as text. */
     public data class Other(val text: String) : AttrValue

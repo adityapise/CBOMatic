@@ -38,7 +38,7 @@ flowchart LR
 | `StringResourceMaterialAnalyzer` | The same in string resources |
 | `NativeAnalyzer` | Cryptographic libraries in native code, by name and known marks |
 | `CoverageAnalyzer` | How much of the app's code could be read |
-| `LibraryAnalyzer` | AAR and JAR files; switched off in v0.1.2, planned for v0.2 |
+| `LibraryAnalyzer` | AAR and JAR files; switched off since v0.1.2, planned for v0.2 |
 
 ## 2. Two processes, so that a broken app cannot hide results
 

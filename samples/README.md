@@ -22,7 +22,7 @@ its keys and certificates are test values. It was built when CBOMatic was still 
 `READ-ME-FIRST.txt` lists the fields that a scan cannot fill. The next sample fills them.
 
 ```powershell
-cbomatic scan demo-bank-r8-universal.apk --reproducible --as-of 2026-12-29
+cbomatic scan demo-bank-r8-universal.apk --reproducible --as-of 2026-12-31
 ```
 
 ## demo-bank-filled
@@ -39,7 +39,7 @@ dates of a key that belongs to a public certificate authority, so the vendor doe
 reason is better than an invented value.
 
 ```powershell
-cbomatic scan demo-bank-r8-universal.apk --supplement supplement.yaml --artefact-role shipped --reproducible --as-of 2026-12-29
+cbomatic scan demo-bank-r8-universal.apk --supplement supplement.yaml --artefact-role shipped --reproducible --as-of 2026-12-31
 ```
 
 ## honest-coverage
@@ -54,7 +54,7 @@ do with it. The app itself is not in this repository. Its download address, SHA-
 `corpus/fdroid.csv`.
 
 ```powershell
-cbomatic scan chat.fluffy.fluffychat_3580.apk --reproducible --as-of 2026-12-29
+cbomatic scan chat.fluffy.fluffychat_3580.apk --reproducible --as-of 2026-12-31
 ```
 
 ## Making the samples again

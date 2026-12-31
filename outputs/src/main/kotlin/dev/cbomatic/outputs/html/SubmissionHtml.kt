@@ -119,7 +119,7 @@ public object SubmissionHtml {
         table(
             doc,
             listOf("Asset", "RSA today", "Used by", "bomRef"),
-            listed.asSequence().map { listOf(Sanitiser.cap(it.name), RsaText.today(it), rows.owners(it).joinToString("; "), it.bomRef) },
+            listed.asSequence().map { listOf(Sanitiser.cap(it.name), RsaText.today(it, rows.shippedRsaSizes), rows.owners(it).joinToString("; "), it.bomRef) },
         )
     }
 

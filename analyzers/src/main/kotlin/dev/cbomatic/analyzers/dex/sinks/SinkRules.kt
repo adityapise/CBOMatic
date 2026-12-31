@@ -287,12 +287,31 @@ public class SinkRules(
             if (sizes.bits.isEmpty()) return
             val single = sizes.bits.singleOrNull()?.takeIf { !sizes.unknown }
             val shipped = s.ownerType == RSA_PRIVATE_SPEC && made(s, 2)?.let { d ->
-                isCall(d, BIG_INTEGER, "<init>") && (1..params(d).size).all { Args.isConstant(arg(d, it)) }
+                isCall(d, BIG_INTEGER, "<init>") && (1..params(d).size).all { Args.isConstant(arg(d, it)) } && !publicExponent(d)
             } == true
             if (shipped) out += PrivateKeyFound(s.location, null, usage, Confidence.HIGH, ANALYZER, "RSA", single, null)
             if (shipped && single != null) return
             val p = if (single != null) "keySize" to single.toString() else "keySizes" to sizes.values().joinToString(",")
             add(s, "${simpleName(s.ownerType)}.<init>", ArgValue.Const("RSA"), null, mapOf(p.first to ArgValue.Const(p.second)), confidence = Confidence.HIGH)
+        }
+
+        /**
+         * Every value the `new BigInteger(..)` call may have is as small as a public exponent, such as 65537. Code that
+         * puts one into a private key spec does not ship a private key with it.
+         */
+        private fun publicExponent(number: CallSite): Boolean {
+            val types = params(number)
+            val values = when (types) {
+                listOf(STRING), listOf(STRING, "I") -> {
+                    val radix = if (types.size == 1) DECIMAL else Args.int(arg(number, 2))
+                    readable(arg(number, 1)).map { text ->
+                        text.takeIf { radix != null && radix in Character.MIN_RADIX..Character.MAX_RADIX && it.length <= MAX_ENCODED }?.toBigIntegerOrNull(radix!!)
+                    }
+                }
+                listOf("[B"), listOf("I", "[B") -> readable(arg(number, types.size)).map { hex -> Args.hexBytes(hex)?.takeIf { it.isNotEmpty() }?.let { BigInteger(1, it) } }
+                else -> emptyList()
+            }
+            return values.isNotEmpty() && values.all { it != null && it.bitLength() <= MAX_PUBLIC_EXPONENT_BITS }
         }
 
         // Once per call that makes a key (F02h): many inits may use one key.
@@ -1071,6 +1090,9 @@ public class SinkRules(
         private const val MAX_RSA_BITS = 16384
         private const val DECIMAL = 10
         private const val HEX = 16
+
+        /** `limits.maxRsaPublicExponent` as shipped is 2^32. */
+        private const val MAX_PUBLIC_EXPONENT_BITS = 33
         private const val BITS_PER_BYTE = 8
         /** `KeyProperties` paddings that only RSA keys take. */
         private val RSA_PADDINGS = setOf("PKCS1Padding", "OAEPPadding", "PKCS1", "PSS")

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": {
-    "version": "0.1.2",
+    "version": "0.1.3",
     "rulePack": "default 2026.12.1",
     "rulePackDate": "2026-12-29",
     "pinDbDate": "2026-12-19",
@@ -19,7 +19,7 @@
   },
   "run": {
     "timestamp": null,
-    "asOf": "2026-12-29",
+    "asOf": "2026-12-31",
     "reproducible": true,
     "deterministic": true,
     "scanComplete": true,

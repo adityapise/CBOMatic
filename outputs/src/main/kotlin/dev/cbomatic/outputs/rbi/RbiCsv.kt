@@ -97,7 +97,9 @@ public object RbiCsv {
         } else {
             Table9Group.entries.asSequence().flatMap { g -> rows.sequence(g) }.map { cells(asset(ctx, rows, it.asset, it.name), it.asset.bomRef) }
         }
-        CsvDocument.write(ctx, header, data, out, notice(ctx, "Annex III"), above, LAYOUT, footnotes = false)
+        // F02m: Annex III has no count sentence, so the shipped private keys are said in a row of its own.
+        val keys = listOfNotNull(RsaText.shippedSentence(ctx.inventory.assets)?.let { listOf("# $it") })
+        CsvDocument.write(ctx, header, data, out, notice(ctx, "Annex III") + keys, above, LAYOUT, footnotes = false)
     }
 
     /** Writes Annex V: one row per question, numbered as RBI numbers them. */
@@ -219,7 +221,7 @@ public object RbiCsv {
             "protocolAndVersion" to (if (p is ProtocolProps) protocol(ctx, name, p) else VENDOR),
             "cipherSuite" to cipherSuites(ctx, p as? ProtocolProps),
             "certificateDetails" to certificate(ctx, rows, a),
-            "keyManagementAndRotation" to keyManagement(ctx, a),
+            "keyManagementAndRotation" to keyManagement(ctx, rows, a),
             "quantumVulnerabilityStatus" to quantum(a.quantumStatus),
             "pqcHybridCompatibility" to when (a.quantumStatus) {
                 QuantumStatus.PQC -> pqcSeen(ctx, a, "PQC")
@@ -391,7 +393,7 @@ public object RbiCsv {
         else -> VENDOR
     }
 
-    private fun keyManagement(ctx: OutputContext, a: Asset): String {
+    private fun keyManagement(ctx: OutputContext, rows: Table9Rows, a: Asset): String {
         val storage = when (val p = a.props) {
             is KeyTemplateProps -> Table9Rows.keyKindText(KeyKind.DEVICE_GENERATED_TEMPLATE)
             is SecretKeyProps -> "${Table9Rows.keyKindText(KeyKind.HARDCODED_SECRET)} in the ${ctx.words.noun}"
@@ -400,7 +402,10 @@ public object RbiCsv {
         }
         fun declared(field: FieldPath, label: String): String? =
             a.declared[field]?.takeIf { a.provenance[field] != Provenance.CONFLICT }?.let { "$label ${t(it)} $DECLARED" }
+        // F02m: the shipped private key itself, and the algorithm row of its size.
+        val shipped = rows.keyWarnings[a.bomRef] ?: RsaText.sizeNote(a, rows.shippedRsaSizes)
         val parts = listOfNotNull(
+            shipped,
             storage,
             declared(ID, "key ID"),
             declared(STATE, "state"),

@@ -82,12 +82,21 @@ internal class ArscTable(private val t: TableBlock, private val path: String, pr
             .firstOrNull()?.resValue?.valueAsString
     }
 
+    override fun boolValue(id: Int): Boolean? = arsc(path) {
+        t.getEntries(id).asSequence().map { e -> e.resValue?.takeIf { it.valueType == ValueType.BOOLEAN }?.let { it.data != 0 } }
+            .distinct().toList().singleOrNull()
+    }
+
     override fun resolveFile(ref: ResRef): List<ResolvedFile> = arsc(path) {
         t.getEntries(ref.id).asSequence().mapNotNull { e ->
             val v = e.resValue ?: return@mapNotNull null
             if (v.valueType != ValueType.STRING) return@mapNotNull null
             ResolvedFile(Qualifiers.fromArsc(e.resConfig?.qualifiers), v.valueAsString ?: return@mapNotNull null)
         }.distinct().sortedWith(compareBy(ResourceTable.CONFIG_ORDER) { it.qualifiers }).toList()
+    }
+
+    override fun hasOtherThanFiles(ref: ResRef): Boolean = arsc(path) {
+        t.getEntries(ref.id).asSequence().mapNotNull { it.resValue }.any { it.valueType != ValueType.STRING }
     }
 
     override fun resolveXml(ref: ResRef): List<ResolvedXml> =

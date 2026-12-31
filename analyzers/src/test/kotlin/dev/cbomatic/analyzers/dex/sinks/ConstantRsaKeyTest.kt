@@ -126,6 +126,15 @@ class ConstantRsaKeyTest {
         }
     }
 
+    @Test
+    fun `a public exponent in a private key spec is no shipped private key`() {
+        for (e in listOf(number("v3", "10001"), number("v3", "65537", 10), number("v3", "3"))) {
+            val all = findings(number("v2", n1024), e, spec("v4", "v2", prv, "v3"))
+            assertEquals(emptyList(), all.filterIsInstance<PrivateKeyFound>(), e)
+            assertEquals(c(1024), (all.single() as AlgorithmUse).params["keySize"], e)
+        }
+    }
+
     // ---- 2. the old Keystore builder ---------------------------------------------------------------------------------
 
     private val rsaGenerator = "const-string v0, \"RSA\"\nconst-string v1, \"AndroidKeyStore\"\ninvoke-static {v0, v1}, $kpg->getInstance($s$s)$kpg\nmove-result-object v6"
