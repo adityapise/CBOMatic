@@ -26,9 +26,9 @@ public object LibraryWording {
             "A value declared in the supplement differs from the value found in the library.",
         "Correct the supplement or the app so the declared and observed values agree." to
             "Correct the supplement or the library so the declared and observed values agree.",
-        "The app pins (or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. When your server certificate is replaced, this pin will fail and " +
+        "The app pins (or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. Google plans the same for Android's public CAs shortly after. When your server certificate is replaced, this pin will fail and " +
             "the app will not connect." to
-            "This library pins (or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. When your server certificate is replaced, this pin will fail and " +
+            "This library pins (or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. Google plans the same for Android's public CAs shortly after. When your server certificate is replaced, this pin will fail and " +
             "the app that uses this library will not connect.",
     )
 

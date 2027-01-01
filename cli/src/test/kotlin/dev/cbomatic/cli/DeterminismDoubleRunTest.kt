@@ -1,6 +1,7 @@
 package dev.cbomatic.cli
 
 import dev.cbomatic.engine.runner.ChildLauncher
+import dev.cbomatic.engine.runner.DefaultChildLauncher
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale
@@ -34,16 +35,16 @@ class DeterminismDoubleRunTest {
      * Adds the hostile flags behind the runner's own `-D` flags in `child.args`; the last one wins. The child also
      * prints its properties on stderr, so they reach `scan.log` and the test can prove that the flags took effect.
      */
-    private fun hostileLauncher(golden: Golden) = ChildLauncher { argsFile, tempDir ->
+    private val hostileLauncher = ChildLauncher { argsFile, tempDir ->
         val lines = Files.readAllLines(argsFile)
         val classPath = lines.indexOf("-cp")
         Files.write(argsFile, lines.take(classPath) + hostileFlags + "-XshowSettings:properties" + lines.drop(classPath))
-        Goldens.launcherOf(golden).start(argsFile, tempDir)
+        DefaultChildLauncher.start(argsFile, tempDir)
     }
 
     private fun scan(golden: Golden, jobs: Int): OutputTree {
         val cwd = Files.createDirectory(dir.resolve("jobs$jobs"))
-        val out = Goldens.scan(golden, cwd, "--jobs", jobs.toString(), launcher = hostileLauncher(golden))
+        val out = Goldens.scan(golden, cwd, "--jobs", jobs.toString(), launcher = hostileLauncher)
         val log = Files.readString(out.resolve(OutputFolder.SCAN_LOG))
         assertContains(log, "user.language = tr")
         assertContains(log, "user.timezone = Asia/Kolkata")

@@ -43,7 +43,7 @@ class RsaProofTest {
     private fun scan(vararg classes: Pair<String, String>): Hits {
         val input = Files.write(dir.resolve("lib.jar"), jar(classes.toMap()))
         val out = dir.resolve("out")
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--format", "all,rbi", "--force", launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--format", "all,rbi", "--force")
         assertTrue(code == 0 || code == 4 || code == 5, "$code " + rec.errText + rec.out)
         val csv = Files.readString(out.resolve("internal/findings.csv"))
         val rows = csv.lines().filter { it.startsWith("alg:") || it.startsWith("\"alg:") }
@@ -411,8 +411,32 @@ class RsaProofTest {
         assertEquals(mapOf("CHECK-RSA-RAW" to sortedSetOf("Encrypts")), h.weakAndCheck(), h.csv)
         // Whether this call adds padding is not known, and the text says so.
         val report = out("internal/report.md").replace("\\", "")
-        assertTrue("The provider cannot be read, so the scan cannot tell whether this call adds padding." in report, report)
+        assertTrue("The provider is not certain, so the scan cannot tell whether this call adds padding." in report, report)
         assertTrue("adds no padding itself" !in report && "means no padding" !in report, report)
+    }
+
+    @Test
+    fun `a constant RSAPublicKeySpec of 1024 bits is weak`() {
+        val h = scan(
+            "Spec" to "public Object f() throws Exception { RSAPublicKeySpec s = new RSAPublicKeySpec(" +
+                "new BigInteger(\"c${"7".repeat(254)}1\", 16), BigInteger.valueOf(65537)); return KeyFactory.getInstance(\"RSA\").generatePublic(s); }",
+        )
+        assertEquals(sortedSetOf("Spec"), h.classes["WEAK-RSA-LT2048"], h.csv)
+    }
+
+    @Test
+    fun `the old Keystore builder with 1024 bits is weak`() {
+        // Stand-ins for the two Android classes, so that javac can compile the call.
+        val builder = "public static class Builder { public Builder(Object c) {} public Builder setKeySize(int n) { return this; } " +
+            "public KeyPairGeneratorSpec build() { return null; } }"
+        val h = scan(
+            "android.security.KeyPairGeneratorSpec" to builder.let { "$it public static KeyPairGeneratorSpec of() { return null; }" }
+                .let { "$it public static abstract class Base implements AlgorithmParameterSpec {}" },
+            "Old" to "public Object f(Object c) throws Exception { KeyPairGenerator k = KeyPairGenerator.getInstance(\"RSA\", \"AndroidKeyStore\"); " +
+                "k.initialize((AlgorithmParameterSpec) (Object) new android.security.KeyPairGeneratorSpec.Builder(c).setKeySize(1024).build()); " +
+                "return k.generateKeyPair(); }",
+        )
+        assertEquals(sortedSetOf("Old"), h.classes["WEAK-RSA-LT2048"], h.csv)
     }
 
     @Test
@@ -430,5 +454,56 @@ class RsaProofTest {
                 "c.init(1, s.getKey(\"a\", null)); return c.doFinal(t.getBytes()); }",
         )
         assertEquals(mapOf("WEAK-RSA-RAW" to sortedSetOf("Stored")), h.weakAndCheck(), h.csv)
+    }
+
+    // ---- F02l: the cases of tools/crosscheck/README.md ----------------------------------------------------------------
+
+    private val modulus = "new BigInteger(\"c${"7".repeat(254)}1\", 16)"
+
+    private fun spkiBytes(): String = java.util.Base64.getEncoder().encodeToString(
+        java.security.KeyPairGenerator.getInstance("RSA").apply { initialize(1024) }.generateKeyPair().public.encoded,
+    )
+
+    /** Every RSA asset of the scan. */
+    private fun Hits.rsa(): Set<String> = names["QV-RSA"].orEmpty()
+
+    @Test
+    fun `C01 a factory with a constant modulus spec has its size and there is no second RSA row`() {
+        val h = scan("C01" to "public Object f() throws Exception { return KeyFactory.getInstance(\"RSA\").generatePublic(" +
+            "new RSAPublicKeySpec($modulus, new BigInteger(\"65537\"))); }")
+        assertEquals(setOf("RSA-1024"), h.rsa(), h.csv)
+    }
+
+    @Test
+    fun `C02 a factory with constant SPKI bytes has its size and there is no second RSA row`() {
+        val h = scan("C02" to "public Object f() throws Exception { return KeyFactory.getInstance(\"RSA\").generatePublic(" +
+            "new X509EncodedKeySpec(java.util.Base64.getDecoder().decode(\"${spkiBytes()}\"))); }")
+        assertEquals(setOf("RSA-1024"), h.rsa(), h.csv)
+    }
+
+    @Test
+    fun `C03 the same before an OAEP call`() {
+        val h = scan("C03" to "public byte[] f(byte[] d) throws Exception { PublicKey k = KeyFactory.getInstance(\"RSA\").generatePublic(" +
+            "new X509EncodedKeySpec(java.util.Base64.getDecoder().decode(\"${spkiBytes()}\"))); " +
+            "Cipher c = Cipher.getInstance(\"RSA/ECB/OAEPWithSHA-256AndMGF1Padding\"); c.init(1, k); return c.doFinal(d); }")
+        assertEquals(setOf("RSA-1024", "RSA-OAEP-SHA-256-MGF1-SHA-256-1024"), h.rsa(), h.csv)
+    }
+
+    @Test
+    fun `C05 a spec with run-time values is RSA when the factory name comes from the caller`() {
+        val h = scan("C05" to "public Object f(String n, RSAPublicKeySpec s) throws Exception { return KeyFactory.getInstance(n)" +
+            ".generatePublic(new RSAPublicKeySpec(s.getModulus(), s.getPublicExponent())); }")
+        assertEquals(setOf("RSA"), h.rsa(), h.csv)
+        assertTrue("C05" in h.classes["QV-RSA"].orEmpty(), h.csv)
+    }
+
+    @Test
+    fun `a constant CRT key spec is a shipped key and no output holds its numbers`() {
+        val secret = "5${"9".repeat(254)}3"
+        val h = scan("Crt" to "public Object f() throws Exception { BigInteger x = BigInteger.ONE; return new RSAPrivateCrtKeySpec($modulus, " +
+            "new BigInteger(\"10001\", 16), new BigInteger(\"$secret\", 16), x, x, x, x, x); }")
+        val files = Files.walk(dir.resolve("out")).use { walk -> walk.filter(Files::isRegularFile).toList() }
+        assertTrue(files.none { f -> String(Files.readAllBytes(f), Charsets.ISO_8859_1).let { secret in it || "7".repeat(64) in it } }, h.csv)
+        assertTrue(Files.readString(dir.resolve("out/internal/report.md")).lowercase().contains("private key"), h.csv)
     }
 }

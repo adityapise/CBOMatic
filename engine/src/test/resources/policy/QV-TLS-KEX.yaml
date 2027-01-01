@@ -1,14 +1,29 @@
 hit:
   - case: "platform TLS default: platform owner, no hndl raise"
     asset: { type: PROTOCOL, usage: CONFIG, analyzer: tls, props: { stack: platform } }
-    expect: { status: QUANTUM_VULNERABLE, severity: LOW, actionOwner: platform, messageContains: "depends on the device's Android version" }
-  - case: "bundled OkHttp with classical groups only: vendor-plan, raised"
-    asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:okhttp@4.12.0", appliesToStack: "bundled:okhttp@4.12.0", versions: [TLSv1.3], tlsGroups: [secp256r1, x25519] } }
-    expect: { severity: MEDIUM, actionOwner: vendor-plan }
+    expect: { status: QUANTUM_VULNERABLE, severity: LOW, actionOwner: platform, messageContains: "cannot be ruled out" }
+  - case: "bundled OpenSSL, no group list: vendor-plan, raised"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:openssl@3.0.0", appliesToStack: "bundled:openssl@3.0.0" } }
+    expect: { severity: MEDIUM, actionOwner: vendor-plan, messageContains: "Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768" }
+  - case: "bundled Cronet 133, no group list"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:cronet@133.0.6943.49", appliesToStack: "bundled:cronet@133.0.6943.49" } }
+    expect: { status: QUANTUM_VULNERABLE, messageContains: "shipped in the file does not get it. This scan cannot see" }
 noHit:
+  - case: "classical groups only: QV-TLS-GROUPS says it"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: platform, tlsGroups: [secp384r1] } }
   - case: "X25519MLKEM768 configured"
     asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:conscrypt@2.6", appliesToStack: "bundled:conscrypt@2.6", tlsGroups: [X25519MLKEM768, x25519] } }
   - case: "SecP384r1MLKEM1024 configured"
     asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [SecP384r1MLKEM1024] } }
   - case: "an algorithm asset"
     asset: { type: ALGORITHM, props: { base: ECDH, family: ECDH, taxonomy: ECC, primitive: key-agree } }
+  - case: "an empty list"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: platform, tlsGroups: [] } }
+  - case: "a list only known at run time"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [runtime] } }
+  - case: "pure ML-KEM only"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [MLKEM768] } }
+  - case: "a Kyber draft"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [X25519Kyber768Draft00] } }
+  - case: "SecP256r1MLKEM768 alone"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [SecP256r1MLKEM768] } }

@@ -14,13 +14,13 @@ import kotlinx.serialization.json.JsonClassDiscriminator
 
 /**
  * Analyzer output; the normaliser and merger turn it into [Asset]s (Appendix C).
- * [componentHint] is a class or package (DEX), a library path (native), "manifest" or "signing"; the attributor resolves it.
+ * [componentHint] is the typed place the finding sits in; the attributor resolves it.
  */
 @Serializable
 @JsonClassDiscriminator("kind")
 public sealed interface RawFinding {
     public val loc: Location
-    public val componentHint: String?
+    public val componentHint: OwnerHint?
     public val usage: Usage
     public val confidence: Confidence
     public val analyzer: String
@@ -31,7 +31,7 @@ public sealed interface RawFinding {
 @SerialName("alg")
 public data class AlgorithmUse(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -49,7 +49,7 @@ public data class AlgorithmUse(
 @SerialName("cert")
 public data class CertificateFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -85,7 +85,7 @@ public data class CertDetails(
 @SerialName("pubkey")
 public data class PublicKeyFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -98,7 +98,7 @@ public data class PublicKeyFound(
 @SerialName("privkey")
 public data class PrivateKeyFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -114,7 +114,7 @@ public data class PrivateKeyFound(
 @SerialName("secret")
 public data class SecretKeyFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -133,7 +133,7 @@ public data class SecretKeyFound(
 @SerialName("keydef")
 public data class KeyTemplateFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -153,7 +153,7 @@ public data class KeyTemplateFound(
 @SerialName("pin")
 public data class PinFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -205,7 +205,7 @@ public data class PinDbCert(
 @SerialName("proto")
 public data class ProtocolConfigFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -237,7 +237,7 @@ public data class ProtocolConfigFound(
 @SerialName("code")
 public data class CodeFinding(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -250,7 +250,7 @@ public data class CodeFinding(
 @SerialName("lib")
 public data class LibraryFound(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,
@@ -274,7 +274,7 @@ public data class LibraryFound(
 @SerialName("input")
 public data class InputFact(
     override val loc: Location,
-    override val componentHint: String?,
+    override val componentHint: OwnerHint?,
     override val usage: Usage,
     override val confidence: Confidence,
     override val analyzer: String,

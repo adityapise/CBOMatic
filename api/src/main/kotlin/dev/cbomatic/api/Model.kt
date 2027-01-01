@@ -37,6 +37,9 @@ public data class LibrarySubject(
     val codeVersion: String? = null,
     /** The package name of an AAR's manifest; null for a JAR. */
     val manifestPackage: String? = null,
+    /** The version the file itself states (`pom.properties`, else the manifest), also when [version] was declared. */
+    val fileVersion: String? = null,
+    val fileVersionSource: String? = null,
 )
 
 /**

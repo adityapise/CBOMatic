@@ -16,8 +16,15 @@ class InputKindPlatformTest {
 
     @Test
     fun `an unknown kind has no platform and is no Android app`() {
-        val ipa = InputKind("ipa")
-        assertEquals(false, ipa.isAndroidApp)
-        assertEquals("no platform is defined for input kind 'ipa'", assertFailsWith<IllegalStateException> { ipa.platform }.message)
+        val other = InputKind("xap")
+        assertEquals(false, other.isAndroidApp)
+        assertEquals("no platform is defined for input kind 'xap'", assertFailsWith<IllegalStateException> { other.platform }.message)
+    }
+
+    @Test
+    fun `an IPA is iOS, neither an Android app nor a library, and has no APK containers`() {
+        assertEquals(Platform("ios"), InputKind.IPA.platform)
+        assertEquals(Platform.IOS, InputKind.IPA.platform)
+        assertEquals(listOf(false, false, false), listOf(InputKind.IPA.isAndroidApp, InputKind.IPA.isLibrary, InputKind.IPA.hasApkContainers))
     }
 }

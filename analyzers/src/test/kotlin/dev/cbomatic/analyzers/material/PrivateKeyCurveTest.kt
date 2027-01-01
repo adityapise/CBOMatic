@@ -13,6 +13,7 @@ import org.bouncycastle.asn1.sec.ECPrivateKey
 import org.bouncycastle.asn1.sec.SECObjectIdentifiers
 import org.bouncycastle.asn1.teletrust.TeleTrusTObjectIdentifiers
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier
+import org.bouncycastle.asn1.x9.ECNamedCurveTable
 import org.bouncycastle.asn1.x9.X9ObjectIdentifiers
 
 /** F02f: an EC private key says which curve it uses; curves of one size stay apart. */
@@ -20,6 +21,7 @@ class PrivateKeyCurveTest {
     private val curves = mapOf(
         SECObjectIdentifiers.secp192k1 to 192, SECObjectIdentifiers.secp224k1 to 224, SECObjectIdentifiers.secp224r1 to 224,
         TeleTrusTObjectIdentifiers.brainpoolP224r1 to 224, SECObjectIdentifiers.secp256k1 to 256, SECObjectIdentifiers.secp256r1 to 256,
+        SECObjectIdentifiers.secp384r1 to 384,
     )
 
     private fun pkcs8(curve: ASN1ObjectIdentifier, bits: Int): ByteArray =
@@ -40,6 +42,15 @@ class PrivateKeyCurveTest {
     fun `an unknown curve is named, with no size`() {
         val k = PrivateKeys.pkcs8(pkcs8(ASN1ObjectIdentifier("1.3.6.1.4.1.99999.1"), 256), FakeContext.DEFAULT_LIMITS, WorkCounter(20_000))
         assertEquals(Triple(null, "1.3.6.1.4.1.99999.1", null), Triple(k?.size, k?.curve, k?.derivedSpkiSha256))
+    }
+
+    @Test
+    fun `a private value outside the curve's range has no public key hash`() {
+        val order = ECNamedCurveTable.getByOID(SECObjectIdentifiers.secp384r1).n
+        for (d in listOf(BigInteger.ZERO, order)) {
+            val k = PrivateKeys.sec1(ECPrivateKey(384, d, SECObjectIdentifiers.secp384r1).encoded)
+            assertEquals(Triple(384, "EC private value out of range", null), Triple(k?.size, k?.unsupported, k?.derivedSpkiSha256), "$d".take(8))
+        }
     }
 
     @Test

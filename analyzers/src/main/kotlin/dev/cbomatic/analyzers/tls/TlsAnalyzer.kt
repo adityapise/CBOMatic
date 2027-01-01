@@ -25,6 +25,7 @@ import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.FactKey
 import dev.cbomatic.api.InputFact
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.RawFinding
@@ -142,7 +143,7 @@ public class TlsAnalyzer : Analyzer {
 
     /** A protocol finding for a TLS stack the app bundles: versions unknown statically, so all lists stay null. */
     private fun stackFinding(loc: Location, hint: String, stack: String): ProtocolConfigFound =
-        ProtocolConfigFound(loc, hint, Usage.CAPABILITY, Confidence.MEDIUM, ID, null, null, null, null, stack, null, null, emptyList())
+        ProtocolConfigFound(loc, OwnerHint.NativeFile(hint), Usage.CAPABILITY, Confidence.MEDIUM, ID, null, null, null, null, stack, null, null, emptyList())
 
     private fun pathOf(entries: List<EntryRef>, display: String): String = entries.firstOrNull { it.display == display }?.path ?: display
 

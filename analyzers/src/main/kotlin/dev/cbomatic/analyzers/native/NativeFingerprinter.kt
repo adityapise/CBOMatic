@@ -6,6 +6,7 @@ import dev.cbomatic.api.LibraryFound
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.NativeFingerprint
 import dev.cbomatic.api.NativeFingerprints
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.Usage
 
 /**
@@ -42,7 +43,7 @@ public class NativeFingerprinter(data: NativeFingerprints) {
         }
         return hits.map { (name, h) ->
             LibraryFound(
-                Location(display, null, h.offset), path, Usage.CAPABILITY, Confidence.MEDIUM, NativeAnalyzer.ID, name, h.version,
+                Location(display, null, h.offset), OwnerHint.NativeFile(path), Usage.CAPABILITY, Confidence.MEDIUM, NativeAnalyzer.ID, name, h.version,
                 NATIVE, ComponentKind.NATIVE_LIB, emptyList(), emptyList(), listOf("$MARKER:$name"),
             )
         }

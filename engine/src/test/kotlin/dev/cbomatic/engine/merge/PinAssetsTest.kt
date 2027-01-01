@@ -13,6 +13,7 @@ import dev.cbomatic.api.PinDbResult
 import dev.cbomatic.api.PinFound
 import dev.cbomatic.api.PinProps
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,7 +27,7 @@ class PinAssetsTest {
         "certificate lifetimes (CA/B SC-081) must keep the key or ship a backup pin first."
 
     private fun pin(result: PinDbResult?) = PinFound(
-        Location("classes.dex", "La;->m()V", 4), "a", Usage.CONFIG, Confidence.HIGH, "dex", "sha256", base64,
+        Location("classes.dex", "La;->m()V", 4), ownerHint("a"), Usage.CONFIG, Confidence.HIGH, "dex", "sha256", base64,
         listOf("*.example.com", "*.example.com"), "okhttp", null, "okhttp:classes.dex:La;->m()V|*.example.com", 1, result,
     )
 

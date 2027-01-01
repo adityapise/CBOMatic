@@ -6,6 +6,7 @@ import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.LibraryFound
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PqcMarkers
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.Usage
@@ -55,7 +56,7 @@ public class PqcMarkerScanner(private val data: PqcMarkers?) {
     /** CAPABILITY findings for library [path] shown as [display]. */
     public fun findings(display: String, path: String): List<RawFinding> = found.map { (value, offset) ->
         AlgorithmUse(
-            Location(display, null, offset), path, Usage.CAPABILITY, Confidence.MEDIUM, NativeAnalyzer.ID, SINK, ArgValue.Const(value), null,
+            Location(display, null, offset), OwnerHint.NativeFile(path), Usage.CAPABILITY, Confidence.MEDIUM, NativeAnalyzer.ID, SINK, ArgValue.Const(value), null,
             sortedMapOf(NOTE to ArgValue.Const(capabilityNote(value))), emptyList(), null,
         )
     }
@@ -68,7 +69,7 @@ public class PqcMarkerScanner(private val data: PqcMarkers?) {
         if (draftFound.isEmpty()) return emptyList()
         return listOf(
             LibraryFound(
-                Location(display, null, draftFound.values.min()), path, Usage.CAPABILITY, Confidence.MEDIUM, NativeAnalyzer.ID,
+                Location(display, null, draftFound.values.min()), OwnerHint.NativeFile(path), Usage.CAPABILITY, Confidence.MEDIUM, NativeAnalyzer.ID,
                 path.substringAfterLast('/'), null, NativeFingerprinter.NATIVE, ComponentKind.NATIVE_LIB, emptyList(), emptyList(),
                 draftFound.keys.map { "$DRAFT_MARKER:$it" },
             ),

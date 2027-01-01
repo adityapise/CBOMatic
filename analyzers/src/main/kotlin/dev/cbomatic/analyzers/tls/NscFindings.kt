@@ -13,6 +13,7 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.InputFact
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PinFound
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.RawFinding
@@ -200,7 +201,7 @@ public class NscFindings(
     private fun display(path: String): String = EntryRef(facts.container, path, 0, 0, 0, 0).display
 
     public companion object {
-        public const val HINT: String = "manifest"
+        public val HINT: OwnerHint = OwnerHint.Config("manifest")
         public const val SOURCE: String = "nsc"
         public const val SHA256: String = "sha256"
         private const val ONION = "onion"

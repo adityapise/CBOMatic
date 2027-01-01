@@ -65,7 +65,10 @@ class ReportMarkdownTest {
         val t = report {
             it.copy(
                 topActions = listOf(TopActionRef(Fx.SECRET, Fx.hit("FIND-HARDCODED-KEY", Severity.CRITICAL, ActionOwner.VENDOR_NOW))),
-                deadlines = listOf(RuleDeadline("QV-RSA", 2030, 2035, "US (NIST IR 8547), reference"), RuleDeadline("NOT-HIT", 2030, null, null)),
+                deadlines = listOf(
+                    RuleDeadline("QV-RSA", 2028, 2032, "US, reference", "RSA of 2048 bits or more", ref = Fx.RSA),
+                    RuleDeadline("NOT-HIT", 2030, null, null, ref = Fx.RSA),
+                ),
             )
         }
         assertTrue(t.contains("| Status | Assets |\n|---|---|\n| WEAK_NOW | 4 |"), t)
@@ -77,8 +80,82 @@ class ReportMarkdownTest {
         val depends = t.substringAfter("### Depends on Android/Play or a library owner\n\n").substringBefore("\n\n###")
         assertTrue(depends.contains("`LIB-OKHTTP-OLD` (Depends on a library owner) on component `okhttp`"), depends)
         assertTrue(t.contains("### Top 5 actions\n\n1. CRITICAL `FIND-HARDCODED-KEY` on `"), t)
-        assertTrue(t.contains("| `QV-RSA` | 2030 | 2035 | US (NIST IR 8547), reference |"), t)
+        assertTrue(t.contains("| `QV-RSA` | RSA of 2048 bits or more | after 2028 | after 2032 | US, reference |"), t)
         assertFalse(t.contains("NOT-HIT"), "deadlines only for rules that hit")
+    }
+
+    @Test
+    fun `dated deadlines - now, after a year and not determined`() {
+        fun table(vararg d: RuleDeadline) =
+            report { it.copy(deadlines = d.toList()) }.substringAfter("### Dated deadlines\n\n").substringBefore("\n\n## ")
+        val us = "US (NIST)"
+        assertEquals(
+            """
+            | Rule | Applies to | Deprecated | Disallowed | Jurisdiction |
+            |---|---|---|---|---|
+            | `QV-RSA` | first |  | now | US (NIST) |
+            | `QV-RSA` | second | now | after 2027 | US (NIST) |
+            | `QV-RSA` | third | not determined | not determined | US (NIST) |
+
+            These NIST dates bind US federal systems; for others they are a reference. They are for new signatures, new keys and newly protected data. Deprecated means still allowed, with some risk. NIST still allows checking old signatures, recovering old keys and reading old data (legacy use).
+            """.trimIndent(),
+            table(
+                RuleDeadline("QV-RSA", null, null, us, "first", disallowedNow = true, ref = Fx.RSA),
+                RuleDeadline("QV-RSA", null, 2027, us, "second", deprecatedNow = true, ref = Fx.RSA),
+                RuleDeadline("QV-RSA", null, null, us, "third", ref = Fx.RSA),
+            ),
+        )
+        // A custom pack with the older `deadline`: what applies is not said, and nothing is said about NIST.
+        assertEquals(
+            "| Rule | Applies to | Deprecated | Disallowed | Jurisdiction |\n|---|---|---|---|---|\n| `QV-RSA` |  | after 2030 | after 2035 | My bank |",
+            table(RuleDeadline("QV-RSA", 2030, 2035, "My bank", ref = Fx.RSA)),
+        )
+    }
+
+    @Test
+    fun `dated deadlines - the note on NIST only for a shown jurisdiction that names it`() {
+        fun section(jurisdiction: String?) = report {
+            it.copy(deadlines = listOf(RuleDeadline("QV-RSA", null, 2030, jurisdiction, "RSA", ref = Fx.RSA)))
+        }.substringAfter("### Dated deadlines\n\n").substringBefore("\n\n## ")
+        assertFalse("legacy use" in section("My bank"))
+        assertFalse("legacy use" in section(null))
+        assertTrue("legacy use" in section("US federal systems (NIST page of 30 Dec 2026), reference"))
+    }
+
+    /** [outside] has a hit of a rule that the app's own asset also hits, with other dates. */
+    private fun linesBeside(outside: Component?, usage: Usage, otherAfter: Int = 2027, otherWhat: String = "P-256"): String {
+        fun key(ref: String, owner: Component, use: Usage) = Fx.asset(
+            ref, AssetType.ALGORITHM, Fx.alg("ECDSA", "EC", "EC", "signature"), listOf(Fx.occ("classes.dex", owner, use)),
+            hits = listOf(Fx.hit("QV-EC", Severity.MEDIUM, ActionOwner.VENDOR_PLAN)),
+        )
+        val own = "alg:ec:aaaaaaaaaaaaaaaa"
+        val other = "alg:ec:bbbbbbbbbbbbbbbb"
+        val base = Fx.inventory(assets = Fx.allAssets() + key(own, Fx.APP, Usage.CALLED) + key(other, outside ?: Fx.OKHTTP, usage))
+        val inv = base.copy(components = (base.components + listOfNotNull(outside)).distinct().sortedBy { it.ref })
+        fun line(ref: String, after: Int, what: String) = RuleDeadline("QV-EC", null, after, "US (NIST)", what, ref = ref)
+        val lines = listOf(line(other, otherAfter, otherWhat), line(own, 2032, "P-384"))
+        return ReportMarkdown.text(Fx.ctx(inv) { it.copy(deadlines = lines) }).substringAfter("### Dated deadlines\n\n").substringBefore("\n\n## ")
+    }
+
+    @Test
+    fun `dated deadlines - no line of an asset in the app protector`() {
+        val guard = Component("comp:protector:dexguard:000000000000000f", ComponentKind.PROTECTOR, "DexGuard", "9.1", null, "android", emptyList())
+        val t = linesBeside(guard, Usage.CALLED)
+        assertTrue("| `QV-EC` | P-384 |  | after 2032 |" in t, t)
+        assertFalse("P-256 |" in t, t)
+    }
+
+    @Test
+    fun `dated deadlines - no line of an asset in library code that is not used`() {
+        val t = linesBeside(null, Usage.CAPABILITY)
+        assertTrue("| `QV-EC` | P-384 |  | after 2032 |" in t, t)
+        assertFalse("P-256 |" in t, t)
+    }
+
+    @Test
+    fun `dated deadlines - two assets with the same dates give one line`() {
+        val t = linesBeside(null, Usage.CALLED, 2032, "P-384")
+        assertEquals(1, t.lines().count { it.startsWith("| `QV-EC`") }, t)
     }
 
     @Test

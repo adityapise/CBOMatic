@@ -104,7 +104,7 @@ class HermesFixturesTest {
         val files = Files.walk(HermesFiles.root).use { walk -> walk.asSequence().filter { it.isRegularFile() }.toList() }
         files.filter { it.parent.fileName.toString() == "src" }.forEach { assertTrue(it.readLines().size <= 40, "$it") }
         val (long, small) = files.partition { it.fileName.toString() == "long.hbc.gz" }
-        assertTrue(small.sumOf { it.fileSize() } <= 600 * 1024, "small files: ${small.sumOf { it.fileSize() }}")
+        assertTrue(small.sumOf { it.fileSize() } <= 800 * 1024, "small files: ${small.sumOf { it.fileSize() }}")
         assertTrue(long.sumOf { it.fileSize() } <= 1536 * 1024, "long: ${long.sumOf { it.fileSize() }}")
     }
 
@@ -121,8 +121,8 @@ class HermesFixturesTest {
 /** `src/test/resources/hbc` (its README says how the files are built). */
 internal object HermesFiles {
     val VERSIONS = listOf(96, 98, 99)
-    private val SMALL = listOf("crypto", "decoy", "flow", "interop", "join", "libs", "metro", "mid", "switch", "traps", "values")
-    private val UNOPTIMISED = listOf("crypto", "interop", "join", "libs", "metro", "traps", "values")
+    private val SMALL = listOf("crypto", "decoy", "flow", "interop", "join", "libs", "metro", "metro2", "metroinline", "metrotraps", "mid", "switch", "traps", "values")
+    private val UNOPTIMISED = listOf("crypto", "interop", "join", "libs", "metro", "metro2", "metrotraps", "traps", "values")
 
     /** The files of [version], without `long`. `classes` is for 98 and 99: the 96 compiler rejects `class`. */
     fun small(version: Int): List<String> {

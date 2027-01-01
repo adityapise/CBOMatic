@@ -33,6 +33,8 @@ internal object RsaTodayOf {
         // A readable short size without a rule (a custom or excepted rule) is still not fine.
         val sizes = p.properties[IdentityKeys.KEY_SIZES]?.split(',')?.map { it.toIntOrNull() } ?: listOf(p.keySize)
         if (sizes.any { it != null && it < ACCEPTED_BITS }) return RsaToday.CHECK
+        // So is a proven PKCS#1 v1.5 encryption without a rule (F02k).
+        if (a.proofs[RsaProof.ENCRYPT] != null) return RsaToday.CHECK
         // Use before size: an RSA cipher has a size only where its key is in the app file (F02c), and a confirmed 2048 bits says nothing about a weak padding.
         if (a.proofs[RsaProof.USE_OPEN] != null) return RsaToday.NO_USE
         return if (sizeRead(p)) RsaToday.FINE_TODAY else RsaToday.NO_KEY_SIZE

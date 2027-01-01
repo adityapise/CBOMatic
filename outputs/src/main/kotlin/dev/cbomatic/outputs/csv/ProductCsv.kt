@@ -116,8 +116,13 @@ public object ProductCsv {
     private fun list(rows: Table9Rows): List<Cell> = listOf(Cell(listText(rows), OBSERVED))
 
     /** The version with where it came from; a version text found in the code is offered, never claimed. */
-    private fun libraryVersion(l: LibrarySubject): Cell = l.version?.let { Cell(Sanitiser.cap(it), from(l.versionSource)) }
-        ?: Cell(VENDOR_DECLARE + (l.codeVersion?.let { " (version text in the code: ${Sanitiser.cap(it)})" } ?: ""), "")
+    private fun libraryVersion(l: LibrarySubject): Cell = l.version?.let { Cell(Sanitiser.cap(it), from(l.versionSource)) } ?: noVersion(l)
+
+    /** The identity row: what the file states, never a declared version. */
+    private fun fileVersion(l: LibrarySubject): Cell = l.fileVersion?.let { Cell(Sanitiser.cap(it), from(l.fileVersionSource.orEmpty())) } ?: noVersion(l)
+
+    private fun noVersion(l: LibrarySubject): Cell =
+        Cell(VENDOR_DECLARE + (l.codeVersion?.let { " (version text in the code: ${Sanitiser.cap(it)})" } ?: ""), "")
 
     private fun from(source: String): String = if (source.startsWith("--") || source == "supplement") DECLARED else "$OBSERVED ($source)"
 
@@ -130,7 +135,7 @@ public object ProductCsv {
             val none = Cell(NOT_FOR_LIBRARY, "")
             return listOf(
                 observed(l.manifestPackage) ?: none,
-                libraryVersion(l),
+                fileVersion(l),
                 none,
                 Cell(Sanitiser.cap(s.sha256), OBSERVED),
                 none,

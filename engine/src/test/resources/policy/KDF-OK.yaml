@@ -17,5 +17,9 @@ noHit:
     asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-512, iterations: 219999 } }
   - case: "PBKDF2-SHA-1 at 2 000 000 (SHA-1 is LEGACY)"
     asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, digest: SHA-1, iterations: 2000000 } }
+  - case: "PBKDF2, hash not known: it can be SHA-1"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf, iterations: 2000000 } }
+  - case: "PBKDF2, nothing known"
+    asset: { type: ALGORITHM, props: { base: PBKDF2, family: PBKDF2, taxonomy: KDF, primitive: kdf } }
   - case: "HKDF-SHA-1"
     asset: { type: ALGORITHM, props: { base: HKDF, family: HKDF, taxonomy: KDF, primitive: kdf, digest: SHA-1 } }

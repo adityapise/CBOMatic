@@ -1,6 +1,5 @@
 package dev.cbomatic.outputs.report
 
-import dev.cbomatic.api.ActionOwner
 import dev.cbomatic.api.Asset
 import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.ComponentKind
@@ -150,19 +149,31 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
             },
         )
         m.h3("dated-deadlines", "Dated deadlines")
-        val hitRules = counts.hits.map { it.hit.ruleId }.toSet()
-        val deadlines = ctx.deadlines.filter { it.ruleId in hitRules }.sortedBy { it.ruleId }
+        // By asset and rule, not by rule alone: a protector's or an unused library's asset adds no line to the app's table.
+        val counted = counts.hits.mapTo(HashSet()) { it.ref to it.hit.ruleId }
+        val deadlines = ctx.deadlines.filter { (it.ref to it.ruleId) in counted }.map { it.copy(ref = "") }.distinct().sortedBy { it.ruleId }
         if (deadlines.isEmpty()) {
             m.para("No dated deadlines for the rules that hit.")
         } else {
             m.table(
-                listOf("Rule", "Deprecated after", "Disallowed after", "Jurisdiction"),
+                listOf("Rule", "Applies to", "Deprecated", "Disallowed", "Jurisdiction"),
                 deadlines.map { d ->
-                    listOf(cell(d.ruleId), d.deprecatedAfter?.toString() ?: "", d.disallowedAfter?.toString() ?: "", d.jurisdiction?.let { prose(it) } ?: "")
+                    val deprecated = date(d.deprecatedNow, d.deprecatedAfter)
+                    val disallowed = date(d.disallowedNow, d.disallowedAfter)
+                    // One date alone leaves the other cell empty: "not determined" would be wrong beside "disallowed now".
+                    val none = if (deprecated == null && disallowed == null) NOT_DETERMINED else ""
+                    listOf(cell(d.ruleId), d.appliesTo?.let { prose(it) } ?: "", deprecated ?: none, disallowed ?: none, d.jurisdiction?.let { prose(it) } ?: "")
                 },
             )
+            if (deadlines.any { "NIST" in it.jurisdiction.orEmpty() }) {
+                m.gap()
+                m.para(o(LEGACY_USE))
+            }
         }
     }
+
+    /** A date cell: a year means its last day (§7.2). */
+    private fun date(now: Boolean, after: Int?): String? = if (now) "now" else after?.let { "after $it" }
 
     /** §5.4: a fact about the file, not a rule hit, so the counts do not include it. */
     private fun unknownBlock(b: UnknownSigningBlock): String =
@@ -176,8 +187,7 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
             hits.asSequence().map { h ->
                 val where = if (h.onComponent) "component" else "asset"
                 val tag = if (actions.size > 1) " (${o(VendorAction.of(h.hit).label)})" else ""
-                val platform = if (h.hit.actionOwner == ActionOwner.PLATFORM) " $PLATFORM_NOTE." else ""
-                "${h.hit.severity} ${code(h.hit.ruleId)}$tag on $where ${code(h.name)} (${code(h.ref)}): ${prose(h.hit.message)}$platform${foundAt(h.ref, h.hit)}"
+                "${h.hit.severity} ${code(h.hit.ruleId)}$tag on $where ${code(h.name)} (${code(h.ref)}): ${prose(h.hit.message)}${foundAt(h.ref, h.hit)}"
             } + facts,
         )
     }
@@ -332,8 +342,12 @@ internal class ReportBody(private val ctx: OutputContext, private val m: ReportM
     private companion object {
         const val PROTECTOR_NONE: String = "No protector findings. These are kept out of the app's counts."
         const val PROTECTOR_KEPT: String = "Kept out of the app's counts."
-        const val PLATFORM_NOTE = "No PQC option for this today; tracked for crypto-agility"
         const val NONE = "None."
+        const val NOT_DETERMINED = "not determined"
+        const val LEGACY_USE =
+            "These NIST dates bind US federal systems; for others they are a reference. They are for new signatures, new keys " +
+                "and newly protected data. Deprecated means still allowed, with some risk. NIST still allows checking old " +
+                "signatures, recovering old keys and reading old data (legacy use)."
         const val UNKNOWN = "unknown"
     }
 }

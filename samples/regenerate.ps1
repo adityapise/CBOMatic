@@ -1,4 +1,4 @@
-# Writes the sample outputs in samples/ again (demo-bank, demo-bank-filled, honest-coverage). No network.
+# Writes the sample outputs in samples/ again (demo-bank, demo-bank-filled, honest-coverage, react-native). No network.
 #
 #   pwsh samples/regenerate.ps1 [-CorpusCache <folder>] [-ToolVersion 0.1.0]
 #

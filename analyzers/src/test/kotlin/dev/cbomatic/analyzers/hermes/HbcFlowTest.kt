@@ -248,6 +248,43 @@ class HbcFlowTest {
     }
 
     @Test
+    fun `a function has no environment only where that is proven`() = each { v ->
+        fun scope(write: Code.() -> Unit): HbcScope? = code(v) {
+            write()
+            ins("CreateClosure", 2, 1, 0)
+            ret()
+        }.facts(0).filterIsInstance<HbcFact.Child>().single().scope
+        assertEquals(HbcScope.None, scope { ins("LoadConstUndefined", 1) })
+        assertEquals(null, scope { ins("LoadConstNull", 1) })
+        assertEquals(null, scope { param(1, 1) })
+        val environment = if (v == 96) "CreateEnvironment" else "CreateFunctionEnvironment"
+        val size = if (v == 96) longArrayOf() else longArrayOf(1)
+        assertEquals(HbcScope.Own(0), scope { ins(environment, 1, *size) })
+        // Undefined on one way and an environment on the other.
+        assertEquals(null, scope {
+            ins("LoadConstUndefined", 1)
+            param(3, 1)
+            jump("JmpTrue", "none", 3)
+            ins(environment, 1, *size)
+            label("none")
+        })
+        if (v != 96) {
+            fun parent(write: Code.() -> Unit) = code(v) {
+                write()
+                ins("CreateEnvironment", 2, 1, 1)
+                // One above: there is none, so nothing is known of it.
+                ins("GetEnvironment", 3, 2, 1)
+                ins("StoreToEnvironment", 3, 0, 1)
+                ret()
+            }.facts(0)
+            val none = parent { ins("LoadConstUndefined", 1) }
+            assertEquals(HbcScope.None, none.filterIsInstance<HbcFact.Scope>().single().parent)
+            assertEquals(null, none.filterIsInstance<HbcFact.SlotWrite>().single().scope)
+            assertEquals(null, parent { param(1, 1) }.filterIsInstance<HbcFact.Scope>().single().parent)
+        }
+    }
+
+    @Test
     fun `an environment that lost its parent in a join still leads to it`() {
         // In 96 nothing reads the parent of an environment made here.
         for (v in listOf(98, 99)) assertEquals(listOf("{...}"), told(v) {
@@ -657,10 +694,10 @@ class HbcFlowTest {
     }
 
     @Test
-    fun `nothing is known where a generator goes on`() {
-        // f(1.5) after `yield`: the frame comes back from outside. It is written three times: next, return and throw.
+    fun `a generator gets its registers back`() {
+        // f(1.5) after `yield`, f being the second parameter: `StartGenerator` restores the frame. It is written three times: next, return and throw.
         val read = HbcRender(HbcFile.read(HermesFiles.binary(96, "switch")))
-        assertEquals(List(3) { "?(undefined, 1.5)" }, read.calls("?anon_0_values"))
+        assertEquals(List(3) { "p2(undefined, 1.5)" }, read.calls("?anon_0_values"))
     }
 
     @Test
@@ -699,6 +736,57 @@ class HbcFlowTest {
     }
 
     @Test
+    fun `empty functions have no facts and no error`() = each { v ->
+        val code = Code(v)
+        code.param(1, 1)
+        code.ins("Ret", 1)
+        val read = HbcRender(code.image(Fn(size = 0), code.fn(), Fn(size = 0, registers = 9)))
+        assertEquals(listOf<HbcCodeError?>(null, null, null), read.checked.errors)
+        assertEquals(listOf(listOf(1), listOf(0, 2)), read.results.map { it.functions })
+        assertEquals(listOf(listOf("p1"), emptyList()), read.results.map { read.returns(it.facts) })
+        assertTrue(read.results.all { it.error == null })
+        // Nothing is left for the file, and they need nothing.
+        assertEquals(listOf(HbcFlowError.FILE_LIMIT, null), HbcRender(read.file, fileSteps = 1).results.map { it.error })
+        assertEquals(listOf(listOf(0)), HbcRender(Code(v).image(Fn(size = 0))).results.map { it.functions })
+    }
+
+    @Test
+    fun `a call that ends the body has its facts, also in a handler`() {
+        for (v in listOf(98, 99)) {
+            assertEquals(listOf("'ECB'", "'CBC'"), told(v) {
+                handlers = listOf(Triple("start", "end", "caught"))
+                text(3, "ECB")
+                label("start")
+                tell(3)
+                label("end")
+                ret()
+                label("caught")
+                text(3, "CBC")
+                tell(3)
+            })
+        }
+    }
+
+    @Test
+    fun `turning a key into a name can run code that changes escaped objects`() = each { v ->
+        fun after(key: Code.() -> Unit) = told(v) {
+            param(5, 1)
+            ins("GetParentEnvironment".takeIf { v != 96 } ?: "GetEnvironment", 6, 0)
+            options(2)
+            ins("StoreToEnvironment", 6, 0, 2)
+            ins("NewObject", 3)
+            key()
+            ins(if (v == 96) "PutByVal" else "PutByValLoose", 3, 7, 5)
+            tell(2)
+            ret()
+        }
+        // `o[k] = p1`: with an object as `k` its `toString` runs, which can reach the options through the variable.
+        assertEquals(listOf("{...}"), after { param(7, 2) })
+        assertEquals(listOf("{mode: 'ECB'}"), after { text(7, "a") })
+        assertEquals(listOf("{mode: 'ECB'}"), after { ins("LoadConstNull", 7) })
+    }
+
+    @Test
     fun `a function over a limit has a reason and no facts`() = each { v ->
         val code = Code(v)
         repeat(100) { code.tell(1) }
@@ -714,6 +802,13 @@ class HbcFlowTest {
         assertEquals(null, HbcRender(file, functionSteps = whole[0].steps).results[0].error)
         // Fewer steps than instructions.
         assertEquals(listOf(HbcFlowError.FUNCTION_LIMIT, null), HbcRender(file, functionSteps = 200).results.map { it.error })
+
+        // A function that is stopped has used its limit, however far over it the last step went.
+        val least = whole[1].steps
+        assertEquals(
+            listOf(HbcFlowError.FUNCTION_LIMIT, null),
+            HbcRender(file, functionSteps = least, fileSteps = 2 * least).results.map { it.error },
+        )
 
         val total = HbcRender(file, fileSteps = whole[0].steps - 1).results
         assertEquals(listOf(HbcFlowError.FILE_LIMIT, HbcFlowError.FILE_LIMIT), total.map { it.error })
@@ -753,7 +848,8 @@ class HbcFlowTest {
         code.param(1, 1)
         repeat(50) { code.ins("GetById", 2, 1, 0, NAMES.size.toLong()) }
         code.ret()
-        assertEquals(straight(52, 3) + 1, code.steps())
+        // Each of the 50 reads gives one value, in each of the two runs.
+        assertEquals(straight(52, 3) + 1 + 2 * 50, code.steps())
     }
 
     @Test
@@ -790,14 +886,7 @@ class HbcFlowTest {
     @Test
     fun `reading an unknown key costs every value of every field it can give`() = each { v ->
         fun code(reads: Int) = Code(v).apply {
-            param(5, 1)
-            // Register 2 is one of 16 numbers.
-            ins("LoadConstUInt8", 2, 0)
-            for (number in 1L..15L) {
-                jump("JmpTrue", "number$number", 5)
-                ins("LoadConstUInt8", 2, number)
-                label("number$number")
-            }
+            sixteen()
             // Register 1 is one of 16 objects, each with that in 64 fields.
             for (number in 0..15) {
                 ins("NewObject", 3)
@@ -810,12 +899,103 @@ class HbcFlowTest {
             ret()
         }
         val values = 16 * 64 * 16
-        assertEquals(10L * (3 + 2 * values), code(20).steps() - code(10).steps())
+        // In each of the two runs also what each of the 16 objects gives: one value that is not known.
+        // The run for the facts also reports the 16 objects as lost, each with a copy of all it holds.
+        val lost = 16 + 16 + values
+        assertEquals(10L * (3 + 2 * (16 + values) + lost), code(20).steps() - code(10).steps())
         val hostile = code(1000)
         val stopped = HbcRender(hostile.image(hostile.fn())).results.single()
         assertEquals(HbcFlowError.FUNCTION_LIMIT, stopped.error)
         // It stops at the first value over the limit.
         assertTrue(stopped.steps in 4_000_001L..4_000_016L, "${stopped.steps}")
+    }
+
+    /** Puts one of the 16 numbers from 0 to 15 into register 2; register 5 is parameter 1. */
+    private fun Code.sixteen() {
+        param(5, 1)
+        ins("LoadConstUInt8", 2, 0)
+        for (number in 1L..15L) {
+            jump("JmpTrue", "number$number", 5)
+            ins("LoadConstUInt8", 2, number)
+            label("number$number")
+        }
+    }
+
+    @Test
+    fun `a call in a loop costs every value of every field and register`() = each { v ->
+        fun code(calls: Int) = Code(v).apply {
+            sixteen()
+            // Registers 6 to 21 hold 16 objects, each with the 16 numbers in 64 fields.
+            for (made in 6L..21L) {
+                ins("NewObject", made)
+                for (i in 0L..63L) ins(if (v == 96) "PutOwnByIndex" else "DefineOwnByIndex", made, 2, i)
+            }
+            label("loop")
+            repeat(calls) { ins("Call1", 4, 5, 5) }
+            jump("JmpTrueLong", "loop", 5)
+            ret()
+        }
+        // A call is an instruction and has one argument. Its result has a new name, so it looks at 22 registers, of which
+        // one holds 16 values, and at 16 objects.
+        val call = 1 + 1 + (21 + 16) + 16 * (1 + 64 * 16)
+        assertEquals(16_439, call)
+        // The instruction is counted once more, and the loop runs twice: to the fixpoint and for the facts.
+        assertEquals(10L * (1 + 2 * call), code(20).steps() - code(10).steps())
+        val hostile = code(200)
+        val stopped = HbcRender(hostile.image(hostile.fn())).results.single()
+        assertEquals(HbcFlowError.FUNCTION_LIMIT, stopped.error)
+        // It stops at the first object over the limit.
+        assertTrue(stopped.steps in 4_000_001L..4_001_025L, "${stopped.steps}")
+    }
+
+    @Test
+    fun `a call in a loop costs every name of a path`() = each { v ->
+        fun code(calls: Int) = Code(v).apply {
+            param(1, 1)
+            get(2, 1, "a")
+            get(2, 2, "mode")
+            label("loop")
+            repeat(calls) { ins("Call1", 3, 1, 1) }
+            jump("JmpTrueLong", "loop", 1)
+            ret()
+        }
+        // The instruction, its argument, and the registers: three values and `p1.a.mode`, a value and two names.
+        val call = 1 + 1 + 3 + 3
+        assertEquals(10L * (1 + 2 * call), code(20).steps() - code(10).steps())
+    }
+
+    @Test
+    fun `reading from a set costs every value of every member`() = each { v ->
+        fun code(reads: Int) = Code(v).apply {
+            sixteen()
+            // Registers 6 to 21 hold 16 objects with the 16 numbers in the field `a`; register 3 is one of the objects.
+            for (made in 6L..21L) {
+                ins("NewObject", made)
+                put(made, "a", 2)
+            }
+            ins("Mov", 3, 6)
+            for (made in 7L..21L) {
+                jump("JmpTrue", "object$made", 5)
+                ins("Mov", 3, made)
+                label("object$made")
+            }
+            repeat(reads) { get(4, 3, "a") }
+            ret()
+        }
+        // The instruction, and in each of the two runs of the block the instruction and 16 values of 16 objects.
+        assertEquals(10L * (1 + 2 * (1 + 16 * 16)), code(20).steps() - code(10).steps())
+    }
+
+    @Test
+    fun `a way into a block costs every value of the registers`() = each { v ->
+        fun code(jumps: Int) = Code(v).apply {
+            sixteen()
+            val next = asm.ins("Jmp", 0).size.toLong()
+            repeat(jumps) { ins("Jmp", next) }
+            ret()
+        }
+        // The instruction, the way in with 6 registers, of which one holds 16 values, and two runs of the block.
+        assertEquals(10L * (1 + (5 + 16) + 2 * (16 + 6 + 1)), code(20).steps() - code(10).steps())
     }
 
     @Test

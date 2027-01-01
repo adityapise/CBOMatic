@@ -1,10 +1,14 @@
 package dev.cbomatic.analyzers.material
 
+import dev.cbomatic.analyzers.hermes.HbcException
+import dev.cbomatic.analyzers.hermes.HbcFile
+import dev.cbomatic.analyzers.hermes.HbcString
 import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.JsMarker
 import dev.cbomatic.api.LibraryFound
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.Usage
 import java.util.Locale
@@ -12,7 +16,7 @@ import java.util.Locale
 /**
  * JS and Hermes bundles (§5.5 JS row, emergency cut E-2): `index.android.bundle`, `assets/www/**/*.js` and
  * `public/**/*.js` (also under `assets/`) as text, any file with the HBC magic as bytes. JS call sites are not analysed;
- * Hermes bytecode is not decoded yet (the reader is v0.2 work, DESIGN change 38).
+ * of Hermes bytecode only the string table is used here, to name libraries.
  */
 public object JsMaterial {
     private const val BUNDLE = "index.android.bundle"
@@ -35,6 +39,9 @@ public object JsMaterial {
         val lower = path.lowercase(Locale.ROOT)
         return path.substringAfterLast('/') == BUNDLE || (lower.endsWith(".js") && JS_FOLDERS.any { path.startsWith(it) })
     }
+
+    /** JavaScript outside the folders of [isJsPath] (C19). */
+    public fun isOtherJs(path: String): Boolean = path.endsWith(".js", ignoreCase = true) && !isJsPath(path)
 
     /** Any bytecode version: only the 8 magic bytes are checked (M0-11). */
     public fun isHbc(b: ByteArray): Boolean = startsWith(b, HBC_MAGIC) || startsWith(b, HBC_DELTA_MAGIC)
@@ -60,11 +67,26 @@ public object JsMaterial {
             scanner.scanText(run, at.copy(offset = offset), MaterialScanner.JS_SHAPES)
             PinStrings.find(run).forEach { pins += it to offset + 2L * it.offset }
         }
-        return Scanned(text, PinStrings.findings(pins, shown, SOURCE_HBC, analyzer, null), glued = true)
+        return Scanned(text, PinStrings.findings(pins, shown, SOURCE_HBC, analyzer, null), glued = true, table = stringTable(b))
     }
 
-    /** What a bundle scan leaves for the marker step: the text it searched and its pin findings. */
-    public class Scanned(public val text: String, public val pins: List<RawFinding>, public val glued: Boolean = false)
+    /** The string table, or null for a version we do not read, the delta form and a broken or cut-off file. */
+    private fun stringTable(b: ByteArray): List<HbcString>? = try {
+        HbcFile.read(b).strings
+    } catch (_: HbcException) {
+        null
+    }
+
+    /**
+     * What a bundle scan leaves for the marker step: the text it searched, its pin findings and, for a Hermes file
+     * that can be read, its string [table] (valid only while the file's bytes are).
+     */
+    public class Scanned(
+        public val text: String,
+        public val pins: List<RawFinding>,
+        public val glued: Boolean = false,
+        public val table: List<HbcString>? = null,
+    )
 
     /** (byte offset, text) of every UTF-16LE run of at least [MIN_UTF16_CHARS] printable ASCII characters. */
     internal fun utf16Runs(b: ByteArray): List<Pair<Long, String>> {
@@ -91,26 +113,50 @@ public object JsMaterial {
     // --- (cut item 8) JS library markers --------------------------------------------------------------------------
 
     /**
-     * JS library markers (A.16 `js-markers.yaml`): a marker counts when it occurs in [text] with no letter or digit on
-     * either side. One CAPABILITY [LibraryFound] per library (LOW, kind LIBRARY, ecosystem `js`), with its notes
-     * (crypto-js: `JS-CRYPTOJS-PASSPHRASE`) and the markers seen, sorted.
+     * JS library markers (A.16 `js-markers.yaml`): one CAPABILITY [LibraryFound] per library (LOW, kind LIBRARY,
+     * ecosystem `js`), with its notes (crypto-js: `JS-CRYPTOJS-PASSPHRASE`) and the markers seen, sorted.
      *
-     * [glued] (Hermes only, owner decision 19 Dec 2026): Hermes stores its strings end to end, so a marker can touch
-     * the next string. There a marker of at least [MIN_GLUED_MARKER] characters counts with any neighbours (still
-     * case-sensitive, exact); shorter markers (`KJUR`, `RNRSA`, `EvpKDF`) keep the token rule.
+     * With a string [JsMaterial.Scanned.table] only whole entries count: every string of one of the library's groups,
+     * or, for a library without a group, one of its markers. Without one, a marker counts when it occurs in the text
+     * with no letter or digit on either side. [JsMaterial.Scanned.glued] (an unreadable Hermes file, owner decision
+     * 19 Dec 2026): Hermes stores its strings end to end, so a marker can touch the next string. There a marker of at
+     * least [MIN_GLUED_MARKER] characters counts with any neighbours (still case-sensitive, exact); shorter markers
+     * (`KJUR`, `RNRSA`, `EvpKDF`) keep the token rule.
      */
-    public fun markers(text: String, markers: List<JsMarker>, shown: String, analyzer: String, glued: Boolean = false): List<LibraryFound> =
-        markers.mapNotNull { m ->
-            val seen = m.markers.filter { containsToken(text, it) || (glued && containsGlued(text, it)) }.sorted()
+    public fun markers(scanned: Scanned, markers: List<JsMarker>, shown: String, analyzer: String): List<LibraryFound> {
+        val whole = scanned.table?.let { wholeStrings(it, markers) }
+        return markers.mapNotNull { m ->
+            val seen = when {
+                whole == null -> m.markers.filter { containsToken(scanned.text, it) || (scanned.glued && containsGlued(scanned.text, it)) }
+                m.strings.isEmpty() -> m.markers.filter { it in whole }
+                else -> m.strings.filter { whole.containsAll(it) }.flatten().distinct()
+            }.sorted()
             if (seen.isEmpty()) {
                 null
             } else {
                 LibraryFound(
-                    Location(shown, null, null), shown, Usage.CAPABILITY, Confidence.LOW, analyzer, m.library, null, ECOSYSTEM_JS,
+                    Location(shown, null, null), OwnerHint.ScriptBundle(shown), Usage.CAPABILITY, Confidence.LOW, analyzer, m.library, null, ECOSYSTEM_JS,
                     ComponentKind.LIBRARY, emptyList(), m.notes.sorted(), seen,
                 )
             }
         }.sortedBy { it.name }
+    }
+
+    /**
+     * The strings [markers] ask for that are entries of [table]. Only entries of a wanted length are decoded: many
+     * entries may point at one large range.
+     */
+    private fun wholeStrings(table: List<HbcString>, markers: List<JsMarker>): Set<String> {
+        val wanted = markers.flatMapTo(HashSet()) { m -> if (m.strings.isEmpty()) m.markers else m.strings.flatten() }
+        val lengths = wanted.mapTo(HashSet()) { it.length }
+        val seen = HashSet<String>()
+        for (s in table) {
+            if (s.length !in lengths) continue
+            val text = s.text()
+            if (text in wanted) seen += text
+        }
+        return seen
+    }
 
     public const val ECOSYSTEM_JS: String = "js"
 

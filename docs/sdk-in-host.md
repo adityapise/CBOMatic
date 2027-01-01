@@ -1,7 +1,27 @@
-# Scanning an SDK in v0.1
+# Scanning an SDK
 
-CBOMatic v0.1 cannot read an AAR or JAR file directly (message `CBM-E002`; planned for v0.2). Until then, put your SDK
-into a small host app and scan the app. The options `--subject-...` make the SDK, not the app, the subject of the CBOM.
+## Scan the library file directly
+
+New in version 0.2.
+
+```powershell
+cbomatic scan paykit-4.2.0.aar --supplier "Example Fintech Pvt Ltd"
+```
+
+AAR and JAR files give the same files as an app: CBOM, CSV files, `submission.html` and reports. Each bank file says that a
+library was scanned. Limits:
+
+- The classes are read without their app. Signature, permissions and network settings are not checked.
+- R8 has not run: what the app's build removes, merges or renames is not seen.
+- Maven dependencies are not included, unless the file bundles them (for example in `libs/`).
+
+The name and version come from `--subject-name` and `--subject-version`, else from the file's Maven data or manifest. If
+nothing states a version, the files say that you must declare it.
+
+## Scan it inside a host app: the merged, shrunk result
+
+To see your SDK as an app ships it (merged with its dependencies, after R8, with the app's settings), put it into a small
+host app and scan the app. The options `--subject-...` make the SDK, not the app, the subject of the CBOM.
 
 ## 1. Make the host app
 

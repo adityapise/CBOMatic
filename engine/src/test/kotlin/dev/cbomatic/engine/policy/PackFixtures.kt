@@ -14,6 +14,7 @@ import dev.cbomatic.api.Occurrence
 import dev.cbomatic.api.Provenance
 import dev.cbomatic.api.QuantumStatus
 import dev.cbomatic.api.RelationKind
+import dev.cbomatic.api.RuleDeadline
 import dev.cbomatic.api.RuleHit
 import dev.cbomatic.api.Severity
 import dev.cbomatic.api.Status
@@ -72,7 +73,7 @@ object PackFixtures {
     }
 
     /** One fixture run: the subject asset after policy, the component notes, and the rule that was tested. */
-    data class Outcome(val rule: Rule, val subject: Asset?, val notes: List<String>, val noteHits: List<RuleHit>) {
+    data class Outcome(val rule: Rule, val subject: Asset?, val notes: List<String>, val noteHits: List<RuleHit>, val deadlines: List<RuleDeadline>) {
         /** Whether [rule] fired on this case (for an annotation: whether any hit carries its source). */
         val fired: Boolean
             get() = when (rule.kind) {
@@ -114,7 +115,7 @@ object PackFixtures {
         val result = PolicyEngine(loaded, asOf).evaluate(assets, components, input(spec["input"] as? JsonObject))
         val subject = result.assets.firstOrNull { it.bomRef == SUBJECT }
         val notes = result.componentNotes.filter { it.componentRef == FIXTURE_COMPONENT }
-        return Outcome(rule(case.rule), subject, notes.map { it.hit.ruleId }, notes.map { it.hit })
+        return Outcome(rule(case.rule), subject, notes.map { it.hit.ruleId }, notes.map { it.hit }, loaded.inOrder(result.deadlines))
     }
 
     /** Checks the optional `expect:` block of a hit case; returns the problems found. */

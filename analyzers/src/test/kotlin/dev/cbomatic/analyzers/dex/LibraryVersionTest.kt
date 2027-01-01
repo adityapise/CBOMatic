@@ -3,6 +3,7 @@ package dev.cbomatic.analyzers.dex
 import dev.cbomatic.analyzers.dex.DexTestSupport.runAll
 import dev.cbomatic.api.InputKind
 import dev.cbomatic.api.LibraryFound
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.engine.knowledge.KnowledgeLoader
 import dev.cbomatic.fixtures.android.DexBuilder
 import dev.cbomatic.fixtures.android.FakeContext
@@ -65,7 +66,7 @@ class LibraryVersionTest {
             .field public static final VERSION:Ljava/lang/String; = "4.12.0"
         """.trimIndent()
         val f = libs(InputKind.APK, mapOf("" to mapOf("classes.dex" to DexBuilder.dex(okhttp)))).getValue("classes.dex").single { it.name == "okhttp" }
-        assertEquals(Triple("4.12.0", "okhttp3", listOf("package:okhttp3.")), Triple(f.version, f.componentHint, f.markers))
+        assertEquals(Triple("4.12.0", OwnerHint.CodePackage("okhttp3"), listOf("package:okhttp3.")), Triple(f.version, f.componentHint, f.markers))
     }
 
     @Test

@@ -6,6 +6,7 @@ import dev.cbomatic.api.KeyTemplateProps
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.Provenance
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.policy.Fx.hitIds
 import dev.cbomatic.engine.policy.Fx.named
 import dev.cbomatic.engine.supplement.Supplement
@@ -17,7 +18,7 @@ import kotlin.test.assertTrue
 /** Supplement APPLY (§6.1, §8.9): declared never replaces observed; CONFLICT raises SUPPLEMENT-CONFLICT; orphans warn. */
 class SupplementApplyTest {
     private val template = KeyTemplateFound(
-        Location("classes.dex", "Lcom/example/app/Keys;->gen()V", 10), "com.example.app.Keys", Usage.CALLED, Confidence.HIGH, "dex", "auth_key", "AES",
+        Location("classes.dex", "Lcom/example/app/Keys;->gen()V", 10), ownerHint("com.example.app.Keys"), Usage.CALLED, Confidence.HIGH, "dex", "auth_key", "AES",
         KeyTemplateProps("auth_key", 256, "explicit", listOf("ENCRYPT"), listOf("GCM"), listOf("NoPadding"), emptyList(), null, null, null, null),
     )
 

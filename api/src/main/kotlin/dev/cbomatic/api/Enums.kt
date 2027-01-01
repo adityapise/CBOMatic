@@ -123,6 +123,9 @@ public enum class CaRole { ROOT, INTERMEDIATE, LEAF, UNKNOWN }
 public enum class AlgFlag {
     CONST_IV, IV_EQUALS_KEY, CONST_SEED, KDF_INPUT_CONST, KDF_INPUT_DEVICE_ID, APK_SIGNING,
     SIGNATURE_CONTEXT, SELF_SIGNATURE, PROVIDER_DEFAULT_PADDING, DEFAULTED_MODE,
+
+    /** crypto-js made the key from a text with MD5 and one round (H07). */
+    PASSPHRASE_MD5_KDF,
 }
 
 /**

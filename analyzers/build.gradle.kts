@@ -11,9 +11,7 @@ dependencies {
     implementation(libs.dexlib2)
     implementation(libs.arsclib)
     implementation(libs.apksig)
-    // D8 converts the class files of a library. AAR and JAR scanning is off in v0.1.2, so D8 is not shipped (REL12).
-    compileOnly(libs.r8)
-    testImplementation(libs.r8)
+    implementation(libs.r8)
     implementation(libs.bcprov)
     implementation(libs.bcpkix)
     constraints {

@@ -3,6 +3,7 @@ package dev.cbomatic.engine.attribute
 import dev.cbomatic.api.AlgorithmUse
 import dev.cbomatic.api.ArgValue
 import dev.cbomatic.api.ComponentKind
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.Purpose
 import dev.cbomatic.engine.attribute.Findings.aesGcm
 import dev.cbomatic.engine.attribute.Findings.call
@@ -65,7 +66,7 @@ class SuppressionTest {
     fun `known crypto-provider prefixes suppress without a structural match, other libraries do not`() {
         val r = run(listOf(call("org.conscrypt.OpenSSLCipher", rt), call("okhttp3.internal.X", rt), lib("conscrypt", "org.conscrypt"), lib("okhttp", "okhttp3")))
         assertEquals(1, r.suppressedRuntimeCalls)
-        assertEquals(listOf("okhttp3.internal.X"), r.findings.filter { it.finding is AlgorithmUse }.map { it.finding.componentHint })
+        assertEquals(listOf(OwnerHint.CodePackage("okhttp3.internal.X")), r.findings.filter { it.finding is AlgorithmUse }.map { it.finding.componentHint })
     }
 
     @Test

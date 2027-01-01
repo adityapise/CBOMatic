@@ -88,7 +88,7 @@ class ManifestDexCheckTest {
         val s = reduced.coverage.signals.single { it.code == CoverageCalculator.MANIFEST_CLASSES_MISSING }
         assertEquals(CoverageLevel.REDUCED, s.affects)
         assertTrue(s.detail.startsWith("1 of 3 ") && s.detail.endsWith("lower bound: com.example.app.PreviewActivity"), s.detail)
-        assertTrue(reduced.coverage.signals.single { it.code == CoverageCalculator.DYNAMIC_LOAD }.detail.endsWith("call sites in classes2.dex"))
+        assertTrue(reduced.coverage.signals.single { it.code == CoverageCalculator.DYNAMIC_LOAD }.detail.endsWith("InMemoryDexClassLoader in classes2.dex"))
         assertEquals(CoverageLevel.MINIMAL, scan(called = 4).coverage.level)
     }
 

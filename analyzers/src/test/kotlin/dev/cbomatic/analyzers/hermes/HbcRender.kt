@@ -50,6 +50,8 @@ internal class HbcRender(
     private fun scope(scope: HbcScope?) = when (scope) {
         is HbcScope.Own -> "own"
         is HbcScope.Up -> "up${scope.levels}"
+        is HbcScope.Held -> "up${scope.levels}[${scope.slot}]+${scope.above}"
+        HbcScope.None -> "none"
         null -> "?"
     }
 

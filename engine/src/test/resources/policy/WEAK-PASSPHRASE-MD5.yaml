@@ -1,0 +1,7 @@
+hit:
+  - case: "crypto-js with the key as text"
+    asset: { type: ALGORITHM, props: { raw: AES, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc, keySize: 256, flags: [PASSPHRASE_MD5_KDF] } }
+    expect: { status: WEAK_NOW, severity: MEDIUM }
+noHit:
+  - case: "a key that is not known to be text"
+    asset: { type: ALGORITHM, props: { raw: AES, base: AES, family: AES, taxonomy: SYM, primitive: block-cipher, mode: cbc } }

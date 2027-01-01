@@ -1,0 +1,15 @@
+hit:
+  - case: "pure ML-KEM groups only"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [MLKEM1024, MLKEM768] } }
+    expect: { status: PQC, quantumStatus: PQC, severity: INFO, actionOwner: none, messageContains: "does not prove use" }
+noHit:
+  - case: "a hybrid group"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [X25519MLKEM768] } }
+  - case: "ML-KEM and a classical group"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [MLKEM768, x25519] } }
+  - case: "TLS default"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: platform } }
+  - case: "a list only known at run time"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [runtime] } }
+  - case: "the ML-KEM algorithm"
+    asset: { type: ALGORITHM, props: { base: MLKEM, family: ML-KEM, taxonomy: PQC, primitive: kem } }

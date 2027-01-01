@@ -90,15 +90,14 @@ class AllCbomsValidTest {
 
     /**
      * [GoldenTest] validates fresh scans of the goldens; this checks the files in the repository (an AAB among them).
-     * A MINIMAL CBOM is checked by the complete scan of zoo-packer.apk: since the A.15 change of 23 Dec 2026 no golden
-     * is MINIMAL (FIX04).
+     * The MINIMAL golden is the React Native app (H08b); the complete scan of zoo-packer.apk checks another one.
      */
     @Test
     fun `checked-in goldens, including an AAB`() {
         if (Goldens.updating) return // GoldenTest rewrites them in the same run
         assertEquals(Golden.entries.size, CbomCheck.assertAllValid(Goldens.root).size)
         val levels = Golden.entries.map { CbomView(it.dir.resolve("submission").resolve("cbom.cdx.json")).metadataProperty("coverageLevel") }
-        assertEquals(listOf("FULL", "REDUCED", "REDUCED", "REDUCED", "FULL", "FULL"), levels)
+        assertEquals(listOf("FULL", "REDUCED", "REDUCED", "REDUCED", "FULL", "FULL", "MINIMAL"), levels)
     }
 
     @Test

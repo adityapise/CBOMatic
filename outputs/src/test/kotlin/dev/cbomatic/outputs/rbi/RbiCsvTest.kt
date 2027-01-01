@@ -1,5 +1,8 @@
 package dev.cbomatic.outputs.rbi
 
+import dev.cbomatic.api.Severity
+import dev.cbomatic.api.RsaToday
+import dev.cbomatic.api.ActionOwner
 import dev.cbomatic.api.AssetType
 import dev.cbomatic.api.Component
 import dev.cbomatic.api.ComponentKind
@@ -182,6 +185,22 @@ class RbiCsvTest {
         val secret = assets(rows).first { it[RbiCsv.BOM_REF] == Fx.SECRET }
         assertEquals("Example Fintech Pvt Ltd (declared)", secret["System Owner / Vendor"])
         assertContains(secret.getValue("Key Management and Rotation"), "key ID auth_key (declared); rotation: Vendor to confirm")
+    }
+
+    @Test
+    fun `a signer that only the APK file makes weak says so`() {
+        val rsa = Fx.allAssets().single { it.bomRef == Fx.RSA }.copy(
+            ruleHits = listOf(Fx.hit("FIND-JANUS-POLYGLOT", Severity.CRITICAL, ActionOwner.VENDOR_NOW)), rsaToday = RsaToday.FINE_TODAY,
+        )
+        val item4 = evidence(annexV(Fx.ctx(Fx.inventory(listOf(rsa))))).getValue(4)
+        assertContains(item4, "(because of the APK file, not the algorithm)")
+        // A custom pack can rate the QV rule weak: then it is the algorithm as well.
+        val weakQv = rsa.copy(
+            ruleHits = rsa.ruleHits + Fx.hit("QV-RSA", Severity.HIGH, ActionOwner.VENDOR_NOW), rsaToday = RsaToday.WEAK_TODAY,
+        )
+        assertTrue("not the algorithm" !in evidence(annexV(Fx.ctx(Fx.inventory(listOf(weakQv))))).getValue(4))
+        // Not only for RSA.
+        assertContains(evidence(annexV(Fx.ctx(Fx.inventory(listOf(rsa.copy(rsaToday = null)))))).getValue(4), "not the algorithm)")
     }
 
     @Test

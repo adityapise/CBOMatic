@@ -16,15 +16,12 @@ internal object LibrarySubjects {
             options[OptionKeys.SUBJECT_NAME] to "--subject-name", options[ProductOptionKeys.PRODUCT_NAME] to SUPPLEMENT, meta?.pomName to POM,
             meta?.manifestPackage to "manifest package",
         ) ?: (fileName to "file name")
-        val version = first(
-            options[OptionKeys.SUBJECT_VERSION] to "--subject-version", options[ProductOptionKeys.PRODUCT_VERSION] to SUPPLEMENT,
-            meta?.pomVersion to POM,
-            meta?.manifestVersionName to "manifest versionName",
-        )
+        val own = first(meta?.pomVersion to POM, meta?.manifestVersionName to "manifest versionName")
+        val version = first(options[OptionKeys.SUBJECT_VERSION] to "--subject-version", options[ProductOptionKeys.PRODUCT_VERSION] to SUPPLEMENT) ?: own
         val fromPom = nameSource == POM && version?.second == POM
         return LibrarySubject(
             name.wellFormed(), nameSource, version?.first?.wellFormed(), version?.second ?: "not determined", meta?.pomGroup.takeIf { fromPom },
-            manifestPackage = meta?.manifestPackage,
+            manifestPackage = meta?.manifestPackage, fileVersion = own?.first?.wellFormed(), fileVersionSource = own?.second,
         )
     }
 

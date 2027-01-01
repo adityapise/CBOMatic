@@ -33,6 +33,13 @@ class ProtectedZooTest {
         assertEquals(f.level, expected.coverage, "${f.artefact}: expected.yaml")
         assertEquals(emptyList(), check(expected, scan).failures)
         assertEquals(f.signals, scan.inventory.coverage.signals.filter { it.affects != null }.map { it.code }.toSet())
+        if (f == Fixture.PACKER) {
+            assertEquals(
+                "the app can load more code while it runs; such code may be missing from this list. Ask the vendor what is loaded. " +
+                    "Found: InMemoryDexClassLoader in classes.dex: zoo.stub.StubFactory.instantiateClassLoader",
+                scan.inventory.coverage.signals.single { it.code == "DYNAMIC-LOAD" }.detail,
+            )
+        }
     }
 
     /** FULL means something only if the files look encrypted and nothing but their magic tells them apart (A.15). */

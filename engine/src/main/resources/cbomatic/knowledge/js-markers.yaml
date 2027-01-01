@@ -1,13 +1,20 @@
-# JS crypto library markers (DESIGN A.16, §5.5). A marker counts only inside a string or identifier token;
-# in Hermes bundles (strings stored end to end) a marker of 8+ characters also counts glued to other text.
-# Not proven against the real libraries (26 Dec 2026, no copy to check): Salted__, nacl.box, elliptic.ec, forge.pki.
-# Hermes bytecode splits a property access (app code forge.pki.rsa is stored as "forge" and "pki"), so a dotted
-# marker can only match there if the text is one string literal.
-- { library: crypto-js, markers: ["CryptoJS", "Salted__", "EvpKDF"], notes: [JS-CRYPTOJS-PASSPHRASE], source: "own", licence: own }
-- { library: jsencrypt, markers: ["JSEncrypt"], source: "own", licence: own }
-- { library: node-forge, markers: ["forge.pki", "pkcs5.pbkdf2"], source: "own", licence: own }
-- { library: jsrsasign, markers: ["KJUR"], source: "own", licence: own }
-- { library: tweetnacl, markers: ["nacl.box", "nacl.sign"], source: "own", licence: own }
+# JS crypto library markers (DESIGN A.16, §5.5).
+# strings: groups of whole strings of the library's own code. In a Hermes file whose string table we read, a library is
+# named only when every string of one group is an entry. Checked on real packages with Hermes 96, 98 and 99 by
+# analyzers/src/test/resources/js-libraries/prove.py; results.txt says which versions and which package copies.
+# markers: searched in a plain JS bundle and in a Hermes file we cannot read (there a marker of 8+ characters also
+# counts glued to other text). In a readable file they count only for a library without strings, as a whole string.
+# Removed: Salted__ (crypto-js writes it as two numbers).
+# elliptic 6.5.4, bcryptjs 2.4.3 and js-sha256 0.9.0: checked, their markers never match the library's own code.
+# Not proven, no copy of the library to check: react-native-rsa (RNRSA). pkcs5.pbkdf2 is not in node-forge 1.4.0.
+# Known limit: jsencrypt carries part of jsrsasign, so in a plain JavaScript or unreadable bundle KJUR names jsrsasign
+# for an app that only uses jsencrypt. Hermes splits a property access (forge.pki.rsa is stored as "forge" and "pki"),
+# so a dotted marker can only match a readable file if the text is one string literal.
+- { library: crypto-js, markers: ["CryptoJS", "EvpKDF"], strings: [["CryptoJS", "WordArray", "BufferedBlockAlgorithm"]], notes: [JS-CRYPTOJS-PASSPHRASE], source: "own", licence: own }
+- { library: jsencrypt, markers: ["JSEncrypt"], strings: [["default_key_size", "getPrivateKeyB64", "getPublicKeyB64"], ["./lib/JSEncrypt.js", "./lib/JSEncryptRSAKey.js"]], source: "own", licence: own }
+- { library: node-forge, markers: ["forge.pki", "pkcs5.pbkdf2"], strings: [["createCipher", "createDecipher", "registerAlgorithm", "getAlgorithm", "ByteStringBuffer"], ["ByteStringBuffer", "fullMessageLength", "messageLengthSize"]], source: "own", licence: own }
+- { library: jsrsasign, markers: ["KJUR"], strings: [["KJUR", "MessageDigest"]], source: "own", licence: own }
+- { library: tweetnacl, markers: ["nacl.box", "nacl.sign"], strings: [["lowlevel", "setPRNG", "crypto_box_beforenm"]], source: "own", licence: own }
 - { library: elliptic, markers: ["elliptic.ec"], source: "own", licence: own }
 - { library: bcryptjs, markers: ["bcrypt.hashSync"], source: "own", licence: own }
 - { library: js-sha256, markers: ["sha256.hmac"], source: "own", licence: own }

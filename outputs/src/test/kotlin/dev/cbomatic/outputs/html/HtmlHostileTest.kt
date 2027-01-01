@@ -89,7 +89,7 @@ class HtmlHostileTest {
                 appLabel = hostile,
                 product = ProductDeclarations(hostile, hostile, hostile, hostile, hostile, hostile, hostile),
                 topActions = listOf(TopActionRef(ref, hit)),
-                deadlines = listOf(RuleDeadline(hostile, 2030, 2035, hostile)),
+                deadlines = listOf(RuleDeadline(hostile, 2030, 2035, hostile, hostile, ref = ref)),
             )
         }
     }

@@ -1,5 +1,6 @@
 package dev.cbomatic.engine.runner
 
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.engine.policy.Fx
 import java.nio.file.Path
@@ -19,7 +20,7 @@ class ComponentCapTest {
     lateinit var dir: Path
 
     /** Six native libraries, each its own component, all with the same algorithm. */
-    private val calls: List<RawFinding> = (1..6).map { Fx.call("x", "SHA-256", api = "MessageDigest.getInstance", offset = it.toLong()).copy(componentHint = "lib/arm64-v8a/libfix$it.so") }
+    private val calls: List<RawFinding> = (1..6).map { Fx.call("x", "SHA-256", api = "MessageDigest.getInstance", offset = it.toLong()).copy(componentHint = OwnerHint.NativeFile("lib/arm64-v8a/libfix$it.so")) }
 
     private fun write(name: String, cap: Int, findings: List<RawFinding> = calls, allowPartial: Boolean = false): TailFx.Written {
         val results = ResultCollector(1000, 100).apply { addFindings(findings, FindingSource("native", "lib")) }

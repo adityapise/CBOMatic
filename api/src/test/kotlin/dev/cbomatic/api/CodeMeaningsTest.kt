@@ -46,6 +46,12 @@ class CodeMeaningsTest {
     }
 
     @Test
+    fun `file names that are digits never change the marks of other names`() {
+        val text = "the app file holds pay-sdk.jar, 0 and 1."
+        assertEquals("the library file holds pay-sdk.jar, 0 and 1.", CodeMeanings.forLibrary(text, listOf("0", "1", "pay-sdk.jar")))
+    }
+
+    @Test
     fun `an exit names the level, the worst severity and an accepted partial scan`() {
         assertEquals(
             "exit 5 - coverage too low: the scanner could read too little of the app's code to trust the result (MINIMAL). Results are incomplete; see Coverage.",

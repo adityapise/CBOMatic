@@ -10,7 +10,7 @@ class DefaultPackWordingTest {
     private val raw = requireNotNull(javaClass.getResourceAsStream(RuleYamlLoader.DEFAULT_RESOURCE)).use { String(it.readBytes(), Charsets.UTF_8) }
 
     /** Every text a rule can put into an output. */
-    private fun texts(r: Rule): List<String> = listOfNotNull(r.title, r.message, r.whatToDo) + r.sources + listOfNotNull(r.deadline?.jurisdiction)
+    private fun texts(r: Rule): List<String> = listOfNotNull(r.title, r.message, r.whatToDo) + r.sources + listOfNotNull(r.deadline?.jurisdiction) + r.deadlines.flatMap { listOfNotNull(it.appliesTo, it.jurisdiction) }
 
     @Test
     fun `no banned word appears anywhere in the pack file`() {
@@ -26,7 +26,8 @@ class DefaultPackWordingTest {
 
     @Test
     fun `PQC rules use the fixed phrase`() {
-        val pqc = pack.rules.filter { it.id.startsWith("PQC-") }
+        // PQC-TLS-GROUPS is about a setting, not an algorithm: it must not read as proof of use (C18).
+        val pqc = pack.rules.filter { it.id.startsWith("PQC-") && it.id != "PQC-TLS-GROUPS" }
         assertEquals(3, pqc.size)
         pqc.forEach { assertEquals("PQC algorithm (NIST FIPS 203/204/205). Keep crypto-agile.", it.message, it.id) }
     }

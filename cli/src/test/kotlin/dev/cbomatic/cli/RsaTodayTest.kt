@@ -32,7 +32,7 @@ class RsaTodayTest {
             .associate { out.relativize(it).invariantSeparatorsPathString to Files.readAllBytes(it) }.toSortedMap().forEach { (n, b) -> z.add(n, b) }
         val input = Files.write(dir.resolve("lib.jar"), z.build())
         val extra = if (full) arrayOf("--submission-columns", "full") else emptyArray()
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("out").toString(), "--format", "all,rbi", "--force", *extra, launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("out").toString(), "--format", "all,rbi", "--force", *extra)
         assertTrue(code == 0 || code == 4 || code == 5, "$code " + rec.errText + rec.out)
     }
 

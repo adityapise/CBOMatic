@@ -7,6 +7,7 @@ import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.engine.ingest.Ingest
 import dev.cbomatic.engine.knowledge.KnowledgeLoader
 import dev.cbomatic.engine.ingest.IngestCodes
+import dev.cbomatic.engine.ingest.NestedOpener
 import dev.cbomatic.engine.ingest.SplitSetInput
 import dev.cbomatic.engine.ingest.TempFileUnavailableException
 import dev.cbomatic.engine.ingest.ZipArtifactView
@@ -96,7 +97,8 @@ public object ChildMain {
             ProtocolWriter.progress("ingest", 1, 1)
             StageResult(emptyList(), emptyList(), emptyList(), allUnitsRan = true)
         } else {
-            val view = ZipArtifactView(ingest.kind, fileName, job.inputSha256, opened.containers, ingest.skippedEntries)
+            val view = ZipArtifactView(ingest.kind, fileName, job.inputSha256, opened.containers, ingest.skippedEntries,
+                NestedOpener(job.limits, job.objectLimits, tmp.resolve(TempLayout.NESTED)))
             val analyzers = ServiceLoader.load(Analyzer::class.java).toList().filter { it.accepts(view) }.sortedBy { it.id }
             val phases = scheduler.phases(analyzers)
             val planned = scheduler.plan(analyzers, view)

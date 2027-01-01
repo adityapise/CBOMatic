@@ -1,6 +1,7 @@
 package dev.cbomatic.analyzers.dex
 
 import dev.cbomatic.api.CodeFinding
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.fixtures.android.DexBuilder
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,7 +47,7 @@ class TrustAllDetectorTest {
         val f = run(tm("Lcom/bank/Lax;", "return-void")).single()
         assertEquals("TRUST_ALL", f.code)
         assertEquals("Lcom/bank/Lax;->checkServerTrusted([Ljava/security/cert/X509Certificate;Ljava/lang/String;)V", f.loc.symbol)
-        assertEquals("com.bank.Lax", f.componentHint)
+        assertEquals(OwnerHint.CodePackage("com.bank.Lax"), f.componentHint)
         assertEquals("jsse", f.stack, "placeholder until the TLS analyzer resolves the stack")
     }
 
@@ -193,7 +194,7 @@ class TrustAllDetectorTest {
         """
         val f = run(tm("Lcom/bank/Net\$1;", "return-void", extra = extra), net).single()
         assertEquals("Lcom/bank/Net;->client()V", f.loc.symbol)
-        assertEquals("com.bank.Net", f.componentHint)
+        assertEquals(OwnerHint.CodePackage("com.bank.Net"), f.componentHint)
     }
 
     @Test

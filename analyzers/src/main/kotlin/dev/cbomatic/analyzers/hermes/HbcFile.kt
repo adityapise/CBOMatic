@@ -61,8 +61,11 @@ public class HbcString internal constructor(
      * Character for character: unpaired surrogates are kept, and a byte of a one-byte string is one character.
      * Check [length] first: strings may share bytes, so the sum over all strings can far exceed the file.
      */
-    public fun text(): String = String(
-        CharArray(length) { i ->
+    public fun text(): String = text(length)
+
+    /** The first [max] characters of [text], without decoding the rest. */
+    public fun text(max: Int): String = String(
+        CharArray(minOf(length, max)) { i ->
             if (isUtf16) {
                 ((bytes[at + 2 * i].toInt() and 0xff) or (bytes[at + 2 * i + 1].toInt() and 0xff shl 8)).toChar()
             } else {

@@ -21,8 +21,8 @@ class DefaultPackSchemaTest {
 
     @Test
     fun `header, params and freshness reference`() {
-        // 2026.12.0 (26 Dec 2026) came with v0.1.0, 2026.12.1 with v0.1.2. The review date stays that of the first pack.
-        assertEquals(PackHeader("default", "2026.12.1", "2026-12-29", "2027-06-26"), pack.pack)
+        // 2026.12.0 (26 Dec 2026) came with v0.1.0, 2026.12.1 with v0.1.2, 2026.12.2 with NIST's dates of 30 Dec 2026, 2027.01.0 with Android's TLS plan of 29 Dec 2026 (N02). The review date stays that of the first pack.
+        assertEquals(PackHeader("default", "2027.01.0", "2027-01-01", "2027-06-26"), pack.pack)
         assertFalse(loaded.ref.custom)
         assertEquals(emptyList(), loaded.warnings)
         assertEquals(LocalDate.parse("2027-06-26"), loaded.ref.reviewBy)
@@ -33,12 +33,21 @@ class DefaultPackSchemaTest {
         )
     }
 
+    /** Outputs cut a text after 512 characters. A rule with a start date gets "From 2027-03-15: " in front. */
+    @Test
+    fun `no text of a rule is cut in a report`() {
+        val texts = pack.rules.flatMap { rule ->
+            listOfNotNull(rule.message?.let { if (rule.effective == null) it else "From 2027-03-15: $it" }, rule.whatToDo)
+        }
+        assertEquals(emptyList<String>(), texts.filter { it.length > 512 })
+    }
+
     /** Bank files name the pack version, so two different packs never share one: a change needs a new version and date. */
     @Test
     fun `a changed pack gets a new version`() {
         val text = javaClass.getResource("/cbomatic/policy/default.yaml")!!.readText().replace("\r\n", "\n")
         val sha = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
-        assertEquals("2026.12.1 463aa541631f8908dc17e6bd9a9c01a0b585f541832a5d672e54fdfaee50b426", "${pack.pack.version} $sha", "new version and date in default.yaml, then the new hash here")
+        assertEquals("2027.01.0 c6c7cc58d891c709d6df679df56d3ac5f7d93b22d5ce02474ee4b707b71e33e0", "${pack.pack.version} $sha", "new version and date in default.yaml, then the new hash here")
     }
 
     @Test
@@ -59,6 +68,7 @@ class DefaultPackSchemaTest {
         val rows = mapOf(
             "QV-RSA" to Triple(Status.QUANTUM_VULNERABLE, Severity.LOW, ActionOwner.VENDOR_PLAN),
             "QV-TLS-KEX" to Triple(Status.QUANTUM_VULNERABLE, Severity.LOW, ActionOwner.VENDOR_PLAN),
+            "QV-TLS-GROUPS" to Triple(Status.QUANTUM_VULNERABLE, Severity.LOW, ActionOwner.VENDOR_PLAN),
             "PQC-MLKEM" to Triple(Status.PQC, Severity.INFO, ActionOwner.NONE),
             "HYB-APK-V32" to Triple(Status.HYBRID, Severity.INFO, ActionOwner.NONE),
             "SYM-OK" to Triple(Status.QUANTUM_RESISTANT, Severity.INFO, ActionOwner.NONE),
@@ -76,14 +86,16 @@ class DefaultPackSchemaTest {
     }
 
     @Test
-    fun `QV rules raise with hndl, carry the US deadlines and are vendor-plan`() {
+    fun `QV rules raise with hndl, carry NIST's dates and are vendor-plan`() {
         val qv = pack.rules.filter { it.id.startsWith("QV-") }
-        assertEquals(9, qv.size)
+        assertEquals(10, qv.size)
         qv.forEach { r ->
             assertTrue(r.hndlRaise, r.id)
             assertEquals(ActionOwner.VENDOR_PLAN, r.actionOwner, r.id)
-            assertEquals(2030, r.deadline?.deprecatedAfter, r.id)
-            assertEquals(2035, r.deadline?.disallowedAfter, r.id)
+            // Every asset gets a line: the last entry is for the rest. The dates themselves: DeadlinesTest.
+            assertNull(r.deadlines.last().condition, r.id)
+            r.deadlines.forEach { assertEquals("US federal systems (NIST page of 30 Dec 2026), reference", it.jurisdiction, r.id) }
+            assertTrue(r.sources.first().endsWith("https://csrc.nist.gov/projects/crypto-transitions/timelines"), r.id)
             // F02b: CWE-327 means broken or risky today, which no QV rule says.
             assertEquals(emptyList(), r.cwe, r.id)
         }
@@ -125,13 +137,13 @@ class DefaultPackSchemaTest {
 
     @Test
     fun `whatToDo sentences the owner fixed word for word`() {
-        // Owner, 22 Dec 2026.
+        // Owner, 22 Dec 2026; "(3072 for keys that must last past 2030)" went with NIST's dates of 30 Dec 2026 (N01).
         val texts = mapOf(
             "WEAK-TLS-LT12" to
                 "Enable only TLS 1.2 and TLS 1.3 on the socket or HTTP client (setEnabledProtocols or OkHttp ConnectionSpec), and remove older versions.",
             "LIB-DEPRECATED" to "Plan a move to the replacement the library's owner recommends, and record the plan with a date.",
             "WEAK-RSA-LT2048" to
-                "Use RSA keys of at least 2048 bits (3072 for keys that must last past 2030), and plan the move to ML-KEM or ML-DSA.",
+                "Use RSA keys of at least 2048 bits, and plan the move to ML-KEM or ML-DSA.",
         )
         texts.forEach { (id, text) -> assertEquals(text, rule(id).whatToDo, id) }
     }
@@ -145,13 +157,13 @@ class DefaultPackSchemaTest {
 
     companion object {
         val EXPECTED_IDS = listOf(
-            "QV-RSA", "QV-DSA", "QV-FFDH", "QV-ECDSA", "QV-EDDSA", "QV-ECDH", "QV-ECIES", "QV-EC", "QV-TLS-KEX",
+            "QV-RSA", "QV-DSA", "QV-FFDH", "QV-ECDSA", "QV-EDDSA", "QV-ECDH", "QV-ECIES", "QV-EC", "QV-TLS-KEX", "QV-TLS-GROUPS", "TLS-GROUPS-UNKNOWN", "PQC-TLS-GROUPS", "HYB-TLS-GROUPS",
             "PQC-MLKEM", "PQC-MLDSA", "PQC-SLHDSA", "HYB-X25519MLKEM768", "HYB-COMPOSITE-MLDSA", "HYB-APK-V32",
             "SYM-OK", "HASH-OK", "MAC-OK", "KDF-OK", "RNG-OK",
             "WEAK-DES", "WEAK-3DES-ENC", "SYM-112", "WEAK-RC4", "WEAK-RC2", "WEAK-BLOWFISH",
             "WEAK-MD5-SIG", "WEAK-SHA1-SIG", "SELF-SIG-INFO", "WEAK-DIGEST-AS-KDF", "LEGACY-SHA1-KDF", "LEGACY-SHA1-OTHER", "LEGACY-MD5-OTHER",
             "WEAK-RSA-LT2048", "WEAK-EC-LT224", "WEAK-RSA-PKCS1V15-ENC", "WEAK-RSA-RAW", "CHECK-RSA-SIZE", "CHECK-RSA-RAW",
-            "WEAK-AES-ECB", "WEAK-STATIC-IV", "WEAK-IV-EQUALS-KEY", "WEAK-GCM-TAG", "GCM-TAG-SHORT", "WEAK-PBKDF-ITER",
+            "WEAK-AES-ECB", "WEAK-STATIC-IV", "WEAK-IV-EQUALS-KEY", "WEAK-GCM-TAG", "GCM-TAG-SHORT", "WEAK-PBKDF-ITER", "WEAK-PASSPHRASE-MD5",
             "WEAK-SEEDED-RNG", "RNG-SEED-SUPPLEMENTAL", "RNG-CRYPTO-PROVIDER-REMOVED", "WEAK-TLS-LT12", "RBI-CYB-140", "RBI-QSAFE",
             "FIND-TRUST-ALL", "FIND-HOSTNAME-ALL", "FIND-PRIVKEY-SHIPPED", "FIND-HARDCODED-KEY", "FIND-KEYSTORE-CONST-PW", "FIND-JANUS-POLYGLOT",
             "PIN-P256-PUBLIC-CA", "PIN-EXPIRY", "PIN-NO-BACKUP", "PIN-SHA1", "NSC-OVERRIDE-PINS", "NSC-CLEARTEXT",

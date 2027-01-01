@@ -104,6 +104,11 @@ public object RuleYamlLoader {
     private fun checkRuleFields(id: String, r: JsonObject) {
         unknown(r, RULE_FIELDS)?.let { throw fail(id, "unknown field '$it'") }
         (r["deadline"] as? JsonObject)?.let { d -> unknown(d, DEADLINE_FIELDS)?.let { throw fail(id, "unknown field 'deadline.$it'") } }
+        if ("deadline" in r && "deadlines" in r) throw fail(id, "has both 'deadline' and 'deadlines'; use one")
+        (r["deadlines"] as? JsonArray)?.forEachIndexed { i, w ->
+            val o = w as? JsonObject ?: throw fail(id, "deadlines[$i] must be a map")
+            unknown(o, DEADLINES_FIELDS)?.let { throw fail(id, "unknown field 'deadlines[$i].$it'") }
+        }
         (r["severityWhen"] as? JsonArray)?.forEachIndexed { i, w ->
             val o = w as? JsonObject ?: throw fail(id, "severityWhen[$i] must be a map")
             unknown(o, WHEN_FIELDS)?.let { throw fail(id, "unknown field 'severityWhen[$i].$it'") }
@@ -126,6 +131,7 @@ public object RuleYamlLoader {
             }
             if (r.quantumStatus != null && !quantumRule(r.id)) throw fail(r.id, "quantumStatus is allowed only on QV-, PQC-, HYB- and -OK rules")
             if (r.hndlRaise && !r.id.startsWith("QV-")) throw fail(r.id, "hndlRaise is allowed only on QV- rules")
+            checkDeadlines(r, params)
             when (r.kind) {
                 RuleKind.ANNOTATION -> {
                     val a = r.annotates ?: throw fail(r.id, "missing field 'annotates'")
@@ -146,6 +152,19 @@ public object RuleYamlLoader {
                     r.severityWhen.forEachIndexed { i, w -> validate(r.id, w.condition, MatchKeys.COMPONENT, params, "severityWhen[$i].if") }
                 }
             }
+        }
+    }
+
+    /** `deadlines` (§7.2): known conditions, one kind of date per column, and nothing after the entry for the rest. */
+    private fun checkDeadlines(r: Rule, params: Set<String>) {
+        val keys = if (r.kind == RuleKind.COMPONENT_NOTE) MatchKeys.COMPONENT else MatchKeys.ASSET
+        r.deadlines.forEachIndexed { i, d ->
+            val at = "deadlines[$i]"
+            if (d.appliesTo.isNullOrBlank()) throw fail(r.id, "missing field '$at.appliesTo'")
+            if (d.deprecatedNow && d.deprecatedAfter != null) throw fail(r.id, "$at has both 'deprecated_now' and 'deprecated_after'")
+            if (d.disallowedNow && d.disallowedAfter != null) throw fail(r.id, "$at has both 'disallowed_now' and 'disallowed_after'")
+            if (d.condition == null && i != r.deadlines.lastIndex) throw fail(r.id, "$at has no 'if', so it must be the last entry")
+            d.condition?.let { validate(r.id, it, keys, params, "$at.if") }
         }
     }
 
@@ -215,10 +234,11 @@ public object RuleYamlLoader {
     private val ROOT_FIELDS = setOf("schemaVersion", "pack", "params", "rules")
     private val HEADER_FIELDS = setOf("id", "version", "date", "reviewBy")
     private val DEADLINE_FIELDS = setOf("deprecated_after", "disallowed_after", "jurisdiction")
+    private val DEADLINES_FIELDS = DEADLINE_FIELDS + setOf("if", "appliesTo", "deprecated_now", "disallowed_now")
     private val WHEN_FIELDS = setOf("if", "then")
     private val RULE_FIELDS = setOf(
         "id", "kind", "enabled", "title", "match", "status", "quantumStatus", "severity", "severityWhen", "hndlRaise", "suppressedBy", "proof",
-        "actionOwner", "message", "whatToDo", "cwe", "masvs", "source", "status_of_source", "deadline", "effective", "annotates",
+        "actionOwner", "message", "whatToDo", "cwe", "masvs", "source", "status_of_source", "deadline", "deadlines", "effective", "annotates",
     )
 }
 

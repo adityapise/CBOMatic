@@ -15,7 +15,7 @@ Our own JavaScript (`src/`, Apache-2.0) compiled with the Hermes compiler (MIT, 
   (`-b -dump-bytecode -pretty=false`).
 - `long.hbc.gz`: more than 65,535 strings, built by `regenerate.py` from a source it generates (property names
   for 96, string literals for 98 and 99). Only an extract of its dump is kept.
-- Small files stay under 600 KB, the `long` files under 1.5 MB.
+- Small files stay under 800 KB, the `long` files under 1.5 MB.
 - `hermes.lock`: compiler versions and SHA-256, options, SHA-256 of every file here. `HermesFixturesTest` checks it.
 
 Rebuild: `python -I regenerate.py <folder holding <package version>/package/hermesc/win64-bin>`.

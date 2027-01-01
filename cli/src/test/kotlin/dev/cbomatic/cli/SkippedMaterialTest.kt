@@ -43,9 +43,9 @@ class SkippedMaterialTest {
         assertEquals(atLimit, above, "exit code")
         val level = { cwd: Path -> summary(cwd).getValue("coverage").jsonObject.getValue("level").jsonPrimitive.content }
         assertEquals(level(without), level(with))
-        assertFalse("the rest were not listed" in find(without, "report.md"))
+        assertFalse("some may not be listed" in find(without, "report.md"))
 
-        val note = "the file holds more keys and certificates than the limit; the rest were not listed"
+        val note = "the file holds more keys, certificates or similar entries than the limit; some may not be listed"
         for (name in listOf("submission.html", "report.md", "READ-ME-FIRST.txt")) assertTrue(note in find(with, name), name)
         // The file name is escaped as each output needs it.
         assertTrue("assets/&lt;i&gt;keys.pem" in find(with, "submission.html"))

@@ -67,8 +67,8 @@ class ExitCodeEndToEndTest {
 
     /** Exit 2 beats every other gate, and nothing is written. */
     enum class UsageCase(val app: GateApp, val message: String, vararg val options: String) {
-        AAR(GateApp.AAR, "CBM-E002 - AAR/JAR files cannot be scanned yet; ", GATE_REDUCED, "--fail-on=info"),
-        JAR(GateApp.JAR, "CBM-E002 - AAR/JAR files cannot be scanned yet; "),
+        AAR(GateApp.AAR, "CBM-E002 - this library cannot be scanned", GATE_REDUCED, "--fail-on=info"),
+        JAR(GateApp.JAR, "CBM-E002 - this library cannot be scanned"),
         BAD_OPTION(GateApp.PARTIAL_HIGH, "CBM-E012 - an option or its value is not valid: --as-of: ", "--as-of=today", GATE_REDUCED, HIGH),
     }
 

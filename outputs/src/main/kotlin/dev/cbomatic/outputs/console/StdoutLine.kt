@@ -34,16 +34,17 @@ public object StdoutLine {
     public fun failed(exit: RunExit): String = Sanitiser.terminalText("CBOMatic: no results; ${exit.line}")
 
     /**
-     * The first two details of the signals that set the level: the cross-platform sentence for a framework (A.10),
+     * Two details, of the strongest signals: the cross-platform sentence for a framework (A.10),
      * `protector: <name>` for a named protector, else the signal detail (or code).
      */
     public fun details(inv: Inventory): List<String> {
         val exit5 = inv.runInfo.exitCode == EXIT_COVERAGE
         val frameworks = CoverageNotes.frameworks(inv.coverage).map { f ->
-            "${f.display} ${if (inv.subject.library != null) "library" else "app"}: ${f.notAnalysed} not analysed; " + if (exit5) "low coverage is expected, see READ-ME-FIRST.txt" else "see READ-ME-FIRST.txt"
+            "${f.display} ${if (inv.subject.library != null) "library" else "app"}: ${f.stdout} not analysed; " + if (exit5) "low coverage is expected, see READ-ME-FIRST.txt" else "see READ-ME-FIRST.txt"
         }
         val frameworkSignals = CoverageNotes.frameworks(inv.coverage).map { it.signal }.toSet()
-        val others = inv.coverage.signals.filter { it.affects != null && it.code !in frameworkSignals }.map { s ->
+        val lowering = inv.coverage.signals.filter { it.affects != null && it.code !in frameworkSignals }
+        val others = CoverageNotes.strongest(lowering, SHOWN_SIGNALS).map { s ->
             when {
                 s.code.startsWith(CoverageNotes.PROTECTOR_NAMED) -> "protector: " + Sanitiser.terminal(s.code.removePrefix(CoverageNotes.PROTECTOR_NAMED))
                 s.detail.isNotBlank() -> Sanitiser.terminal(s.detail)

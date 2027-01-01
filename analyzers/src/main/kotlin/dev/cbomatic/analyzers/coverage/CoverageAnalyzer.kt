@@ -3,6 +3,7 @@ package dev.cbomatic.analyzers.coverage
 import dev.cbomatic.analyzers.dex.DexAnalyzer
 import dev.cbomatic.analyzers.dex.DexFacts
 import dev.cbomatic.analyzers.dex.DexSet
+import dev.cbomatic.analyzers.dex.OutlineCallers
 import dev.cbomatic.analyzers.library.LibraryCode
 import dev.cbomatic.analyzers.library.LibraryFacts
 import dev.cbomatic.analyzers.manifest.ManifestAnalyzer
@@ -20,6 +21,7 @@ import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.DotnetStoreEntry
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.FactKey
+import dev.cbomatic.api.LoaderSite
 import dev.cbomatic.api.ObfuscationEvidence
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.WorkUnit
@@ -27,8 +29,9 @@ import java.io.IOException
 
 /**
  * Coverage measurement (§5.7, §3.3 item 17). Runs after the manifest and DEX analyzers; one unit per input that reads
- * only the leading bytes of large assets (entropy), of .NET store candidates and of other assets (Hermes magic). It emits no findings and no
- * level: [CoverageEvidence] goes to the engine, whose pure level function applies A.15.
+ * only the leading bytes of large assets (entropy), of .NET store candidates and of every other entry (Hermes magic, and
+ * [OtherCode]). It emits no findings and no level: [CoverageEvidence] and the signals of what it saw go to the engine,
+ * whose pure level function applies A.15.
  */
 public class CoverageAnalyzer : Analyzer {
     override val id: String = ID
@@ -46,31 +49,36 @@ public class CoverageAnalyzer : Analyzer {
         val large = windowed.toHashSet()
         val small = FrameworkDetect.magicCandidates(a.entries(), ctx.knowledge.frameworks).filter { it !in large }
         val entries = (large + small).sortedWith(compareBy<EntryRef> { it.container }.thenBy { it.path })
-        val weight = large.sumOf { minOf(it.size, t.highEntropyWindowBytes.toLong()) } + small.size * FrameworkDetect.HERMES_MAGIC_BYTES.toLong()
+        val weight = large.sumOf { minOf(it.size, t.highEntropyWindowBytes.toLong()) } + small.size * FrameworkDetect.HERMES_MAGIC_BYTES.toLong() +
+            a.entries().size * OtherCode.HEAD_BYTES.toLong()
         return listOf(WorkUnit(id, UNIT, entries, weight))
     }
 
     override fun analyze(unit: WorkUnit, a: ArtifactView, ctx: AnalysisContext): AnalyzerResult {
         val unread = sortedSetOf<String>()
-        val evidence = measure(a, ctx, unread)
-        if (unread.isEmpty()) return AnalyzerResult(emptyList(), emptyList(), emptyList(), coverageEvidence = evidence)
+        val signals = mutableListOf<CoverageSignal>()
+        val evidence = measure(a, ctx, unread, signals)
+        if (unread.isEmpty()) return AnalyzerResult(emptyList(), signals, emptyList(), coverageEvidence = evidence)
         // One message for all of them: an archive can hold very many such entries.
-        val names = unread.take(MAX_UNREAD_NAMES)
-        val detail = "${unread.size} file(s) under assets/ or res/raw/ could not be read, so they were not checked for code or encryption"
+        // Files under assets/ and res/raw/ first: code or encrypted data is more likely there.
+        val names = unread.sortedBy { name -> ASSET_FOLDERS.none { it in name } }.take(MAX_UNREAD_NAMES).sorted()
+        val detail = "${unread.size} file(s) could not be read, so they were not checked for code or encryption"
         return AnalyzerResult(
             emptyList(),
-            listOf(CoverageSignal(UNREAD, detail, CoverageLevel.REDUCED, names)),
+            signals + CoverageSignal(UNREAD, detail, CoverageLevel.REDUCED, names),
             listOf(AnalyzerDiagnostic(id, UNREAD, DiagnosticStatus.FAILED, names)),
             coverageEvidence = evidence,
         )
     }
 
     /** Everything the level needs, from facts and entry names; reads asset prefixes and magics only. */
-    public fun measure(a: ArtifactView, ctx: AnalysisContext): CoverageEvidence = measure(a, ctx, mutableSetOf())
+    public fun measure(a: ArtifactView, ctx: AnalysisContext): CoverageEvidence = measure(a, ctx, mutableSetOf(), mutableListOf())
 
-    /** [unread] receives the entries whose first bytes could not be read. */
-    private fun measure(a: ArtifactView, ctx: AnalysisContext, unread: MutableSet<String>): CoverageEvidence {
-        if (a.kind.isLibrary) return library(a, ctx, unread)
+    /** [unread] receives the entries whose first bytes could not be read, [signals] what [OtherCode] saw. */
+    private fun measure(
+        a: ArtifactView, ctx: AnalysisContext, unread: MutableSet<String>, signals: MutableList<CoverageSignal>,
+    ): CoverageEvidence {
+        if (a.kind.isLibrary) return library(a, ctx, unread, signals)
         val t = ctx.thresholds.coverage
         val entries = a.entries()
         val dex = ctx.facts(DexAnalyzer.DEX_FACTS)
@@ -86,10 +94,15 @@ public class CoverageAnalyzer : Analyzer {
         // The check needs every chain DEX file: a missing one would make its classes look absent (its failure is a signal).
         val check = ManifestDexCheck.check(manifests, classes.takeIf { notAnalysed.isEmpty() })
         val high = highEntropy(a, ctx, frameworks.codePaths, unread)
+        val other = otherCode(a, frameworks.codePaths, unread, signals)
+        // A03e: a helper's callers are all seen only when every DEX file was read and no code lies outside the chain.
+        val allRead = DexSet.plan(entries).let { plan -> plan.offChain.isEmpty() && plan.chain.all { it.display in byEntry } } &&
+            signals.none { it.code in UNREAD_DEX } && unread.isEmpty()
+        val loaderFacts = OutlineCallers.join(dex, allRead)
         return CoverageEvidence(
             codeAnalysed = analysed.map { CodeEntry(it.display, it.size) }.sortedBy { it.entry },
             codeNotAnalysed = notAnalysed.map { CodeEntry(it.display, it.size) }.sortedBy { it.entry },
-            runtimeCode = frameworks.code,
+            runtimeCode = withOther(frameworks.code, other),
             frameworks = frameworks.frameworks,
             highEntropyAssets = high.sortedBy { it.entry },
             hasCode = manifests?.baseFacts?.model?.hasCode ?: true,
@@ -101,6 +114,9 @@ public class CoverageAnalyzer : Analyzer {
             calledNonLibrary = chainFacts.sumOf { it.calledOccurrencesNonLibrary },
             dexLoaderEntries = dex.filter { it.dexLoaderCalls > 0 }.map { it.entry }.sorted().distinct(),
             obfuscation = obfuscation(chainFacts),
+            loaderSites = loaderSites(loaderFacts),
+            loaderSitesNotListed = notListed(loaderFacts, lowering = true),
+            loaderNotesNotListed = notListed(loaderFacts, lowering = false),
         )
     }
 
@@ -118,7 +134,9 @@ public class CoverageAnalyzer : Analyzer {
      * An AAR or JAR: the code is its class files, counted in class-file bytes per jar, never the DEX made from them. A
      * jar whose class pass published nothing is not analysed at all. There is no manifest class to check.
      */
-    private fun library(a: ArtifactView, ctx: AnalysisContext, unread: MutableSet<String>): CoverageEvidence {
+    private fun library(
+        a: ArtifactView, ctx: AnalysisContext, unread: MutableSet<String>, signals: MutableList<CoverageSignal>,
+    ): CoverageEvidence {
         val entries = a.entries()
         val facts = ctx.fact(LibraryFacts.KEY)
         val dex = ctx.facts(DexAnalyzer.DEX_FACTS)
@@ -132,10 +150,13 @@ public class CoverageAnalyzer : Analyzer {
         val frameworks = FrameworkDetect.detect(entries, classes, ctx.knowledge.frameworks, { c -> storeHasMagic(a, c, ctx) }) { e ->
             JsMaterial.isHbc(head(a, e, FrameworkDetect.HERMES_MAGIC_BYTES, unread))
         }
+        val other = otherCode(a, frameworks.codePaths, unread, signals)
+        // The app that uses a library can call its helpers: they stay as they are.
+        val loaderFacts = OutlineCallers.join(dex, allRead = false)
         return CoverageEvidence(
             codeAnalysed = full.sortedBy { it.entry },
             codeNotAnalysed = part.sortedBy { it.entry },
-            runtimeCode = frameworks.code,
+            runtimeCode = withOther(frameworks.code, other),
             frameworks = frameworks.frameworks,
             highEntropyAssets = highEntropy(a, ctx, frameworks.codePaths, unread).sortedBy { it.entry },
             hasCode = true,
@@ -148,7 +169,29 @@ public class CoverageAnalyzer : Analyzer {
             obfuscation = obfuscation(dex),
             codeWord = "class",
             codeRequired = true,
+            loaderSites = loaderSites(loaderFacts),
+            loaderSitesNotListed = notListed(loaderFacts, lowering = true),
+            loaderNotesNotListed = notListed(loaderFacts, lowering = false),
         )
+    }
+
+    private fun otherCode(
+        a: ArtifactView, codePaths: Set<String>, unread: MutableSet<String>, signals: MutableList<CoverageSignal>,
+    ): List<CodeEntry> {
+        val found = OtherCode.scan(a, codePaths) { head(a, it, OtherCode.HEAD_BYTES, unread) }
+        signals += found.signals
+        return found.code
+    }
+
+    /** A file that a framework glob also matches counts once. */
+    private fun withOther(framework: List<CodeEntry>, other: List<CodeEntry>): List<CodeEntry> =
+        (framework + other).distinctBy { it.entry }.sortedBy { it.entry }
+
+    private fun loaderSites(dex: List<DexFacts>): List<LoaderSite> = dex.flatMap { it.loaderSites }.sorted().distinct()
+
+    private fun notListed(dex: List<DexFacts>, lowering: Boolean): Int = dex.sumOf { f ->
+        val all = if (lowering) f.loaderSiteCount - f.loaderNoteCount else f.loaderNoteCount
+        maxOf(0, all - f.loaderSites.count { it.lowersLevel == lowering })
     }
 
     /** Cut item 13: the obfuscation counts of the ART chain; null when no chain DEX file computed them. */
@@ -197,6 +240,9 @@ public class CoverageAnalyzer : Analyzer {
         /** Diagnostic code for entries this analyzer could not read. */
         public const val UNREAD: String = "COVERAGE-UNREAD"
         private const val MAX_UNREAD_NAMES = 10
+        private val ASSET_FOLDERS = listOf("assets/", "res/raw/")
+        /** [OtherCode] signals after which DEX code may be unread. */
+        private val UNREAD_DEX = setOf(OtherCode.DEX_OTHER_NAME, OtherCode.DEX_IN_ARCHIVE, OtherCode.NOT_LISTED)
         private const val BYTE_MASK = 0xff
 
         /** Store format versions 1 (.NET 8), 2 (.NET 9), 3 (.NET 10–11) in the low byte (M0-11 Table F9-3). */

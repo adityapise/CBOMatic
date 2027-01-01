@@ -1,6 +1,7 @@
 package dev.cbomatic.analyzers.dex
 
 import dev.cbomatic.api.CodeFinding
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.fixtures.android.DexBuilder
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -83,7 +84,7 @@ class HostnameVerifierDetectorTest {
         val f = run(verifier(lambda, forward), login).single()
         assertEquals("HOSTNAME_ALL", f.code)
         assertEquals("Lcom/bank/Login;->client()V", f.loc.symbol)
-        assertEquals("com.bank.Login", f.componentHint)
+        assertEquals(OwnerHint.CodePackage("com.bank.Login"), f.componentHint)
     }
 
     @Test
@@ -152,7 +153,7 @@ class HostnameVerifierDetectorTest {
         val f = run(sub).single()
         assertEquals("HOSTNAME_ALL", f.code)
         assertEquals("Lcom/bank/Lenient;", f.loc.symbol)
-        assertEquals("com.bank.Lenient", f.componentHint)
+        assertEquals(OwnerHint.CodePackage("com.bank.Lenient"), f.componentHint)
     }
 
     @Test

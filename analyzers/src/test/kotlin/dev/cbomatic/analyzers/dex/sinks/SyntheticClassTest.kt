@@ -3,6 +3,7 @@ package dev.cbomatic.analyzers.dex.sinks
 import dev.cbomatic.analyzers.dex.DexIndexer
 import dev.cbomatic.api.AlgorithmUse
 import dev.cbomatic.api.ArgValue
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.fixtures.android.DexBuilder
 import dev.cbomatic.fixtures.android.FakeContext
 import kotlin.test.Test
@@ -46,7 +47,7 @@ class SyntheticClassTest {
         ).single()
         assertEquals("Lcom/bank/Login;->go()V", f.loc.symbol)
         assertEquals(0L, f.loc.offset, "the new-instance in go()")
-        assertEquals("com.bank.Login", f.componentHint)
+        assertEquals(OwnerHint.CodePackage("com.bank.Login"), f.componentHint)
     }
 
     @Test
@@ -63,7 +64,7 @@ class SyntheticClassTest {
             ),
             klass("Lcom/bank/Pay;", method("start", "return-void")),
         ).single()
-        assertEquals("Lcom/bank/Pay;->start()V" to "com.bank.Pay", f.loc.symbol to f.componentHint)
+        assertEquals("Lcom/bank/Pay;->start()V" to OwnerHint.CodePackage("com.bank.Pay"), f.loc.symbol to f.componentHint)
     }
 
     @Test

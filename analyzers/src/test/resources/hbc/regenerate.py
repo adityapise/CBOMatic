@@ -14,11 +14,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 # bytecode version -> compiler package version
 COMPILERS = {96: "0.17.0", 98: "250829098.0.19", 99: "260318099.0.9"}
-SMALL = ["classes", "crypto", "decoy", "flow", "interop", "join", "libs", "metro", "mid", "switch", "traps", "values"]
+SMALL = ["classes", "crypto", "decoy", "flow", "interop", "join", "libs", "metro", "metro2", "metroinline", "metrotraps", "mid", "switch", "traps", "values"]
 # 96 rejects `class`.
 SINCE = {"classes": 98}
 # Also built without -O, as <name>-O0.
-UNOPTIMISED = ["classes", "crypto", "interop", "join", "libs", "metro", "traps", "values"]
+UNOPTIMISED = ["classes", "crypto", "interop", "join", "libs", "metro", "metro2", "metrotraps", "traps", "values"]
 COMPILE = ["-emit-binary", "-O", "-g0"]
 COMPILE_O0 = ["-emit-binary", "-O0", "-g0"]
 DUMP = ["-b", "-dump-bytecode"]

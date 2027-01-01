@@ -116,7 +116,33 @@ public interface ArtifactView {
      */
     public fun readRaw(container: String, offset: Long, dst: ByteArray, off: Int, len: Int): Int =
         throw UnsupportedOperationException("no raw bytes")
+
+    /**
+     * What the ZIP in [e] lists, read within the nested-archive limits (§4.6, §4.7); none of its entries is read.
+     * Null when this view opens no archives; [java.io.IOException] when no list can be read at all.
+     */
+    public fun list(e: EntryRef): Listing? = null
 }
+
+/** The names that could be read of a packed file; not [whole] when records are or may be missing. */
+@ExperimentalCbomaticApi
+public data class Listing(val entries: List<ListedEntry>, val whole: Boolean)
+
+/** A name in the list of a packed file ([ArtifactView.list]) and its stated size, held to [boundedSize]. */
+@ExperimentalCbomaticApi
+public data class ListedEntry(val name: String, val size: Long)
+
+/** The most bytes that deflate makes out of one packed byte. */
+private const val MAX_DEFLATE_RATIO = 1032L
+
+/** The most bytes [packed] bytes can unpack to; [Long.MAX_VALUE] where that does not fit. */
+public fun maxUnpacked(packed: Long): Long = if (packed > Long.MAX_VALUE / MAX_DEFLATE_RATIO) Long.MAX_VALUE else packed * MAX_DEFLATE_RATIO
+
+/**
+ * A size as an archive states it, which nothing has checked, held between the [packed] bytes it has in the archive and
+ * what deflate can make of them.
+ */
+public fun boundedSize(stated: Long, packed: Long): Long = stated.coerceIn(packed, maxUnpacked(packed))
 
 /** One zip entry of the artefact. */
 @ExperimentalCbomaticApi
@@ -204,6 +230,10 @@ public data class Limits(
     val maxCertExtensions: Int,
     val maxRsaModulusBits: Int,
     val maxRsaPublicExponent: Long,
+    /** Pairs of equal strings over all string pools of one AXML or resource-table file. */
+    val maxEqualStringPairs: Long,
+    /** Entries of one resource table; three empty slots count as one entry. */
+    val maxTableEntries: Long,
 )
 
 /** Work budgets of Appendix A.5. Values come from `defaults.yaml`, never from code. */

@@ -22,6 +22,6 @@ class AxmlFuzzTest {
                 else -> xml
             }
         }
-        ApkFrontEnd(read, FakeContext.DEFAULT_LIMITS.maxPoolStrings).load()
+        ApkFrontEnd(read, FakeContext.DEFAULT_LIMITS).load()
     }
 }

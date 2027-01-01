@@ -4,6 +4,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
@@ -50,6 +51,7 @@ class HostileFixturesTest {
             Triple("missing findings", emptyList<Any>(), want.findings.filterNot { (rule, text) -> findings.any { ",$rule," in it && text in it } }),
             Triple("missing capabilities, CBOM has ${cbom.capabilities}", emptyList<Any>(), want.capabilities - cbom.capabilities.toSet()),
             Triple("must not appear", emptyList<Any>(), want.absent.filter { a -> outputs.values.any { a in it } }),
+            Triple("application named", want.packageName, want.packageName?.let { cbom.subject["name"]?.jsonPrimitive?.content }),
             Triple("inflated $inflated is within ${want.maxInflated}", true, inflated <= want.maxInflated),
         )
         ExitPlaces(scan.out, code).assertEverywhere(rec.out.toString(), rec.errText)

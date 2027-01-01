@@ -194,7 +194,9 @@ internal class KeySpecPass(private val tracker: ConstantTracker, private val cal
                 SinkTable.KPG -> m.name == "initialize"
                 SinkTable.KEYGEN -> m.name == "init"
                 SinkTable.KGPS_BUILDER, SinkTable.KPGS_OLD_BUILDER -> m.name == "setAlgorithmParameterSpec" || m.name == "setKeySize"
-                SinkTable.RSA_GEN_SPEC, SinkTable.RSA_PUBLIC_SPEC, SinkTable.RSA_PRIVATE_SPEC, SinkTable.X509_SPEC, SinkTable.PKCS8_SPEC -> m.name == "<init>"
+                SinkTable.RSA_GEN_SPEC, SinkTable.RSA_PUBLIC_SPEC, SinkTable.RSA_PRIVATE_SPEC, SinkTable.RSA_PRIVATE_CRT_SPEC,
+                SinkTable.X509_SPEC, SinkTable.PKCS8_SPEC,
+                -> m.name == "<init>"
                 SinkTable.KEY_FACTORY -> isKeyFactory(m)
                 SinkTable.SIGNATURE -> makesKeys && (m.name == "initSign" || m.name == "initVerify")
                 else -> false
@@ -211,7 +213,8 @@ internal class KeySpecPass(private val tracker: ConstantTracker, private val cal
         /** Types whose `<init>` call is followed to the register that gets the object. */
         val MADE_TYPES = setOf(
             SinkTable.RSA_GEN_SPEC, SinkTable.EC_GEN_SPEC, SinkTable.BIG_INTEGER,
-            SinkTable.RSA_PUBLIC_SPEC, SinkTable.RSA_PRIVATE_SPEC, SinkTable.X509_SPEC, SinkTable.PKCS8_SPEC,
+            SinkTable.RSA_PUBLIC_SPEC, SinkTable.RSA_PRIVATE_SPEC, SinkTable.RSA_PRIVATE_CRT_SPEC,
+            SinkTable.X509_SPEC, SinkTable.PKCS8_SPEC,
         )
         val INT_CONSTS = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16)
         val UNKNOWN = V(emptySet(), true)

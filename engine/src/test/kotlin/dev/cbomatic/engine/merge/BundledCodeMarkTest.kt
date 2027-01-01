@@ -8,6 +8,7 @@ import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.Usage
 import dev.cbomatic.engine.attribute.Attributor
 import dev.cbomatic.engine.attribute.LibraryOwners
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.policy.Fx
 import dev.cbomatic.engine.policy.Fx.cert
 import dev.cbomatic.engine.policy.Fx.lib
@@ -19,7 +20,7 @@ import kotlin.test.assertTrue
 /** C12: a key or certificate that sits only in bundled code is marked; every doubt leaves it unmarked. */
 class BundledCodeMarkTest {
     private fun key(hint: String, file: String = hint.takeIf { '/' in it } ?: "classes.dex", offset: Long = 4, usage: Usage = Usage.CONFIG) =
-        PrivateKeyFound(Location(file, null, offset), hint, usage, Confidence.HIGH, "material", "RSA", 2048, "c".repeat(64))
+        PrivateKeyFound(Location(file, null, offset), ownerHint(hint), usage, Confidence.HIGH, "material", "RSA", 2048, "c".repeat(64))
 
     private val okhttp = lib("okhttp", "okhttp3")
 

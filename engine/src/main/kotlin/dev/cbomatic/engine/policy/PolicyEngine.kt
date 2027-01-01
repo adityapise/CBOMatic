@@ -17,9 +17,11 @@ import dev.cbomatic.api.ModelOrder.sortedDistinct
 import dev.cbomatic.api.Occurrence
 import dev.cbomatic.api.KeyProps
 import dev.cbomatic.api.PinProps
+import dev.cbomatic.api.ProtocolProps
 import dev.cbomatic.api.QuantumStatus
 import dev.cbomatic.api.RelationKind
 import dev.cbomatic.api.RsaToday
+import dev.cbomatic.api.RuleDeadline
 import dev.cbomatic.api.RuleException
 import dev.cbomatic.api.RuleHit
 import dev.cbomatic.api.SecretKeyProps
@@ -44,6 +46,10 @@ public data class PolicyResult(
     val componentNotes: List<ComponentNote>,
     /** How many assets above the cap are not in [assets] (A.5). */
     val assetsDropped: Int,
+    /** The deadline lines (§7.2) of the hits on [assets], each with the ref of its asset. */
+    val deadlines: Set<RuleDeadline> = emptySet(),
+    /** The same for [componentNotes], by component ref. */
+    val componentDeadlines: Map<String, Set<RuleDeadline>> = emptyMap(),
 )
 
 /**
@@ -86,6 +92,7 @@ public class PolicyEngine(
         val statuses = Inheritance(byRef, hits)
         val kept = withinCap(assets, hits)
         val keptRefs = if (kept.size == assets.size) null else kept.mapTo(HashSet()) { it.bomRef }
+        val lines = HashSet<RuleDeadline>()
         val out = kept.map { merged ->
             val a = if (keptRefs == null) merged else merged.onlyReferring(keptRefs)
             val own = hits.getValue(a.bomRef)
@@ -93,6 +100,9 @@ public class PolicyEngine(
             val from = source?.takeIf { keptRefs == null || it in keptRefs }
             val (quantum, _) = statuses.quantum(a.bomRef)
             val all = own.map { it.hit } + listOfNotNull(unknownAlgHit().takeIf { a.type == AssetType.ALGORITHM && !modeOnly(a) && own.none { it.rule.status != null } })
+            // From the asset as merged, like the severity: the cap may have cut its references.
+            val dated = (own.map { it.rule } + listOfNotNull(unknownAlg.takeIf { all.size > own.size })).filter { it.hasDeadline }
+            if (dated.isNotEmpty()) AssetSubject(merged, byRef, input, kindOf).let { s -> dated.mapNotNullTo(lines) { deadline(it, s, a.bomRef) } }
             Asset(
                 bomRef = a.bomRef, name = a.displayName, identity = AssetIdentity(IdentityKeys.SCHEME, a.identityKey), type = a.type, props = a.props,
                 relations = a.relations, occurrences = a.occurrences, status = status, quantumStatus = quantum, statusInheritedFrom = from,
@@ -102,12 +112,21 @@ public class PolicyEngine(
                 rsaUseNotKnownOmitted = a.proofs[RsaProof.USE_OPEN]?.omitted ?: 0,
             )
         }
+        val noteLines = HashMap<String, HashSet<RuleDeadline>>()
         val notes = components.flatMap { c ->
             val s = ComponentSubject(c, input)
-            noteRules.filter { r -> r.match?.let { matcher.matches(it, s) } ?: true }.map { r -> ComponentNote(c.component.ref, hit(r, severity(r, s), base(r))) }
+            val matched = noteRules.filter { r -> r.match?.let { matcher.matches(it, s) } ?: true }
+            matched.mapNotNull { deadline(it, s, c.component.ref) }.takeIf { it.isNotEmpty() }?.let { noteLines.getOrPut(c.component.ref) { HashSet() }.addAll(it) }
+            matched.map { r -> ComponentNote(c.component.ref, hit(r, severity(r, s), base(r))) }
         }.sortedDistinct(ModelOrder.componentNote)
-        return PolicyResult(out.sortedBy { it.bomRef }, notes, assets.size - kept.size)
+        return PolicyResult(out.sortedBy { it.bomRef }, notes, assets.size - kept.size, lines, noteLines)
     }
+
+    /** The deadline line of a hit of [r] on [s] (§7.2): the first `deadlines` entry that matches, or the older `deadline`. */
+    private fun deadline(r: Rule, s: MatchSubject, ref: String): RuleDeadline? =
+        r.deadlines.firstOrNull { d -> d.condition?.let { matcher.matches(it, s) } ?: true }?.let { r.line(it, ref) } ?: r.oldLine(ref)
+
+    private val Rule.hasDeadline: Boolean get() = deadline != null || deadlines.isNotEmpty()
 
     /**
      * The first [maxAssets] assets by worst severity (an asset with no rule hit counts as INFO), then bomRef: the least
@@ -290,13 +309,13 @@ internal object MessageNotes {
     const val RAW_DECRYPT_NOTE: String = "For decryption, check that the code itself verifies and removes the padding after this call."
     private val RAW_RSA_RULES = setOf("WEAK-RSA-RAW", "CHECK-RSA-RAW")
     const val BARE_RSA_NOTE: String = "On Android, \"RSA\" without a padding name means no padding."
-    const val UNREAD_PROVIDER: String = "The provider cannot be read, so the scan cannot tell whether this call adds padding."
+    const val UNREAD_PROVIDER: String = "The provider is not certain, so the scan cannot tell whether this call adds padding."
     const val DEFAULTED_MODE_NOTE: String = "(Android default for bare \"AES\")"
     const val LOW_ENTROPY_NOTE: String = "The key is low-entropy (guessable)."
 
     /**
      * The message that stands in place of the rule's own. `CHECK-RSA-RAW` on an asset without a padding comes from a bare
-     * "RSA" whose provider cannot be read (F02c): that it adds no padding is then not known.
+     * "RSA" whose provider is not certain (F02c): that it adds no padding is then not known.
      */
     fun replacement(ruleId: String, a: MergedAsset): String? =
         UNREAD_PROVIDER.takeIf { ruleId == CHECK_RSA_RAW && (a.props as? AlgorithmProps)?.padding == null }
@@ -334,7 +353,7 @@ internal object MessageNotes {
  * Effective action owner of a rule hit (A.4, §7.1):
  * - base `none` → none;
  * - occurrences = those with usage ≠ CAPABILITY (all if none);
- * - base `vendor-plan` and every occurrence is on a `stack=platform` protocol asset or in APK signing → `platform`;
+ * - base `vendor-plan` and every occurrence is on a `stack=platform` protocol asset without a group list, or in APK signing → `platform`;
  * - every occurrence owned by LIBRARY or PROTECTOR → `library-owner`;
  * - otherwise the base owner.
  * The `platform` branch is applied to vendor-plan (QV-) rules only: a vendor-now finding on platform TLS or signing
@@ -347,7 +366,8 @@ public object ActionOwners {
     public fun effective(base: ActionOwner, a: MergedAsset, kindOf: (String) -> ComponentKind): ActionOwner {
         if (base == ActionOwner.NONE) return ActionOwner.NONE
         val occ = a.occurrences.filter { it.usage != Usage.CAPABILITY }.ifEmpty { a.occurrences }
-        val platform = AssetSubject.isPlatformProtocol(a)
+        // A group list is set in code: the platform does not change it (N02).
+        val platform = AssetSubject.isPlatformProtocol(a) && (a.props as ProtocolProps).tlsGroups.isNullOrEmpty()
         return when {
             base == ActionOwner.VENDOR_PLAN && occ.isNotEmpty() && occ.all { platform || it.analyzer == SIGNING } -> ActionOwner.PLATFORM
             occ.isNotEmpty() && occ.all { kindOf(it.componentRef) in LIBRARY } -> ActionOwner.LIBRARY_OWNER

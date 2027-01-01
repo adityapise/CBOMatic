@@ -3,6 +3,7 @@ package dev.cbomatic.engine.policy
 import dev.cbomatic.api.AlgorithmProps
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.ProtocolProps
 import dev.cbomatic.api.RawFinding
@@ -49,7 +50,7 @@ class Tri01PolicyTest {
     }
 
     private fun nsc(cleartext: Boolean, onionOnly: Boolean, element: String) = ProtocolConfigFound(
-        Location("res/xml/nsc.xml", element, null), "manifest", Usage.CONFIG, Confidence.HIGH, "tls", null, null, null, null, "platform", cleartext, null,
+        Location("res/xml/nsc.xml", element, null), OwnerHint.Config("manifest"), Usage.CONFIG, Confidence.HIGH, "tls", null, null, null, null, "platform", cleartext, null,
         if (onionOnly) listOf("**.onion") else emptyList(), cleartextOnionOnly = onionOnly,
     )
 

@@ -58,6 +58,29 @@ class RuleYamlLoaderTest {
     }
 
     @Test
+    fun `deadlines are checked - fields, conditions, order and the older deadline`() {
+        fun rule(more: String) = "  - { id: WEAK-DES, match: { base: DES }, status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now, $more }\n"
+        val rest = "{ appliesTo: rest, deprecated_after: 2028, disallowed_after: 2032, jurisdiction: US }"
+        val good = load(rule("deadlines: [ { if: { keySize: { lt: 64 } }, appliesTo: short, disallowed_now: true }, $rest ]")).pack.rules.single()
+        assertEquals(listOf(true to null, false to 2032), good.deadlines.map { it.disallowedNow to it.disallowedAfter })
+        mapOf(
+            "deadline: { disallowed_after: 2030 }, deadlines: [ $rest ]" to "has both 'deadline' and 'deadlines'",
+            "deadlines: [ { appliesTo: x, when: 1 } ]" to "unknown field 'deadlines[0].when'",
+            "deadlines: [ x ]" to "deadlines[0] must be a map",
+            "deadlines: { appliesTo: x }" to "field 'deadlines' has a wrong type or value",
+            "deadlines: [ { appliesTo: x, disallowed_after: soon } ]" to "field 'deadlines' has a wrong type or value",
+            "deadlines: [ { if: { colour: red }, appliesTo: x }, $rest ]" to "unknown match key 'colour'",
+            "deadlines: [ { disallowed_now: true } ]" to "missing field 'deadlines[0].appliesTo'",
+            "deadlines: [ $rest, $rest ]" to "deadlines[0] has no 'if', so it must be the last entry",
+            "deadlines: [ { appliesTo: x, deprecated_now: true, deprecated_after: 2028 } ]" to "has both 'deprecated_now' and 'deprecated_after'",
+            "deadlines: [ { appliesTo: x, disallowed_now: true, disallowed_after: 2028 } ]" to "has both 'disallowed_now' and 'disallowed_after'",
+        ).forEach { (yaml, want) ->
+            val m = problem(rule(yaml))
+            assertTrue(m.contains("Rule WEAK-DES") && m.contains(want), "$yaml: $m")
+        }
+    }
+
+    @Test
     fun `an unknown match key is rejected`() {
         val m = problem("  - { id: WEAK-DES, match: { colour: DES }, status: WEAK_NOW, severity: MEDIUM, actionOwner: vendor-now }\n")
         assertTrue(m.contains("Rule WEAK-DES") && m.contains("colour"), m)

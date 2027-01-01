@@ -16,6 +16,11 @@ public object SinkTable {
     public const val MAC: String = "Ljavax/crypto/Mac;"
     public const val DIGEST: String = "Ljava/security/MessageDigest;"
     public const val SKF: String = "Ljavax/crypto/SecretKeyFactory;"
+    public const val KEM: String = "Ljavax/crypto/KEM;"
+    public const val KEM_ENCAPSULATOR: String = "Ljavax/crypto/KEM\$Encapsulator;"
+    public const val KEM_DECAPSULATOR: String = "Ljavax/crypto/KEM\$Decapsulator;"
+    public const val KDF: String = "Ljavax/crypto/KDF;"
+    public const val ALGORITHM_PARAMETER_GENERATOR: String = "Ljava/security/AlgorithmParameterGenerator;"
     public const val KEY_FACTORY: String = "Ljava/security/KeyFactory;"
     public const val KEYSTORE: String = "Ljava/security/KeyStore;"
     public const val SECURE_RANDOM: String = "Ljava/security/SecureRandom;"
@@ -35,6 +40,10 @@ public object SinkTable {
     public const val RSA_GEN_SPEC: String = "Ljava/security/spec/RSAKeyGenParameterSpec;"
     public const val RSA_PUBLIC_SPEC: String = "Ljava/security/spec/RSAPublicKeySpec;"
     public const val RSA_PRIVATE_SPEC: String = "Ljava/security/spec/RSAPrivateKeySpec;"
+    public const val RSA_PRIVATE_CRT_SPEC: String = "Ljava/security/spec/RSAPrivateCrtKeySpec;"
+    /** Not tracked: only the class is read, never a number of it (F02l). */
+    public const val EC_PUBLIC_SPEC: String = "Ljava/security/spec/ECPublicKeySpec;"
+    public const val EC_PRIVATE_SPEC: String = "Ljava/security/spec/ECPrivateKeySpec;"
     /** Not a sink and not tracked by itself: a constant RSA modulus is one of these (F02c). */
     public const val BIG_INTEGER: String = "Ljava/math/BigInteger;"
     public const val BYTE_INPUT: String = "Ljava/io/ByteArrayInputStream;"
@@ -53,7 +62,7 @@ public object SinkTable {
     public val DECODERS: Set<String> = setOf(BASE64, BASE64_DECODER)
 
     /** Types whose static `getInstance(alg[, provider])` is a sink (row 1, plus `SecureRandom` of row 6). */
-    public val GET_INSTANCE: List<String> = listOf(CIPHER, SIGNATURE, KPG, KEYGEN, KEY_AGREEMENT, MAC, DIGEST, SKF, KEY_FACTORY, KEYSTORE, SECURE_RANDOM)
+    public val GET_INSTANCE: List<String> = listOf(CIPHER, SIGNATURE, KPG, KEYGEN, KEY_AGREEMENT, MAC, DIGEST, SKF, KEY_FACTORY, KEYSTORE, SECURE_RANDOM, KEM, KDF, ALGORITHM_PARAMETER_GENERATOR)
 
     public val ROWS: List<SinkRow> = listOf(
         SinkRow("getInstance", GET_INSTANCE, listOf("getInstance"), Sensitivity.PARAM),
@@ -64,7 +73,7 @@ public object SinkTable {
         SinkRow("secureRandom", listOf(SECURE_RANDOM), listOf("getInstance", "<init>", "setSeed"), Sensitivity.SECRET),
         SinkRow("keyStoreLoad", listOf(KEYSTORE), listOf("load"), Sensitivity.SECRET),
         SinkRow("tls", listOf(SSL_CONTEXT, SSL_PARAMETERS, SSL_SOCKET, SSL_ENGINE, SSL_SERVER_SOCKET),
-            listOf("getInstance", "init", "setProtocols", "setCipherSuites", "setEnabledProtocols", "setEnabledCipherSuites"), Sensitivity.PARAM),
+            listOf("getInstance", "init", "setProtocols", "setCipherSuites", "setEnabledProtocols", "setEnabledCipherSuites", "setNamedGroups"), Sensitivity.PARAM),
         SinkRow("material", listOf(X509_SPEC, PKCS8_SPEC, CERT_FACTORY), listOf("<init>", "generateCertificate"), Sensitivity.SECRET),
         SinkRow("tink", listOf(TINK_TEMPLATES), listOf("get"), Sensitivity.PARAM),
         SinkRow("digestAsKdf", listOf(DIGEST), listOf("digest"), Sensitivity.SECRET),
@@ -73,7 +82,7 @@ public object SinkTable {
     /** Every type the sink rules read; methods calling one of them get constant tracking (P07 owner decision 6). */
     public val TRACKED: Set<String> = (GET_INSTANCE + ROWS.flatMap { it.owners } + listOf(
         SSL_CONTEXT, CERT_FACTORY, EC_GEN_SPEC, RSA_GEN_SPEC, BYTE_INPUT, OAEP_SPEC, KGPS_BUILDER, KEY_FACTORY, PROVIDER,
-        RSA_PUBLIC_SPEC, RSA_PRIVATE_SPEC, KPGS_OLD_BUILDER,
+        RSA_PUBLIC_SPEC, RSA_PRIVATE_SPEC, RSA_PRIVATE_CRT_SPEC, KPGS_OLD_BUILDER,
     ) + DECODERS).toSet()
 
     /** `Ljavax/crypto/Cipher;` → `Cipher`. */

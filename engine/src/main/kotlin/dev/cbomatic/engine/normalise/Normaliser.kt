@@ -14,20 +14,38 @@ import java.util.Locale
 /** The API an algorithm string was passed to, from `AlgorithmUse.sinkApi` (`Cipher.getInstance` → [CIPHER]). */
 public enum class Sink {
     CIPHER, SIGNATURE, KEY_PAIR_GENERATOR, KEY_GENERATOR, KEY_AGREEMENT, MAC, MESSAGE_DIGEST, SECRET_KEY_FACTORY,
-    KEY_FACTORY, KEY_STORE, SECURE_RANDOM,
+    KEY_FACTORY, KEY_STORE, SECURE_RANDOM, KEM, KDF,
 
     /** A `GCMParameterSpec` that no `Cipher.init` consumed (TRI01-3): the text is the mode `GCM`. */
-    GCM_SPEC, OTHER;
+    GCM_SPEC,
+
+    /** A cipher or PBKDF2 of a JavaScript library (H07): what is not in the parameters is not known, no platform default applies. */
+    SCRIPT, OTHER;
 
     public companion object {
         private val byType = mapOf(
             "GCMParameterSpec" to GCM_SPEC,
             "Cipher" to CIPHER, "Signature" to SIGNATURE, "KeyPairGenerator" to KEY_PAIR_GENERATOR, "KeyGenerator" to KEY_GENERATOR,
             "KeyAgreement" to KEY_AGREEMENT, "Mac" to MAC, "MessageDigest" to MESSAGE_DIGEST, "SecretKeyFactory" to SECRET_KEY_FACTORY,
-            "KeyFactory" to KEY_FACTORY, "KeyStore" to KEY_STORE, "SecureRandom" to SECURE_RANDOM,
+            "KeyFactory" to KEY_FACTORY, "KeyStore" to KEY_STORE, "SecureRandom" to SECURE_RANDOM, "KEM" to KEM, "KDF" to KDF,
         )
 
-        public fun of(sinkApi: String): Sink = byType[sinkApi.substringBefore('.')] ?: OTHER
+        /** The names of `HbcCallRules`, as the libraries document them. */
+        private val byScriptName: Map<String, Sink> = buildMap {
+            for (cipher in listOf("AES", "DES", "TripleDES", "RC4", "RC4Drop", "Rabbit", "Blowfish")) {
+                for (method in listOf("encrypt", "decrypt")) put("CryptoJS.$cipher.$method", SCRIPT)
+            }
+            for (hash in listOf("MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512", "RIPEMD160")) {
+                put("CryptoJS.$hash", MESSAGE_DIGEST)
+                put("CryptoJS.Hmac$hash", MAC)
+            }
+            for (name in listOf("CryptoJS.PBKDF2", "forge.pkcs5.pbkdf2", "forge.cipher.createCipher", "forge.cipher.createDecipher")) put(name, SCRIPT)
+            for (name in listOf("encrypt", "encryptOAEP")) put("JSEncrypt.$name", SCRIPT)
+            put("forge.pki.rsa.generateKeyPair", KEY_PAIR_GENERATOR)
+            for (name in listOf("getKey", "getPublicKey", "getPublicKeyB64", "getPrivateKey", "getPrivateKeyB64")) put("JSEncrypt.$name", KEY_PAIR_GENERATOR)
+        }
+
+        public fun of(sinkApi: String): Sink = byScriptName[sinkApi] ?: byType[sinkApi.substringBefore('.')] ?: OTHER
     }
 }
 
@@ -70,6 +88,7 @@ public class Normaliser(private val registry: Registry, private val android: And
         return when {
             ctx.sink == Sink.GCM_SPEC && u == "GCM" -> gcmSpec(ctx)
             ctx.sink == Sink.SECURE_RANDOM -> rng(u)
+            ctx.sink == Sink.SCRIPT -> script(u, ctx)
             u.startsWith("PBKDF2WITHHMAC") -> pbkdf2(u)
             u.startsWith("PBEWITH") -> pbe(u)
             u.startsWith("HMAC") -> hmac(u, ctx)
@@ -102,6 +121,17 @@ public class Normaliser(private val registry: Registry, private val android: And
      */
     private fun gcmSpec(ctx: Context): Alg? =
         if (ctx.cipher == "AES") symmetric("AES", "GCM", "NOPADDING", ctx) else Alg("UNKNOWN", Primitive.AE, Taxonomy.SYM, mode = Mode.GCM.cdx)
+
+    /** [Sink.SCRIPT]: a cipher name with `mode` and `padding` as parameters if they are known, `RSA`, or PBKDF2. */
+    private fun script(u: String, ctx: Context): Alg? = when {
+        u == "RSA" -> rsaCipher(ctx.padding?.uppercase(Locale.ROOT) ?: return null, ctx)
+        u == "PBKDF2" -> Alg("PBKDF2", Primitive.KDF, Taxonomy.KDF, family = "PBKDF2", name = "PBKDF2", oid = ValueTable.PBKDF2)
+        u.startsWith("PBKDF2WITHHMAC") -> pbkdf2(u)
+        // Not in the base list of A.14.
+        u == "RABBIT" -> Alg("UNKNOWN", Primitive.STREAM, Taxonomy.OTHER, family = "RABBIT", name = "Rabbit", keySize = ctx.keySize)
+        ctx.mode == null -> symmetricKey(u, ctx)
+        else -> symmetric(u, ctx.mode.uppercase(Locale.ROOT), ctx.padding?.uppercase(Locale.ROOT) ?: "NOPADDING", ctx)
+    }
 
     /** A bare cipher name on the `Cipher` sink: Android fills in mode and padding (§5.1.5, M0 F3). */
     private fun bareCipher(alg: String, ctx: Context): Alg? {
@@ -421,6 +451,8 @@ public class Normaliser(private val registry: Registry, private val android: And
             Sink.MESSAGE_DIGEST -> Primitive.HASH
             Sink.KEY_AGREEMENT -> Primitive.KEY_AGREE
             Sink.SECURE_RANDOM -> Primitive.DRBG
+            Sink.KEM -> Primitive.KEM
+            Sink.KDF -> Primitive.KDF
             else -> Primitive.UNKNOWN
         },
         Taxonomy.OTHER,

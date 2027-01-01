@@ -26,6 +26,10 @@ public data class ZipEntryRecord(
     val dataOffset: Long,
     /** Local header has bit 3 set: a data descriptor follows the data. */
     val localDataDescriptor: Boolean,
+    /** The upper half of the external attributes, where Unix writers keep the file mode; meaningful only for hosts 3 and 19. */
+    val unixMode: Int = 0,
+    /** The host byte of "version made by": 3 Unix, 19 macOS. */
+    val madeByHost: Int = 0,
 ) {
     val encrypted: Boolean get() = flags and FLAG_ENCRYPTED != 0
     val supportedMethod: Boolean get() = method == STORED || method == DEFLATED
@@ -74,6 +78,7 @@ public class ZipArchive private constructor(
      * such a field in order, Android as a whole, so the two can take different local headers. Go writes these validly.
      */
     public val fullZip64Extra: Boolean = false,
+    private val centralOffset: Long = 0,
 ) : AutoCloseable {
     private val byName: Map<String, ZipEntryRecord> = entries.associateBy { it.name }
 
@@ -97,6 +102,137 @@ public class ZipArchive private constructor(
         }
         if (wrong) wrongCrcAccepted += e.name
         return wrong
+    }
+
+    /**
+     * For a reader that must see what a reader of local headers sees (IPA): the check that fails, or null. The first
+     * local header is at offset 0, no local header lies between the listed records, and each one names the same method
+     * and encryption as the directory. With a data descriptor, the local compressed size is 0 or the directory's, and
+     * the data hides no entry. Only for an archive without [problems] and without overlapping entries.
+     */
+    internal fun localDifference(): String? {
+        val ordered = entries.sortedBy { it.localOffset }
+        if (ordered.firstOrNull()?.localOffset != 0L) return "ZIP-LOCAL-GAP"
+        val header = ByteBuffer.allocate(LFH_HEADER).order(ByteOrder.LITTLE_ENDIAN)
+        // What the checks of entry data inflate, apart from the scan's own total.
+        val checked = AtomicLong()
+        for ((i, e) in ordered.withIndex()) {
+            header.clear()
+            readFully(channel, header, e.localOffset)
+            val flags = header.getShort(6).toInt()
+            if (header.getShort(8).toInt() and MASK16 != e.method || (flags and ZipEntryRecord.FLAG_ENCRYPTED != 0) != e.encrypted) {
+                return "ZIP-LOCAL-MISMATCH"
+            }
+            val next = ordered.getOrNull(i + 1)?.localOffset ?: centralOffset
+            if (hasLocalHeader(e.dataOffset + e.compressedSize, next)) return "ZIP-LOCAL-GAP"
+            if (e.localDataDescriptor) {
+                val size = localCompressedSize(header, e)
+                if (size != 0L && size != e.compressedSize) return "ZIP-LOCAL-MISMATCH"
+                hiddenInData(e, checked)?.let { return it }
+            }
+        }
+        return unicodePathDifference()
+    }
+
+    /** Some readers take the name from the Info-ZIP Unicode path field (0x7075), in either record. */
+    private fun unicodePathDifference(): String? {
+        var central = centralOffset
+        for (e in entries) {
+            val name = e.name.toByteArray(Charsets.UTF_8)
+            val header = ByteBuffer.allocate(CD_HEADER).order(ByteOrder.LITTLE_ENDIAN)
+            readFully(channel, header, central)
+            val nameLength = header.getShort(28).toInt() and MASK16
+            val extraLength = header.getShort(30).toInt() and MASK16
+            val local = ByteBuffer.allocate(LFH_HEADER).order(ByteOrder.LITTLE_ENDIAN)
+            readFully(channel, local, e.localOffset)
+            val localName = local.getShort(26).toInt() and MASK16
+            val localExtra = local.getShort(28).toInt() and MASK16
+            if (otherUnicodePath(central + CD_HEADER + nameLength, extraLength, name) ||
+                otherUnicodePath(e.localOffset + LFH_HEADER + localName, localExtra, name)
+            ) {
+                return "ZIP-UNICODE-PATH"
+            }
+            central += CD_HEADER + nameLength + extraLength + (header.getShort(32).toInt() and MASK16)
+        }
+        return null
+    }
+
+    /** True if the extra fields at [at] have a Unicode path that is not [name], or one that cannot be read. */
+    private fun otherUnicodePath(at: Long, length: Int, name: ByteArray): Boolean {
+        val extra = ByteBuffer.allocate(length).order(ByteOrder.LITTLE_ENDIAN)
+        readFully(channel, extra, at)
+        extra.flip()
+        while (extra.remaining() >= 4) {
+            val id = extra.short.toInt() and MASK16
+            val size = extra.short.toInt() and MASK16
+            if (size > extra.remaining()) return id == UNICODE_PATH
+            val field = ByteArray(size).also { extra.get(it) }
+            // Version (1 byte) and CRC-32 of the header name (4 bytes) come before the path.
+            if (id == UNICODE_PATH && (size < 5 || !field.copyOfRange(5, size).contentEquals(name))) return true
+        }
+        return false
+    }
+
+    /** The compressed size that the local [header] of [e] names, after ZIP64. */
+    private fun localCompressedSize(header: ByteBuffer, e: ZipEntryRecord): Long? {
+        val size = header.getInt(18).toLong() and MASK32
+        if (size != MASK32) return size
+        val extra = ByteArray(header.getShort(28).toInt() and MASK16)
+        readFully(channel, ByteBuffer.wrap(extra), e.localOffset + LFH_HEADER + (header.getShort(26).toInt() and MASK16))
+        return zip64Values(extra, true, true, false)?.get(1)
+    }
+
+    /**
+     * A reader of local headers finds the end of an entry with a data descriptor by itself. If the data of [e] has
+     * the signature of a local header, it must be part of one deflate stream that ends where the data ends: then it is
+     * there by chance. Each entry is inflated at most once, within the entry and total limits.
+     */
+    private fun hiddenInData(e: ZipEntryRecord, checked: AtomicLong): String? {
+        val end = e.dataOffset + e.compressedSize
+        // Three bytes more, for a signature that starts in the data and ends behind it.
+        if (!hasLocalHeader(e.dataOffset, minOf(end + Int.SIZE_BYTES - 1, centralOffset))) return null
+        if (e.method != ZipEntryRecord.DEFLATED || e.encrypted) return "ZIP-LOCAL-GAP"
+        val inflater = Inflater(true)
+        try {
+            val input = ByteArray(BUF)
+            val output = ByteArray(BUF)
+            var at = e.dataOffset
+            var produced = 0L
+            while (!inflater.finished()) {
+                if (inflater.needsInput()) {
+                    if (at >= end) return "ZIP-INFLATE-ERROR"
+                    val n = minOf(end - at, BUF.toLong()).toInt()
+                    readFully(channel, ByteBuffer.wrap(input, 0, n), at)
+                    inflater.setInput(input, 0, n)
+                    at += n
+                }
+                val n = inflater.inflate(output)
+                if (inflater.needsDictionary()) return "ZIP-INFLATE-ERROR"
+                produced += n
+                if (produced > e.uncompressedSize) return "ZIP-SIZE-MISMATCH"
+                if (produced > limits.maxEntryBytes) return "LIMIT-ENTRY"
+                if (checked.addAndGet(n.toLong()) > limits.maxInflatedBytes) return "LIMIT-INFLATED"
+            }
+            return if (inflater.bytesRead < e.compressedSize) "ZIP-LOCAL-GAP" else null
+        } catch (_: DataFormatException) {
+            return "ZIP-INFLATE-ERROR"
+        } finally {
+            inflater.end()
+        }
+    }
+
+    private fun hasLocalHeader(from: Long, to: Long): Boolean {
+        var at = from
+        while (to - at >= Int.SIZE_BYTES) {
+            val chunk = ByteBuffer.allocate(minOf(to - at, BUF.toLong()).toInt()).order(ByteOrder.LITTLE_ENDIAN)
+            readFully(channel, chunk, at)
+            val last = chunk.capacity() - Int.SIZE_BYTES
+            for (i in 0..last) {
+                if (chunk.getInt(i).toLong() and MASK32 == LFH_SIG) return true
+            }
+            at += last + 1
+        }
+        return false
     }
 
     /** Bytes inflated so far by all streams of this archive. */
@@ -292,6 +428,7 @@ public class ZipArchive private constructor(
         private const val LOCATOR_SIZE = 20
         private const val ZIP64_EOCD_MIN = 56
         private const val ZIP64_FULL = 24
+        private const val UNICODE_PATH = 0x7075
         private const val MASK32 = 0xFFFFFFFFL
         private const val MASK16 = 0xFFFF
         private const val DD_MIN = 12
@@ -410,6 +547,8 @@ public class ZipArchive private constructor(
                 val extraLen = hdr.getShort(30).toInt() and MASK16
                 val commentLen2 = hdr.getShort(32).toInt() and MASK16
                 var localOffset = hdr.getInt(42).toLong() and MASK32
+                val unixMode = hdr.getInt(38) ushr 16
+                val madeByHost = hdr.get(5).toInt() and 0xFF
                 val next = pos + CD_HEADER + nameLen + extraLen + commentLen2
                 if (next > cdEnd) fatal("ZIP-CD-RECORD")
                 val nameBytes = ByteArray(nameLen).also { readFully(ch, ByteBuffer.wrap(it), pos + CD_HEADER) }
@@ -453,7 +592,7 @@ public class ZipArchive private constructor(
                     return@repeat
                 }
                 val r = checkLocal(ch, len, cdOffset, name, nameBytes, flags, method, crc, csize, usize, localOffset, problems, anomalies)
-                if (r != null) records += r
+                if (r != null) records += r.copy(unixMode = unixMode, madeByHost = madeByHost)
                 nameAnomaly(name)?.let { anomalies += it to name }
             }
             // Overlapping data ranges (Android does not check; A.19 signal).
@@ -462,7 +601,7 @@ public class ZipArchive private constructor(
                 val prev = byOffset[i - 1]
                 if (byOffset[i].localOffset < prev.dataOffset + prev.compressedSize) anomalies += "ZIP-OVERLAP" to byOffset[i].name
             }
-            return ZipArchive(ch, len, records, problems, anomalies, false, limits, inflated, label, pos != cdEnd, zip64Conflict, fullZip64Extra)
+            return ZipArchive(ch, len, records, problems, anomalies, false, limits, inflated, label, pos != cdEnd, zip64Conflict, fullZip64Extra, cdOffset)
         }
 
         private fun checkLocal(

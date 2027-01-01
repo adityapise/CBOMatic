@@ -1,0 +1,61 @@
+CBOMatic 0.2.0 - results for demo-react-native.apk (SHA-256 82372a52e06a4aa49d314818331adcc9ed31a068bedf476392a2c744230449a1)
+================================================================
+COVERAGE: MINIMAL (0.22% of code bytes analysed)
+  CODE-SHARE: 0.22% of code bytes analysed (2320 of 1028524)
+  FRAMEWORK-RN: React Native: JavaScript and Hermes code is not analysed, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode (1026204 code bytes, DEX 2320)
+  HERMES-NOT-FOLLOWED: 1 use of crypto-js in the React Native code could not be followed. Algorithms used there can be missing from this list. File(s): assets/index.android.bundle
+  HERMES-NOT-FOLLOWED: 2 uses of jsencrypt in the React Native code could not be followed. Algorithms used there can be missing from this list. File(s): assets/index.android.bundle
+  HERMES-NOT-FOLLOWED: 3 uses of node-forge in the React Native code could not be followed. Algorithms used there can be missing from this list. File(s): assets/index.android.bundle
+This inventory is a lower bound. Read 'Coverage' in internal/report.md.
+React Native app: of the JavaScript code, only calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode are analysed. All other JavaScript is not analysed. The CBOM lists what these calls, DEX, native strings, NSC, signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section.
+RSA in this file: 2 weak today, 0 weak but only stored in bundled code, 0 to check, 0 not determined, 2 fine today. 'Fine today' means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate's own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.
+RESULT: exit 5 - coverage too low: the scanner could read too little of the app's code to trust the result (MINIMAL). Results are incomplete; see Coverage.
+
+WHAT TO SEND TO THE BANK (folder submission/)
+  submission.html          Print -> Save as PDF on your letterhead, sign the last page.
+  cbom.cdx.json            CycloneDX 1.7 CBOM (machine-readable).
+  certin-*.csv             CERT-In Table 9 field layout, one file per group, plus Table 8 product data.
+  sbi-appendix-t.csv       SBI Appendix-T form.
+KEEP INTERNAL (folder internal/)
+  report.html, report.md   Findings, what to do, coverage.  findings.csv: one row per rule hit.
+  summary.json             For CI.  scan.log: technical log (no app content).
+
+OPEN ITEMS TO FILL BEFORE SUBMITTING (22)
+  alg:3des:d78e295ca26a3657  3DES  Mode  [F2]
+  alg:3des:d78e295ca26a3657  3DES  Classical security level  [F2]
+  alg:aes:0c70a96da5607a80  AES  Mode  [F2]
+  alg:aes:0c70a96da5607a80  AES  Classical security level  [F2]
+  alg:aes-cbc:baab5e2222e9ce4e  AES-CBC  Classical security level  [F2]
+  alg:aes-gcm:908f024c75c58b64  AES-GCM  Classical security level  [F2]
+  alg:des:5ba7337cb454e4a5  DES  Mode  [F2]
+  alg:hmac-sha-256:a26bc9d21ab4bf12  HMAC-SHA-256  Crypto Functions  [F2]
+  alg:hmac-sha-256:a26bc9d21ab4bf12  HMAC-SHA-256  Classical security level  [F2]
+  alg:pbkdf2:f094158c3dbd325a  PBKDF2  Crypto Functions  [F2]
+  alg:pbkdf2:f094158c3dbd325a  PBKDF2  Classical security level  [F2]
+  alg:rabbit:411c2867089f073c  Rabbit  Classical security level  [F2]
+  alg:rc4:c50ce1df6cd217f3  RC4  Classical security level  [F2]
+  alg:rsa-1024:b292c97846d0f39b  RSA-1024  Crypto Functions  [F2]
+  alg:rsa-2048:1df1f75371fb69d4  RSA-2048  Crypto Functions  [F2]
+  alg:rsa-pkcs1-1-5:12cb5ee87d18637b  RSA-PKCS1-1.5  Classical security level  [F2]
+  alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56  RSA-PKCS1-1.5-SHA-256-2048  Crypto Functions  [F2]
+  alg:sha-256:93cc15dd4bec740c  SHA-256  Crypto Functions  [F2]
+  key:rsa-2048-public-key:16137d9d6c0ad654  RSA-2048-public-key  id  [F3]
+  key:rsa-2048-public-key:16137d9d6c0ad654  RSA-2048-public-key  state  [F3]
+  key:rsa-2048-public-key:16137d9d6c0ad654  RSA-2048-public-key  Creation Date  [F3]
+  key:rsa-2048-public-key:16137d9d6c0ad654  RSA-2048-public-key  Activation Date  [F3]
+  [F3] items: add them to your supplement file (start from examples/supplement.example.yaml;
+  see docs/supplement.md), then re-run with --supplement FILE
+  [F2] items: not determined: the scan could not read the value (see FOOTNOTES).
+ORPHANED SUPPLEMENT ENTRIES (0)
+
+FOOTNOTES
+  F1: n/a: CERT-In defines no value for this asset type
+  F2: Not determined: the scan could not read this value from the app file
+  F3: Not visible in the app binary: declare it in your supplement file (start from examples/supplement.example.yaml; see docs/supplement.md)
+  F4: Platform default: set by the device's Android version, not by the app
+  F5: Per device instance: the key is generated on each device at runtime
+  F6: The APK signing certificate sits in the APK Signing Block and has no file extension
+  F7: Only a hash of the pinned key is in the app; the key itself is on the server or CA
+
+Generated by CBOMatic 0.2.0 with rule pack 2027.01.0 on reproducible build, evaluated as of 2027-01-01, from static analysis of demo-react-native.apk (SHA-256 82372a52e06a4aa49d314818331adcc9ed31a068bedf476392a2c744230449a1). Coverage: MINIMAL (0.22% of code bytes analysed). Artefact role: unknown. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
+Tell us if a bank accepted or rejected this CBOM: the usage form linked from the CBOMatic README (opens nothing automatically).

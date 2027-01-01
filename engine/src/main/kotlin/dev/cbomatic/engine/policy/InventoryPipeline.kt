@@ -1,5 +1,7 @@
 package dev.cbomatic.engine.policy
 
+import dev.cbomatic.api.AlgFlag
+import dev.cbomatic.api.AlgorithmUse
 import dev.cbomatic.api.AnalysisOptions
 import dev.cbomatic.api.AnalyzerDiagnostic
 import dev.cbomatic.api.Asset
@@ -10,10 +12,13 @@ import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.FrameworkData
 import dev.cbomatic.api.Inventory
 import dev.cbomatic.api.Knowledge
+import dev.cbomatic.api.LibraryFound
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PackRef
 import dev.cbomatic.api.PathGlob
 import dev.cbomatic.api.ProductFacts
 import dev.cbomatic.api.RawFinding
+import dev.cbomatic.api.RuleDeadline
 import dev.cbomatic.api.RunInfo
 import dev.cbomatic.api.ScanSubject
 import dev.cbomatic.api.Severity
@@ -70,6 +75,8 @@ public data class PipelineOutput(
     val unknownSigningBlocks: List<UnknownSigningBlock> = emptyList(),
     /** How many components above `components-per-inventory` (A.5) are not in [components]. */
     val componentsDropped: Int = 0,
+    /** The deadline lines (§7.2) of the hits on [assets] and [componentNotes], sorted by rule ID, then in pack order. */
+    val deadlines: List<RuleDeadline> = emptyList(),
 ) {
     /** The [Inventory] of this run with the parts the runner and CLI own. */
     public fun inventory(subject: ScanSubject, coverage: Coverage, diagnostics: List<AnalyzerDiagnostic>, toolInfo: ToolInfo, runInfo: RunInfo): Inventory =
@@ -92,6 +99,7 @@ public class InventoryPipeline(
     private val supplementApplier: SupplementApplier = DefaultSupplementApplier(),
 ) {
     public fun run(input: PipelineInput): PipelineOutput {
+        val isPassphraseFound = isPassphraseFound(input.findings)
         val (collected, suppressedRuntimeCalls) = collect(input)
         input.onCollected()
         val merged = collected.finish()
@@ -101,11 +109,14 @@ public class InventoryPipeline(
             .distinct().sorted()
         val allComponents = merged.components.map { it.component }.sortedBy { it.ref }
         val components = allComponents.take(maxComponents)
+        // The note asks to check for what the finding already says; a pack without that rule keeps the note.
+        val isAnswered = isPassphraseFound && result.assets.any { a -> a.ruleHits.any { it.ruleId == PASSPHRASE_RULE } }
+        val notes = if (isAnswered) result.componentNotes.filter { it.hit.ruleId != PASSPHRASE_NOTE } else result.componentNotes
         val componentNotes = if (components.size == allComponents.size) {
-            result.componentNotes
+            notes
         } else {
             val kept = components.mapTo(HashSet()) { it.ref }
-            result.componentNotes.filter { it.componentRef in kept }
+            notes.filter { it.componentRef in kept }
         }
         return PipelineOutput(
             components = components,
@@ -120,6 +131,7 @@ public class InventoryPipeline(
             assetsDropped = result.assetsDropped,
             unknownSigningBlocks = merged.input.unknownSigningBlocks,
             componentsDropped = allComponents.size - components.size,
+            deadlines = pack.inOrder(result.deadlines + components.flatMap { result.componentDeadlines[it.ref].orEmpty() }),
         )
     }
 
@@ -137,7 +149,23 @@ public class InventoryPipeline(
         return Merger(normaliser, options).collect(attribution, input.product, input.subject) to attribution.suppressedRuntimeCalls
     }
 
+    /**
+     * Every script bundle with crypto-js in it has a call that is known to make the key from a text with MD5, and none that
+     * may do so: a cipher call without that flag and without a key size, which is given only if the key is known.
+     */
+    private fun isPassphraseFound(findings: List<RawFinding>): Boolean {
+        val bundles = findings.filter { it is LibraryFound && PASSPHRASE_NOTE in it.notes }.map { it.componentHint }.toSet()
+        if (bundles.isEmpty() || bundles.any { it !is OwnerHint.ScriptBundle }) return false
+        val ciphers = findings.filterIsInstance<AlgorithmUse>().filter { it.componentHint in bundles && CRYPTO_JS_CIPHER.matches(it.sinkApi) }
+        val (found, others) = ciphers.partition { AlgFlag.PASSPHRASE_MD5_KDF in it.flags }
+        return found.map { it.componentHint }.toSet().containsAll(bundles) && others.all { "keySize" in it.params }
+    }
+
     internal companion object {
+        private const val PASSPHRASE_NOTE = "JS-CRYPTOJS-PASSPHRASE"
+        private const val PASSPHRASE_RULE = "WEAK-PASSPHRASE-MD5"
+        private val CRYPTO_JS_CIPHER = Regex("""CryptoJS\.\w+\.(encrypt|decrypt)""")
+
         /** `codeEntries` of every framework and the .NET assembly stores: where an app's own compiled code sits (C12). */
         fun compiledAppCode(data: FrameworkData): List<PathGlob> =
             (data.frameworks.flatMap { it.codeEntries } + data.dotnetAssemblyStore?.entries.orEmpty().map { it.glob }).map(::PathGlob)

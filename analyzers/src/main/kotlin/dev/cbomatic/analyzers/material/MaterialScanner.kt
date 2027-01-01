@@ -17,6 +17,7 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.InputFact
 import dev.cbomatic.api.KeyKind
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PrivateKeyFound
 import dev.cbomatic.api.PublicKeyFound
 import dev.cbomatic.api.Purpose
@@ -36,9 +37,9 @@ import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo
 /**
  * Where an embedded object was found (P14b sources): [symbol] (a DEX method, `@string/name`, a JS string label)
  * replaces the PEM/DER label in the finding's location; [offset] is a byte or instruction offset; every finding gets at
- * most [confidence]; [hint] is the component hint (a dotted class for DEX).
+ * most [confidence]; [hint] is the owner hint (a code package for DEX).
  */
-public data class Origin(val symbol: String?, val offset: Long?, val confidence: Confidence, val hint: String?) {
+public data class Origin(val symbol: String?, val offset: Long?, val confidence: Confidence, val hint: OwnerHint?) {
     public companion object {
         /** A whole file (§5.5 "Files" row): labels as symbols, HIGH, no hint. */
         public val FILE: Origin = Origin(null, null, Confidence.HIGH, null)
@@ -342,22 +343,24 @@ public class MaterialScanner(
     private fun textKeys(text: String) {
         val read = RsaTextReader.read(text, maxNumberChars(), maxObjects + 1)
         if (read.tooDeep) problems += WalkStatus.TOO_DEEP.code
-        read.keys.forEachIndexed { i, k ->
-            if (!countEmbedded()) return
-            textKey(k, loc("${k.label} #${i + 1}", k.offset.toLong()))
-        }
+        // The reader stops at this many, placeholders included; a key behind them may be left out, so that is said (F02k).
+        if (read.keys.size > maxObjects) problems += TOO_MANY
+        read.keys.forEachIndexed { i, k -> if (!textKey(k, loc("${k.label} #${i + 1}", k.offset.toLong()))) return }
     }
 
-    private fun textKey(k: RsaText, loc: Location) {
+    /** False once the file has no room for another object. */
+    private fun textKey(k: RsaText, loc: Location): Boolean {
         if (k.modulus == null || k.exponent == null) {
             problems += KEY_UNSUPPORTED
-            return
+            return true
         }
         val url = k.label == JWK
-        val n = number(k.modulus, url) ?: return
-        val e = number(k.exponent, url) ?: return
+        val n = number(k.modulus, url) ?: return true
+        val e = number(k.exponent, url) ?: return true
         // Wrong form, so a placeholder and not a key: too short, or a number no RSA key has.
-        if (n.bitLength() <= MIN_MODULUS_BITS || !n.testBit(0) || e.bitLength() < 2 || !e.testBit(0)) return
+        if (n.bitLength() <= MIN_MODULUS_BITS || !n.testBit(0) || e.bitLength() < 2 || !e.testBit(0)) return true
+        // Only a key takes room: placeholders do not (F02k).
+        if (!countEmbedded()) return false
         val algorithm = AlgorithmIdentifier(PKCSObjectIdentifiers.rsaEncryption, DERNull.INSTANCE)
         // A private value shorter than a quarter of the modulus is a placeholder: the key is the public one.
         if (k.privateBytes.toLong() * Byte.SIZE_BITS * PRIVATE_SHARE >= n.bitLength()) {
@@ -366,6 +369,7 @@ public class MaterialScanner(
             val der = bc { SubjectPublicKeyInfo(algorithm, RSAPublicKey(n, e)).encoded }
             if (der == null) problems += MALFORMED else spki(der, loc)
         }
+        return true
     }
 
     /** The number [text] encodes: base64url in a JWK (RFC 7518), base64 in XML; null for anything else. */

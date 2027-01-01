@@ -5,6 +5,7 @@ import com.android.aapt.Resources
 import com.android.aapt.Resources.XmlNode
 import com.google.protobuf.CodedInputStream
 import com.google.protobuf.InvalidProtocolBufferException
+import java.io.IOException
 
 /**
  * AAB module front end (§5.3): `manifest/AndroidManifest.xml`, `resources.pb` and `res/` XML as aapt2 protobuf,
@@ -18,8 +19,21 @@ public class AabFrontEnd(
 ) {
     public fun load(manifestPath: String = "manifest/AndroidManifest.xml", tablePath: String = "resources.pb"): LoadedManifest {
         val root = xml(manifestPath, checkNotNull(read(manifestPath)) { "no manifest" })
-        val table = read(tablePath)?.let { b -> PbTable(parse(tablePath, b) { Resources.ResourceTable.parseFrom(it) }) { p -> read(p)?.let { xml(p, it) } } }
-        return LoadedManifest(ManifestReader.read(root, manifestPath, table) { id -> table?.stringValue(id) }, table)
+        return readWithTable(root, manifestPath, tablePath, { table(tablePath) }, PbTable::stringValue)
+    }
+
+    private fun table(path: String): PbTable? {
+        val b = try {
+            read(path)
+        } catch (_: IOException) {
+            throw MalformedResourceException(path, "not readable")
+        } ?: return null
+        val proto = parse(path, b) { Resources.ResourceTable.parseFrom(it) }
+        return try {
+            PbTable(proto) { p -> read(p)?.let { xml(p, it) } }
+        } catch (_: RuntimeException) {
+            throw MalformedResourceException(path, "not readable")
+        }
     }
 
     private fun xml(path: String, b: ByteArray): XmlElement {

@@ -586,7 +586,8 @@ public class ConstantTracker internal constructor(
                 sources += null
                 return@forEachIndexed
             }
-            args += argValue(v, types[k], s.heap)
+            val arg = argValue(v, types[k], s.heap)
+            args += arg
             sources += when {
                 (v is Top && v.dev) || refsOf(v).any { (s.heap[it] as? HTop)?.dev == true } -> DEVICE_ID
                 v is Top && v.tag != null -> v.tag
@@ -594,6 +595,8 @@ public class ConstantTracker internal constructor(
                 refsOf(v).let { refs -> refs.isNotEmpty() && refs.all(::fromText) } -> TEXT_BYTES
                 // An object argument that is `const 0` on every path is `null` (TRI01-6: `KeyStore.load(null, ..)`).
                 types[k].length > 1 && (v as? Vals)?.set?.let { set -> set.isNotEmpty() && set.all { it == KNum(0) } } == true -> NULL_REF
+                // A constant all the same, only longer than one may be (F02k).
+                arg == ArgValue.Runtime && tooLong(v, types[k], s.heap) -> TOO_LONG
                 else -> null
             }
         }
@@ -615,6 +618,9 @@ public class ConstantTracker internal constructor(
             else -> ArgValue.Runtime
         }
     }
+
+    private fun tooLong(v: Abs, type: String, heap: Map<Int, H>): Boolean =
+        (v as? Vals)?.set?.any { k -> (encode(k, type, heap)?.toByteArray(Charsets.UTF_8)?.size ?: 0) > MAX_CONST_BYTES } == true
 
     /** The P06b value format: numbers as decimal, `byte[]` as hex, `char[]` as text, `String[]` joined with `\n`. */
     private fun encode(k: K, type: String, heap: Map<Int, H>): String? = when (k) {
@@ -678,6 +684,9 @@ public class ConstantTracker internal constructor(
 
         /** [CallSite.argSources] marker: the object argument is `null` on every path (TRI01-6). */
         public const val NULL_REF: String = "null"
+
+        /** [CallSite.argSources] marker: a constant longer than the tracker hands on (F02k). */
+        public const val TOO_LONG: String = "constant-too-long"
 
         /** [CallSite.argSources] markers (F02a): the declared type of a key, and the bytes of a text. */
         public const val PRIVATE_KEY: String = "private-key"

@@ -35,6 +35,18 @@ class ZipBuilder {
         var containsNext: Boolean = false,
         /** Write ZIP64 extra fields for sizes and offset in CD and local header. */
         var zip64: Boolean = false,
+        /** Unix file mode in the central directory (made-by host 3), e.g. `0xA1FF` for a symbolic link. */
+        var unixMode: Int? = null,
+        /** Made-by host written with [unixMode]: 3 Unix, 19 macOS, 0 DOS. */
+        var madeByHost: Int = 3,
+        /** Extra fields of the central directory and of the local header, after the ZIP64 one. */
+        var cdExtra: ByteArray = ByteArray(0),
+        var localExtra: ByteArray = ByteArray(0),
+        var localMethod: Int? = null,
+        /** Compressed size in the local header of an entry with a data descriptor (writers put 0). */
+        var localDescriptorCompressedSize: Long? = null,
+        /** Bytes after the data (and descriptor) that no directory entry covers. */
+        var after: ByteArray = ByteArray(0),
     )
 
     val entries: MutableList<Entry> = mutableListOf()
@@ -128,15 +140,16 @@ class ZipBuilder {
             val crc = crc(data)
             val name = e.localName ?: e.name
             val extra = if (e.zip64) zip64Extra(data.size.toLong(), payload.size.toLong(), null) else ByteArray(0)
+            val localExtra = extra + e.localExtra
             out.u32(LFH_SIG)
             out.u16(if (e.zip64) 45 else 20)
             out.u16(e.localFlags ?: (e.flags or if (e.dataDescriptor) DD_FLAG else 0))
-            out.u16(e.method)
+            out.u16(e.localMethod ?: e.method)
             out.u16(0)
             out.u16(0x21)
             if (e.dataDescriptor) {
                 out.u32(0)
-                out.u32(0)
+                out.u32(e.localDescriptorCompressedSize ?: 0)
                 out.u32(0)
             } else {
                 out.u32(e.localCrc ?: crc)
@@ -144,9 +157,9 @@ class ZipBuilder {
                 out.u32(if (e.zip64) MAX32 else e.localUncompressedSize ?: data.size.toLong())
             }
             out.u16(name.size)
-            out.u16(extra.size)
+            out.u16(localExtra.size)
             out.bytes(name)
-            out.bytes(extra)
+            out.bytes(localExtra)
             out.bytes(payload)
             if (e.dataDescriptor) {
                 out.u32(DD_SIG)
@@ -154,6 +167,7 @@ class ZipBuilder {
                 out.u32(payload.size.toLong())
                 out.u32(data.size.toLong())
             }
+            out.bytes(e.after)
         }
         val cdOffset = out.size().toLong()
         for ((i, e) in entries.withIndex()) {
@@ -162,8 +176,9 @@ class ZipBuilder {
             val data = datas[src]
             val zip64 = e.zip64
             val extra = if (zip64) zip64Extra(data.size.toLong(), payload.size.toLong(), offsets[src]) else ByteArray(0)
+            val cdExtra = extra + e.cdExtra
             out.u32(CD_SIG)
-            out.u16(if (zip64) 45 else 20)
+            out.u16((if (zip64) 45 else 20) or if (e.unixMode != null) e.madeByHost shl 8 else 0)
             out.u16(if (zip64) 45 else 20)
             out.u16(e.flags or if (e.dataDescriptor) DD_FLAG else 0)
             out.u16(e.method)
@@ -173,14 +188,14 @@ class ZipBuilder {
             out.u32(if (zip64) MAX32 else payload.size.toLong())
             out.u32(if (zip64) MAX32 else e.cdUncompressedSize ?: data.size.toLong())
             out.u16(e.name.size)
-            out.u16(extra.size)
+            out.u16(cdExtra.size)
             out.u16(0)
             out.u16(0)
             out.u16(0)
-            out.u32(0)
+            out.u32((e.unixMode ?: 0).toLong() shl 16)
             out.u32(if (zip64) MAX32 else offsets[src])
             out.bytes(e.name)
-            out.bytes(extra)
+            out.bytes(cdExtra)
         }
         val cdSize = out.size().toLong() - cdOffset
         out.bytes(cdGap)
@@ -213,6 +228,12 @@ class ZipBuilder {
         out.bytes(comment)
         out.bytes(trailing)
         return out.toByteArray()
+    }
+
+    /** A whole local record of a stored file, as a reader of local headers would find it. */
+    fun hiddenRecord(name: String, data: ByteArray): ByteArray {
+        val e = Entry(name.toByteArray(Charsets.UTF_8), data, STORED)
+        return Out().also { localRecord(it, e, data) }.toByteArray()
     }
 
     /** A plain local header + data (no descriptor), used for an entry embedded in another one. */

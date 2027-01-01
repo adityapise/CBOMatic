@@ -1,13 +1,12 @@
 package dev.cbomatic.cli
 
-import dev.cbomatic.engine.runner.ChildLauncher
-import dev.cbomatic.engine.runner.DefaultChildLauncher
 import dev.cbomatic.fixtures.CertBuilder
 import dev.cbomatic.fixtures.android.DexBuilder
 import dev.cbomatic.fixtures.ZipBuilder
 import java.io.ByteArrayInputStream
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.interfaces.RSAPrivateCrtKey
 import java.security.interfaces.RSAPrivateKey
 import java.util.zip.ZipInputStream
 import javax.tools.ToolProvider
@@ -52,14 +51,14 @@ class RsaShippedKeyTest {
         val classes = work.resolve("out")
         check(ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "17", "-d", classes.toString(), source.toString()) == 0)
         val jar = ZipBuilder().add("t/Keys.class", Files.readAllBytes(classes.resolve("t/Keys.class")))
-        return outputs(Files.write(dir.resolve("lib.jar"), jar.build()), emptyList(), OpenLibraryScan)
+        return outputs(Files.write(dir.resolve("lib.jar"), jar.build()), emptyList())
     }
 
     /** Every text output by its file name; the sheets of the workbook are one text. */
-    private fun outputs(input: Path, extra: List<String>, launcher: ChildLauncher = DefaultChildLauncher): Map<String, String> {
+    private fun outputs(input: Path, extra: List<String>): Map<String, String> {
         val out = dir.resolve("out")
         val args = listOf("scan", input.toString(), "-o", out.toString(), "--format", "all,xlsx,rbi", "--force") + extra
-        val (code, rec) = CliFx.real(dir, *args.toTypedArray(), launcher = launcher)
+        val (code, rec) = CliFx.real(dir, *args.toTypedArray())
         assertTrue(code == 0 || code == 4 || code == 5, "$code " + rec.errText + rec.out)
         return Files.walk(out).use { w -> w.filter { it.isRegularFile() }.toList() }.associate { f ->
             val text = if (f.name.endsWith(".xlsx")) sheets(Files.readAllBytes(f)) else Files.readString(f)
@@ -155,6 +154,21 @@ class RsaShippedKeyTest {
         val all = scanJar(spec.joinToString(" "))
         val rows = rsaRows(all)
         none(listOf("RSA-1024", "RSA-3072").filter { sizeNote !in rows[it].orEmpty() }.map { "findings.csv $it: $rows" })
+    }
+
+    @Test
+    fun `a private key from constant CRT numbers is in the bank files`() {
+        val k = CertBuilder.rsa(2048).private as RSAPrivateCrtKey
+        val numbers = listOf(k.modulus, k.publicExponent, k.privateExponent, k.primeP, k.primeQ, k.primeExponentP, k.primeExponentQ, k.crtCoefficient)
+            .joinToString { "new java.math.BigInteger(\"${it.toString(16)}\", 16)" }
+        val all = scanJar(
+            "public Object f() throws Exception { return java.security.KeyFactory.getInstance(\"RSA\")" +
+                ".generatePrivate(new java.security.spec.RSAPrivateCrtKeySpec($numbers)); }",
+        )
+        none(
+            all.lacking(withSentence, rsaKeys(1)) + all.lacking(withKeyRow, keyRow) +
+                all.lacking(listOf("findings.csv"), "FIND-PRIVKEY-SHIPPED") + all.having(all.keys, unlimited),
+        )
     }
 
     @Test

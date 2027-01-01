@@ -38,7 +38,8 @@ flowchart LR
 | `StringResourceMaterialAnalyzer` | The same in string resources |
 | `NativeAnalyzer` | Cryptographic libraries in native code, by name and known marks |
 | `CoverageAnalyzer` | How much of the app's code could be read |
-| `LibraryAnalyzer` | AAR and JAR files; switched off since v0.1.2, planned for v0.2 |
+| `HermesAnalyzer` | React Native bytecode (Hermes): calls into known builds of crypto-js, node-forge and jsencrypt; which uses of them could not be followed; whether the bundle can be read |
+| `LibraryAnalyzer` | AAR and JAR files |
 
 ## 2. Two processes, so that a broken app cannot hide results
 
@@ -82,7 +83,7 @@ flowchart TB
 | `api` | The shared data model |
 | `proto` | Google's file formats for app bundles |
 
-The source code also has readers for React Native bytecode and iOS programs. They are work in progress, and no scan uses them yet.
+In React Native bytecode (Hermes) a scan reports the calls into known builds of crypto-js, node-forge and jsencrypt; if it finds one of them but cannot follow its calls, it says so. All other calls are not reported. The source code also has readers for iOS app archives, property lists and programs. They are work in progress, and no scan uses them yet.
 
 ## 4. From a trace to a finding
 
@@ -97,8 +98,8 @@ flowchart LR
 ```
 
 This is the path of an RSA entry; the first question with an answer decides. A gap is shown as a gap. In addition, every scan has a coverage level: `FULL`, `REDUCED` or `MINIMAL`.
-Unread Flutter,
-React Native or .NET code lowers the level. Other native code does not.
+Unread Flutter or
+.NET code lowers the level, and React Native code always gives at least `REDUCED`. Other native code does not.
 
 ## 5. Promises and their tests
 
@@ -116,12 +117,13 @@ These tests run before every release. You can read and run them yourself.
 | Results do not change unnoticed | Whole result folders are compared with checked-in copies | `GoldenTest` |
 | Modules stay separate | The arrows in section 3 are checked against the code | `ArchitectureTest`, `ArchitectureDocTest` |
 
-There are also 18 [fuzz targets](fuzzing.md), which feed random and damaged data to the readers of untrusted bytes.
+There are also 24 [fuzz targets](fuzzing.md), which feed random and damaged data to the readers of untrusted bytes.
 
 ## 6. What it cannot see
 
 - Values are followed inside one method and from static fields. A key size from another method or from a server is "not determined".
-- Dart, JavaScript and .NET code is not analysed like Android code. Such apps get a lower coverage level.
+- Dart, JavaScript and .NET code is not analysed like Android code. Such apps get a lower coverage level. The one exception
+  is calls into known builds of crypto-js, node-forge and jsencrypt in React Native bytecode.
 - Native libraries are searched only for names and known marks. Unknown cryptography there is missed, even at `FULL`.
 - Code that an app loads only while it runs is not in the file, so it is not in the inventory.
 - The tool lists what is in the app. It does not prove that the app is secure.

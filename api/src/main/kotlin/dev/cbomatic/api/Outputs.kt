@@ -32,8 +32,22 @@ public enum class VendorAction(public val label: String) {
 /** One top action (§7.1 order, computed by the policy engine): the hit and the asset it is on. */
 public data class TopActionRef(val bomRef: String, val hit: RuleHit)
 
-/** Dated deadlines of a rule that hit (§7.2 `deadline`); years, "after 2030" = from 2031-01-01. */
-public data class RuleDeadline(val ruleId: String, val deprecatedAfter: Int?, val disallowedAfter: Int?, val jurisdiction: String?)
+/**
+ * One dated-deadline line of a rule that hit (§7.2 `deadlines`, or the older `deadline`); years, "after 2030" = from
+ * 2031-01-01. No date at all means that none could be determined; [appliesTo] then says why.
+ */
+public data class RuleDeadline(
+    val ruleId: String,
+    val deprecatedAfter: Int?,
+    val disallowedAfter: Int?,
+    val jurisdiction: String?,
+    /** What the dates are for; null for the older `deadline`, which is for every asset of the rule. */
+    val appliesTo: String? = null,
+    val deprecatedNow: Boolean = false,
+    val disallowedNow: Boolean = false,
+    /** The bomRef of the asset, or the ref of the component, whose hit gives this line. */
+    val ref: String,
+)
 
 /** Run facts the writers need besides the [Inventory] (P19a). Built by the engine's pipeline tail. */
 public data class OutputRequest(
@@ -53,7 +67,7 @@ public data class OutputRequest(
     val orphanedSupplementRefs: List<String> = emptyList(),
     /** Every actionable hit in §7.1 order; writers take the first five they show. */
     val topActions: List<TopActionRef> = emptyList(),
-    /** Deadlines of the rules that hit, sorted by rule ID. */
+    /** Deadline lines of the hits, one per asset or component: by rule ID, then in the order of the rule pack, then by ref. */
     val deadlines: List<RuleDeadline> = emptyList(),
     /** Signing block entries with an unknown ID, sorted by location, then detail (§5.4). */
     val unknownSigningBlocks: List<UnknownSigningBlock> = emptyList(),

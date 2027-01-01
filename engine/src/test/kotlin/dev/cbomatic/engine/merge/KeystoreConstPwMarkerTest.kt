@@ -7,6 +7,7 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.EntropyClass
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.policy.Fx
 import dev.cbomatic.engine.policy.InventoryPipeline
 import dev.cbomatic.engine.policy.PipelineInput
@@ -21,7 +22,7 @@ class KeystoreConstPwMarkerTest {
 
     private fun load(password: ArgValue, cls: String = "zoo.cases.Kt036KeyStoreConstPw", usage: Usage = Usage.CALLED, api: String = "KeyStore.load") =
         AlgorithmUse(
-            Location("classes.dex", "L${cls.replace('.', '/')};->m()V", 12), cls, usage, Confidence.HIGH, "dex", api,
+            Location("classes.dex", "L${cls.replace('.', '/')};->m()V", 12), ownerHint(cls), usage, Confidence.HIGH, "dex", api,
             ArgValue.Runtime, null, sortedMapOf("password" to password), emptyList(), null,
         )
 

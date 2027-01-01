@@ -50,7 +50,12 @@ public class LibraryAnalyzer : Analyzer {
             .mapNotNull { (container, list) -> list.singleOrNull()?.let { pom(a, it) }?.let { container to it } }.toMap()
         // A shaded jar carries the Maven data of what it bundles: trust it for the library only if it fits the classes.
         val mainClasses = LibraryCode.mainClasses(a)
-        val main = poms[LibraryCode.mainJar(a)]?.takeIf { it.fits(mainClasses) }
+        // The file must carry the artifact's name too: a fat jar can hold one bundled pom, whose name and version are not its own.
+        val main = poms[LibraryCode.mainJar(a)]?.takeIf { it.fits(mainClasses) && it.names(a.fileName) }
+        // Two versions that disagree prove neither, so no version is taken from the file at all.
+        val conflict = main?.contradicts(a.fileName) == true
+        // The manifest has no name to match, so only a dotted version in the file name can speak against its version.
+        val dottedInName = versionInName(a.fileName)?.takeIf { '.' in it }
         val classesByJar = a.entries().filter(LibraryCode::isClass).groupBy { it.container }
 
         var packageName: String? = null
@@ -82,16 +87,17 @@ public class LibraryAnalyzer : Analyzer {
         signals += notChecked(a)
 
         val metadata = LibraryMetadata(
-            pomName = main?.name, pomVersion = main?.version, manifestPackage = packageName?.takeIf { it.isNotBlank() },
-            manifestVersionName = versionName?.takeIf { it.isNotBlank() && !it.startsWith("@") },
+            pomName = main?.name, pomVersion = main?.version?.takeUnless { conflict }, manifestPackage = packageName?.takeIf { it.isNotBlank() },
+            manifestVersionName = versionName?.takeIf {
+                !conflict && it.isNotBlank() && !it.startsWith("@") && (dottedInName == null || !differ(dottedInName, it))
+            },
             jarNames = jarNames(
                 a.entries().map { it.container.substringBefore("!/") }.filter { it.startsWith(LIBS) }.distinct(),
-                poms.filter { (jar, pom) -> pom.fits(classesByJar[jar].orEmpty()) }.mapValues { it.value.name },
+                poms.filter { (jar, pom) -> pom.fits(classesByJar[jar].orEmpty()) && pom.names(jar.substringAfterLast('/')) }.mapValues { it.value.name },
             ),
             ownLibraries = LibraryCode.ownLibraries(mainClasses, ctx.knowledge).map { it.name }.sorted(),
-            // The purl names one artifact, so the classes must sit under the whole groupId, not only its first two parts,
-            // and the file must carry the artifact's name: a fat jar can hold one bundled pom from the same group.
-            pomGroup = main?.takeIf { it.under(mainClasses) && it.names(a.fileName) }?.group,
+            // The purl names one artifact, so the classes must sit under the whole groupId, not only its first two parts.
+            pomGroup = main?.takeIf { it.under(mainClasses) }?.group,
         )
         val product = ProductFacts(null, null, null, null, null, null, null, null, library = metadata)
         return AnalyzerResult(emptyList(), signals.sortedBy { it.code }, diagnostics, product = product)
@@ -145,10 +151,21 @@ public class LibraryAnalyzer : Analyzer {
         /** True if most of [classes] sit in the package named by the whole groupId. */
         fun under(classes: List<EntryRef>): Boolean = most(classes, Int.MAX_VALUE)
 
-        /** True if [fileName], without its extension and version, is the artifactId. */
+        /**
+         * True if [fileName], without its extension, is the artifactId, the artifactId and a trailing version, or exactly
+         * `<artifactId>-<version>` (a version such as `33.0.0-android` ends in a word).
+         */
         fun names(fileName: String): Boolean {
             val jar = fileName.replace(EXTENSION, ".jar")
-            return name == jar.removeSuffix(".jar") || name == jar.replace(JAR_VERSION, "").removeSuffix(".jar")
+            val stem = jar.removeSuffix(".jar")
+            return name == stem || name == jar.replace(JAR_VERSION, "").removeSuffix(".jar") || (version != null && stem == "$name-$version")
+        }
+
+        /** True if [fileName] ends in a version other than [version]. A number that is part of the artifactId is none. */
+        fun contradicts(fileName: String): Boolean {
+            val stem = fileName.replace(EXTENSION, "")
+            if (version == null || stem == name || stem == "$name-$version") return false
+            return versionInName(fileName)?.let { differ(it, version) } == true
         }
 
         private fun most(classes: List<EntryRef>, parts: Int): Boolean {
@@ -199,6 +216,7 @@ public class LibraryAnalyzer : Analyzer {
         private val JAR_VERSION =
             Regex("(?i)[-_](v?[0-9]+(\\.[0-9]+)+([._-](SNAPSHOT|RELEASE|Final|GA|(RC|M|alpha|beta)[.-]?[0-9]*))*|[vr]?[0-9]+)(?=\\.jar$)")
         private val EXTENSION = Regex("(?i)\\.(aar|jar)$")
+        private val RELEASE = Regex("(?i)-release(?=(\\.jar)?$)")
         private const val MAX_XML = 8L * 1024 * 1024
         private const val MAX_POM = 64L * 1024
         private const val MAX_NAME = 200
@@ -207,5 +225,15 @@ public class LibraryAnalyzer : Analyzer {
         private val NETWORK_ATTRIBUTES = listOf("networkSecurityConfig", "usesCleartextTraffic")
         private val BUILD_FILES = setOf("proguard.txt", "R.txt", "lint.jar", "api.jar", "public.txt")
         private val DESKTOP_NATIVE = listOf(".dll", ".dylib", ".jnilib")
+
+        /** The version at the end of a file name, without a trailing `-release`; null without one. */
+        private fun versionInName(fileName: String): String? =
+            JAR_VERSION.find(fileName.replace(EXTENSION, ".jar").replace(RELEASE, ""))?.groupValues?.get(1)
+
+        /** Two versions, ignoring case, a leading `v` or `r` and a trailing `-release`. */
+        private fun differ(one: String, other: String): Boolean {
+            fun bare(v: String) = v.replace(RELEASE, "").let { if (it.firstOrNull()?.lowercaseChar() in setOf('v', 'r')) it.drop(1) else it }
+            return !bare(one).equals(bare(other), ignoreCase = true)
+        }
     }
 }

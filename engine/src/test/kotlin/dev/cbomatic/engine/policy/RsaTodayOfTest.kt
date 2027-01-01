@@ -14,6 +14,7 @@ import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.RsaToday
 import dev.cbomatic.api.Status
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.merge.MergedAsset
 import dev.cbomatic.engine.merge.ProofPlaces
 import dev.cbomatic.engine.merge.RsaProof
@@ -25,7 +26,7 @@ import kotlin.test.assertTrue
 class RsaTodayOfTest {
     private val pack = RuleYamlLoader.load(Fx.resource("/cbomatic/policy/default.yaml"), "default.yaml", custom = false)
 
-    private fun key(hint: String, bits: Int) = PrivateKeyFound(Location("classes.dex", null, 4), hint, Usage.CONFIG, Confidence.HIGH, "material", "RSA", bits, "c".repeat(64))
+    private fun key(hint: String, bits: Int) = PrivateKeyFound(Location("classes.dex", null, 4), ownerHint(hint), Usage.CONFIG, Confidence.HIGH, "material", "RSA", bits, "c".repeat(64))
 
     private fun rsa(vararg hints: String, bits: Int = 1024) = Fx.run(hints.map { key(it, bits) } + Fx.lib("okhttp", "okhttp3"), pack = pack)
         .assets.single { it.type == AssetType.ALGORITHM }
@@ -63,6 +64,18 @@ class RsaTodayOfTest {
         assertEquals(RsaToday.NO_KEY_SIZE, today("2048,unknown"))
         assertEquals(RsaToday.FINE_TODAY, today(null, 2048))
         assertEquals(RsaToday.FINE_TODAY, today("2048,4096"))
+    }
+
+    @Test
+    fun `a proven PKCS1 encryption without a rule is to check, not fine`() {
+        val asset = rsa("com.example.app.Vault", bits = 2048)
+        for (bits in listOf(2048, null)) {
+            val merged = MergedAsset(
+                asset.bomRef, "k", AssetType.ALGORITHM, (asset.props as AlgorithmProps).copy(keySize = bits), sortedMapOf(), asset.occurrences, 0, "rsa",
+                proofs = mapOf(RsaProof.ENCRYPT to ProofPlaces(asset.occurrences, 0)),
+            )
+            assertEquals(RsaToday.CHECK, RsaTodayOf.of(merged, emptyList()), "$bits")
+        }
     }
 
     @Test

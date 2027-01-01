@@ -4,6 +4,10 @@ import dev.cbomatic.analyzers.native.NativeAnalyzer
 import dev.cbomatic.analyzers.pin.PinLookup
 import dev.cbomatic.analyzers.signing.V1Signature
 import dev.cbomatic.api.AnalysisContext
+import dev.cbomatic.api.PublicKeyFound
+import dev.cbomatic.api.PrivateKeyFound
+import dev.cbomatic.api.CertificateFound
+import dev.cbomatic.api.AlgorithmUse
 import dev.cbomatic.api.Analyzer
 import dev.cbomatic.api.AnalyzerDiagnostic
 import dev.cbomatic.api.AnalyzerResult
@@ -52,6 +56,7 @@ public class MaterialAnalyzer : Analyzer {
             when {
                 JsMaterial.isHbc(bytes) -> bundle(JsMaterial.scanHbc(bytes, scanner, shown, id), ctx, shown)
                 JsMaterial.isJsPath(e.path) -> bundle(JsMaterial.scanJs(bytes, scanner, shown, id), ctx, shown)
+                JsMaterial.isOtherJs(e.path) -> otherJs(bytes, scanner, ctx, e)
                 else -> {
                     scanner.scan(bytes)
                     emptyList()
@@ -67,6 +72,36 @@ public class MaterialAnalyzer : Analyzer {
     }
 
     /**
+     * C19: JavaScript outside the known folders is scanned as the plain file it was, and for libraries, keys and pins as
+     * a bundle.
+     */
+    private fun otherJs(bytes: ByteArray, plain: MaterialScanner, ctx: AnalysisContext, e: EntryRef): List<RawFinding> {
+        plain.scan(bytes)
+        val js = MaterialScanner(ctx, id, e.display, e.path.substringAfterLast('/'))
+        val extra = bundle(JsMaterial.scanJs(bytes, js, e.display, id), ctx, e.display)
+        plain.problems += js.problems
+        return unlisted(js.findings, plain.findings) + extra
+    }
+
+    /**
+     * What of [joined] (the scan of the joined and unescaped text) the plain scan did not list. The place in the file and
+     * the confidence differ between the two readings, so they do not count; each listed finding covers one of the others,
+     * so that no key is listed twice.
+     */
+    private fun unlisted(joined: List<RawFinding>, listed: List<RawFinding>): List<RawFinding> {
+        val left = listed.mapTo(mutableListOf(), ::content)
+        return joined.filter { !left.remove(content(it)) }
+    }
+
+    private fun content(f: RawFinding): Any = when (f) {
+        is CertificateFound -> f.derBase64
+        is PublicKeyFound -> f.spkiBase64
+        is PrivateKeyFound -> listOf(f.keyType, f.size, f.derivedSpkiSha256, f.curve)
+        is AlgorithmUse -> listOf(f.sinkApi, f.rawAlgorithm, f.params, f.flags)
+        else -> f
+    }
+
+    /**
      * (E-2) A JS or Hermes bundle replaces the plain file scan (§5.5 JS row): material and pins come from the joined,
      * unescaped text or the byte views, then the library markers.
      */
@@ -74,7 +109,7 @@ public class MaterialAnalyzer : Analyzer {
 
     /** (cut item 8) JS library markers → CAPABILITY library components; the cut removes this function alone. */
     private fun jsMarkers(s: JsMaterial.Scanned, ctx: AnalysisContext, shown: String): List<RawFinding> =
-        JsMaterial.markers(s.text, ctx.knowledge.jsMarkers, shown, id, s.glued)
+        JsMaterial.markers(s, ctx.knowledge.jsMarkers, shown, id)
 
     public companion object {
         public const val ID: String = "material"

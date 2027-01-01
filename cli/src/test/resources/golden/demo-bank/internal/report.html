@@ -25,7 +25,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <body>
 <p class="banner">Coverage: REDUCED &#40;99.88% of code bytes) · Confidential: contains security-sensitive information</p>
 <h1>CBOMatic report: <code>dev.droidcbom.demobank</code> <code>0.1-demo</code> (1)</h1>
-<p>RSA in this file: 1 weak today, 0 weak but only stored in bundled code, 0 to check, 1 not determined, 4 fine today. &#39;Fine today&#39; means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate&#39;s own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.</p>
+<p>RSA in this file: 1 weak today, 0 weak but only stored in bundled code, 0 to check, 0 not determined, 4 fine today. &#39;Fine today&#39; means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate&#39;s own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.</p>
 <section id="header">
 <h2>Header</h2>
 <table>
@@ -40,7 +40,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>Generated on</td><td>reproducible build</td></tr>
 <tr><td>Artefact role</td><td><code>unknown</code></td></tr>
 <tr><td>Tool</td><td>CBOMatic <code>0.1.0-dev</code></td></tr>
-<tr><td>Rule pack</td><td><code>default 2026.12.1</code> (2026-12-29)</td></tr>
+<tr><td>Rule pack</td><td><code>default 2027.01.0</code> (2027-01-01)</td></tr>
 <tr><td>Pin-db date</td><td>2026-12-19</td></tr>
 <tr><td>Scan complete</td><td>yes</td></tr>
 <tr><td>Exit</td><td>0 - OK: the scan finished and no check failed.</td></tr>
@@ -54,13 +54,13 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <section id="summary">
 <h2>Summary</h2>
 <h3 id="counts">Counts by status, quantum status and severity</h3>
-<p>Assets counted: 25 (CALLED/CONFIG only; protector findings are listed separately).</p>
+<p>Assets counted: 24 (CALLED/CONFIG only; protector findings are listed separately).</p>
 <table>
 <thead><tr><th>Status</th><th>Assets</th></tr></thead>
 <tbody>
 <tr><td>WEAK_NOW</td><td>4</td></tr>
 <tr><td>ACTION_REQUIRED</td><td>2</td></tr>
-<tr><td>QUANTUM_VULNERABLE</td><td>15</td></tr>
+<tr><td>QUANTUM_VULNERABLE</td><td>14</td></tr>
 <tr><td>LEGACY</td><td>1</td></tr>
 <tr><td>UNKNOWN</td><td>0</td></tr>
 <tr><td>HYBRID</td><td>0</td></tr>
@@ -71,7 +71,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <table>
 <thead><tr><th>Quantum status</th><th>Assets</th></tr></thead>
 <tbody>
-<tr><td>QUANTUM_VULNERABLE</td><td>19</td></tr>
+<tr><td>QUANTUM_VULNERABLE</td><td>18</td></tr>
 <tr><td>QUANTUM_RESISTANT</td><td>4</td></tr>
 <tr><td>PQC</td><td>0</td></tr>
 <tr><td>HYBRID</td><td>0</td></tr>
@@ -84,7 +84,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>CRITICAL</td><td>1</td></tr>
 <tr><td>HIGH</td><td>2</td></tr>
 <tr><td>MEDIUM</td><td>4</td></tr>
-<tr><td>LOW</td><td>10</td></tr>
+<tr><td>LOW</td><td>9</td></tr>
 <tr><td>INFO</td><td>4</td></tr>
 </tbody>
 </table>
@@ -92,7 +92,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>CRITICAL <code>FIND-TRUST-ALL</code> on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): A TrustManager accepts every certificate, so anyone on the network can read and change the traffic.</li>
 <li>HIGH <code>FIND-HARDCODED-KEY</code> on asset <code>AES-128-bit-hardcoded-key</code> (<code>secret:aes-128-bit-hardcoded-key:ad802eecf9e4d350</code>): Hard-coded symmetric key: anyone with the APK can extract it. The key is low-entropy &#40;guessable).</li>
-<li>HIGH <code>PIN-P256-PUBLIC-CA</code> on asset <code>Amazon Root CA 3</code> (<code>cert:amazon-root-ca-3:091340346321937f</code>): The app pins &#40;or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. When your server certificate is replaced, this pin will fail and the app will not connect.</li>
+<li>HIGH <code>PIN-P256-PUBLIC-CA</code> on asset <code>Amazon Root CA 3</code> (<code>cert:amazon-root-ca-3:091340346321937f</code>): The app pins &#40;or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. Google plans the same for Android&#39;s public CAs shortly after. When your server certificate is replaced, this pin will fail and the app will not connect.</li>
 </ul>
 <h3 id="plan-dated">Plan &#40;dated)</h3>
 <ul>
@@ -101,18 +101,17 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <li>MEDIUM <code>QV-RSA</code> on asset <code>RSA-PKCS1-1.5-2048</code> (<code>alg:rsa-pkcs1-1-5-2048:7afe251fd5cc2ba7</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. Found at: <code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @448</code>.</li>
 <li>MEDIUM <code>WEAK-RSA-PKCS1V15-ENC</code> on asset <code>RSA-PKCS1-1.5-2048</code> (<code>alg:rsa-pkcs1-1-5-2048:7afe251fd5cc2ba7</code>): RSA encryption with PKCS#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. Found at: <code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @448</code>.</li>
 <li>LOW <code>QV-EC</code> on asset <code>EC-P-256</code> (<code>alg:ec-p-256:6fedd82cc8976d69</code>): Elliptic-curve key &#40;use not determined) can be broken by a large quantum computer &#40;Shor&#39;s algorithm).</li>
-<li>LOW <code>QV-RSA</code> on asset <code>RSA</code> (<code>alg:rsa:04041aa7bd43230c</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: <code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @427</code>.</li>
-<li>LOW <code>QV-RSA</code> on asset <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>assets/certs/demobank-root.der DER object #1 @0; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @433</code>.</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>assets/certs/demobank-root.der DER object #1 @0; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @427; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @433</code>.</li>
 <li>LOW <code>QV-RSA</code> on asset <code>RSA-PKCS1-1.5-SHA-256-2048</code> (<code>alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>assets/certs/demobank-root.der DER object #1 @0</code>.</li>
-<li>LOW <code>LEGACY-SHA1-OTHER</code> on asset <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>): SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed.</li>
+<li>LOW <code>LEGACY-SHA1-OTHER</code> on asset <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>): SHA-1 outside signatures and key derivation. Where it protects data, NIST calls it deprecated now and disallows it after 2030 &#40;US federal reference).</li>
 </ul>
 <h3 id="depends-on-platform-or-library">Depends on Android/Play or a library owner</h3>
 <ul>
-<li>LOW <code>QV-RSA</code> (Depends on Android/Play) on asset <code>RSA-3072</code> (<code>alg:rsa-3072:3e464a8fd7553d14</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. No PQC option for this today; tracked for crypto-agility. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v3 signer 1 API 24-2147483647 @2390382</code>.</li>
-<li>LOW <code>QV-RSA</code> (Depends on Android/Play) on asset <code>RSA-PKCS1-1.5-SHA-256-3072</code> (<code>alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. No PQC option for this today; tracked for crypto-agility. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v2 signer 1, algorithm 0x0103 @2387988; APK Signing Block v2 signer 1, algorithm 0x0421 @2387988 &#40;+3 more)</code>.</li>
-<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:12e60dd8db582584</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
-<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:5619b38eda3d9135</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
-<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. No PQC option for this today; tracked for crypto-agility.</li>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play) on asset <code>RSA-3072</code> (<code>alg:rsa-3072:3e464a8fd7553d14</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v3 signer 1 API 24-2147483647 @2390382</code>.</li>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play) on asset <code>RSA-PKCS1-1.5-SHA-256-3072</code> (<code>alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v2 signer 1, algorithm 0x0103 @2387988; APK Signing Block v2 signer 1, algorithm 0x0421 @2387988 &#40;+3 more)</code>.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:12e60dd8db582584</code>): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android&#39;s own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:5619b38eda3d9135</code>): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android&#39;s own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server.</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play) on asset <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android&#39;s own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server.</li>
 </ul>
 <h3 id="information">Information</h3>
 <ul>
@@ -131,13 +130,16 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </ol>
 <h3 id="dated-deadlines">Dated deadlines</h3>
 <table>
-<thead><tr><th>Rule</th><th>Deprecated after</th><th>Disallowed after</th><th>Jurisdiction</th></tr></thead>
+<thead><tr><th>Rule</th><th>Applies to</th><th>Deprecated</th><th>Disallowed</th><th>Jurisdiction</th></tr></thead>
 <tbody>
-<tr><td><code>QV-EC</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
-<tr><td><code>QV-RSA</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
-<tr><td><code>QV-TLS-KEX</code></td><td>2030</td><td>2035</td><td>US &#40;NIST IR 8547), reference</td></tr>
+<tr><td><code>LEGACY-SHA1-OTHER</code></td><td>SHA-1 where it protects data, outside signatures</td><td>now</td><td>after 2030</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
+<tr><td><code>QV-EC</code></td><td>EC key on P-224 or P-256</td><td>now</td><td>after 2027</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
+<tr><td><code>QV-RSA</code></td><td>RSA encryption with PKCS#1 v1.5 padding</td><td></td><td>now</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
+<tr><td><code>QV-RSA</code></td><td>RSA of 2048 bits or more, for signatures or OAEP</td><td>after 2028</td><td>after 2032</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
+<tr><td><code>QV-TLS-KEX</code></td><td>TLS key exchange, depends on the group agreed with the server</td><td>not determined</td><td>not determined</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
 </tbody>
 </table>
+<p>These NIST dates bind US federal systems; for others they are a reference. They are for new signatures, new keys and newly protected data. Deprecated means still allowed, with some risk. NIST still allows checking old signatures, recovering old keys and reading old data &#40;legacy use).</p>
 </section>
 <section id="assets">
 <h2>Assets</h2>
@@ -191,27 +193,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>LOW <code>QV-EC</code> (Plan &#40;dated)): Elliptic-curve key &#40;use not determined) can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM &#40;or a hybrid), with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-EC</code> (Plan &#40;dated)): Elliptic-curve key &#40;use not determined) can be broken by a large quantum computer &#40;Shor&#39;s algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM &#40;or a hybrid), with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 </ul>
-<h3 id="asset-4">Algorithms: <code>RSA</code> (<code>alg:rsa:04041aa7bd43230c</code>)</h3>
-<table>
-<thead><tr><th>Field</th><th>Value</th></tr></thead>
-<tbody>
-<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
-<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
-<tr><td>RSA today</td><td>NOT DETERMINED: key size</td></tr>
-<tr><td>Highest severity</td><td>LOW</td></tr>
-<tr><td>Owner</td><td><code>droidcbom demo bank &#40;test fixture)</code></td></tr>
-<tr><td>Usage</td><td>CALLED</td></tr>
-<tr><td>Confidence</td><td>HIGH</td></tr>
-<tr><td>Evidence</td><td><code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @427</code></td></tr>
-<tr><td>Source</td><td>observed</td></tr>
-</tbody>
-</table>
-<ul>
-<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: <code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @427</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
-</ul>
-<h3 id="asset-5">Algorithms: <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>)</h3>
+<h3 id="asset-4">Algorithms: <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -220,16 +204,16 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <tr><td>RSA today</td><td>FINE TODAY, quantum-vulnerable</td></tr>
 <tr><td>Highest severity</td><td>LOW</td></tr>
 <tr><td>Owner</td><td><code>droidcbom demo bank &#40;test fixture)</code></td></tr>
-<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Usage</td><td>CALLED, CONFIG</td></tr>
 <tr><td>Confidence</td><td>HIGH</td></tr>
-<tr><td>Evidence</td><td><code>assets/certs/demobank-root.der DER object #1 @0; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @433</code></td></tr>
+<tr><td>Evidence</td><td><code>assets/certs/demobank-root.der DER object #1 @0; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @427; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @433</code></td></tr>
 <tr><td>Source</td><td>observed</td></tr>
 </tbody>
 </table>
 <ul>
-<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>assets/certs/demobank-root.der DER object #1 @0; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @433</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>assets/certs/demobank-root.der DER object #1 @0; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @427; classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @433</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 </ul>
-<h3 id="asset-6">Algorithms: <code>RSA-3072</code> (<code>alg:rsa-3072:3e464a8fd7553d14</code>)</h3>
+<h3 id="asset-5">Algorithms: <code>RSA-3072</code> (<code>alg:rsa-3072:3e464a8fd7553d14</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -245,9 +229,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>LOW <code>QV-RSA</code> (Depends on Android/Play): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v3 signer 1 API 24-2147483647 @2390382</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v3 signer 1 API 24-2147483647 @2390382</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 </ul>
-<h3 id="asset-7">Algorithms: <code>RSA-PKCS1-1.5-2048</code> (<code>alg:rsa-pkcs1-1-5-2048:7afe251fd5cc2ba7</code>)</h3>
+<h3 id="asset-6">Algorithms: <code>RSA-PKCS1-1.5-2048</code> (<code>alg:rsa-pkcs1-1-5-2048:7afe251fd5cc2ba7</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -263,10 +247,10 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>MEDIUM <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. Found at: <code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @448</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>MEDIUM <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. Found at: <code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @448</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 <li>MEDIUM <code>WEAK-RSA-PKCS1V15-ENC</code> (Plan &#40;dated)): RSA encryption with PKCS#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. Found at: <code>classes.dex Ldev/droidcbom/demobank/MainActivity;-&gt;onCreate&#40;Landroid/os/Bundle;)V @448</code>. What to do: Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM. CWE: <code>CWE-780</code>. Sources: NIST SP 800-131A Rev. 2 §6 Table 5: PKCS1-v1_5 padding disallowed after 2023; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
 </ul>
-<h3 id="asset-8">Algorithms: <code>RSA-PKCS1-1.5-SHA-256-2048</code> (<code>alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56</code>)</h3>
+<h3 id="asset-7">Algorithms: <code>RSA-PKCS1-1.5-SHA-256-2048</code> (<code>alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -282,10 +266,10 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>assets/certs/demobank-root.der DER object #1 @0</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>assets/certs/demobank-root.der DER object #1 @0</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 <li>INFO <code>SELF-SIG-INFO</code> (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. Found at: <code>assets/certs/demobank-root.der DER object #1 @0</code>. What to do: No action needed.</li>
 </ul>
-<h3 id="asset-9">Algorithms: <code>RSA-PKCS1-1.5-SHA-256-3072</code> (<code>alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08</code>)</h3>
+<h3 id="asset-8">Algorithms: <code>RSA-PKCS1-1.5-SHA-256-3072</code> (<code>alg:rsa-pkcs1-1-5-sha-256-3072:0985c691467f6c08</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -301,9 +285,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>LOW <code>QV-RSA</code> (Depends on Android/Play): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v2 signer 1, algorithm 0x0103 @2387988; APK Signing Block v2 signer 1, algorithm 0x0421 @2387988 &#40;+3 more)</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @2387988; APK Signing Block v2 signer 1, algorithm 0x0103 @2387988; APK Signing Block v2 signer 1, algorithm 0x0421 @2387988 &#40;+3 more)</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 </ul>
-<h3 id="asset-10">Algorithms: <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>)</h3>
+<h3 id="asset-9">Algorithms: <code>SHA-1</code> (<code>alg:sha-1:5af4f07de95bf363</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -318,9 +302,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>LOW <code>LEGACY-SHA1-OTHER</code> (Plan &#40;dated)): SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed. What to do: Check that this use does not need collision resistance, and plan a move to SHA-256. CWE: <code>CWE-328</code>. Sources: NIST IR 8547 &#40;final, Oct 2026); NIST SP 800-131A Rev. 2 §9.</li>
+<li>LOW <code>LEGACY-SHA1-OTHER</code> (Plan &#40;dated)): SHA-1 outside signatures and key derivation. Where it protects data, NIST calls it deprecated now and disallows it after 2030 &#40;US federal reference). What to do: Check that this use does not need collision resistance, and plan a move to SHA-256, before the end of 2030 where it protects data &#40;US federal reference). CWE: <code>CWE-328</code>. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; NIST IR 8547 &#40;final, Oct 2026); NIST SP 800-131A Rev. 2 §9.</li>
 </ul>
-<h3 id="asset-11">Algorithms: <code>SHA-256</code> (<code>alg:sha-256:93cc15dd4bec740c</code>)</h3>
+<h3 id="asset-10">Algorithms: <code>SHA-256</code> (<code>alg:sha-256:93cc15dd4bec740c</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -337,7 +321,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>INFO <code>HASH-OK</code> (Information): SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
 </ul>
-<h3 id="asset-12">Keys: <code>AES-128-bit-hardcoded-key</code> (<code>secret:aes-128-bit-hardcoded-key:ad802eecf9e4d350</code>)</h3>
+<h3 id="asset-11">Keys: <code>AES-128-bit-hardcoded-key</code> (<code>secret:aes-128-bit-hardcoded-key:ad802eecf9e4d350</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -354,7 +338,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>HIGH <code>FIND-HARDCODED-KEY</code> (Fix before release): Hard-coded symmetric key: anyone with the APK can extract it. The key is low-entropy &#40;guessable). What to do: Generate the key on the device in the Android Keystore, or fetch it from your server, and stop shipping it in the code. CWE: <code>CWE-321</code>. Sources: OWASP MASVS-CRYPTO.</li>
 </ul>
-<h3 id="asset-13">Keys: <code>demobank_auth</code> (<code>keydef:demobank-auth:eea68886cbaa9260</code>)</h3>
+<h3 id="asset-12">Keys: <code>demobank_auth</code> (<code>keydef:demobank-auth:eea68886cbaa9260</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -372,7 +356,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>No rule hits.</li>
 </ul>
-<h3 id="asset-14">Keys: <code>EC-256-public-key</code> (<code>key:ec-256-public-key:b1cf5a91434bc5b1</code>)</h3>
+<h3 id="asset-13">Keys: <code>EC-256-public-key</code> (<code>key:ec-256-public-key:b1cf5a91434bc5b1</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -390,7 +374,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>No rule hits.</li>
 </ul>
-<h3 id="asset-15">Keys: <code>EC-256-public-key</code> (<code>key:ec-256-public-key:e47d1c3426a52d03</code>)</h3>
+<h3 id="asset-14">Keys: <code>EC-256-public-key</code> (<code>key:ec-256-public-key:e47d1c3426a52d03</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -408,7 +392,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>No rule hits.</li>
 </ul>
-<h3 id="asset-16">Keys: <code>pinned key sha256/NqvDJlas…</code> (<code>pin:sha256-pin:021f3c918c0c6bbe</code>)</h3>
+<h3 id="asset-15">Keys: <code>pinned key sha256/NqvDJlas…</code> (<code>pin:sha256-pin:021f3c918c0c6bbe</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -425,7 +409,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>MEDIUM <code>PIN-NO-BACKUP</code> (Plan &#40;dated)): The pin set has only one pin, so a key change on the server breaks the app. What to do: Add at least one backup pin for a key that is not in use yet. Sources: hxxps://developer[.]android[.]com/privacy-and-security/security-config; CA/Browser Forum ballot SC-081.</li>
 </ul>
-<h3 id="asset-17">Keys: <code>RSA-2048-public-key</code> (<code>key:rsa-2048-public-key:9540a97ae3bc1b3b</code>)</h3>
+<h3 id="asset-16">Keys: <code>RSA-2048-public-key</code> (<code>key:rsa-2048-public-key:9540a97ae3bc1b3b</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -443,7 +427,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>No rule hits.</li>
 </ul>
-<h3 id="asset-18">Keys: <code>RSA-2048-public-key</code> (<code>key:rsa-2048-public-key:eb6f62be5e8d0945</code>)</h3>
+<h3 id="asset-17">Keys: <code>RSA-2048-public-key</code> (<code>key:rsa-2048-public-key:eb6f62be5e8d0945</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -461,7 +445,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>No rule hits.</li>
 </ul>
-<h3 id="asset-19">Keys: <code>RSA-3072-public-key</code> (<code>key:rsa-3072-public-key:3529a6cb90282da4</code>)</h3>
+<h3 id="asset-18">Keys: <code>RSA-3072-public-key</code> (<code>key:rsa-3072-public-key:3529a6cb90282da4</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -479,7 +463,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>No rule hits.</li>
 </ul>
-<h3 id="asset-20">Protocols: <code>TLS</code> (<code>proto:tls-platform:12e60dd8db582584</code>)</h3>
+<h3 id="asset-19">Protocols: <code>TLS</code> (<code>proto:tls-platform:12e60dd8db582584</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -494,9 +478,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android&#39;s own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server. What to do: Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; hxxps://developer[.]android[.]com/blog/posts/securing-androids-network-connections-for-the-quantum-era; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 </ul>
-<h3 id="asset-21">Protocols: <code>TLS</code> (<code>proto:tls-platform:5619b38eda3d9135</code>)</h3>
+<h3 id="asset-20">Protocols: <code>TLS</code> (<code>proto:tls-platform:5619b38eda3d9135</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -511,9 +495,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android&#39;s own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server. What to do: Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; hxxps://developer[.]android[.]com/blog/posts/securing-androids-network-connections-for-the-quantum-era; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 </ul>
-<h3 id="asset-22">Protocols: <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>)</h3>
+<h3 id="asset-21">Protocols: <code>TLS</code> (<code>proto:tls-platform:58233fadcd79dedf</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -529,9 +513,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </table>
 <ul>
 <li>CRITICAL <code>FIND-TRUST-ALL</code> (Fix before release): A TrustManager accepts every certificate, so anyone on the network can read and change the traffic. What to do: Remove the trust-all TrustManager and use the platform default, or pin your own keys in the Network Security Config. CWE: <code>CWE-295</code>. Sources: OWASP MASVS-NETWORK; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
-<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): Classical TLS key exchange; with stack&#61;platform this depends on the device&#39;s Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 &#40;final, Oct 2026); RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>LOW <code>QV-TLS-KEX</code> (Depends on Android/Play): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android&#39;s own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server. What to do: Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; hxxps://developer[.]android[.]com/blog/posts/securing-androids-network-connections-for-the-quantum-era; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
 </ul>
-<h3 id="asset-23">Certificates: <code>Amazon Root CA 3</code> (<code>cert:amazon-root-ca-3:091340346321937f</code>)</h3>
+<h3 id="asset-22">Certificates: <code>Amazon Root CA 3</code> (<code>cert:amazon-root-ca-3:091340346321937f</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -546,9 +530,9 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </tbody>
 </table>
 <ul>
-<li>HIGH <code>PIN-P256-PUBLIC-CA</code> (Fix before release): The app pins &#40;or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. When your server certificate is replaced, this pin will fail and the app will not connect. What to do: Pin your own key or the leaf with a backup pin, or pin a non-P-256 CA, and ship before the server changes. CWE: <code>CWE-295</code>. Sources: hxxps://blog[.]google/security/keeping-https-connections-safe-in-chrome/; hxxps://blog[.]google/security/post-quantum-security-on-android/.</li>
+<li>HIGH <code>PIN-P256-PUBLIC-CA</code> (Fix before release): The app pins &#40;or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing under other keys. Google plans the same for Android&#39;s public CAs shortly after. When your server certificate is replaced, this pin will fail and the app will not connect. What to do: Pin your own key or the leaf with a backup pin, or pin a non-P-256 CA, and ship before the server changes. CWE: <code>CWE-295</code>. Sources: hxxps://blog[.]google/security/keeping-https-connections-safe-in-chrome/; hxxps://blog[.]google/security/post-quantum-security-on-android/; hxxps://developer[.]android[.]com/blog/posts/securing-androids-network-connections-for-the-quantum-era.</li>
 </ul>
-<h3 id="asset-24">Certificates: <code>apk-signer:497aa10143a3c4ee</code> (<code>cert:droidcbom-zoo-release-test-key:43d8eb947a97abd9</code>)</h3>
+<h3 id="asset-23">Certificates: <code>apk-signer:497aa10143a3c4ee</code> (<code>cert:droidcbom-zoo-release-test-key:43d8eb947a97abd9</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -566,7 +550,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li>No rule hits.</li>
 </ul>
-<h3 id="asset-25">Certificates: <code>droidcbom demo bank test root</code> (<code>cert:droidcbom-demo-bank-test-root:b46992cb3f3df8ae</code>)</h3>
+<h3 id="asset-24">Certificates: <code>droidcbom demo bank test root</code> (<code>cert:droidcbom-demo-bank-test-root:b46992cb3f3df8ae</code>)</h3>
 <table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
@@ -608,11 +592,11 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 <ul>
 <li><code>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</code></li>
 <li><code>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</code></li>
-<li><code>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites &#40;strings are scanned, code is not).</code></li>
+<li><code>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, and JavaScript call sites, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode &#40;of the rest only strings are scanned).</code></li>
 </ul>
 <ul>
 <li>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</li>
-<li>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites &#40;strings are scanned, code is not).</li>
+<li>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, and JavaScript call sites, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode &#40;of the rest only strings are scanned).</li>
 <li>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</li>
 </ul>
 <p>Analyzer failures: none.</p>
@@ -631,7 +615,7 @@ code { font-family: monospace; overflow-wrap: anywhere; }
 </section>
 <section id="disclaimer">
 <h2>Disclaimer</h2>
-<p>Generated by CBOMatic <code>0.1.0-dev</code> with rule pack <code>2026.12.1</code> on reproducible build, evaluated as of 2027-04-16, from static analysis of <code>demo-bank-r8-universal.apk</code> (SHA-256 <code>149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7</code>). Coverage: REDUCED (99.88% of code bytes analysed). Artefact role: <code>unknown</code>. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.</p>
+<p>Generated by CBOMatic <code>0.1.0-dev</code> with rule pack <code>2027.01.0</code> on reproducible build, evaluated as of 2027-04-16, from static analysis of <code>demo-bank-r8-universal.apk</code> (SHA-256 <code>149314f5616e2b953367a6b2ecc1c604aa913424b7631b90e7f485c65d7443c7</code>). Coverage: REDUCED (99.88% of code bytes analysed). Artefact role: <code>unknown</code>. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.</p>
 </section>
 </body>
 </html>

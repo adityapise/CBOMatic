@@ -20,14 +20,14 @@ class MemorySemaphoreTest {
         assertEquals(512, s.permits(Long.MAX_VALUE))
     }
 
-    private fun peak(weight: Long): Int {
-        val s = MemorySemaphore(100 * mib, 8)
+    private fun peak(weight: Long, heap: Long = 100 * mib, units: Int = 4): Int {
+        val s = MemorySemaphore(heap, 8)
         val running = AtomicInteger()
         val peak = AtomicInteger()
         val pool = Executors.newFixedThreadPool(4)
         val start = CountDownLatch(1)
-        val done = CountDownLatch(4)
-        repeat(4) {
+        val done = CountDownLatch(units)
+        repeat(units) {
             pool.execute {
                 start.await()
                 s.withPermits(weight) {
@@ -47,6 +47,13 @@ class MemorySemaphoreTest {
     @Test
     fun `units that each need more than half the heap never run together`() {
         assertEquals(1, peak(7 * mib))
+    }
+
+    /** A Hermes bundle weighs at least 160 MiB, so that two never run together in the default heap. */
+    @Test
+    fun `two units of 160 MiB do not fit into 2 GiB`() {
+        assertEquals(1280, MemorySemaphore(2048 * mib, 8).permits(160 * mib))
+        assertEquals(1, peak(160 * mib, heap = 2048 * mib, units = 2))
     }
 
     @Test

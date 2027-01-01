@@ -49,7 +49,7 @@ object CliFx {
             ChildJvmRunner(launcher = launcher, log = log, progress = progress, clock = clock).run(o)
         }
         val executor = DefaultScanExecutor(rec.console, clock, cwd, runner)
-        return withLibraryScan(launcher === OpenLibraryScan) { Cli(rec.console, clock, cwd, { null }, executor).run(arrayOf(*args)) } to rec
+        return Cli(rec.console, clock, cwd, { null }, executor).run(arrayOf(*args)) to rec
     }
 
     /** Repository root (tests run with the module folder as working directory). */

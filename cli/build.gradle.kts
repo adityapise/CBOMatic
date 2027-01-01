@@ -31,7 +31,6 @@ dependencies {
     testImplementation(project(":proto"))
     testImplementation(libs.bcprov)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    testRuntimeOnly(libs.r8) // the tests of library scanning, which is off in the shipped tool (REL12)
 }
 
 // A.17: the launchers come from src/dist/bin (Gradle's generated start scripts are off); main class dev.cbomatic.cli.MainKt.

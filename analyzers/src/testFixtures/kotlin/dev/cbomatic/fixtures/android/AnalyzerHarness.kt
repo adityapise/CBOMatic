@@ -126,7 +126,7 @@ class FakeContext(
 
     companion object {
         val AS_OF: LocalDate = LocalDate.of(2027, 1, 15)
-        val DEFAULT_LIMITS = Limits(4L shl 30, 512L shl 20, 64L shl 20, 200, 300_000, 3, 2_000_000, 1_000_000, 64 * 1024, 64, 16_384, 4_294_967_296)
+        val DEFAULT_LIMITS = Limits(4L shl 30, 512L shl 20, 64L shl 20, 200, 300_000, 3, 2_000_000, 1_000_000, 64 * 1024, 64, 16_384, 4_294_967_296, 1_000_000, 1_000_000)
 
         /** The real `defaults.yaml` data (thresholds and Android defaults). */
         val BUNDLED_THRESHOLDS: Thresholds by lazy { EngineDefaults.bundled().settings().thresholds }

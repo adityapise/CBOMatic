@@ -66,7 +66,7 @@ class CodeBytesShareTest {
         assertEquals(1_000_000L to 1_400_000L, r.coverage.codeBytesAnalysed to r.coverage.codeBytesTotal)
         assertEquals(7142L, CoverageNotes.basisPoints(r.coverage))
         assertEquals(CoverageLevel.REDUCED, r.coverage.level)
-        assertEquals(null, r.coverage.signals.single { it.code == "FRAMEWORK-RN" }.affects, "RN code < DEX: the share decides")
+        assertEquals(CoverageLevel.REDUCED, r.coverage.signals.single { it.code == "FRAMEWORK-RN" }.affects, "never FULL, also with RN code < DEX")
     }
 
     @Test

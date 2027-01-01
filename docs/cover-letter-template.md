@@ -53,6 +53,11 @@ from an app file; the footnotes give the reason.
 the app is written in Dart, which the tool does not analyse]. The inventory is therefore a lower bound. The part that was
 not analysed uses the following cryptography: [your own list, or a date by which you will send it].
 
+[Example for a React Native app:] The coverage is MINIMAL because the main code of the app is JavaScript. The tool
+analysed only calls into known builds of crypto-js, node-forge and jsencrypt in the Hermes bytecode; all other JavaScript
+was not analysed. The inventory is therefore a lower bound. The rest of the JavaScript code uses the following
+cryptography: [your own list, or a date by which you will send it].
+
 **3. Open findings and plan**
 
 | Item | Finding | Our action | Date |

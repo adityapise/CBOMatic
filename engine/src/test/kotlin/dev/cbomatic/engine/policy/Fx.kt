@@ -13,6 +13,7 @@ import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.LibraryFound
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PinDbCert
 import dev.cbomatic.api.PinDbResult
 import dev.cbomatic.api.PinFound
@@ -22,6 +23,7 @@ import dev.cbomatic.api.Purpose
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.Usage
 import dev.cbomatic.engine.attribute.Attributor
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.knowledge.KnowledgeLoader
 import dev.cbomatic.engine.merge.MergeOptions
 import dev.cbomatic.engine.merge.MergeResult
@@ -80,12 +82,12 @@ object Fx {
         provider: String? = null,
         purpose: Purpose? = null,
     ) = AlgorithmUse(
-        Location("classes.dex", "L${cls.replace('.', '/')};->m()V", offset), cls, usage, Confidence.HIGH, "dex", api, ArgValue.Const(alg),
+        Location("classes.dex", "L${cls.replace('.', '/')};->m()V", offset), ownerHint(cls), usage, Confidence.HIGH, "dex", api, ArgValue.Const(alg),
         provider?.let { ArgValue.Const(it) }, params.mapValues { ArgValue.Const(it.value) as ArgValue }.toSortedMap(), flags.sorted(), purpose,
     )
 
     fun lib(name: String, hint: String?, version: String? = null, ecosystem: String = "android", file: String = "classes.dex") =
-        LibraryFound(Location(file, null, null), hint, Usage.CAPABILITY, Confidence.HIGH, "dex", name, version, ecosystem, ComponentKind.LIBRARY, emptyList(), emptyList(), emptyList())
+        LibraryFound(Location(file, null, null), ownerHint(hint), Usage.CAPABILITY, Confidence.HIGH, "dex", name, version, ecosystem, ComponentKind.LIBRARY, emptyList(), emptyList(), emptyList())
 
     /** A TLS configuration: platform default when [versions] is null. */
     fun tls(
@@ -93,7 +95,7 @@ object Fx {
         versions: List<String>? = null,
         groups: List<String>? = null,
         cleartext: Boolean? = null,
-        hint: String? = "manifest",
+        hint: OwnerHint? = OwnerHint.Config("manifest"),
         file: String = "res/xml/nsc.xml",
         usage: Usage = Usage.CONFIG,
         minExplicit: String? = null,
@@ -103,13 +105,13 @@ object Fx {
     )
 
     fun trustAll(cls: String, stack: String = "platform") =
-        CodeFinding(Location("classes.dex", "L${cls.replace('.', '/')};", null), cls, Usage.CALLED, Confidence.HIGH, "dex", "TRUST_ALL", stack)
+        CodeFinding(Location("classes.dex", "L${cls.replace('.', '/')};", null), ownerHint(cls), Usage.CALLED, Confidence.HIGH, "dex", "TRUST_ALL", stack)
 
     fun cert(der: ByteArray, role: CertRole = CertRole.EMBEDDED, file: String = "assets/ca.pem", analyzer: String = "material", hint: String? = null) =
-        CertificateFound(Location(file, null, 0), hint, Usage.CONFIG, Confidence.HIGH, analyzer, Base64.getEncoder().encodeToString(der), role, "pem")
+        CertificateFound(Location(file, null, 0), hint?.let { if (it == "signing") OwnerHint.Config(it) else ownerHint(it) }, Usage.CONFIG, Confidence.HIGH, analyzer, Base64.getEncoder().encodeToString(der), role, "pem")
 
     fun pin(base64: String, match: PinDbCert?, expiration: LocalDate? = null, setSize: Int = 2) = PinFound(
-        Location("res/xml/nsc.xml", "domain-config", null), "manifest", Usage.CONFIG, Confidence.HIGH, "tls", "sha256", base64, listOf("example.com"),
+        Location("res/xml/nsc.xml", "domain-config", null), OwnerHint.Config("manifest"), Usage.CONFIG, Confidence.HIGH, "tls", "sha256", base64, listOf("example.com"),
         "nsc", expiration, "nsc:default:domain-config", setSize, PinDbResult(match, if (match == null) "pinned key unknown" else "pinned: ${match.label}"),
     )
 

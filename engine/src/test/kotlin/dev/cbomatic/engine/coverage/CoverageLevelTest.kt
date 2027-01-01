@@ -113,13 +113,25 @@ class CoverageLevelTest {
                 ev { copy(codeAnalysed = listOf(CodeEntry("classes.dex", 9_500)), codeNotAnalysed = listOf(CodeEntry("classes2.dex", 500))) }),
             row("FRAMEWORK code > DEX → MINIMAL", MINIMAL, Framework.FLUTTER.signal,
                 ev { copy(runtimeCode = listOf(CodeEntry("lib/arm64-v8a/libapp.so", 1_000_001, Framework.FLUTTER)), frameworks = listOf(Framework.FLUTTER)) }),
+            row("healthy React Native bundle of 1% of the code → REDUCED", REDUCED, Framework.RN.signal,
+                ev { copy(runtimeCode = listOf(CodeEntry("assets/index.android.bundle", 10_000, Framework.RN)), frameworks = listOf(Framework.RN)) }),
+            row("React Native bundle larger than DEX → MINIMAL", MINIMAL, Framework.RN.signal,
+                ev { copy(runtimeCode = listOf(CodeEntry("assets/index.android.bundle", 1_000_001, Framework.RN)), frameworks = listOf(Framework.RN)) }),
+            row("Flutter code of 1% keeps FULL", FULL, Framework.FLUTTER.signal,
+                ev { copy(runtimeCode = listOf(CodeEntry("lib/arm64-v8a/libapp.so", 10_000, Framework.FLUTTER)), frameworks = listOf(Framework.FLUTTER)) }),
+            row(".NET code of 1% keeps FULL", FULL, Framework.DOTNET.signal,
+                ev { copy(runtimeCode = listOf(CodeEntry("assemblies/a.dll", 10_000, Framework.DOTNET)), frameworks = listOf(Framework.DOTNET)) }),
+            row("Unity code of 1% keeps FULL", FULL, Framework.UNITY.signal,
+                ev { copy(runtimeCode = listOf(CodeEntry("lib/arm64-v8a/libil2cpp.so", 10_000, Framework.UNITY)), frameworks = listOf(Framework.UNITY)) }),
+            row("Cordova code of 1% keeps FULL", FULL, Framework.CORDOVA.signal,
+                ev { copy(runtimeCode = listOf(CodeEntry("assets/www/a.js", 10_000, Framework.CORDOVA)), frameworks = listOf(Framework.CORDOVA)) }),
             row("React Native detected, no bundle → REDUCED", REDUCED, Framework.RN.signal, ev { copy(frameworks = listOf(Framework.RN)) }),
             row("FRAMEWORK code <= DEX → code share decides (REDUCED)", REDUCED, CoverageCalculator.CODE_SHARE,
                 ev { copy(runtimeCode = listOf(CodeEntry("assets/index.android.bundle", 400_000, Framework.RN)), frameworks = listOf(Framework.RN)) }),
             row("partly analysed framework code, rest just under DEX → REDUCED", REDUCED, CoverageCalculator.CODE_SHARE, ev { partlyRead(1_000_001) }),
             row("partly analysed framework code, rest equal to DEX → REDUCED", REDUCED, CoverageCalculator.CODE_SHARE, ev { partlyRead(1_000_000) }),
             row("partly analysed framework code, rest just over DEX → MINIMAL", MINIMAL, Framework.RN.signal, ev { partlyRead(999_999) }),
-            row("framework code analysed as a whole → FULL", FULL, CoverageCalculator.CODE_SHARE, ev { partlyRead(2_000_000) }),
+            row("React Native code analysed as a whole is still REDUCED", REDUCED, Framework.RN.signal, ev { partlyRead(2_000_000) }),
             row("PROTECTOR-NAMED, >= 5 CALLED → REDUCED", REDUCED, CoverageCalculator.PROTECTOR_NAMED + "acme", ev { copy(protectorNames = listOf("acme"), calledNonLibrary = 5) }),
             row("PROTECTOR-NAMED, < 5 CALLED → MINIMAL", MINIMAL, CoverageCalculator.PROTECTOR_NAMED + "acme", ev { copy(protectorNames = listOf("acme"), calledNonLibrary = 4) }),
             row("PROTECTOR-GENERIC (HEA + loader, decryptor), >= 5 CALLED → REDUCED", REDUCED, CoverageCalculator.PROTECTOR_GENERIC,
@@ -202,6 +214,21 @@ class CoverageLevelTest {
     }
 
     @Test
+    fun `equal Hermes signals are merged and name their files`() {
+        fun bundle(file: String) = CoverageSignal("HERMES-NOT-READ", "A bundle could not be checked.", REDUCED, listOf(file))
+        val c = CoverageCalculator.compute(CoverageInput(base(), listOf(bundle("b.bundle"), bundle("a.hbc")), emptyList()), t)
+        assertEquals("A bundle could not be checked. File(s): a.hbc, b.bundle", c.signals.single { it.code == "HERMES-NOT-READ" }.detail)
+    }
+
+    @Test
+    fun `the React Native signal names the exception`() {
+        val detail = CoverageCalculator.compute(ev { partlyRead(0) }, t).signals.single { it.code == Framework.RN.signal }.detail
+        assertTrue(detail.startsWith(
+            "React Native: JavaScript and Hermes code is not analysed, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode (2000000 code bytes, DEX 1000000)",
+        ), detail)
+    }
+
+    @Test
     fun `React Native without a bundle says why`() {
         val c = CoverageCalculator.compute(ev { copy(frameworks = listOf(Framework.RN)) }, t)
         assertTrue("no JavaScript bundle found; it may be renamed or downloaded" in c.signals.single { it.code == Framework.RN.signal }.detail)
@@ -212,7 +239,7 @@ class CoverageLevelTest {
         val c = CoverageCalculator.compute(ev { partlyRead(1_000_001) }, t)
         assertEquals(2_000_001L to 3_000_000L, c.codeBytesAnalysed to c.codeBytesTotal)
         val s = c.signals.single { it.code == Framework.RN.signal }
-        assertNull(s.affects)
+        assertEquals(REDUCED, s.affects)
         assertTrue("(999999 code bytes, DEX 1000000)" in s.detail, s.detail)
         assertEquals(MINIMAL, CoverageCalculator.compute(ev { partlyRead(999_999) }, t).signals.single { it.code == Framework.RN.signal }.affects)
         val failed = CoverageCalculator.compute(ev { copy(codeNotAnalysed = listOf(CodeEntry("classes2.dex", 1_000, analysedBytes = 400))) }, t)
@@ -284,7 +311,8 @@ class CoverageLevelTest {
         assertEquals("$head, including the application class or a launcher activity: code loaded at runtime / packed: com.x.Preview",
             detail(e.copy(manifestEntryPointsMissing = listOf("com.x.Preview"))))
         assertEquals("2 of 3 manifest class(es) not defined in any loaded DEX, more than 50.00% of them: code loaded at runtime / packed: com.x.C1, com.x.C2", detail(base().missingOf(2, 3)))
-        assertEquals("DexClassLoader / InMemoryDexClassLoader call sites in classes.dex, classes2.dex",
+        assertEquals("the app can load more code while it runs; such code may be missing from this list. Ask the vendor what is loaded. " +
+            "Found: DexClassLoader / InMemoryDexClassLoader in classes.dex, classes2.dex",
             detail(e.copy(dexLoaderEntries = listOf("classes.dex", "classes2.dex")), CoverageCalculator.DYNAMIC_LOAD))
     }
 
@@ -358,7 +386,7 @@ class CoverageLevelTest {
         assertEquals(
             listOf(
                 "CBM-W003 - not all of the app's code could be read, so this list is a lower bound: " +
-                    "Flutter app: Dart code is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, signing and " +
+                    "Flutter app: Dart code is not analysed by CBOMatic. The CBOM lists what DEX, native strings, NSC, signing and " +
                     "files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you " +
                     "have read the coverage section. See the Coverage section.",
             ),
@@ -386,7 +414,7 @@ class CoverageLevelTest {
         assertNull(note.affects)
         assertEquals(listOf("assets/keys.pem", "lib/a.so"), note.entries)
         assertEquals(
-            "the file holds more keys and certificates than the limit; the rest were not listed. The vendor should check that file by hand. " +
+            "the file holds more keys, certificates or similar entries than the limit; some may not be listed. The vendor should check that file by hand. " +
                 "Files: assets/keys.pem, lib/a.so",
             note.detail,
         )

@@ -9,6 +9,7 @@ import dev.cbomatic.api.CertificateFound
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.Hashing
 import dev.cbomatic.api.InputKind
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PrivateKeyFound
 import dev.cbomatic.api.PublicKeyFound
 import dev.cbomatic.api.RawFinding
@@ -61,7 +62,7 @@ class DexMaterialTest {
         assertEquals(Usage.CONFIG, key.usage)
         assertEquals(method, key.loc.symbol)
         assertEquals("classes.dex", key.loc.file)
-        assertEquals("com.bank.T", key.componentHint)
+        assertEquals(OwnerHint.CodePackage("com.bank.T"), key.componentHint)
         assertTrue(run.diagnostics.isEmpty(), run.codes().toString())
     }
 
@@ -111,7 +112,7 @@ class DexMaterialTest {
         val certs = material(run.findings).filterIsInstance<CertificateFound>().sortedBy { it.details?.subject }
         assertEquals(listOf("CN=Dex Hex", "CN=Dex Pem"), certs.map { it.details?.subject })
         assertEquals("Lcom/bank/K;->PEM:Ljava/lang/String;", certs[1].loc.symbol)
-        assertEquals("com.bank.K", certs[1].componentHint)
+        assertEquals(OwnerHint.CodePackage("com.bank.K"), certs[1].componentHint)
         assertTrue(certs.all { it.confidence == Confidence.MEDIUM })
     }
 

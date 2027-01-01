@@ -5,6 +5,7 @@ import dev.cbomatic.analyzers.native.ElfStrings
 import dev.cbomatic.analyzers.pin.PinLookup
 import dev.cbomatic.api.AnalysisContext
 import dev.cbomatic.api.Confidence
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.RawFinding
 
 /**
@@ -20,7 +21,7 @@ public class ElfMaterial(private val ctx: AnalysisContext, private val shown: St
     public val problems: List<String> get() = scanner.problems
 
     public fun scan(bytes: ByteArray, image: ElfImage, maxBytes: Long): List<RawFinding> {
-        val base = Origin(null, null, Confidence.MEDIUM, hint)
+        val base = Origin(null, null, Confidence.MEDIUM, OwnerHint.NativeFile(hint))
         val (ranges, _) = ElfStrings.budgeted(image.readOnlyRanges, maxBytes)
         for (r in ranges) {
             val from = r.start.toInt()
@@ -33,7 +34,7 @@ public class ElfMaterial(private val ctx: AnalysisContext, private val shown: St
             PinStrings.find(text).forEach { pins += it to offset + it.offset }
             if (!PemReader.hasPem(text)) scanner.scanText(text, base.copy(offset = offset), MaterialScanner.CODE_SHAPES)
         }
-        return scanner.findings + PinLookup.resolveAll(PinStrings.findings(pins, shown, SOURCE, MaterialAnalyzer.ID, hint), ctx.asOf)
+        return scanner.findings + PinLookup.resolveAll(PinStrings.findings(pins, shown, SOURCE, MaterialAnalyzer.ID, OwnerHint.NativeFile(hint)), ctx.asOf)
     }
 
     private fun contains(b: ByteArray, from: Int, to: Int, needle: ByteArray): Boolean {

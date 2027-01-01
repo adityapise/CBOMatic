@@ -1,0 +1,176 @@
+Bytecode File Information:
+  Bytecode version number: 99
+  Source hash: 84e7ec646fad01a3558ee0a65d3c5932960290ba
+  Function count: 9
+  String count: 10
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Key buffer size (bytes): 0
+  Value buffer size (bytes): 5
+  Shape table count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..5]: global
+i2[ASCII, 5..8] #E2C4EF23: lazy
+i3[ASCII, 9..11] #FDDAE4AD: __d
+i4[ASCII, 12..18] #2A18D2F1: forEach
+i5[ASCII, 19..22] #63ED90A5: list
+i6[ASCII, 23..27] #DD8529AF: plain
+i7[ASCII, 27..30] #C62208C8: next
+i8[ASCII, 31..33] #7EEDC6E6: run
+i9[ASCII, 34..37] #26C836D9: walk
+
+Literal Value Buffer:
+[int 0]
+
+Function<global>(1 params, 17 registers, 1 numbers, 1 non-pointers):
+    GetGlobalObject   r2
+    TryGetById        r5, r2, 0, "__d"
+    LoadConstZero     r0
+    LoadConstUndefined r1
+    NewArray          r4, 0
+    CreateClosure     r3, r1, Function<>
+    Call4             r3, r5, r1, r3, r0, r4
+    TryGetById        r5, r2, 0, "__d"
+    LoadConstUInt8    r0, 1
+    NewArrayWithBuffer r4, 1, 1, 0
+    CreateClosure     r3, r1, Function<>
+    Call4             r3, r5, r1, r3, r0, r4
+    TryGetById        r4, r2, 0, "__d"
+    LoadConstUInt8    r0, 2
+    NewArrayWithBuffer r3, 1, 1, 0
+    CreateClosure     r2, r1, Function<>
+    Call4             r2, r4, r1, r2, r0, r3
+    Ret               r2
+
+Function<>(8 params, 3 registers, 0 numbers, 1 non-pointers):
+    LoadConstUndefined r0
+    CreateClosure     r2, r0, Function<>
+    LoadParam         r1, 6
+    PutByIdLoose      r1, r2, 0, "run"
+    Ret               r0
+
+Function<>(8 params, 13 registers, 0 numbers, 1 non-pointers):
+    CreateFunctionEnvironment r1, 1
+    LoadParam         r2, 7
+    GetByIndex        r3, r2, 0
+    LoadConstUndefined r0
+    LoadParam         r2, 2
+    Call2             r2, r2, r0, r3
+    StoreToEnvironment r1, 0, r2
+    CreateClosure     r2, r1, Function<walk>
+    LoadParam         r1, 6
+    PutByIdLoose      r1, r2, 0, "walk"
+    Ret               r0
+
+Function<>(8 params, 4 registers, 0 numbers, 1 non-pointers):
+    CreateFunctionEnvironment r1, 3
+    LoadParam         r2, 2
+    StoreToEnvironment r1, 0, r2
+    LoadParam         r2, 6
+    LoadParam         r3, 7
+    StoreToEnvironment r1, 1, r3
+    CreateClosure     r3, r1, Function<plain>
+    StoreToEnvironment r1, 2, r3
+    PutByIdLoose      r2, r3, 0, "plain"
+    CreateClosure     r1, r1, Function<lazy>
+    PutByIdLoose      r2, r1, 1, "lazy"
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<>(2 params, 1 registers, 0 numbers, 0 non-pointers):
+    LoadParam         r0, 1
+    Ret               r0
+
+Function<walk>(2 params, 14 registers, 1 numbers, 0 non-pointers):
+    CreateFunctionEnvironment r1, 1
+    LoadParam         r4, 1
+    LoadConstZero     r0
+    StoreNPToEnvironment r1, 0, r0
+    GetByIdShort      r3, r4, 0, "forEach"
+    CreateClosure     r2, r1, Function<>
+    Call2             r2, r3, r4, r2
+    LoadFromEnvironment r0, r1, 0
+    Ret               r0
+
+Function<plain>(2 params, 13 registers, 0 numbers, 1 non-pointers):
+    LoadParam         r2, 1
+    GetByIdShort      r3, r2, 0, "next"
+    Mov               r1, r2
+    JmpFalse          L1, r3
+    GetParentEnvironment r3, 0
+    LoadFromEnvironment r3, r3, 2
+    GetByIdShort      r2, r2, 0, "next"
+    LoadConstUndefined r0
+    Call2             r1, r3, r0, r2
+L1:
+    Ret               r1
+
+Function<lazy>(2 params, 17 registers, 0 numbers, 1 non-pointers):
+    GetParentEnvironment r6, 0
+    LoadParam         r4, 1
+    LoadFromEnvironment r2, r6, 0
+    LoadFromEnvironment r1, r6, 1
+    GetByIndex        r1, r1, 0
+    LoadConstUndefined r0
+    Call2             r3, r2, r0, r1
+    GetByIdShort      r2, r3, 0, "run"
+    GetByIdShort      r5, r4, 1, "next"
+    Mov               r1, r4
+    JmpFalse          L1, r5
+    GetByIdShort      r5, r4, 1, "next"
+    GetByIdShort      r7, r5, 1, "next"
+    Mov               r4, r5
+    JmpFalse          L2, r7
+    LoadFromEnvironment r6, r6, 2
+    GetByIdShort      r5, r5, 1, "next"
+    Call2             r4, r6, r0, r5
+L2:
+    Mov               r1, r4
+L1:
+    Call2             r1, r2, r3, r1
+    Ret               r1
+
+Function<>(2 params, 16 registers, 2 numbers, 1 non-pointers):
+    GetParentEnvironment r3, 0
+    LoadParam         r4, 1
+    LoadFromEnvironment r1, r3, 0
+    LoadConstUInt8    r0, 1
+    AddN              r0, r1, r0
+    StoreNPToEnvironment r3, 0, r0
+    GetParentEnvironment r3, 1
+    LoadFromEnvironment r6, r3, 0
+    GetByIdShort      r5, r6, 0, "run"
+    Call2             r5, r5, r6, r4
+    GetByIdShort      r5, r4, 1, "list"
+    JmpFalse          L1, r5
+    GetByIdShort      r5, r4, 1, "list"
+    CreateEnvironment r3, r3, 1
+    LoadConstZero     r0
+    StoreNPToEnvironment r3, 0, r0
+    GetByIdShort      r4, r5, 2, "forEach"
+    CreateClosure     r3, r3, Function<>
+    Call2             r3, r4, r5, r3
+L1:
+    LoadConstUndefined r2
+    Ret               r2
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

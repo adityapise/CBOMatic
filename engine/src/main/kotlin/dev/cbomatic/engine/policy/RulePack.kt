@@ -3,6 +3,7 @@ package dev.cbomatic.engine.policy
 import dev.cbomatic.api.ActionOwner
 import dev.cbomatic.api.PackRef
 import dev.cbomatic.api.QuantumStatus
+import dev.cbomatic.api.RuleDeadline
 import dev.cbomatic.api.Severity
 import dev.cbomatic.api.Status
 import java.time.LocalDate
@@ -71,6 +72,8 @@ public data class Rule(
     val source: JsonElement? = null,
     @SerialName("status_of_source") val statusOfSource: SourceStatus? = null,
     val deadline: Deadline? = null,
+    /** Dates per case; a rule has these or [deadline], not both. */
+    val deadlines: List<DeadlineEntry> = emptyList(),
     val effective: String? = null,
     val annotates: JsonObject? = null,
 ) {
@@ -93,6 +96,13 @@ public data class Rule(
             else -> null
         }
 
+    /** The line of one of this rule's [deadlines] entries. */
+    internal fun line(d: DeadlineEntry, ref: String): RuleDeadline =
+        RuleDeadline(id, d.deprecatedAfter, d.disallowedAfter, d.jurisdiction, d.appliesTo, d.deprecatedNow, d.disallowedNow, ref)
+
+    /** The line of the older [deadline]. */
+    internal fun oldLine(ref: String): RuleDeadline? = deadline?.let { RuleDeadline(id, it.deprecatedAfter, it.disallowedAfter, it.jurisdiction, ref = ref) }
+
     /** The `effective` date, if any (validated at load time). */
     val effectiveDate: LocalDate? get() = effective?.let { LocalDate.parse(it) }
 }
@@ -109,7 +119,29 @@ public data class Deadline(
     val jurisdiction: String? = null,
 )
 
+/**
+ * One `deadlines` entry (§7.2). The first entry whose `if` matches the asset gives its dates; an entry without `if` is
+ * for the rest and comes last. An entry without a date means "not determined", and [appliesTo] says why.
+ */
+@Serializable
+public data class DeadlineEntry(
+    @SerialName("if") val condition: JsonObject? = null,
+    val appliesTo: String? = null,
+    @SerialName("deprecated_now") val deprecatedNow: Boolean = false,
+    @SerialName("deprecated_after") val deprecatedAfter: Int? = null,
+    @SerialName("disallowed_now") val disallowedNow: Boolean = false,
+    @SerialName("disallowed_after") val disallowedAfter: Int? = null,
+    val jurisdiction: String? = null,
+)
+
 /** A loaded, checked pack: the rules, its [ref] for every output, and `CBM-W009` for a custom pack. */
 public data class LoadedPack(val pack: RulePack, val ref: PackRef, val warnings: List<String>) {
     public val enabledRules: List<Rule> get() = pack.rules.filter { it.enabled }
+
+    /** [lines] sorted by rule ID, then in the order of the rule's entries, then by ref. */
+    internal fun inOrder(lines: Set<RuleDeadline>): List<RuleDeadline> {
+        val places = pack.rules.sortedBy { it.id }.flatMap { r -> r.deadlines.map { r.line(it, "") } + listOfNotNull(r.oldLine("")) }
+            .distinct().withIndex().associate { (i, line) -> line to i }
+        return lines.sortedWith(compareBy<RuleDeadline> { places.getValue(it.copy(ref = "")) }.thenBy { it.ref })
+    }
 }

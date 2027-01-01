@@ -25,6 +25,7 @@ import dev.cbomatic.api.ArgValue
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.EntropyClass
 import dev.cbomatic.api.KeyTemplateFound
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.Purpose
 import dev.cbomatic.api.SecretKeyFound
@@ -45,7 +46,7 @@ class SinkRulesTest {
             assertEquals("${simpleName(t)}.getInstance", f.sinkApi)
             assertEquals(ir.c("X-ALG") to ir.c("AndroidKeyStore"), f.rawAlgorithm to f.provider)
             assertEquals(Usage.CALLED to Confidence.HIGH, f.usage to f.confidence)
-            assertEquals("com.bank.Crypto", f.componentHint)
+            assertEquals(OwnerHint.CodePackage("com.bank.Crypto"), f.componentHint)
         }
         val ir = Ir()
         ir.static(CIPHER, "getInstance", "($S)$CIPHER", ir.rt)

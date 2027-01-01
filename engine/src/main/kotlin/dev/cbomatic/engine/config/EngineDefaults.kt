@@ -78,6 +78,8 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
         private val MAX_DEPTH = l("max-depth", ValueKind.COUNT)
         private val MAX_PB = l("max-pb-messages", ValueKind.COUNT)
         private val MAX_POOL = l("max-pool-strings", ValueKind.COUNT)
+        private val EQUAL_PAIRS = l("max-equal-string-pairs", ValueKind.COUNT, fixed = true)
+        private val TABLE_ENTRIES = l("max-table-entries", ValueKind.COUNT, fixed = true)
         private val CERT_BYTES = l("max-cert-bytes", ValueKind.SIZE, fixed = true)
         private val CERT_EXT = l("max-cert-extensions", ValueKind.COUNT, fixed = true)
         private val RSA_BITS = l("max-rsa-modulus-bits", ValueKind.COUNT, fixed = true)
@@ -103,7 +105,7 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
 
         /** Every setting, in `defaults.yaml` order. */
         public val KEYS: List<SettingKey> = listOf(
-            MAX_INFLATED, MAX_ENTRY, MAX_DEX, MAX_RATIO, MAX_ENTRIES, MAX_DEPTH, MAX_PB, MAX_POOL, CERT_BYTES, CERT_EXT, RSA_BITS, RSA_EXP,
+            MAX_INFLATED, MAX_ENTRY, MAX_DEX, MAX_RATIO, MAX_ENTRIES, MAX_DEPTH, MAX_PB, MAX_POOL, EQUAL_PAIRS, TABLE_ENTRIES, CERT_BYTES, CERT_EXT, RSA_BITS, RSA_EXP,
             DEX_INSN, CONST_STEPS, FIXPOINT, ASN1_OBJ, ASN1_UNIT, MATERIAL, FINDINGS, ELF, TRUST, SPOOL, UNIT_MEMORY,
             RAW_PER_UNIT, OCC, ASSETS, COMPONENTS, CERTS, NESTED, DIAGS,
         )
@@ -325,6 +327,7 @@ public class EngineDefaults private constructor(private val values: Map<SettingK
                 maxCompressionRatio = i(MAX_RATIO), maxEntries = i(MAX_ENTRIES), maxDepth = i(MAX_DEPTH), maxPbMessages = v.getValue(MAX_PB),
                 maxPoolStrings = v.getValue(MAX_POOL), maxCertBytes = i(CERT_BYTES), maxCertExtensions = i(CERT_EXT),
                 maxRsaModulusBits = i(RSA_BITS), maxRsaPublicExponent = v.getValue(RSA_EXP),
+                maxEqualStringPairs = v.getValue(EQUAL_PAIRS), maxTableEntries = v.getValue(TABLE_ENTRIES),
             )
             val budgets = Budgets(
                 dexInstructionsPerUnit = v.getValue(DEX_INSN), constStepsPerMethod = v.getValue(CONST_STEPS),

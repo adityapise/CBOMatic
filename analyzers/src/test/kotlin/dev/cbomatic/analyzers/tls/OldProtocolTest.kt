@@ -10,6 +10,7 @@ import dev.cbomatic.api.CodeFinding
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.InputFact
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.Usage
 import dev.cbomatic.fixtures.android.DexBuilder
@@ -21,7 +22,7 @@ import kotlin.test.assertTrue
 /** §5.3 / A.16 `SSLContext` names and enabled protocols → `minExplicitVersion` (M0-10 F15; owner decision 19 Dec 2026). */
 class OldProtocolTest {
     private fun call(name: String?, versions: List<String>? = null) = ProtocolConfigFound(
-        Location("classes.dex", "Lcom/example/Net;->init()V", 4), "com.example.Net", Usage.CALLED, Confidence.HIGH, "dex",
+        Location("classes.dex", "Lcom/example/Net;->init()V", 4), OwnerHint.CodePackage("com.example.Net"), Usage.CALLED, Confidence.HIGH, "dex",
         versions, name, null, null, SinkRules.TLS_STACK, null, null, emptyList(),
     )
 

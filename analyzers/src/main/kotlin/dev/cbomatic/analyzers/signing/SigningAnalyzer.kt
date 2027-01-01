@@ -23,6 +23,7 @@ import dev.cbomatic.api.InputKind
 import dev.cbomatic.api.KeyKind
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.ModelOrder
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.PublicKeyFound
 import dev.cbomatic.api.Purpose
@@ -262,7 +263,7 @@ public class SigningAnalyzer : Analyzer {
         public const val ID: String = "signing"
         public val SIGNING_FACTS: FactKey<SigningFacts> = FactKey("signingFacts", SigningFacts::class)
 
-        public const val HINT: String = "signing"
+        public val HINT: OwnerHint = OwnerHint.Config("signing")
 
         /** Display location of the APK Signing Block (it has no entry name; §8.3 [F6]). */
         public const val BLOCK_FILE: String = "APK Signing Block"

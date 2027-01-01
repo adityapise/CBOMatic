@@ -16,21 +16,31 @@ public fun interface HbcFactsVisitor {
  * - A key that is not known is not `__proto__`: after `o[q] = p` a later `o.mode = 'ECB'` is believed, though with
  *   that `q` a setter of `p` could get it.
  *
- * The bytes come from strangers. Every instruction, copied register, copied field and decoded literal is a step;
- * [functionSteps] and [fileSteps] limit the steps, and with them time and memory. No more than
- * [functionInstructions] of one body are held. A function over a limit has a reason and no facts. Results are given one
- * body at a time and nothing is kept.
+ * The bytes come from strangers. Every instruction, decoded literal and value looked at in a register or field is a
+ * step, and each value of a set is one; [functionSteps] and [fileSteps] limit the steps, and with them time and memory.
+ * No more than [functionInstructions] of one body are held. A function over a limit has a reason and no facts. Results
+ * are given one body at a time and nothing is kept.
  */
 public class HbcDataflow(
     private val file: HbcFile,
-    private val functionSteps: Long = 4_000_000,
-    private val fileSteps: Long = 200_000_000,
+    private val functionSteps: Long = FUNCTION_STEPS,
+    private val fileSteps: Long = FILE_STEPS,
     private val functionInstructions: Int = 1_000_000,
 ) {
+    /** Of the last [read]: the most steps one function body took, as [functionSteps] counts them. */
+    internal var highestFunctionSteps = 0L
+        private set
+
+    /** Of the last [read]: the steps that count against [fileSteps]. */
+    internal var usedFileSteps = 0L
+        private set
+
     /** The result says which functions could not be read; those are not visited. */
     public fun read(visitor: HbcFactsVisitor): HbcDisassembly {
         // The exception tables and the functions of a body are known only after a pass over the whole file.
         val checked = HbcCode.read(file) { _, _ -> }
+        highestFunctionSteps = 0
+        usedFileSteps = 0
         Pass(checked, visitor).run()
         return checked
     }
@@ -61,6 +71,8 @@ public class HbcDataflow(
                 if (code.size < functionInstructions) code += instruction else tooLong = true
             }
             finish()
+            val empty = file.functions.indices.filter { file.functions[it].size == 0 }
+            if (empty.isNotEmpty()) visitor.visit(HbcFunctionFacts(empty, null, emptyList(), 0))
         }
 
         private fun finish() {
@@ -79,13 +91,16 @@ public class HbcDataflow(
                 val limit = minOf(functionSteps, left)
                 val flow = HbcFlow(file, literals, rules, code, variant.registers, tables[variant.table], limit)
                 val facts = flow.run()
-                used += flow.steps
+                // One step can go far over the limit; the functions after this one keep their share.
+                used += minOf(flow.steps, limit)
+                highestFunctionSteps = maxOf(highestFunctionSteps, flow.steps)
                 val error = when {
                     facts != null -> null
                     limit < functionSteps -> HbcFlowError.FILE_LIMIT
                     else -> HbcFlowError.FUNCTION_LIMIT
                 }
                 if (error == HbcFlowError.FILE_LIMIT) used = fileSteps
+                usedFileSteps = used
                 visitor.visit(HbcFunctionFacts(functions, error, facts.orEmpty(), flow.steps))
             }
             code = ArrayList()
@@ -103,8 +118,8 @@ public class HbcDataflow(
             val byContent = TreeMap<List<HbcHandler>, Int>(TABLES)
             while (next < order.size && (order[next] ushr 32).toInt() == offset) {
                 val index = order[next++].toInt()
-                if (checked.errors[index] != null) continue
                 val function = file.functions[index]
+                if (checked.errors[index] != null || function.size == 0) continue
                 val handlers = checked.handlers[index]
                 val table = byPlace.getOrPut(if (handlers.isEmpty()) -1 else function.infoOffset) {
                     byContent.getOrPut(handlers.toList()) { tables.size.also { tables += handlers.toList() } }
@@ -115,9 +130,13 @@ public class HbcDataflow(
         }
     }
 
-    private companion object {
+    internal companion object {
+        /** The default limits of the steps. */
+        const val FUNCTION_STEPS: Long = 4_000_000
+        const val FILE_STEPS: Long = 200_000_000
+
         /** An order and no hash code, for the same reason as in [Variant]. */
-        val TABLES = Comparator<List<HbcHandler>> { a, b ->
+        private val TABLES = Comparator<List<HbcHandler>> { a, b ->
             var order = a.size.compareTo(b.size)
             var i = 0
             while (order == 0 && i < a.size) {

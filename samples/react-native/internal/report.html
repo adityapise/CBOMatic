@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'"/>
+<title>CBOMatic report: com.example.demo.reactnative 1.0 &#40;1)</title>
+<style>
+body { font-family: sans-serif; font-size: 10pt; color: #000; background: #fff; margin: 1.5em; }
+h1 { font-size: 16pt; } h2 { font-size: 13pt; } h3 { font-size: 11pt; }
+table { border-collapse: collapse; width: 100%; margin: 0.5em 0; }
+th, td { border: 1px solid #888; padding: 2px 4px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eee; }
+code { font-family: monospace; overflow-wrap: anywhere; }
+.banner { font-weight: bold; border: 1px solid #888; padding: 0.3em; }
+.coverage { border: 3px solid #2e7d32; padding: 0.5em; margin: 0.5em 0; }
+.coverage.not-full { border-color: #c62828; background: #fdecea; color: #b71c1c; }
+.sign td { height: 3em; }
+.sign td:first-child { width: 30%; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@page { margin: 12mm; }
+@media print { section { break-before: page; } }
+@media print { section:first-of-type { break-before: auto; } }
+</style>
+</head>
+<body>
+<p class="banner">Coverage: MINIMAL &#40;0.22% of code bytes) · Confidential: contains security-sensitive information</p>
+<h1>CBOMatic report: <code>com.example.demo.reactnative</code> <code>1.0</code> (1)</h1>
+<p>RSA in this file: 2 weak today, 0 weak but only stored in bundled code, 0 to check, 0 not determined, 2 fine today. &#39;Fine today&#39; means RSA of 2048 bits or more where no rule found a weak padding or hash in use. A key size alone does not show the padding. A certificate&#39;s own SHA-1 or MD5 self-signature does not count: nothing relies on it. Such RSA needs a migration plan, not an urgent fix.</p>
+<section id="header">
+<h2>Header</h2>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Artefact</td><td><code>demo-react-native.apk</code></td></tr>
+<tr><td>SHA-256</td><td><code>82372a52e06a4aa49d314818331adcc9ed31a068bedf476392a2c744230449a1</code></td></tr>
+<tr><td>Input kind</td><td>APK</td></tr>
+<tr><td>Package</td><td><code>com.example.demo.reactnative</code></td></tr>
+<tr><td>Version</td><td><code>1.0</code> (1)</td></tr>
+<tr><td>Evaluation date</td><td>2027-01-01</td></tr>
+<tr><td>Generated on</td><td>reproducible build</td></tr>
+<tr><td>Artefact role</td><td><code>unknown</code></td></tr>
+<tr><td>Tool</td><td>CBOMatic <code>0.2.0</code></td></tr>
+<tr><td>Rule pack</td><td><code>default 2027.01.0</code> (2027-01-01)</td></tr>
+<tr><td>Pin-db date</td><td>2026-12-19</td></tr>
+<tr><td>Scan complete</td><td>yes</td></tr>
+<tr><td>Exit</td><td>5 - coverage too low: the scanner could read too little of the app&#39;s code to trust the result &#40;MINIMAL). Results are incomplete; see Coverage. <code>COVERAGE_MINIMAL</code></td></tr>
+</tbody>
+</table>
+<ul>
+<li>Debug build: SBI expects a release build.</li>
+<li>React Native app: of the JavaScript code, only calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode are analysed. All other JavaScript is not analysed. The CBOM lists what these calls, DEX, native strings, NSC, signing and files show. Exit 5 &#40;coverage too low) is the default for MINIMAL coverage; use <code>--fail-on-coverage none</code> in CI once you have read the coverage section.</li>
+</ul>
+<p>Warnings:</p>
+<ul>
+<li><code>CBM-W001 - this is a debug build; SBI expects a release build. Scan the release build.</code></li>
+<li><code>CBM-W003 - not all of the app&#39;s code could be read, so this list is a lower bound: React Native app: of the JavaScript code, only calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode are analysed. All other JavaScript is not analysed. The CBOM lists what these calls, DEX, native strings, NSC, signing and files show. Exit 5 &#40;coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section. See the Coverage section.</code></li>
+</ul>
+</section>
+<section id="summary">
+<h2>Summary</h2>
+<h3 id="counts">Counts by status, quantum status and severity</h3>
+<p>Assets counted: 18 (CALLED/CONFIG only; protector findings are listed separately).</p>
+<table>
+<thead><tr><th>Status</th><th>Assets</th></tr></thead>
+<tbody>
+<tr><td>WEAK_NOW</td><td>6</td></tr>
+<tr><td>ACTION_REQUIRED</td><td>1</td></tr>
+<tr><td>QUANTUM_VULNERABLE</td><td>3</td></tr>
+<tr><td>LEGACY</td><td>0</td></tr>
+<tr><td>UNKNOWN</td><td>1</td></tr>
+<tr><td>HYBRID</td><td>0</td></tr>
+<tr><td>PQC</td><td>0</td></tr>
+<tr><td>QUANTUM_RESISTANT</td><td>7</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Quantum status</th><th>Assets</th></tr></thead>
+<tbody>
+<tr><td>QUANTUM_VULNERABLE</td><td>6</td></tr>
+<tr><td>QUANTUM_RESISTANT</td><td>7</td></tr>
+<tr><td>PQC</td><td>0</td></tr>
+<tr><td>HYBRID</td><td>0</td></tr>
+<tr><td>UNKNOWN</td><td>5</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Severity</th><th>Rule hits</th></tr></thead>
+<tbody>
+<tr><td>CRITICAL</td><td>0</td></tr>
+<tr><td>HIGH</td><td>2</td></tr>
+<tr><td>MEDIUM</td><td>7</td></tr>
+<tr><td>LOW</td><td>3</td></tr>
+<tr><td>INFO</td><td>7</td></tr>
+</tbody>
+</table>
+<h3 id="fix-before-release">Fix before release</h3>
+<ul>
+<li>HIGH <code>CERT-DEBUG-SIGNER</code> on asset <code>apk-signer:41d39f1caa8fea37</code> (<code>cert:android-debug:f5b5703cd3773efd</code>): A release APK is signed with the Android debug certificate.</li>
+<li>HIGH <code>WEAK-RSA-LT2048</code> on asset <code>RSA-1024</code> (<code>alg:rsa-1024:b292c97846d0f39b</code>): RSA key shorter than 2048 bits: weak today. Found at: <code>assets/index.android.bundle pair &#40;function 408) @418362</code>.</li>
+</ul>
+<h3 id="plan-dated">Plan &#40;dated)</h3>
+<ul>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> on asset <code>3DES</code> (<code>alg:3des:d78e295ca26a3657</code>): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST.</li>
+<li>MEDIUM <code>JS-CRYPTOJS-PASSPHRASE</code> on component <code>crypto-js</code> (<code>comp:library:crypto-js:68e9a82c97830a08</code>): crypto-js passphrase mode derives keys with MD5, one iteration. Check whether `CryptoJS[.]AES[.]encrypt` is called with a string key.</li>
+<li>MEDIUM <code>WEAK-DES</code> on asset <code>DES</code> (<code>alg:des:5ba7337cb454e4a5</code>): DES has a 56-bit key and can be broken today.</li>
+<li>MEDIUM <code>WEAK-PBKDF-ITER</code> on asset <code>PBKDF2</code> (<code>alg:pbkdf2:f094158c3dbd325a</code>): PBKDF2 iteration count below the OWASP minimum for its hash &#40;SHA-256 600 000, SHA-512 220 000, SHA-1 1 400 000).</li>
+<li>MEDIUM <code>WEAK-RC4</code> on asset <code>RC4</code> (<code>alg:rc4:c50ce1df6cd217f3</code>): RC4 has known biases and can be broken today.</li>
+<li>MEDIUM <code>QV-RSA</code> on asset <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: <code>assets/index.android.bundle function 1613 @700439; assets/index.android.bundle lock &#40;function 1249) @650814; assets/index.android.bundle named &#40;function 1250) @650881</code>.</li>
+<li>MEDIUM <code>WEAK-RSA-PKCS1V15-ENC</code> on asset <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>): RSA encryption with PKCS#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. Found at: <code>assets/index.android.bundle function 1613 @700439; assets/index.android.bundle lock &#40;function 1249) @650814; assets/index.android.bundle named &#40;function 1250) @650881</code>.</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-1024</code> (<code>alg:rsa-1024:b292c97846d0f39b</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. Found at: <code>assets/index.android.bundle pair &#40;function 408) @418362</code>.</li>
+<li>LOW <code>QV-RSA</code> on asset <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809; assets/index.android.bundle function 1611 @700301</code>.</li>
+</ul>
+<h3 id="depends-on-platform-or-library">Depends on Android/Play or a library owner</h3>
+<ul>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play) on asset <code>RSA-PKCS1-1.5-SHA-256-2048</code> (<code>alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56</code>): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @483348; APK Signing Block v2 signer 1, algorithm 0x0103 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809 &#40;+1 more)</code>.</li>
+</ul>
+<h3 id="information">Information</h3>
+<ul>
+<li>INFO <code>SYM-OK</code> on asset <code>AES</code> (<code>alg:aes:0c70a96da5607a80</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-256</code> (<code>alg:aes-256:3079453204441955</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-CBC</code> (<code>alg:aes-cbc:baab5e2222e9ce4e</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>SYM-OK</code> on asset <code>AES-GCM</code> (<code>alg:aes-gcm:908f024c75c58b64</code>): Symmetric cipher with a key of 128 bits or more; no quantum action needed.</li>
+<li>INFO <code>MAC-OK</code> on asset <code>HMAC-SHA-256</code> (<code>alg:hmac-sha-256:a26bc9d21ab4bf12</code>): HMAC with SHA-2 or SHA-3; no quantum action needed.</li>
+<li>INFO <code>UNKNOWN-ALG</code> on asset <code>Rabbit</code> (<code>alg:rabbit:411c2867089f073c</code>): Algorithm not classified by any rule.</li>
+<li>INFO <code>HASH-OK</code> on asset <code>SHA-256</code> (<code>alg:sha-256:93cc15dd4bec740c</code>): SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed.</li>
+</ul>
+<h3 id="top-5-actions">Top 5 actions</h3>
+<ol>
+<li>HIGH <code>CERT-DEBUG-SIGNER</code> on <code>apk-signer:41d39f1caa8fea37</code> (<code>cert:android-debug:f5b5703cd3773efd</code>): Sign the release with your own release or upload key, never the debug key.</li>
+<li>HIGH <code>WEAK-RSA-LT2048</code> on <code>RSA-1024</code> (<code>alg:rsa-1024:b292c97846d0f39b</code>): Use RSA keys of at least 2048 bits, and plan the move to ML-KEM or ML-DSA. Found at: <code>assets/index.android.bundle pair &#40;function 408) @418362</code>.</li>
+<li>MEDIUM <code>QV-RSA</code> on <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>): Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Found at: <code>assets/index.android.bundle function 1613 @700439; assets/index.android.bundle lock &#40;function 1249) @650814; assets/index.android.bundle named &#40;function 1250) @650881</code>.</li>
+<li>MEDIUM <code>WEAK-RSA-PKCS1V15-ENC</code> on <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>): Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM. Found at: <code>assets/index.android.bundle function 1613 @700439; assets/index.android.bundle lock &#40;function 1249) @650814; assets/index.android.bundle named &#40;function 1250) @650881</code>.</li>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> on <code>3DES</code> (<code>alg:3des:d78e295ca26a3657</code>): Replace Triple DES with AES-256-GCM for new encryption and keep Triple DES only to decrypt old data.</li>
+</ol>
+<h3 id="dated-deadlines">Dated deadlines</h3>
+<table>
+<thead><tr><th>Rule</th><th>Applies to</th><th>Deprecated</th><th>Disallowed</th><th>Jurisdiction</th></tr></thead>
+<tbody>
+<tr><td><code>QV-RSA</code></td><td>RSA under 2048 bits</td><td></td><td>now</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
+<tr><td><code>QV-RSA</code></td><td>RSA encryption with PKCS#1 v1.5 padding</td><td></td><td>now</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
+<tr><td><code>QV-RSA</code></td><td>RSA of 2048 bits or more, for signatures or OAEP</td><td>after 2028</td><td>after 2032</td><td>US federal systems &#40;NIST page of 30 Dec 2026), reference</td></tr>
+</tbody>
+</table>
+<p>These NIST dates bind US federal systems; for others they are a reference. They are for new signatures, new keys and newly protected data. Deprecated means still allowed, with some risk. NIST still allows checking old signatures, recovering old keys and reading old data &#40;legacy use).</p>
+</section>
+<section id="assets">
+<h2>Assets</h2>
+<h3 id="asset-1">Algorithms: <code>3DES</code> (<code>alg:3des:d78e295ca26a3657</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle ?anon_0_ &#40;function 84) @373448</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-3DES-ENC</code> (Plan &#40;dated)): Triple DES encryption &#40;or 2-key Triple DES in any use) is disallowed by NIST. What to do: Replace Triple DES with AES-256-GCM for new encryption and keep Triple DES only to decrypt old data. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2 Table 1; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-2">Algorithms: <code>AES</code> (<code>alg:aes:0c70a96da5607a80</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle all &#40;function 78) @373221; assets/index.android.bundle deep &#40;function 79) @373258; assets/index.android.bundle inline &#40;function 1608) @700142 &#40;+2 more)</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-3">Algorithms: <code>AES-256</code> (<code>alg:aes-256:3079453204441955</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lcom/example/demo/reactnative/MainActivity;-&gt;seal&#40;Ljava/lang/String;)[B @4; classes.dex Lcom/example/demo/reactnative/MainActivity;-&gt;seal&#40;Ljava/lang/String;)[B @13</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-4">Algorithms: <code>AES-CBC</code> (<code>alg:aes-cbc:baab5e2222e9ce4e</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle lock &#40;function 403) @418123</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-5">Algorithms: <code>AES-GCM</code> (<code>alg:aes-gcm:908f024c75c58b64</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH, MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle function 1610 @700242; classes.dex Lcom/example/demo/reactnative/MainActivity;-&gt;seal&#40;Ljava/lang/String;)[B @55</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>SYM-OK</code> (Information): Symmetric cipher with a key of 128 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-6">Algorithms: <code>DES</code> (<code>alg:des:5ba7337cb454e4a5</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle named &#40;function 77) @373184</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-DES</code> (Plan &#40;dated)): DES has a 56-bit key and can be broken today. What to do: Replace DES with AES-256-GCM and re-encrypt any stored data. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-7">Algorithms: <code>HMAC-SHA-256</code> (<code>alg:hmac-sha-256:a26bc9d21ab4bf12</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle mac &#40;function 85) @373493</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>MAC-OK</code> (Information): HMAC with SHA-2 or SHA-3; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-8">Algorithms: <code>PBKDF2</code> (<code>alg:pbkdf2:f094158c3dbd325a</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle ?anon_0_ &#40;function 407) @418303; assets/index.android.bundle derive &#40;function 88) @373637</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-PBKDF-ITER</code> (Plan &#40;dated)): PBKDF2 iteration count below the OWASP minimum for its hash &#40;SHA-256 600 000, SHA-512 220 000, SHA-1 1 400 000). What to do: Raise the PBKDF2 iteration count to at least the OWASP minimum for the hash used, or move to Argon2id. CWE: <code>CWE-916</code>. Sources: OWASP Password Storage Cheat Sheet, PBKDF2 &#40;read 2026-12-18); RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-9">Algorithms: <code>Rabbit</code> (<code>alg:rabbit:411c2867089f073c</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>UNKNOWN</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle deep &#40;function 1607) @700088</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>UNKNOWN-ALG</code> (Information): Algorithm not classified by any rule. What to do: Check the algorithm name; if it is a real algorithm, report it so a rule can be added.</li>
+</ul>
+<h3 id="asset-10">Algorithms: <code>RC4</code> (<code>alg:rc4:c50ce1df6cd217f3</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>UNKNOWN</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle part &#40;function 1606) @700039</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>WEAK-RC4</code> (Plan &#40;dated)): RC4 has known biases and can be broken today. What to do: Replace RC4 with AES-256-GCM or ChaCha20-Poly1305. CWE: <code>CWE-327</code>. Sources: NIST SP 800-131A Rev. 2; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-11">Algorithms: <code>RSA-1024</code> (<code>alg:rsa-1024:b292c97846d0f39b</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>RSA today</td><td>WEAK TODAY</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle pair &#40;function 408) @418362</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>WEAK-RSA-LT2048</code> (Fix before release): RSA key shorter than 2048 bits: weak today. Found at: <code>assets/index.android.bundle pair &#40;function 408) @418362</code>. What to do: Use RSA keys of at least 2048 bits, and plan the move to ML-KEM or ML-DSA. CWE: <code>CWE-326</code>. Sources: NIST SP 800-131A Rev. 2; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. Found at: <code>assets/index.android.bundle pair &#40;function 408) @418362</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-12">Algorithms: <code>RSA-2048</code> (<code>alg:rsa-2048:1df1f75371fb69d4</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>RSA today</td><td>FINE TODAY, quantum-vulnerable</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED, CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH, MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809; assets/index.android.bundle function 1611 @700301</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809; assets/index.android.bundle function 1611 @700301</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-13">Algorithms: <code>RSA-PKCS1-1.5</code> (<code>alg:rsa-pkcs1-1-5:12cb5ee87d18637b</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>WEAK_NOW</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>RSA today</td><td>WEAK TODAY</td></tr>
+<tr><td>Highest severity</td><td>MEDIUM</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle function 1613 @700439; assets/index.android.bundle lock &#40;function 1249) @650814; assets/index.android.bundle named &#40;function 1250) @650881</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>MEDIUM <code>QV-RSA</code> (Plan &#40;dated)): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: <code>assets/index.android.bundle function 1613 @700439; assets/index.android.bundle lock &#40;function 1249) @650814; assets/index.android.bundle named &#40;function 1250) @650881</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+<li>MEDIUM <code>WEAK-RSA-PKCS1V15-ENC</code> (Plan &#40;dated)): RSA encryption with PKCS#1 v1.5 padding is open to padding-oracle attacks; NIST disallowed it after 2023. Found at: <code>assets/index.android.bundle function 1613 @700439; assets/index.android.bundle lock &#40;function 1249) @650814; assets/index.android.bundle named &#40;function 1250) @650881</code>. What to do: Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM. CWE: <code>CWE-780</code>. Sources: NIST SP 800-131A Rev. 2 §6 Table 5: PKCS1-v1_5 padding disallowed after 2023; RBI/DoS/2026-27/410 para 140 &#40;binding on banks; applies to vendors through their bank contract).</li>
+</ul>
+<h3 id="asset-14">Algorithms: <code>RSA-PKCS1-1.5-SHA-256-2048</code> (<code>alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>RSA today</td><td>FINE TODAY, quantum-vulnerable</td></tr>
+<tr><td>Highest severity</td><td>LOW</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @483348; APK Signing Block v2 signer 1, algorithm 0x0103 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809 &#40;+1 more)</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>LOW <code>QV-RSA</code> (Depends on Android/Play): A large quantum computer could break RSA later &#40;Shor&#39;s algorithm). This is about the future, not a weakness today. Found at: <code>APK Signing Block v2 signer 1 @483348; APK Signing Block v2 signer 1, algorithm 0x0103 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809 &#40;+1 more)</code>. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures &#40;or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report &#40;open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..</li>
+</ul>
+<h3 id="asset-15">Algorithms: <code>SHA-256</code> (<code>alg:sha-256:93cc15dd4bec740c</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Highest severity</td><td>INFO</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>MEDIUM</td></tr>
+<tr><td>Evidence</td><td><code>assets/index.android.bundle hash &#40;function 80) @373289</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>INFO <code>HASH-OK</code> (Information): SHA-2 or SHA-3 hash of 256 bits or more; no quantum action needed. What to do: No action needed. Sources: NIST IR 8547 &#40;final, Oct 2026) §4.1.3.</li>
+</ul>
+<h3 id="asset-16">Keys: <code>demo</code> (<code>keydef:demo:964af18ffc686bdb</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_RESISTANT</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:aes-256:3079453204441955</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CALLED</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>classes.dex Lcom/example/demo/reactnative/MainActivity;-&gt;seal&#40;Ljava/lang/String;)[B @13</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<h3 id="asset-17">Keys: <code>RSA-2048-public-key</code> (<code>key:rsa-2048-public-key:16137d9d6c0ad654</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Status inherited from</td><td><code>alg:rsa-2048:1df1f75371fb69d4</code></td></tr>
+<tr><td>Highest severity</td><td>none</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No rule hits.</li>
+</ul>
+<p>No Protocols found in analysed code &#40;coverage: MINIMAL, 0.22% of code bytes).</p>
+<h3 id="asset-18">Certificates: <code>apk-signer:41d39f1caa8fea37</code> (<code>cert:android-debug:f5b5703cd3773efd</code>)</h3>
+<table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Status</td><td>ACTION_REQUIRED</td></tr>
+<tr><td>Quantum status</td><td>QUANTUM_VULNERABLE</td></tr>
+<tr><td>Highest severity</td><td>HIGH</td></tr>
+<tr><td>Owner</td><td><code>CBOMatic React Native demo</code></td></tr>
+<tr><td>Usage</td><td>CONFIG</td></tr>
+<tr><td>Confidence</td><td>HIGH</td></tr>
+<tr><td>Evidence</td><td><code>APK Signing Block v2 signer 1 @483348; APK Signing Block v3 signer 1 API 24-2147483647 @484809</code></td></tr>
+<tr><td>Source</td><td>observed</td></tr>
+</tbody>
+</table>
+<ul>
+<li>HIGH <code>CERT-DEBUG-SIGNER</code> (Fix before release): A release APK is signed with the Android debug certificate. What to do: Sign the release with your own release or upload key, never the debug key.</li>
+</ul>
+</section>
+<section id="library-capabilities">
+<h2>Library capabilities (not evidence of use)</h2>
+<ul>
+<li>Component note MEDIUM <code>JS-CRYPTOJS-PASSPHRASE</code> on <code>crypto-js</code>: crypto-js passphrase mode derives keys with MD5, one iteration. Check whether `CryptoJS[.]AES[.]encrypt` is called with a string key. What to do: Pass a random key &#40;a WordArray) and an IV to CryptoJS[.]AES[.]encrypt instead of a passphrase string.</li>
+</ul>
+</section>
+<section id="protector-findings">
+<h2>Protector findings</h2>
+<p>No protector findings. These are kept out of the app&#39;s counts.</p>
+</section>
+<section id="coverage">
+<h2>Coverage</h2>
+<p>Coverage: MINIMAL (0.22% of code bytes analysed: 2320 of 1028524 bytes). Scan complete: yes.</p>
+<p>This inventory is a lower bound.</p>
+<table>
+<thead><tr><th>Signal</th><th>Affects</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td><code>CODE-SHARE</code></td><td>MINIMAL</td><td><code>0.22% of code bytes analysed &#40;2320 of 1028524)</code></td></tr>
+<tr><td><code>FRAMEWORK-RN</code></td><td>MINIMAL</td><td><code>React Native: JavaScript and Hermes code is not analysed, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode &#40;1026204 code bytes, DEX 2320)</code></td></tr>
+<tr><td><code>HERMES-NOT-FOLLOWED</code></td><td>REDUCED</td><td><code>1 use of crypto-js in the React Native code could not be followed. Algorithms used there can be missing from this list. File&#40;s): assets/index.android.bundle</code></td></tr>
+<tr><td><code>HERMES-NOT-FOLLOWED</code></td><td>REDUCED</td><td><code>2 uses of jsencrypt in the React Native code could not be followed. Algorithms used there can be missing from this list. File&#40;s): assets/index.android.bundle</code></td></tr>
+<tr><td><code>HERMES-NOT-FOLLOWED</code></td><td>REDUCED</td><td><code>3 uses of node-forge in the React Native code could not be followed. Algorithms used there can be missing from this list. File&#40;s): assets/index.android.bundle</code></td></tr>
+</tbody>
+</table>
+<p>Not analysed:</p>
+<ul>
+<li><code>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</code></li>
+<li><code>JavaScript and Hermes code &#40;React Native) is not analysed, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode; for the rest only its strings are scanned.</code></li>
+<li><code>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</code></li>
+<li><code>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, and JavaScript call sites, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode &#40;of the rest only strings are scanned).</code></li>
+</ul>
+<ul>
+<li>Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.</li>
+<li>Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, and JavaScript call sites, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode &#40;of the rest only strings are scanned).</li>
+<li>Native libraries &#40;.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.</li>
+</ul>
+<table>
+<thead><tr><th>Analyzer</th><th>Code</th><th>Status</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td><code>material</code></td><td><code>PEM-MALFORMED - a text block that should hold a key or certificate cannot be decoded</code></td><td>SKIPPED</td><td><code>assets/index.android.bundle</code></td></tr>
+</tbody>
+</table>
+</section>
+<section id="method-and-limits">
+<h2>Method and limits</h2>
+<p>Method and limits, text version 1.</p>
+<ul>
+<li>CBOMatic performs static analysis of the binary artefact &#40;APK, <code>.apks</code> set or AAB). It does not run the app, does not decompile it to source and does not observe network traffic.</li>
+<li>Usage kinds: CALLED means the app&#39;s code calls a crypto API with this algorithm; CONFIG means a configuration file &#40;for example the network security config) selects it; CAPABILITY means a library contains it, which is not evidence that the app uses it. Counts and tables cover CALLED and CONFIG only.</li>
+<li>Coverage states how much of the code was analysed &#40;share of code bytes, with signals such as protectors, frameworks and code loaded at runtime). When coverage is not FULL, the inventory is a lower bound.</li>
+<li>Values that cannot be seen in the binary are marked with footnotes [F1] to [F7] in the CSV files; vendor statements from the supplement file are marked as declared.</li>
+<li>Quantum-vulnerability findings are not CVEs. Status and quantum status follow the rule pack named in the disclaimer and the evaluation date.</li>
+<li>This report is an inventory aid, not an audit opinion or a certification.</li>
+</ul>
+</section>
+<section id="disclaimer">
+<h2>Disclaimer</h2>
+<p>Generated by CBOMatic <code>0.2.0</code> with rule pack <code>2027.01.0</code> on reproducible build, evaluated as of 2027-01-01, from static analysis of <code>demo-react-native.apk</code> (SHA-256 <code>82372a52e06a4aa49d314818331adcc9ed31a068bedf476392a2c744230449a1</code>). Coverage: MINIMAL (0.22% of code bytes analysed). Artefact role: <code>unknown</code>. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.</p>
+</section>
+</body>
+</html>

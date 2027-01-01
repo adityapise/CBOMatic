@@ -37,6 +37,9 @@ internal class HbcImage(private val version: Int) {
     var objectValues = ByteArray(0)
     var shapes = emptyList<Pair<Int, Int>>()
 
+    /** The largest file [build] can make. */
+    var capacity = 1 shl 16
+
     var functionHeaders = 0
     var smallStrings = 0
     var overflowStrings = 0
@@ -47,7 +50,7 @@ internal class HbcImage(private val version: Int) {
 
     fun build(): ByteArray {
         val old = version == 96
-        val out = ByteBuffer.allocate(1 shl 16).order(ByteOrder.LITTLE_ENDIAN)
+        val out = ByteBuffer.allocate(capacity).order(ByteOrder.LITTLE_ENDIAN)
         out.putLong(0, 0x1F1903C103BC1FC6L).putInt(8, version)
         val smallSize = if (old) 16 else 12
         val storage = java.io.ByteArrayOutputStream()

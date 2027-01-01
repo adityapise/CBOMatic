@@ -61,7 +61,7 @@ public class TlsCodeDetector(private val index: DexIndex, private val usage: Usa
         val out = mutableListOf<TlsCodeCandidate>()
         fun add(code: String, loc: Location, type: String, anyOf: Set<String>) {
             attribution.locate(loc).forEach { l ->
-                out += TlsCodeCandidate(CodeFinding(l, Attribution.hint(l.symbol), usage, Confidence.HIGH, SinkRules.ANALYZER, code, SinkRules.TLS_STACK), dotted(type), anyOf.map(::dotted))
+                out += TlsCodeCandidate(CodeFinding(l, Attribution.codeHint(l.symbol), usage, Confidence.HIGH, SinkRules.ANALYZER, code, SinkRules.TLS_STACK), dotted(type), anyOf.map(::dotted))
             }
         }
         for ((type, info) in index.classes) {
@@ -209,7 +209,7 @@ public class TlsCodeDetector(private val index: DexIndex, private val usage: Usa
             val target = listOf(dotted(ALLOW_ALL))
             return classes.filter { it != target[0] && !it.startsWith(APACHE_SSL_DOTTED) && hierarchy.isOrExtends(it, target) }.sorted().map { c ->
                 val symbol = descriptor(c)
-                CodeFinding(Location(entry, symbol, null), Attribution.hint(symbol), usage, Confidence.HIGH, SinkRules.ANALYZER, HOSTNAME_ALL, SinkRules.TLS_STACK)
+                CodeFinding(Location(entry, symbol, null), Attribution.codeHint(symbol), usage, Confidence.HIGH, SinkRules.ANALYZER, HOSTNAME_ALL, SinkRules.TLS_STACK)
             }
         }
 

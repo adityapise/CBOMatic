@@ -1,0 +1,413 @@
+Bytecode File Information:
+  Bytecode version number: 96
+  Source hash: 0d16e19e3dee64e81ccc55a51a36fc3f6b975451
+  Function count: 23
+  String count: 22
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..5]: global
+s2[ASCII, 15..19]: same1
+s3[ASCII, 35..39]: same2
+i4[ASCII, 4..4] #00018270: a
+i5[ASCII, 6..12] #587D0BFF: changed
+i6[ASCII, 12..15] #12A3009E: deps
+i7[ASCII, 20..29] #AB1C2C6B: __esModule
+i8[ASCII, 29..35] #C765D706: exports
+i9[ASCII, 40..42] #FDDAE4AD: __d
+i10[ASCII, 42..48] #87C684D6: defined
+i11[ASCII, 49..54] #D200F2B2: circle
+i12[ASCII, 55..61] #58C8FB17: outside
+i13[ASCII, 60..66] #47441A08: default
+i14[ASCII, 66..70] #086BF7E9: twice
+i15[ASCII, 71..74] #3506ADF5: fake
+i16[ASCII, 75..79] #4C29DE53: first
+i17[ASCII, 80..84] #2094DEA9: inner
+i18[ASCII, 84..86] #7EEDC6E6: run
+i19[ASCII, 87..90] #41ACC4CC: make
+i20[ASCII, 91..96] #26525A06: second
+i21[ASCII, 97..100] #C318DB2A: swap
+
+Array Buffer:
+[int 10]
+[int 11]
+[int 30]
+[int 31]
+[int 10]
+[int 11]
+[int 20]
+Function<global>(1 params, 18 registers, 0 symbols):
+    DeclareGlobalVar  "deps"
+    CreateEnvironment r0
+    GetGlobalObject   r1
+    TryGetById        r6, r1, 1, "__d"
+    LoadConstUndefined r4
+    CreateClosure     r5, r0, Function<>
+    LoadConstUInt8    r3, 1
+    NewArrayWithBuffer r2, 1, 1, 0
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r5, r0, Function<>
+    LoadConstUInt8    r3, 2
+    NewArrayWithBuffer r2, 1, 1, 5
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r5, r0, Function<>
+    LoadConstUInt8    r3, 10
+    NewArrayWithBuffer r2, 1, 1, 10
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r3, r0, Function<>
+    LoadConstUInt8    r5, 11
+    NewArrayWithBuffer r2, 1, 1, 15
+    Call4             r2, r6, r4, r3, r5, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r3, r0, Function<>
+    LoadConstUInt8    r7, 20
+    NewArray          r2, 0
+    Call4             r2, r6, r4, r3, r7, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r3, r0, Function<>
+    NewArray          r2, 0
+    Call4             r2, r6, r4, r3, r7, r2
+    TryGetById        r7, r1, 1, "__d"
+    CreateClosure     r6, r0, Function<>
+    LoadConstUInt8    r3, 3
+    NewArrayWithBuffer r2, 3, 3, 21
+    Call4             r2, r7, r4, r6, r3, r2
+    TryGetById        r7, r1, 1, "__d"
+    CreateClosure     r6, r0, Function<>
+    LoadConstUInt8    r3, 4
+    NewArrayWithBuffer r2, 1, 1, 0
+    Call4             r2, r7, r4, r6, r3, r2
+    NewArrayWithBuffer r2, 1, 1, 0
+    PutById           r1, r2, 1, "deps"
+    TryGetById        r7, r1, 1, "__d"
+    GetByIdShort      r6, r1, 2, "deps"
+    CreateClosure     r3, r0, Function<>
+    LoadConstUInt8    r2, 5
+    Call4             r2, r7, r4, r3, r2, r6
+    GetByIdShort      r3, r1, 2, "deps"
+    LoadConstZero     r2
+    PutByVal          r3, r2, r5
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r5, r0, Function<>
+    LoadConstUInt8    r3, 6
+    NewArrayWithBuffer r2, 1, 1, 0
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r5, r0, Function<>
+    LoadConstUInt8    r3, 30
+    NewArrayWithBuffer r2, 1, 1, 15
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r6, r1, 1, "__d"
+    CreateClosure     r5, r0, Function<>
+    LoadConstUInt8    r3, 31
+    NewArrayWithBuffer r2, 1, 1, 10
+    Call4             r2, r6, r4, r5, r3, r2
+    TryGetById        r3, r1, 1, "__d"
+    CreateClosure     r2, r0, Function<>
+    LoadConstUInt8    r1, 32
+    NewArrayWithBuffer r0, 1, 1, 10
+    Call4             r0, r3, r4, r2, r1, r0
+    Ret               r0
+
+Function<>(8 params, 12 registers, 1 symbols):
+    CreateEnvironment r1
+    LoadParam         r2, 7
+    LoadConstZero     r0
+    GetByVal          r3, r2, r0
+    LoadParam         r2, 2
+    LoadConstUndefined r0
+    Call2             r2, r2, r0, r3
+    StoreToEnvironment r1, 0, r2
+    CreateClosure     r2, r1, Function<same1>
+    LoadParam         r1, 6
+    PutById           r1, r2, 1, "run"
+    Ret               r0
+
+Function<same1>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r2, r0, 0
+    GetByIdShort      r1, r2, 1, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<>(8 params, 12 registers, 1 symbols):
+    CreateEnvironment r1
+    LoadParam         r2, 7
+    LoadConstZero     r0
+    GetByVal          r3, r2, r0
+    LoadParam         r2, 2
+    LoadConstUndefined r0
+    Call2             r2, r2, r0, r3
+    StoreToEnvironment r1, 0, r2
+    CreateClosure     r2, r1, Function<same2>
+    LoadParam         r1, 6
+    PutById           r1, r2, 1, "run"
+    Ret               r0
+
+Function<same2>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r2, r0, 0
+    GetByIdShort      r1, r2, 1, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<>(8 params, 11 registers, 0 symbols):
+    LoadParam         r1, 7
+    LoadConstZero     r0
+    GetByVal          r2, r1, r0
+    LoadParam         r1, 2
+    LoadConstUndefined r0
+    Call2             r2, r1, r0, r2
+    GetByIdShort      r1, r2, 1, "make"
+    Call1             r2, r1, r2
+    LoadParam         r1, 5
+    PutById           r1, r2, 1, "exports"
+    Ret               r0
+
+Function<>(8 params, 11 registers, 0 symbols):
+    LoadParam         r1, 7
+    LoadConstZero     r0
+    GetByVal          r2, r1, r0
+    LoadParam         r1, 2
+    LoadConstUndefined r0
+    Call2             r2, r1, r0, r2
+    GetByIdShort      r1, r2, 1, "make"
+    Call1             r2, r1, r2
+    LoadParam         r1, 5
+    PutById           r1, r2, 1, "exports"
+    Ret               r0
+
+Function<>(8 params, 2 registers, 0 symbols):
+    LoadConstUInt8    r1, 1
+    LoadParam         r0, 6
+    PutById           r0, r1, 1, "first"
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<>(8 params, 2 registers, 0 symbols):
+    LoadConstUInt8    r1, 2
+    LoadParam         r0, 6
+    PutById           r0, r1, 1, "second"
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<>(8 params, 13 registers, 3 symbols):
+    CreateEnvironment r1
+    LoadParam         r4, 2
+    LoadParam         r2, 6
+    LoadParam         r3, 7
+    StoreToEnvironment r1, 0, r4
+    StoreToEnvironment r1, 1, r3
+    LoadConstZero     r0
+    GetByVal          r3, r3, r0
+    LoadConstUndefined r0
+    Call2             r3, r4, r0, r3
+    StoreToEnvironment r1, 2, r3
+    CreateClosure     r3, r1, Function<>
+    PutById           r2, r3, 1, "swap"
+    CreateClosure     r3, r1, Function<twice>
+    PutById           r2, r3, 2, "twice"
+    CreateClosure     r1, r1, Function<defined>
+    PutById           r2, r1, 3, "defined"
+    Ret               r0
+
+Function<>(1 params, 12 registers, 0 symbols):
+    GetEnvironment    r2, 0
+    LoadFromEnvironment r3, r2, 0
+    LoadFromEnvironment r1, r2, 1
+    LoadConstUInt8    r0, 1
+    GetByVal          r1, r1, r0
+    LoadConstUndefined r0
+    Call2             r1, r3, r0, r1
+    StoreToEnvironment r2, 2, r1
+    Ret               r0
+
+Function<twice>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r2, r0, 2
+    GetByIdShort      r1, r2, 1, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<defined>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r2, r0, 0
+    LoadFromEnvironment r1, r0, 1
+    LoadConstUInt8    r0, 2
+    GetByVal          r1, r1, r0
+    LoadConstUndefined r0
+    Call2             r2, r2, r0, r1
+    GetByIdShort      r1, r2, 1, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<>(8 params, 4 registers, 2 symbols):
+    CreateEnvironment r0
+    LoadParam         r3, 7
+    LoadParam         r1, 2
+    StoreToEnvironment r0, 0, r1
+    StoreToEnvironment r0, 1, r3
+    LoadConstUInt8    r2, 11
+    LoadConstZero     r1
+    PutByVal          r3, r1, r2
+    CreateClosure     r1, r0, Function<changed>
+    LoadParam         r0, 6
+    PutById           r0, r1, 1, "changed"
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<changed>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r2, r0, 0
+    LoadFromEnvironment r1, r0, 1
+    LoadConstZero     r0
+    GetByVal          r1, r1, r0
+    LoadConstUndefined r0
+    Call2             r2, r2, r0, r1
+    GetByIdShort      r1, r2, 1, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<>(8 params, 2 registers, 2 symbols):
+    CreateEnvironment r0
+    LoadParam         r1, 2
+    StoreToEnvironment r0, 0, r1
+    LoadParam         r1, 7
+    StoreToEnvironment r0, 1, r1
+    CreateClosure     r1, r0, Function<outside>
+    LoadParam         r0, 6
+    PutById           r0, r1, 1, "outside"
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<outside>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r2, r0, 0
+    LoadFromEnvironment r1, r0, 1
+    LoadConstZero     r0
+    GetByVal          r1, r1, r0
+    LoadConstUndefined r0
+    Call2             r2, r2, r0, r1
+    GetByIdShort      r1, r2, 1, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<>(8 params, 13 registers, 1 symbols):
+    CreateEnvironment r1
+    LoadParam         r2, 7
+    LoadConstZero     r0
+    GetByVal          r3, r2, r0
+    LoadParam         r2, 2
+    LoadConstUndefined r0
+    Call2             r4, r2, r0, r3
+    JmpFalse          L1, r4
+    GetByIdShort      r3, r4, 1, "__esModule"
+    Mov               r2, r4
+    JmpTrue           L2, r3
+L1:
+    NewObject         r3
+    GetByIdShort      r4, r4, 2, "inner"
+    PutNewOwnByIdShort r3, r4, "default"
+    Mov               r2, r3
+L2:
+    StoreToEnvironment r1, 0, r2
+    CreateClosure     r2, r1, Function<fake>
+    LoadParam         r1, 6
+    PutById           r1, r2, 1, "fake"
+    Ret               r0
+
+Function<fake>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r0, r0, 0
+    GetByIdShort      r2, r0, 1, "default"
+    GetByIdShort      r1, r2, 2, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Function<>(8 params, 11 registers, 0 symbols):
+    LoadParam         r1, 7
+    LoadConstZero     r0
+    GetByVal          r2, r1, r0
+    LoadParam         r1, 2
+    LoadConstUndefined r0
+    Call2             r1, r1, r0, r2
+    GetByIdShort      r2, r1, 1, "a"
+    LoadParam         r1, 6
+    PutById           r1, r2, 1, "a"
+    Ret               r0
+
+Function<>(8 params, 11 registers, 0 symbols):
+    LoadParam         r1, 7
+    LoadConstZero     r0
+    GetByVal          r2, r1, r0
+    LoadParam         r1, 2
+    LoadConstUndefined r0
+    Call2             r1, r1, r0, r2
+    GetByIdShort      r2, r1, 1, "a"
+    LoadParam         r1, 6
+    PutById           r1, r2, 1, "a"
+    Ret               r0
+
+Function<>(8 params, 2 registers, 2 symbols):
+    CreateEnvironment r0
+    LoadParam         r1, 2
+    StoreToEnvironment r0, 0, r1
+    LoadParam         r1, 7
+    StoreToEnvironment r0, 1, r1
+    CreateClosure     r1, r0, Function<circle>
+    LoadParam         r0, 6
+    PutById           r0, r1, 1, "circle"
+    LoadConstUndefined r0
+    Ret               r0
+
+Function<circle>(2 params, 11 registers, 0 symbols):
+    GetEnvironment    r0, 0
+    LoadFromEnvironment r2, r0, 0
+    LoadFromEnvironment r1, r0, 1
+    LoadConstZero     r0
+    GetByVal          r1, r1, r0
+    LoadConstUndefined r0
+    Call2             r0, r2, r0, r1
+    GetByIdShort      r2, r0, 1, "a"
+    GetByIdShort      r1, r2, 2, "run"
+    LoadParam         r0, 1
+    Call2             r0, r1, r2, r0
+    Ret               r0
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+
+Debug scope descriptor table:
+  0x0000  end of debug scope descriptor table
+
+Textified callees table:
+  0x0000  end of textified callees table
+
+Debug string table:
+  0x0000  end of debug string table

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "tool": {
     "version": "0.1.0-dev",
-    "rulePack": "default 2026.12.1",
-    "rulePackDate": "2026-12-29",
+    "rulePack": "default 2027.01.0",
+    "rulePackDate": "2027-01-01",
     "pinDbDate": "2026-12-19",
     "registryLastUpdated": "2026-02-24",
     "identityScheme": 1
@@ -139,14 +139,14 @@
       "severity": "LOW",
       "bomRef": "proto:tls-platform:4c7d35e1d0bb55ac",
       "asset": "TLS",
-      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+      "whatToDo": "Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date."
     },
     {
       "ruleId": "QV-TLS-KEX",
       "severity": "LOW",
       "bomRef": "proto:tls-platform:58233fadcd79dedf",
       "asset": "TLS",
-      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+      "whatToDo": "Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date."
     }
   ],
   "exit": {

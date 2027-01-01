@@ -53,6 +53,17 @@ class StdoutLineTest {
     }
 
     @Test
+    fun `the two signals that set the level are shown, not the first two`() {
+        val inv = withSignals(
+            CoverageLevel.MINIMAL, 0,
+            CoverageSignal("DEX-IN-ARCHIVE", "packed code", CoverageLevel.REDUCED, emptyList()),
+            CoverageSignal("DEX-OTHER-NAME", "renamed code", CoverageLevel.REDUCED, emptyList()),
+            CoverageSignal("PROTECTOR-NAMED:DexGuard", "", CoverageLevel.MINIMAL, emptyList()),
+        )
+        assertEquals("coverage MINIMAL (packed code; protector: DexGuard)", StdoutLine.head(inv).substringAfter("high; "))
+    }
+
+    @Test
     fun `a cross-platform app leads with the framework sentence`() {
         val inv = withSignals(
             CoverageLevel.MINIMAL, 5,

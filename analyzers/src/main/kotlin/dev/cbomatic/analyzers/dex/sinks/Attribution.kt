@@ -5,6 +5,7 @@ import dev.cbomatic.analyzers.dex.DexIndex
 import dev.cbomatic.analyzers.dex.Instantiation
 import dev.cbomatic.analyzers.dex.MergedLambda
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 
 /**
  * Follows synthetic code to the method that owns it (§5.1.2, P06b owner decision 2):
@@ -34,7 +35,7 @@ public class Attribution(
         val cls = symbol.substringBefore("->")
         val method = symbol.substringAfter("->").substringBefore("(")
         val next: List<Location> = when {
-            OUTLINE.any { it in cls } || method.startsWith(LAMBDA_METHOD) -> callers[cls to method].orEmpty()
+            isOutline(cls) || method.startsWith(LAMBDA_METHOD) -> callers[cls to method].orEmpty()
             LAMBDA.any { it in cls } -> creatorsOf(cls, loc).ifEmpty { enclosed(cls, loc) }
             // R8 drops EnclosingMethod when it merges `$1`-style classes; the class id picks the creator instead.
             ANONYMOUS.containsMatchIn(cls) && cls in merged -> creatorsOf(cls, loc).ifEmpty { enclosed(cls, loc) }
@@ -77,6 +78,12 @@ public class Attribution(
         public val NONE: Attribution = Attribution(emptyList(), emptyMap(), emptyList())
 
         public fun of(index: DexIndex): Attribution = Attribution(index.instantiations, index.enclosingMethods, index.callSites, index.mergedLambdas)
+
+        /** An R8 or D8 outline helper: its callers can be in another DEX file, where they are not seen. */
+        public fun isOutline(cls: String): Boolean = OUTLINE.any { it in cls }
+
+        /** [hint] as the typed owner hint of a finding in compiled code. */
+        public fun codeHint(symbol: String?): OwnerHint.CodePackage? = hint(symbol)?.let(OwnerHint::CodePackage)
 
         /** The component hint: the dotted outer class of [symbol] (`Lcom/x/Foo$1;->m()V` → `com.x.Foo`). */
         public fun hint(symbol: String?): String? {

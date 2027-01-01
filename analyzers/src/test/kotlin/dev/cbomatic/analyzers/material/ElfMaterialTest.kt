@@ -5,6 +5,7 @@ import dev.cbomatic.analyzers.material.MaterialTestSupport.hex
 import dev.cbomatic.analyzers.material.MaterialTestSupport.scanNative
 import dev.cbomatic.api.CertificateFound
 import dev.cbomatic.api.Confidence
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PinFound
 import dev.cbomatic.api.PublicKeyFound
 import dev.cbomatic.fixtures.CertBuilder
@@ -26,7 +27,7 @@ class ElfMaterialTest {
         assertEquals(b64(ec.public.encoded), key.spkiBase64)
         assertEquals(Confidence.MEDIUM, key.confidence)
         assertEquals("lib/arm64-v8a/libapp.so", key.loc.file)
-        assertEquals("lib/arm64-v8a/libapp.so", key.componentHint)
+        assertEquals(OwnerHint.NativeFile("lib/arm64-v8a/libapp.so"), key.componentHint)
         assertEquals(MaterialAnalyzer.ID, key.analyzer)
         assertTrue(key.loc.offset!! > 0)
     }

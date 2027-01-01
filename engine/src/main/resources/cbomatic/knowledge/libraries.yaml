@@ -130,6 +130,14 @@
   notes: [LIB-DEPRECATED]
   source: "own"
   licence: own
+# Only the `dynamite` package (A03d): its PathClassLoader-type sites become a note. Not all of com.google.android.gms.
+- name: play-services-dynamite
+  display: "Google Play services (module loader)"
+  kind: LIBRARY
+  ecosystem: android
+  packagePrefixes: ["com.google.android.gms.dynamite."]
+  source: "own"
+  licence: own
 - name: npci-cl
   display: "NPCI CL"
   kind: LIBRARY

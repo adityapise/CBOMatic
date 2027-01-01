@@ -111,7 +111,8 @@ library or native files. Empty means: not marked. The owner is in `findings.csv`
 A key or certificate gets this mark when every place where it was found is a setting or file in library or native files.
 The mark says where it is, not whose code it is. A native file can be the vendor's own code. It gets no mark when any
 place is outside them, in compiled app code (for example `libapp.so` or `libil2cpp.so`), or in code whose owner is not
-known or only guessed. It gets no mark at all when the scan is partial or findings were dropped.
+known or only guessed. It gets no mark at all when the scan is partial or findings were dropped. In a library file (AAR or
+JAR), the library's own code and native files do not count.
 
 **The scan does not show whether the app uses it.** The mark removes no finding and changes no severity.
 
@@ -147,6 +148,26 @@ File `certin-product.csv`. The options win over the supplement.
 Extra rows give the package name, the version, the SHA-256 of the scanned file and of the signer certificate, and the
 artefact role. The app-signing certificate of an app on Google Play is not in an AAB: use `--app-signing-cert-sha256` or the
 **supplement** field `product.appSigningCertSha256`.
+
+## A library file (AAR or JAR)
+
+The files and column headers are the same. These values differ:
+
+| Element | Value |
+|---|---|
+| Model Name, Version | the library's, with the source; without a version: "Vendor to declare" |
+| Package name | the package name of an AAR's manifest; "n/a (library)" for a JAR |
+| versionCode, signer and app-signing certificate | "n/a (library)" |
+| Footnote F2 | "Not determined: the scan could not read this value from the library file" |
+| Software Dependencies | what the file bundles; libraries it needs but does not contain are not checked |
+| Attestations | "Vendor to declare" |
+| Platform default (TLS versions, bare `AES`) | "depends on the device and on the app that uses this library" |
+| Owner (Table 9 "List") | the library, or the part that it bundles |
+| PSB component type | "Library (SDK)" |
+| RBI scope | "This library file only"; "Not visible in a library file" |
+
+In the CBOM, `group` and `purl` (`pkg:maven/...`) are written only when group, name and version all come from the file's
+`pom.properties` and most classes sit under that group. A name or version from your options or your supplement gives none.
 
 ## RSA today, and what is to check
 

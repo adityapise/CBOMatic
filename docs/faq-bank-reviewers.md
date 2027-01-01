@@ -47,7 +47,9 @@ Not automatically. Ask for the reason:
 | Reason | What you can ask for |
 |---|---|
 | A protector hides the code | a scan of the same release before protection |
-| Flutter, React Native or .NET app | this is expected; ask for a separate list of the cryptography in the Dart, JavaScript or .NET code |
+| The app can load more code while it runs (`DYNAMIC-LOAD`) | ask which code is loaded and where it comes from; scan that code too |
+| Flutter or .NET app | this is expected; ask for a separate list of the cryptography in the Dart or .NET code |
+| React Native app | this is expected: of the JavaScript code only calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode are read. Ask for a separate list of the cryptography in the rest |
 | Only one part of a split app was scanned | a scan of the AAB or of all split APKs |
 
 **Does FULL mean that nothing is missing?**

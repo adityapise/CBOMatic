@@ -1,0 +1,495 @@
+Bytecode File Information:
+  Bytecode version number: 98
+  Source hash: 8d204af510d987d409a1f09a069dae444ece06e7
+  Function count: 17
+  String count: 23
+  BigInt count: 0
+  String Kind Entry count: 2
+  RegExp count: 0
+  StringSwitchImm count: 0
+  Segment ID: 0
+  CommonJS module count: 0
+  CommonJS module count (static): 0
+  Function source count: 0
+  Bytecode options:
+    staticBuiltins: 0
+    cjsModulesStaticallyResolved: 0
+
+Global String Table:
+s0[ASCII, 0..-1]: 
+s1[ASCII, 0..21]: _interopRequireDefault
+s2[ASCII, 22..27]: global
+i3[ASCII, 28..33] #9615E9FA: Object
+i4[ASCII, 34..36] #FDDAE4AD: __d
+i5[ASCII, 37..46] #AB1C2C6B: __esModule
+i6[ASCII, 47..52] #9F836EBF: cipher
+i7[ASCII, 53..59] #47441A08: default
+i8[ASCII, 60..73] #F974074A: defineProperty
+i9[ASCII, 74..80] #4A9C5802: encrypt
+i10[ASCII, 81..90] #DF638EB0: enumerable
+i11[ASCII, 91..97] #C765D706: exports
+i12[ASCII, 98..102] #DCF1B617: fixed
+i13[ASCII, 103..107] #2D22732F: forge
+i14[ASCII, 108..110] #CC29D6D5: get
+i15[ASCII, 111..114] #E3A818AE: late
+i16[ASCII, 115..118] #41ACC4CC: make
+i17[ASCII, 119..123] #54F6235C: other
+i18[ASCII, 124..128] #DD8529AF: plain
+i19[ASCII, 129..132] #3B81F200: seal
+i20[ASCII, 133..137] #93B2F35E: start
+i21[ASCII, 138..142] #DF50693D: value
+i22[ASCII, 143..151] #1FAEC8A4: viaGetter
+
+Literal Value Buffer:
+[int 1]
+[int 2]
+[int 4]
+[int 3]
+[int 4]
+Function<global>(1 params, 19 registers, 0 numbers, 0 non-pointers):
+    CreateTopLevelEnvironment r4, 0
+    LoadConstUndefined r2
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r3, r4, Function<>
+    NewArrayWithBuffer r7, 4, 4, 0
+    LoadConstUndefined r6
+    LoadConstZero     r5
+    Call4             r2, r2, r6, r3, r5, r7
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r6, r4, Function<>
+    NewArray          r3, 0
+    LoadConstUndefined r5
+    LoadConstUInt8    r7, 1
+    Call4             r2, r2, r5, r6, r7, r3
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r5, r4, Function<>
+    NewArray          r6, 0
+    LoadConstUndefined r7
+    LoadConstUInt8    r3, 2
+    Call4             r2, r2, r7, r5, r3, r6
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r7, r4, Function<>
+    NewArrayWithBuffer r5, 1, 1, 17
+    LoadConstUndefined r3
+    LoadConstUInt8    r6, 3
+    Call4             r2, r2, r3, r7, r6, r5
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r3, r4, Function<>
+    NewArray          r7, 0
+    LoadConstUndefined r6
+    LoadConstUInt8    r5, 4
+    Call4             r2, r2, r6, r3, r5, r7
+    Mov               r1, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "__d"
+    CreateClosure     r4, r4, Function<>
+    NewArray          r6, 0
+    LoadConstUndefined r3
+    LoadConstUInt8    r5, 5
+    Call4             r2, r2, r3, r4, r5, r6
+    Mov               r1, r2
+    Ret               r1
+
+Function<>(8 params, 18 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r3, r3, 14
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r3, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r3, 2, r2
+    LoadParam         r2, 4
+    StoreToEnvironment r3, 3, r2
+    LoadParam         r2, 5
+    StoreToEnvironment r3, 4, r2
+    LoadParam         r2, 6
+    StoreToEnvironment r3, 5, r2
+    LoadParam         r2, 7
+    StoreToEnvironment r3, 6, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r3, 7, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r3, 8, r2
+    LoadConstUndefined r2
+    StoreNPToEnvironment r3, 9, r2
+    LoadFromEnvironment r2, r3, 1
+    LoadFromEnvironment r1, r3, 6
+    GetByIndex        r1, r1, 0
+    LoadConstUndefined r5
+    Call2             r2, r2, r5, r1
+    StoreToEnvironment r3, 7, r2
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "Object"
+    GetByIdShort      r5, r2, 1, "defineProperty"
+    LoadFromEnvironment r1, r3, 5
+    NewObject         r6
+    LoadConstTrue     r4
+    DefineOwnById     r6, r4, 0, 21
+    LoadConstString   r4, "__esModule"
+    Call4             r0, r5, r2, r1, r4, r6
+    LoadFromEnvironment r5, r3, 5
+    LoadFromEnvironment r2, r3, 5
+    LoadConstZero     r1
+    LoadConstUndefined r1
+    PutByIdLoose      r2, r1, 1, "late"
+    PutByIdLoose      r5, r1, 2, "seal"
+    LoadFromEnvironment r1, r3, 7
+    LoadFromEnvironment r5, r3, 1
+    LoadFromEnvironment r2, r3, 6
+    GetByIndex        r2, r2, 1
+    LoadConstUndefined r4
+    Call2             r5, r5, r4, r2
+    LoadConstUndefined r4
+    Call2             r1, r1, r4, r5
+    StoreToEnvironment r3, 8, r1
+    LoadFromEnvironment r1, r3, 7
+    LoadFromEnvironment r4, r3, 1
+    LoadFromEnvironment r5, r3, 6
+    GetByIndex        r5, r5, 2
+    LoadConstUndefined r2
+    Call2             r4, r4, r2, r5
+    LoadConstUndefined r2
+    Call2             r1, r1, r2, r4
+    StoreToEnvironment r3, 9, r1
+    LoadFromEnvironment r1, r3, 5
+    CreateClosure     r2, r3, Function<seal>
+    StoreToEnvironment r3, 10, r2
+    PutByIdLoose      r1, r2, 2, "seal"
+    LoadFromEnvironment r2, r3, 5
+    CreateClosure     r1, r3, Function<late>
+    StoreToEnvironment r3, 11, r1
+    PutByIdLoose      r2, r1, 1, "late"
+    LoadFromEnvironment r1, r3, 5
+    CreateClosure     r2, r3, Function<plain>
+    StoreToEnvironment r3, 12, r2
+    PutByIdLoose      r1, r2, 3, "plain"
+    LoadFromEnvironment r2, r3, 5
+    CreateClosure     r1, r3, Function<other>
+    StoreToEnvironment r3, 13, r1
+    PutByIdLoose      r2, r1, 4, "other"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(8 params, 4 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 8
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r1, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r1, 2, r2
+    LoadParam         r2, 4
+    StoreToEnvironment r1, 3, r2
+    LoadParam         r2, 5
+    StoreToEnvironment r1, 4, r2
+    LoadParam         r2, 6
+    StoreToEnvironment r1, 5, r2
+    LoadParam         r2, 7
+    StoreToEnvironment r1, 6, r2
+    CreateClosure     r2, r1, Function<_interopRequireDefault>
+    StoreToEnvironment r1, 7, r2
+    LoadFromEnvironment r2, r1, 4
+    LoadFromEnvironment r3, r1, 7
+    PutByIdLoose      r2, r3, 0, "exports"
+    LoadFromEnvironment r3, r1, 4
+    GetByIdShort      r3, r3, 0, "exports"
+    LoadConstTrue     r2
+    PutByIdLoose      r3, r2, 1, "__esModule"
+    LoadFromEnvironment r2, r1, 4
+    GetByIdShort      r2, r2, 0, "exports"
+    LoadFromEnvironment r1, r1, 4
+    GetByIdShort      r1, r1, 0, "exports"
+    PutByIdLoose      r2, r1, 2, "default"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(8 params, 18 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r3, r3, 7
+    LoadParam         r1, 1
+    StoreToEnvironment r3, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r3, 1, r1
+    LoadParam         r1, 3
+    StoreToEnvironment r3, 2, r1
+    LoadParam         r1, 4
+    StoreToEnvironment r3, 3, r1
+    LoadParam         r1, 5
+    StoreToEnvironment r3, 4, r1
+    LoadParam         r1, 6
+    StoreToEnvironment r3, 5, r1
+    LoadParam         r1, 7
+    StoreToEnvironment r3, 6, r1
+    GetGlobalObject   r1
+    TryGetById        r1, r1, 0, "Object"
+    GetByIdShort      r2, r1, 1, "defineProperty"
+    LoadFromEnvironment r4, r3, 5
+    NewObject         r6
+    LoadConstTrue     r5
+    DefineOwnById     r6, r5, 0, 21
+    LoadConstString   r5, "__esModule"
+    Call4             r0, r2, r1, r4, r5, r6
+    LoadFromEnvironment r2, r3, 5
+    NewObject         r1
+    CreateClosure     r3, r3, Function<encrypt>
+    DefineOwnById     r1, r3, 1, 9
+    PutByIdLoose      r2, r1, 2, "default"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(8 params, 18 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r4, 0
+    CreateEnvironment r4, r4, 8
+    LoadParam         r3, 1
+    StoreToEnvironment r4, 0, r3
+    LoadParam         r3, 2
+    StoreToEnvironment r4, 1, r3
+    LoadParam         r3, 3
+    StoreToEnvironment r4, 2, r3
+    LoadParam         r3, 4
+    StoreToEnvironment r4, 3, r3
+    LoadParam         r3, 5
+    StoreToEnvironment r4, 4, r3
+    LoadParam         r3, 6
+    StoreToEnvironment r4, 5, r3
+    LoadParam         r3, 7
+    StoreToEnvironment r4, 6, r3
+    LoadConstUndefined r3
+    StoreNPToEnvironment r4, 7, r3
+    GetGlobalObject   r3
+    TryGetById        r3, r3, 0, "Object"
+    GetByIdShort      r1, r3, 1, "defineProperty"
+    LoadFromEnvironment r2, r4, 5
+    NewObject         r6
+    LoadConstTrue     r5
+    DefineOwnById     r6, r5, 0, 21
+    LoadConstString   r5, "__esModule"
+    Call4             r0, r1, r3, r2, r5, r6
+    LoadFromEnvironment r1, r4, 1
+    LoadFromEnvironment r3, r4, 6
+    GetByIndex        r3, r3, 0
+    LoadConstUndefined r2
+    Call2             r1, r1, r2, r3
+    StoreToEnvironment r4, 7, r1
+    LoadFromEnvironment r1, r4, 5
+    LoadFromEnvironment r2, r4, 7
+    GetByIdShort      r2, r2, 2, "forge"
+    PutByIdLoose      r1, r2, 1, "cipher"
+    GetGlobalObject   r2
+    TryGetById        r2, r2, 0, "Object"
+    GetByIdShort      r1, r2, 1, "defineProperty"
+    LoadFromEnvironment r3, r4, 5
+    NewObject         r5
+    LoadConstTrue     r6
+    DefineOwnById     r5, r6, 2, 10
+    CreateClosure     r4, r4, Function<get>
+    DefineOwnById     r5, r4, 3, 14
+    LoadConstString   r4, "viaGetter"
+    Call4             r0, r1, r2, r3, r4, r5
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(8 params, 6 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r3, r3, 7
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r3, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r3, 2, r2
+    LoadParam         r2, 4
+    StoreToEnvironment r3, 3, r2
+    LoadParam         r2, 5
+    StoreToEnvironment r3, 4, r2
+    LoadParam         r2, 6
+    StoreToEnvironment r3, 5, r2
+    LoadParam         r2, 7
+    StoreToEnvironment r3, 6, r2
+    LoadFromEnvironment r2, r3, 4
+    NewObject         r1
+    NewObject         r4
+    CreateClosure     r5, r3, Function<start>
+    DefineOwnById     r4, r5, 0, 20
+    DefineOwnById     r1, r4, 1, 13
+    CreateClosure     r3, r3, Function<make>
+    DefineOwnById     r1, r3, 2, 16
+    PutByIdLoose      r2, r1, 3, "exports"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<>(8 params, 4 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r3, 0
+    CreateEnvironment r3, r3, 8
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r3, 1, r2
+    LoadParam         r2, 3
+    StoreToEnvironment r3, 2, r2
+    LoadParam         r2, 4
+    StoreToEnvironment r3, 3, r2
+    LoadParam         r2, 5
+    StoreToEnvironment r3, 4, r2
+    LoadParam         r2, 6
+    StoreToEnvironment r3, 5, r2
+    LoadParam         r2, 7
+    StoreToEnvironment r3, 6, r2
+    LoadFromEnvironment r2, r3, 5
+    CreateClosure     r1, r3, Function<fixed>
+    StoreToEnvironment r3, 7, r1
+    PutByIdLoose      r2, r1, 0, "fixed"
+    LoadConstUndefined r1
+    Ret               r1
+
+Function<seal>(3 params, 15 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r4, r2, 2
+    LoadParam         r1, 1
+    StoreToEnvironment r4, 0, r1
+    LoadParam         r1, 2
+    StoreToEnvironment r4, 1, r1
+    LoadFromEnvironment r2, r2, 8
+    GetByIdShort      r2, r2, 0, "default"
+    GetByIdShort      r1, r2, 1, "encrypt"
+    LoadFromEnvironment r3, r4, 0
+    LoadFromEnvironment r4, r4, 1
+    Call3             r1, r1, r2, r3, r4
+    Ret               r1
+
+Function<late>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r4, 0
+    CreateEnvironment r3, r4, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadFromEnvironment r2, r4, 1
+    LoadFromEnvironment r4, r4, 6
+    GetByIndex        r4, r4, 3
+    LoadConstUndefined r1
+    Call2             r2, r2, r1, r4
+    GetByIdShort      r2, r2, 0, "cipher"
+    GetByIdShort      r1, r2, 1, "start"
+    LoadFromEnvironment r3, r3, 0
+    Call2             r1, r1, r2, r3
+    Ret               r1
+
+Function<plain>(2 params, 13 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r3, r2, 1
+    LoadParam         r1, 1
+    StoreToEnvironment r3, 0, r1
+    LoadFromEnvironment r2, r2, 9
+    GetByIdShort      r2, r2, 0, "default"
+    GetByIdShort      r2, r2, 1, "forge"
+    GetByIdShort      r1, r2, 2, "start"
+    LoadFromEnvironment r3, r3, 0
+    Call2             r1, r1, r2, r3
+    Ret               r1
+
+Function<other>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r4, 0
+    CreateEnvironment r3, r4, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadFromEnvironment r2, r4, 1
+    LoadFromEnvironment r4, r4, 6
+    GetByIndex        r4, r4, 3
+    LoadConstUndefined r1
+    Call2             r2, r2, r1, r4
+    GetByIdShort      r1, r2, 0, "viaGetter"
+    LoadFromEnvironment r3, r3, 0
+    Call2             r1, r1, r2, r3
+    Ret               r1
+
+Function<_interopRequireDefault>(2 params, 5 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r3, r2, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r3, 0, r2
+    LoadFromEnvironment r2, r3, 0
+    JmpFalse          L1, r2
+    LoadFromEnvironment r2, r3, 0
+    GetByIdShort      r2, r2, 0, "__esModule"
+    JmpTrue           L2, r2
+L1:
+    NewObject         r2
+    LoadFromEnvironment r4, r3, 0
+    DefineOwnById     r2, r4, 0, 7
+    Mov               r0, r2
+    Jmp               L3
+L2:
+    LoadFromEnvironment r2, r3, 0
+    Mov               r0, r2
+L3:
+    Mov               r2, r0
+    Ret               r2
+
+Function<encrypt>(3 params, 3 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 2
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadParam         r2, 2
+    StoreToEnvironment r1, 1, r2
+    LoadFromEnvironment r1, r1, 0
+    Ret               r1
+
+Function<get>(1 params, 2 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r0, r1, 0
+    LoadFromEnvironment r1, r1, 7
+    GetByIdShort      r1, r1, 0, "make"
+    Ret               r1
+
+Function<start>(2 params, 3 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadFromEnvironment r1, r1, 0
+    Ret               r1
+
+Function<make>(2 params, 3 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r1, 0
+    CreateEnvironment r1, r1, 1
+    LoadParam         r2, 1
+    StoreToEnvironment r1, 0, r2
+    LoadFromEnvironment r1, r1, 0
+    Ret               r1
+
+Function<fixed>(2 params, 14 registers, 0 numbers, 0 non-pointers):
+    GetParentEnvironment r2, 0
+    CreateEnvironment r3, r2, 1
+    LoadParam         r1, 1
+    StoreToEnvironment r3, 0, r1
+    LoadFromEnvironment r2, r2, 1
+    LoadConstUndefined r1
+    LoadConstUInt8    r4, 4
+    Call2             r2, r2, r1, r4
+    GetByIdShort      r2, r2, 0, "forge"
+    GetByIdShort      r1, r2, 1, "start"
+    LoadFromEnvironment r3, r3, 0
+    Call2             r1, r1, r2, r3
+    Ret               r1
+
+Debug filename table:
+  (none)
+
+Debug file table:
+  (none)
+
+Debug source table:
+  0x0000  end of debug source table
+

@@ -74,7 +74,8 @@ internal class CdxAssets(private val kindOf: (String) -> ComponentKind) {
             val paramSet = p.paramSet ?: p.keySize?.toString()
             if (paramSet != null) put("parameterSetIdentifier", s(paramSet)) else if (sizeExpected(p)) props.unobservable(PARAM_SET, UnobservableReason.RUNTIME_VALUE)
             p.curve?.let { if (it in CdxEnums.CURVES) put("ellipticCurve", it) else props.dcIfAbsent("ellipticCurve", s(it)) }
-            p.mode?.let { put("mode", enumOr(it, CdxEnums.MODES, OTHER, "mode", props)) }
+            val mode = p.mode
+            if (mode != null) put("mode", enumOr(mode, CdxEnums.MODES, OTHER, "mode", props)) else if (modeExpected(p)) props.unobservable(MODE, UnobservableReason.RUNTIME_VALUE)
             p.padding?.let { put("padding", enumOr(it, CdxEnums.PADDINGS, OTHER, "padding", props)) }
             val known = p.functions.filter { it in CdxEnums.FUNCTIONS }
             val unknown = p.functions.filter { it !in CdxEnums.FUNCTIONS }
@@ -364,6 +365,9 @@ internal class CdxAssets(private val kindOf: (String) -> ComponentKind) {
         a.provenance.forEach { (f, p) -> props.dc("provenance:${s(f.p)}", provenanceText(p)) }
     }
 
+    /** A block cipher that encrypts or decrypts always has a mode: one that is missing was not read. */
+    private fun modeExpected(p: AlgorithmProps): Boolean = p.primitive == "block-cipher" && p.functions.any { it == "encrypt" || it == "decrypt" }
+
     private fun sizeExpected(p: AlgorithmProps): Boolean = when (p.taxonomy) {
         Taxonomy.RSA, Taxonomy.DSA, Taxonomy.FFDH -> true
         Taxonomy.ECC -> p.curve == null
@@ -406,6 +410,7 @@ internal class CdxAssets(private val kindOf: (String) -> ComponentKind) {
         private const val MIDNIGHT = "T00:00:00Z"
         private const val PARAM_SET = "algorithmProperties.parameterSetIdentifier"
         private const val FUNCTIONS = "algorithmProperties.cryptoFunctions"
+        private const val MODE = "algorithmProperties.mode"
         private const val CLASSICAL = "algorithmProperties.classicalSecurityLevel"
         private const val VERSION = "protocolProperties.version"
         private const val CIPHER_SUITES = "protocolProperties.cipherSuites"

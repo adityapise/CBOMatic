@@ -109,7 +109,7 @@ object TlsTestSupport {
         httpClients: Set<String> = setOf("okhttp3"), conscrypt: Boolean = false, classes: Set<String> = emptySet(),
         tls: List<ProtocolConfigFound> = emptyList(),
     ) = DexFacts(
-        "classes.dex", false, classes.toSortedSet(), emptyList(), httpClients.toSortedSet(), conscrypt, 1000, 0, StringStats(0, 0), 0, 0, 10, 0,
+        "classes.dex", false, classes.toSortedSet(), emptyList(), httpClients.toSortedSet(), conscrypt, 1000, 0, StringStats(0, 0), 0, 0, 10,
         false, tls,
     )
 

@@ -7,6 +7,7 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.KeyKind
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PublicKeyFound
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.Usage
@@ -251,7 +252,7 @@ object SpoolFloodChild {
             ParentHeapTest.Kind.KEY -> PublicKeyFound(loc, null, Usage.CONFIG, Confidence.HIGH, ANALYZER, base64.encodeToString(spki), KeyKind.EMBEDDED)
             ParentHeapTest.Kind.LIBRARY_KEY -> {
                 val library = "lib/arm64-v8a/lib-${loc.file.filter(Char::isDigit)}-${loc.offset}.so"
-                PublicKeyFound(loc, library, Usage.CONFIG, Confidence.HIGH, ANALYZER, base64.encodeToString(spki), KeyKind.EMBEDDED)
+                PublicKeyFound(loc, OwnerHint.NativeFile(library), Usage.CONFIG, Confidence.HIGH, ANALYZER, base64.encodeToString(spki), KeyKind.EMBEDDED)
             }
             ParentHeapTest.Kind.CERTIFICATE ->
                 CertificateFound(loc, null, Usage.CONFIG, Confidence.HIGH, ANALYZER, base64.encodeToString(certificate(loc, spki)), CertRole.EMBEDDED, "pem")

@@ -2,7 +2,7 @@
 # follow A.4; texts follow §7.5. Per-rule tests: engine/src/test/resources/policy/<RULE-ID>.yaml.
 # PBKDF2 minimums: OWASP Password Storage Cheat Sheet, one value per PRF (M0-12 S5, read 2026-12-18).
 schemaVersion: 1
-pack: { id: default, version: "2026.12.1", date: "2026-12-29", reviewBy: "2027-06-26" }
+pack: { id: default, version: "2027.01.0", date: "2027-01-01", reviewBy: "2027-06-26" }
 params:
   pbkdf2MinIterations: 600000          # PBKDF2-HMAC-SHA256 and any PRF other than SHA-1 / SHA-512
   pbkdf2MinIterationsSha512: 220000
@@ -20,9 +20,15 @@ rules:
     actionOwner: vendor-plan
     message: "A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today."
     whatToDo: "Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { if: { any: [ { keySize: { lt: 2048 } }, { keySizeMax: { lt: 2048 }, keySizeUnknown: false } ] }, appliesTo: "RSA under 2048 bits", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { primitive: pke, padding: pkcs1v15 }, appliesTo: "RSA encryption with PKCS#1 v1.5 padding", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { primitive: pke, not: { padding: oaep } }, appliesTo: "RSA encryption, padding not known or none", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { keySizeMin: { lt: 2048 }, keySizeMax: { gte: 2048 } }, appliesTo: "RSA, key sizes below and above 2048 bits are possible; they have different dates", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { any: [ { keySize: { gte: 2048 } }, { keySizeMin: { gte: 2048 }, keySizeUnknown: false } ] }, appliesTo: "RSA of 2048 bits or more, for signatures or OAEP", deprecated_after: 2028, disallowed_after: 2032, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { appliesTo: "RSA, key size not known", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: QV-DSA
     match: { taxonomy: DSA }
@@ -32,9 +38,10 @@ rules:
     actionOwner: vendor-plan
     message: "DSA can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from DSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { appliesTo: "DSA, every key size", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: QV-FFDH
     match: { taxonomy: FFDH }
@@ -44,9 +51,11 @@ rules:
     actionOwner: vendor-plan
     message: "Finite-field Diffie-Hellman can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from Diffie-Hellman to ML-KEM or a hybrid key exchange such as X25519MLKEM768, and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { if: { keySize: { lt: 2048 } }, appliesTo: "Diffie-Hellman under 2048 bits", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { appliesTo: "Diffie-Hellman, group not known; the dates depend on it", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: QV-ECDSA
     match: { taxonomy: ECC, family: ECDSA }
@@ -56,9 +65,14 @@ rules:
     actionOwner: vendor-plan
     message: "ECDSA can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { if: { curve: P-192 }, appliesTo: "ECDSA on P-192", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: [P-224, P-256] }, appliesTo: "ECDSA on P-224 or P-256", deprecated_now: true, disallowed_after: 2027, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: [P-384, P-521] }, appliesTo: "ECDSA on P-384 or P-521", deprecated_after: 2028, disallowed_after: 2032, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: secp256k1 }, appliesTo: "ECDSA on secp256k1, not named on NIST's page", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { appliesTo: "ECDSA, curve not known or not covered here; P-256 and P-384 have different dates", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: QV-EDDSA
     match: { taxonomy: ECC, family: EdDSA }
@@ -68,9 +82,12 @@ rules:
     actionOwner: vendor-plan
     message: "EdDSA (Ed25519, Ed448) can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from EdDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { if: { curve: Curve25519 }, appliesTo: "Ed25519", deprecated_now: true, disallowed_after: 2027, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: Curve448 }, appliesTo: "Ed448", deprecated_after: 2028, disallowed_after: 2032, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { appliesTo: "EdDSA, curve not known; Ed25519 and Ed448 have different dates", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   # ECDH, X25519/X448 and classical HPKE/DHKEM. A hybrid or ML-KEM HPKE suite is never matched.
   - id: QV-ECDH
@@ -85,9 +102,16 @@ rules:
     actionOwner: vendor-plan
     message: "Elliptic-curve key agreement (ECDH, X25519, X448 or classical HPKE/DHKEM) can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move to a hybrid key exchange such as X25519MLKEM768 (or ML-KEM), and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { if: { any: [ { family: HPKE }, { raw: { glob: "*DHKEM*" } } ] }, appliesTo: "HPKE, not named on NIST's page", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { any: [ { curve: [Curve25519, Curve448] }, { base: [X25519, X448, XDH] } ] }, appliesTo: "X25519 or X448, not named on NIST's page", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: P-192 }, appliesTo: "ECDH on P-192", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: [P-224, P-256] }, appliesTo: "ECDH on P-224 or P-256", deprecated_now: true, disallowed_after: 2027, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: [P-384, P-521] }, appliesTo: "ECDH on P-384 or P-521", deprecated_after: 2028, disallowed_after: 2032, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: secp256k1 }, appliesTo: "ECDH on secp256k1, not named on NIST's page", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { appliesTo: "ECDH, curve not known or not covered here; P-256 and P-384 have different dates", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: QV-ECIES
     match: { taxonomy: ECC, family: ECIES }
@@ -97,9 +121,10 @@ rules:
     actionOwner: vendor-plan
     message: "ECIES encryption can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Plan a move from ECIES to encryption built on ML-KEM or a hybrid KEM, and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { appliesTo: "ECIES, not named on NIST's page", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: QV-EC
     match: { taxonomy: ECC, family: { absent: true } }
@@ -109,21 +134,58 @@ rules:
     actionOwner: vendor-plan
     message: "Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm)."
     whatToDo: "Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { if: { curve: P-192 }, appliesTo: "EC key on P-192", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: [P-224, P-256] }, appliesTo: "EC key on P-224 or P-256", deprecated_now: true, disallowed_after: 2027, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: [P-384, P-521] }, appliesTo: "EC key on P-384 or P-521", deprecated_after: 2028, disallowed_after: 2032, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: [Curve25519, Curve448] }, appliesTo: "EC key on Curve25519 or Curve448, use not known; NIST's page names only Ed25519 and Ed448", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { curve: secp256k1 }, appliesTo: "EC key on secp256k1, not named on NIST's page", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { appliesTo: "EC key, curve not known or not covered here; P-256 and P-384 have different dates", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: QV-TLS-KEX
-    match: { assetType: PROTOCOL, type: tls, not: { tlsGroups: { any: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024] } } }
+    # No group list: the library, the device and the server choose.
+    match: { assetType: PROTOCOL, type: tls, tlsGroups: { absent: true } }
     hndlRaise: true
     status: QUANTUM_VULNERABLE
     severity: LOW
     actionOwner: vendor-plan
-    message: "Classical TLS key exchange; with stack=platform this depends on the device's Android version."
-    whatToDo: "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
-    source: ["NIST IR 8547 (final, Oct 2026)"]
+    message: "This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android's own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server."
+    whatToDo: "Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date."
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "https://developer.android.com/blog/posts/securing-androids-network-connections-for-the-quantum-era"]
     status_of_source: reference
-    deadline: { deprecated_after: 2030, disallowed_after: 2035, jurisdiction: "US (NIST IR 8547), reference" }
+    deadlines:
+      - { appliesTo: "TLS key exchange, depends on the group agreed with the server", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+
+  - id: QV-TLS-GROUPS
+    # Classical IANA groups only; `runtime` (a list made at run time) is not one of them.
+    match: { assetType: PROTOCOL, type: tls, tlsGroups: { only: [x25519, x448, secp192r1, secp224r1, secp256k1, secp256r1, secp384r1, secp521r1, brainpoolP256r1tls13, brainpoolP384r1tls13, brainpoolP512r1tls13, ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192] } }
+    hndlRaise: true
+    status: QUANTUM_VULNERABLE
+    severity: LOW
+    actionOwner: vendor-plan
+    message: "The code allows only classical TLS groups, which a large quantum computer could break. While this list is used, a hybrid group cannot be negotiated, even if the device and the server support one."
+    whatToDo: "Add the post-quantum hybrid group X25519MLKEM768 to the list where the device supports it, or remove the list so that the default of the TLS library applies, and test with your servers."
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines"]
+    status_of_source: reference
+    deadlines:
+      - { appliesTo: "TLS key exchange, depends on the group agreed with the server", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+
+  - id: TLS-GROUPS-UNKNOWN
+    match:
+      assetType: PROTOCOL
+      type: tls
+      tlsGroups: { absent: false }
+      not:
+        any:
+          - { tlsGroups: { only: [x25519, x448, secp192r1, secp224r1, secp256k1, secp256r1, secp384r1, secp521r1, brainpoolP256r1tls13, brainpoolP384r1tls13, brainpoolP512r1tls13, ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192] } }
+          - { tlsGroups: { any: [MLKEM512, MLKEM768, MLKEM1024, SecP256r1MLKEM512, MLKEM512X25519, SecP256r1MLKEM768, X25519MLKEM768, SecP384r1MLKEM1024, curveSM2MLKEM768, MLKEM1024X448, SecP384r1MLKEM768] } }
+    status: UNKNOWN
+    severity: INFO
+    actionOwner: none
+    message: "The code sets TLS groups that this tool cannot classify, or a list that is only known when the code runs. Whether the key exchange is classical or post-quantum is not determined."
+    whatToDo: "Find out which groups the code sets, and test which group is negotiated with your servers."
 
   # ---- PQC and hybrid ---------------------------------------------------------------------------------------------
 
@@ -134,6 +196,16 @@ rules:
     actionOwner: none
     message: "PQC algorithm (NIST FIPS 203/204/205). Keep crypto-agile."
     whatToDo: "No action needed now; keep the algorithm choice configurable."
+    source: ["NIST FIPS 203"]
+    status_of_source: reference
+
+  - id: PQC-TLS-GROUPS
+    match: { assetType: PROTOCOL, type: tls, tlsGroups: { only: [MLKEM512, MLKEM768, MLKEM1024] } }
+    status: PQC
+    severity: INFO
+    actionOwner: none
+    message: "The code allows at least one post-quantum or hybrid TLS group. This does not prove use: if the list also has a classical group, the server may choose it. Android has this setting only from API 37."
+    whatToDo: "Test which group is negotiated with your servers on your oldest supported device."
     source: ["NIST FIPS 203"]
     status_of_source: reference
 
@@ -158,12 +230,22 @@ rules:
     status_of_source: reference
 
   - id: HYB-X25519MLKEM768
-    match: { any: [ { name: { glob: "X25519MLKEM768*" } }, { assetType: PROTOCOL, tlsGroups: { contains: X25519MLKEM768 } } ] }
+    match: { name: { glob: "X25519MLKEM768*" } }
     status: HYBRID
     severity: INFO
     actionOwner: none
     message: "Hybrid key exchange X25519MLKEM768 (classical X25519 combined with ML-KEM-768) is configured."
     whatToDo: "No action needed now; keep the hybrid group enabled and the algorithm choice configurable."
+    source: ["NIST IR 8547 (final, Oct 2026)"]
+    status_of_source: reference
+
+  - id: HYB-TLS-GROUPS
+    match: { assetType: PROTOCOL, type: tls, tlsGroups: { any: [MLKEM512, MLKEM768, MLKEM1024, SecP256r1MLKEM512, MLKEM512X25519, SecP256r1MLKEM768, X25519MLKEM768, SecP384r1MLKEM1024, curveSM2MLKEM768, MLKEM1024X448, SecP384r1MLKEM768] }, not: { tlsGroups: { only: [MLKEM512, MLKEM768, MLKEM1024] } } }
+    status: HYBRID
+    severity: INFO
+    actionOwner: none
+    message: "The code allows at least one post-quantum or hybrid TLS group. This does not prove use: if the list also has a classical group, the server may choose it. Android has this setting only from API 37."
+    whatToDo: "Test which group is negotiated with your servers on your oldest supported device."
     source: ["NIST IR 8547 (final, Oct 2026)"]
     status_of_source: reference
 
@@ -230,8 +312,9 @@ rules:
     match:
       any:
         - { base: [HKDF, ARGON2, SCRYPT], not: { digest: [SHA-1, SHA1] } }
+        # Without a hash that is known (a JavaScript library, H07) nothing is said: it can be SHA-1.
         - base: PBKDF2
-          not: { digest: [SHA-1, SHA1] }
+          not: { any: [ { digest: [SHA-1, SHA1] }, { digest: { absent: true } } ] }
           any:
             - { iterations: { absent: true } }
             - { digest: SHA-512, iterations: { gte: $params.pbkdf2MinIterationsSha512 } }
@@ -287,12 +370,11 @@ rules:
     status: LEGACY
     severity: LOW
     actionOwner: vendor-plan
-    message: "3-key Triple DES used only to decrypt: legacy use, disallowed after 2030."
-    whatToDo: "Plan to re-encrypt the old data with AES-256-GCM and remove Triple DES before 2030."
+    message: "3-key Triple DES used only to decrypt: NIST still allows this as legacy use and gives no end date."
+    whatToDo: "Plan to re-encrypt the old data with AES-256-GCM and remove Triple DES."
     cwe: [CWE-327]
-    source: ["NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2 Table 1"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2 Table 1"]
     status_of_source: reference
-    deadline: { disallowed_after: 2030, jurisdiction: "US (NIST IR 8547), reference" }
 
   - id: WEAK-RC4
     match: { base: RC4 }
@@ -382,11 +464,18 @@ rules:
     status: LEGACY
     severity: LOW
     actionOwner: vendor-plan
-    message: "SHA-1 in HMAC/KDF: deprecated through 2030, legacy use after (SP 800-131A r3 ipd, draft)."
-    whatToDo: "Plan a move to HMAC-SHA-256 (or PBKDF2/HKDF with SHA-256) before 2030."
+    message: "SHA-1 in HMAC or key derivation. NIST's dates for HMAC and PBKDF2 with SHA-1: deprecated now, disallowed after 2030 (US federal reference)."
+    whatToDo: "Plan a move to HMAC-SHA-256 (or PBKDF2/HKDF with SHA-256) before the end of 2030 (US federal reference)."
     cwe: [CWE-328]
-    source: ["NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2", "NIST SP 800-131A Rev. 3 initial public draft (Oct 2024) Table 8"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2"]
     status_of_source: reference
+    deadlines:
+      - { if: { base: HMAC, keySize: { lt: 112 } }, appliesTo: "HMAC with SHA-1 and a key under 112 bits", disallowed_now: true, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { base: HMAC, keySize: { gte: 112 } }, appliesTo: "HMAC with SHA-1 and a key of 112 bits or more", deprecated_now: true, disallowed_after: 2030, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { base: HMAC }, appliesTo: "HMAC with SHA-1, key size not known; dates are for 112 bits or more, shorter is disallowed now", deprecated_now: true, disallowed_after: 2030, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { base: PBKDF2 }, appliesTo: "PBKDF2 with SHA-1", deprecated_now: true, disallowed_after: 2030, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { if: { base: HKDF }, appliesTo: "HKDF with SHA-1, on NIST's page only as part of a key agreement", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
+      - { appliesTo: "Other key derivation with SHA-1, scheme not known", jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: LEGACY-SHA1-OTHER
     match: { base: SHA1, not: { purpose: [SIGNATURE, KEY_DERIVATION] } }
@@ -395,11 +484,14 @@ rules:
     severityWhen:
       - { if: { purpose: CACHE_KEY }, then: INFO }
     actionOwner: vendor-plan
-    message: "SHA-1 outside signatures and key derivation; acceptable where collision resistance is not needed."
-    whatToDo: "Check that this use does not need collision resistance, and plan a move to SHA-256."
+    message: "SHA-1 outside signatures and key derivation. Where it protects data, NIST calls it deprecated now and disallows it after 2030 (US federal reference)."
+    whatToDo: "Check that this use does not need collision resistance, and plan a move to SHA-256, before the end of 2030 where it protects data (US federal reference)."
     cwe: [CWE-328]
-    source: ["NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2 §9"]
+    source: ["NIST Transition Timelines of 30 Dec 2026, https://csrc.nist.gov/projects/crypto-transitions/timelines", "NIST IR 8547 (final, Oct 2026)", "NIST SP 800-131A Rev. 2 §9"]
     status_of_source: reference
+    deadlines:
+      # A cache key is not protection, so it has no line.
+      - { if: { not: { purpose: CACHE_KEY } }, appliesTo: "SHA-1 where it protects data, outside signatures", deprecated_now: true, disallowed_after: 2030, jurisdiction: "US federal systems (NIST page of 30 Dec 2026), reference" }
 
   - id: LEGACY-MD5-OTHER
     match: { base: MD5, not: { purpose: [SIGNATURE, KEY_DERIVATION] } }
@@ -423,7 +515,7 @@ rules:
     severity: HIGH
     actionOwner: vendor-now
     message: "RSA key shorter than 2048 bits: weak today."
-    whatToDo: "Use RSA keys of at least 2048 bits (3072 for keys that must last past 2030), and plan the move to ML-KEM or ML-DSA."
+    whatToDo: "Use RSA keys of at least 2048 bits, and plan the move to ML-KEM or ML-DSA."
     cwe: [CWE-326]
     source: ["NIST SP 800-131A Rev. 2"]
     status_of_source: reference
@@ -434,7 +526,7 @@ rules:
     severity: MEDIUM
     actionOwner: vendor-now
     message: "Elliptic-curve key shorter than 224 bits."
-    whatToDo: "Use P-256 or a larger curve now, and plan the move to ML-KEM or ML-DSA."
+    whatToDo: "Use P-384 or a larger curve now, and plan the move to ML-KEM or ML-DSA."
     cwe: [CWE-326]
     source: ["NIST SP 800-131A Rev. 2"]
     status_of_source: reference
@@ -545,7 +637,9 @@ rules:
       any:
         - { digest: SHA-512, iterations: { lt: $params.pbkdf2MinIterationsSha512 } }
         - { digest: [SHA-1, SHA1], iterations: { lt: $params.pbkdf2MinIterationsSha1 } }
-        - { not: { digest: [SHA-512, SHA-1, SHA1] }, iterations: { lt: $params.pbkdf2MinIterations } }
+        - { not: { any: [ { digest: [SHA-512, SHA-1, SHA1] }, { digest: { absent: true } } ] }, iterations: { lt: $params.pbkdf2MinIterations } }
+        # The hash is not known: below the lowest of the three.
+        - { digest: { absent: true }, iterations: { lt: $params.pbkdf2MinIterationsSha512 } }
     status: WEAK_NOW
     severity: MEDIUM
     actionOwner: vendor-now
@@ -554,6 +648,17 @@ rules:
     cwe: [CWE-916]
     source: ["OWASP Password Storage Cheat Sheet, PBKDF2 (read 2026-12-18)"]
     status_of_source: guidance
+
+  - id: WEAK-PASSPHRASE-MD5
+    match: { flags: { contains: PASSPHRASE_MD5_KDF } }
+    status: WEAK_NOW
+    severity: MEDIUM
+    actionOwner: vendor-now
+    message: "crypto-js gets the key as text and makes the real key from it with MD5 and one round; this is fast to brute-force."
+    whatToDo: "Pass a random key (a WordArray) and a fresh random IV, or derive the key with PBKDF2 and the OWASP minimum of iterations."
+    cwe: [CWE-916]
+    source: ["crypto-js 4.2.0 source, cipher-core.js and evpkdf.js"]
+    status_of_source: reference
 
   - id: WEAK-SEEDED-RNG
     match:
@@ -695,11 +800,11 @@ rules:
     message: >-
       The app pins (or trusts only) a public ECDSA P-256 CA key. Chrome stops trusting P-256 CA keys
       in chains that lead to a Chrome Root Store root from 2027-03-15, so public CAs are re-issuing
-      under other keys. When your server certificate is replaced, this pin will fail and the app will
+      under other keys. Google plans the same for Android's public CAs shortly after. When your server certificate is replaced, this pin will fail and the app will
       not connect.
     whatToDo: "Pin your own key or the leaf with a backup pin, or pin a non-P-256 CA, and ship before the server changes."
     cwe: [CWE-295]
-    source: ["https://blog.google/security/keeping-https-connections-safe-in-chrome/", "https://blog.google/security/post-quantum-security-on-android/"]
+    source: ["https://blog.google/security/keeping-https-connections-safe-in-chrome/", "https://blog.google/security/post-quantum-security-on-android/", "https://developer.android.com/blog/posts/securing-androids-network-connections-for-the-quantum-era"]
     status_of_source: guidance
 
   # The engine adds "Pinning is disabled after <date> (Android fails open)." to the message.
@@ -785,7 +890,7 @@ rules:
     severity: MEDIUM
     actionOwner: vendor-now
     message: "The APK is signed with a DSA key."
-    whatToDo: "Rotate the signing key to RSA-3072 or ECDSA P-256 with APK Signature Scheme v3 key rotation."
+    whatToDo: "Rotate the signing key to RSA-4096 or ECDSA P-384 with APK key rotation; older Android versions still need the old key's signature."
     cwe: [CWE-327]
 
   - id: SIGN-CERT-EXPIRED

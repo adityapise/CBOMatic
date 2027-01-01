@@ -32,6 +32,11 @@ class RsaTextTest {
     }
 
     @Test
+    fun `several rules that are not known to be weak are no reason for weak today`() {
+        assertEquals("WEAK TODAY: at least one of the rules BANK-NOTE, BANK-RSA", RsaText.today(rsa(RsaToday.WEAK_TODAY, rules = arrayOf("BANK-NOTE", "BANK-RSA"))))
+    }
+
+    @Test
     fun `fine RSA in protector code is counted apart`() {
         val guard = Component("comp:protector:guard:0000000000000009", ComponentKind.PROTECTOR, "guard", null, null, "android", emptyList())
         val inv = Fx.inventory(listOf(rsa(RsaToday.FINE_TODAY, comp = guard)))

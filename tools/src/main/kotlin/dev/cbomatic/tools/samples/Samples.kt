@@ -30,11 +30,13 @@ public object Samples {
         val demoBank = repo.resolve("fixtures").resolve("bin").resolve("demo-bank-r8-universal.apk")
         val supplement = target.resolve("demo-bank-filled").resolve("supplement.yaml")
         val flutter = CorpusManifest.load(repo.resolve("corpus").resolve("fdroid.csv")).single { it.flutter }.cached(cache)
+        val reactNative = repo.resolve("fixtures").resolve("demo-react-native").resolve("demo-react-native.apk")
         val samples = listOf(
             Sample("demo-bank", demoBank, 0),
             // No Play Store and no protector in this story: the vendor hands over the APK itself (docs/which-file.md).
             Sample("demo-bank-filled", demoBank, 0, "--supplement", supplement.toString(), "--artefact-role", "shipped"),
             Sample("honest-coverage", flutter, 5), // 5: MINIMAL coverage
+            Sample("react-native", reactNative, 5), // our own test app; MINIMAL, the JavaScript bundle is the larger part
         )
         val cli = CliScan(home, work.resolve("tmp"))
         for (s in samples) {

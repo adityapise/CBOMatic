@@ -131,13 +131,21 @@ internal object RsaText {
             "${names.take(MAX_NAMES).joinToString("; ")}$more."
     }
 
-    /** The value in the RSA table of `submission.html`; WEAK TODAY says why. */
+    /**
+     * The value in the RSA table of `submission.html`; WEAK TODAY says why. A hit does not say whether its rule is a weak
+     * one, so of several rules of a custom pack it is only said that one of them is the reason (F02k).
+     */
     fun today(a: Asset, shipped: Set<Int> = emptySet()): String {
         val value = a.rsaToday ?: return ""
         if (value != RsaToday.WEAK_TODAY) return withSizeNote(value.text, a, shipped)
         val other = a.ruleHits.map { it.ruleId }.filterNot { it.startsWith("QV-") || it.startsWith(RsaToday.CHECK_RULE_PREFIX) || it in RsaToday.FILE_RULES }
-        val named = other.filter { it.startsWith("WEAK-") }.ifEmpty { other }
-        val reasons = named.map { WEAK_REASONS[it] ?: "rule $it" }.distinct().sorted()
+        val named = other.filter { it.startsWith("WEAK-") }
+        val custom = other.distinct().sorted()
+        val reasons = when {
+            named.isNotEmpty() -> named.map { WEAK_REASONS[it] ?: "rule $it" }.distinct().sorted()
+            custom.size > 1 -> listOf("at least one of the rules ${custom.joinToString(", ")}")
+            else -> custom.map { "rule $it" }
+        }
         return withSizeNote(value.text + if (reasons.isEmpty()) "" else ": " + reasons.joinToString("; "), a, shipped)
     }
 

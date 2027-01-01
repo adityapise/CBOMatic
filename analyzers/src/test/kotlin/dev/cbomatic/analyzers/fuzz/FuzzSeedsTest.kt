@@ -5,6 +5,7 @@ import dev.cbomatic.analyzers.hermes.HbcImage
 import dev.cbomatic.analyzers.macho.Asm
 import dev.cbomatic.analyzers.macho.MachoBuilder
 import dev.cbomatic.analyzers.macho.Out
+import dev.cbomatic.analyzers.manifest.ResourceBombs
 import dev.cbomatic.analyzers.material.HermesFiles
 import dev.cbomatic.analyzers.tls.TlsTestSupport
 import dev.cbomatic.fixtures.CertBuilder
@@ -37,6 +38,12 @@ class FuzzSeedsTest {
         "bag-cut" to AxmlBuilder.cutBag(FuzzApp.apk.arsc),
         "cfg-size" to AxmlBuilder.claimConfigSize(FuzzApp.apk.arsc),
         "pkg-claim" to FuzzApp.apk.arsc.copyOf().also { it[11] = 0x7f },
+        "equal-strings" to ResourceBombs.xml(ResourceBombs.storedPool(1_500)),
+        "nesting" to ResourceBombs.nestedElements(300),
+        // Far below LIMIT-TABLE-ENTRIES, which it never reaches (ResourceBombTest does): it gives the fuzzer shared entries.
+        "shared-entries" to ResourceBombs.table(2, 1_000),
+        "two-pools" to ResourceBombs.twoPools(),
+        "spare-bytes-loop" to ResourceBombs.loopBehindTable(),
     ))
 
     @Test
@@ -127,6 +134,32 @@ class FuzzSeedsTest {
     }
 
     @Test
+    fun `seeds with crypto names are committed`() {
+        /** Library and name of each import; every stub is called, and the first slot is loaded. */
+        fun program(vararg names: Pair<Int, String>, change: MachoBuilder.() -> Unit = {}) = MachoBuilder().apply {
+            dylibs = listOf(
+                "/usr/lib/libSystem.B.dylib", "/System/Library/Frameworks/Security.framework/Security",
+                "/System/Library/Frameworks/CryptoKit.framework/CryptoKit", "@rpath/libcrypto.3.dylib",
+            )
+            stubCount = names.size
+            bind = Out().u8(0x51, 0x71).uleb(0).apply {
+                for ((from, name) in names) u8(if (from > 0) 0x10 or from else 0x30 or (from and 15), 0x40).text(name).u8(0x90)
+            }.u8(0).bytes()
+            code = List(names.size + 2) { Asm.RET }
+            code = names.indices.map { Asm.bl(at(it), stub(it)) } + Asm.adrp(at(names.size), 8, dataAddress) + Asm.ldr(8, 8, dataAddress)
+            starts = Out().uleb(MachoBuilder.TEXT.toLong()).uleb(8).u8(0).bytes()
+            change()
+        }.build()
+        val c = arrayOf(1 to "_CCCrypt", 1 to "_CC_MD5", 1 to "_CC_MD5_Update", 2 to "_SecKeyCreateSignature", 4 to "_EVP_aes_128_cbc", -2 to "_CC_SHA1")
+        val swift = listOf("3AESO3GCMO4sealF", "6SHA256VMa", "12SHA256DigestVMa", "4P256O7SigningOMn").map { 3 to "_\$s9CryptoKit$it" }.toTypedArray()
+        check(MachoCryptoFuzzTest::class.java, "read", mapOf(
+            "c" to program(*c),
+            "swift" to program(*swift),
+            "encrypted" to program(*c) { encryption = Triple(MachoBuilder.TEXT, 0x100, 1) },
+        ))
+    }
+
+    @Test
     fun `signing block seeds are committed`() {
         val b = SigningBlockBuilder
         val cert = CertBuilder.selfSigned(CertBuilder.ec())
@@ -182,6 +215,19 @@ class FuzzSeedsTest {
     }.toMap())
 
     @Test
+    fun `HBC module seeds are committed`() = check(HbcModulesFuzzTest::class.java, "read", HermesFiles.VERSIONS.flatMap { v ->
+        listOf("metro", "metro-O0", "metro2", "metro2-O0", "metrotraps", "metrotraps-O0", "interop", "interop-O0")
+            .map { "${it.lowercase()}$v" to HermesFiles.binary(v, it) }
+    }.toMap() + HermesFiles.VERSIONS.associate { v ->
+        "rules$v" to java.io.File("src/test/resources/js-libraries/own/$v-rules.hbc").readBytes()
+    })
+
+    @Test
+    fun `HBC soundness seeds are committed`() = check(HbcSoundnessFuzzTest::class.java, "run", listOf(3, 37, 101).associate { step ->
+        "step$step" to ByteArray(300) { (it * step).toByte() }
+    } + ("short" to byteArrayOf(1)))
+
+    @Test
     fun `JS seeds are committed`() = check(JsFuzzTest::class.java, "prepare", mapOf(
         "escapes" to "\"a\\n\\r\\t\\b\\f\\v\\0\\u0041\\x42\\/\\\\\\\"\\'\\`\\\n\"",
         "code-point" to "'\\u{1F600}\\u{10FFFF}\\u{110000}\\u{}\\u{'",
@@ -211,6 +257,20 @@ class FuzzSeedsTest {
             "deep" to "{\"a\":".repeat(100) + "<a>".repeat(100),
             "doctype" to "<!DOCTYPE r [<!ENTITY x \"y\">]><RSAKeyValue>&x;</RSAKeyValue>",
         ).mapValues { it.value.toByteArray() })
+    }
+
+    @Test
+    fun `property list seeds are committed`() {
+        fun pair(name: String) = checkNotNull(javaClass.getResourceAsStream("/plist/$name")).use { it.readBytes() }
+        val app = "<dict><key>MinimumOSVersion</key><string>9.0</string><key>NSAppTransportSecurity</key><dict>" +
+            "<key>NSExceptionDomains</key><dict><key>10.0.0.1</key><dict/></dict><key>NSPinnedDomains</key><dict>" +
+            "<key>example.com</key><dict><key>NSPinnedCAIdentities</key><array><dict><key>SPKI-SHA256-BASE64</key>" +
+            "<string>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</string></dict></array></dict></dict></dict></dict>"
+        check(BinaryPlistFuzzTest::class.java, "read", listOf("rich", "livecontainer").associateWith { pair("$it.bplist") })
+        check(XmlPlistFuzzTest::class.java, "read", mapOf(
+            "rich" to pair("rich.xml"),
+            "app" to "<plist version=\"1.0\">$app</plist>".toByteArray(),
+        ))
     }
 
     private fun check(target: Class<*>, method: String, seeds: Map<String, ByteArray>) =

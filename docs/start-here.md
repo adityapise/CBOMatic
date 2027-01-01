@@ -14,7 +14,7 @@ an app. Banks ask app suppliers for this list.
 
 Click each link. Your browser saves the files in your **Downloads** folder.
 
-1. The tool: [cbomatic-0.1.3-windows-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/cbomatic-0.1.3-windows-x64.zip) (70 MB)
+1. The tool: [cbomatic-0.2.0-windows-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/cbomatic-0.2.0-windows-x64.zip) (83 MB)
 2. A practice app: [demo-bank-r8-universal.apk](https://github.com/adityapise/CBOMatic/raw/main/fixtures/bin/demo-bank-r8-universal.apk) (2 MB)
 
 The practice app is a made-up bank app. We built it for testing, with mistakes in it on purpose. You do not install it.
@@ -25,7 +25,7 @@ If the browser warns about this file type, choose **Keep**.
 Windows marks files from the internet. Take the mark away first, so that Windows does not stop the tool later.
 
 1. Open the **Downloads** folder.
-2. Right-click `cbomatic-0.1.3-windows-x64.zip` and choose **Properties**.
+2. Right-click `cbomatic-0.2.0-windows-x64.zip` and choose **Properties**.
 3. If you see a box **Unblock** at the bottom, tick it. If there is no such box, that is fine.
 4. Click **OK**.
 
@@ -33,7 +33,7 @@ Windows marks files from the internet. Take the mark away first, so that Windows
 
 1. Right-click the zip file again and choose **Extract All...**
 2. Click **Extract**. This can take a minute.
-3. A folder opens. Inside it is another folder, `cbomatic-0.1.3-windows-x64`. Open it.
+3. A folder opens. Inside it is another folder, `cbomatic-0.2.0-windows-x64`. Open it.
 
 You are in the right place when you see the folders `bin`, `examples`, `lib` and `runtime`.
 
@@ -88,7 +88,8 @@ The practice app has 1 critical and 2 high findings. They are there on purpose.
 3. Scan only apps that you own or are allowed to check.
 
 A large app can take several minutes. An app made with Flutter or React Native normally ends with `exit 5`. That is
-expected: the tool cannot read the main code of these apps yet, and it says so.
+expected: the tool cannot read the main code of these apps (of React Native code it reads only calls into known builds of
+three libraries in Hermes bytecode), and it says so.
 
 ## Step 8: Prepare the files for the bank
 
@@ -116,15 +117,15 @@ CBOMatic helps you to make the list. It does not decide whether a bank accepts i
 This step is optional at home. Many companies ask for it. It compares a fingerprint of your file with the one we
 published.
 
-1. Download the fingerprints: [SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/SHA256SUMS.txt)
+1. Download the fingerprints: [SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/SHA256SUMS.txt)
 2. Open the **Downloads** folder, click on the address bar, type `cmd` and press **Enter**.
 3. Copy this line, right-click in the black window to paste it, and press **Enter**:
 
    ```text
-   certutil -hashfile cbomatic-0.1.3-windows-x64.zip SHA256
+   certutil -hashfile cbomatic-0.2.0-windows-x64.zip SHA256
    ```
 
-4. Open `SHA256SUMS.txt`. Find the line that ends with `cbomatic-0.1.3-windows-x64.zip`. The long code in front of it
+4. Open `SHA256SUMS.txt`. Find the line that ends with `cbomatic-0.2.0-windows-x64.zip`. The long code in front of it
    must be the same as the code in the black window. If it is different, delete the zip and download it again.
 
 ## To remove the tool

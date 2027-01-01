@@ -62,7 +62,8 @@ public fun interface HbcVisitor {
 /** What [HbcCode.read] could not read. */
 public class HbcDisassembly(
     /**
-     * For each function, by index, why it could not be analysed, or null: it was checked and its body was visited.
+     * For each function, by index, why it could not be analysed, or null: it was checked and its body was visited. A
+     * function of size 0 has no body to visit and no error: the compiler makes one where it finds that nothing can run.
      */
     public val errors: List<HbcCodeError?>,
     /** Bytes of the distinct bodies of which every function could be analysed. */
@@ -131,6 +132,13 @@ public object HbcCode {
         setOf("Ret", "Throw", "Jmp", "JmpLong", "Unreachable", "SwitchImm", "UIntSwitchImm", "StringSwitchImm")
 
     /**
+     * Calls that may be the last instruction in 98 and 99: the compiler writes nothing behind a call of a function that
+     * it knows to always throw. 96 always writes a `Ret` there.
+     */
+    private val CALLS =
+        setOf("Call", "Call1", "Call2", "Call3", "Call4", "Construct", "CallWithNewTarget", "CallWithNewTargetLong")
+
+    /**
      * The number of `HermesBuiltin.throwTypeError`: 44 in 98 and 99, 42 in 96 (`Builtins.def` of facebook/hermes). A
      * call of it does not come back, and the compiler of 98 and 99 ends every generator and async function body with
      * one. No body of 96 was seen to end with a call of a builtin, so the rule is for 98 and 99 only.
@@ -182,7 +190,8 @@ public object HbcCode {
                 override fun get(index: Int): List<HbcHandler> {
                     if (found[index].toInt() != 0) return emptyList()
                     val function = file.functions[index]
-                    if (function.flags and HAS_HANDLERS == 0) return emptyList()
+                    // Nothing has checked the table of an empty function.
+                    if (function.size == 0 || function.flags and HAS_HANDLERS == 0) return emptyList()
                     val count = number(bytes, function.infoOffset, HbcOperandType.UINT32)
                     return Handlers(bytes, function.infoOffset, count.toInt())
                 }
@@ -202,7 +211,7 @@ public object HbcCode {
             var shared: HbcFunction? = null
             for (i in from until to) {
                 val function = file.functions[order[i].toInt()]
-                if (function.size == 0) set(function.index, HbcCodeError.RUNS_OFF_END) else if (shared == null) shared = function
+                if (function.size != 0 && shared == null) shared = function
             }
             val body = shared ?: return 0
             starts.clear()
@@ -295,8 +304,8 @@ public object HbcCode {
         }
 
         private fun neverGoesOn(opcode: HbcOpcode, at: Int): Boolean = opcode.name in NEVER_GOES_ON ||
-            file.version != 96 && opcode.name.startsWith("CallBuiltin") &&
-            bytes[at + 2].toInt() == THROW_TYPE_ERROR
+            file.version != 96 &&
+            (opcode.name in CALLS || opcode.name.startsWith("CallBuiltin") && bytes[at + 2].toInt() == THROW_TYPE_ERROR)
 
         private fun target(target: Long, function: HbcFunction) {
             if (target < 0 || target >= function.size || !starts.get(target.toInt())) fail(HbcCodeError.BAD_TARGET)

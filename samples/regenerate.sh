@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes the sample outputs in samples/ again (demo-bank, demo-bank-filled, honest-coverage). No network.
+# Writes the sample outputs in samples/ again (demo-bank, demo-bank-filled, honest-coverage, react-native). No network.
 #
 #   bash samples/regenerate.sh [--corpus-cache DIR] [--tool-version 0.1.0]
 #

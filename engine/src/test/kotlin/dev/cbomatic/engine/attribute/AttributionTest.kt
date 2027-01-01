@@ -7,6 +7,7 @@ import dev.cbomatic.api.CoverageLevel
 import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.KnownProtector
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.Usage
 import dev.cbomatic.engine.attribute.Findings.aesGcm
@@ -81,13 +82,13 @@ class AttributionTest {
 
     @Test
     fun `manifest configuration belongs to the app`() {
-        val nsc = ProtocolConfigFound(Location("AndroidManifest.xml", null, null), "manifest", Usage.CONFIG, Confidence.HIGH, "manifest", null, null, null, null, "jsse", true, null, emptyList())
+        val nsc = ProtocolConfigFound(Location("AndroidManifest.xml", null, null), OwnerHint.Config("manifest"), Usage.CONFIG, Confidence.HIGH, "manifest", null, null, null, null, "jsse", true, null, emptyList())
         assertEquals(ComponentKind.APP, run(listOf(nsc)).findings.single().owner.kind)
     }
 
     @Test
     fun `native library paths match knowledge globs, else they are their own NATIVE_LIB`() {
-        fun native(path: String) = call("x", ArgValue.Runtime).copy(componentHint = path)
+        fun native(path: String) = call("x", ArgValue.Runtime).copy(componentHint = OwnerHint.NativeFile(path))
         val r = run(listOf(native("lib/arm64-v8a/libcronet.130.0.6723.so"), native("lib/arm64-v8a/libfoo.so"))).findings.map { it.owner }
         assertEquals(listOf(ComponentKind.LIBRARY to "Cronet", ComponentKind.NATIVE_LIB to "libfoo.so"), r.map { it.kind to it.name })
     }

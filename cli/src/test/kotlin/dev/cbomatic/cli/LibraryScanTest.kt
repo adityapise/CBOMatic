@@ -52,7 +52,7 @@ class LibraryScanTest {
     private fun scan(name: String, bytes: ByteArray, vararg more: String): Triple<Int, CliFx.Recorded, Path> {
         val input = Files.write(dir.resolve(name), bytes)
         val out = dir.resolve("out-$name")
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), *more, launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), *more)
         return Triple(code, rec, out)
     }
 
@@ -171,7 +171,7 @@ class LibraryScanTest {
         val withPom = ZipBuilder()
         classes.toSortedMap().forEach { (n, b) -> withPom.add(n, b) }
         withPom.add("META-INF/maven/g/pay-sdk/pom.properties", pom("pay-sdk", "3.2.1"))
-        val (code, rec, out) = scan("x-9.9.jar", withPom.build())
+        val (code, rec, out) = scan("pay-sdk-3.2.1.jar", withPom.build())
         assertEquals(0, code, rec.errText + rec.out)
         assertTrue("\"pay-sdk\"" in subject(out) && "3.2.1" in subject(out) && "\"library\"" in subject(out), subject(out))
         assertFalse(cbom(out).contains("signerCert") || cbom(out).contains("app-signing"), cbom(out))
@@ -195,6 +195,112 @@ class LibraryScanTest {
 
         val (_, _, out4) = scan("w.aar", manifest.build(), "--subject-name", "My SDK", "--subject-version", "1.2")
         assertTrue("My SDK" in subject(out4) && "\"1.2\"" in subject(out4), subject(out4))
+    }
+
+    /** A jar of the classes of [pkg] with one `pom.properties`. */
+    private fun mavenJar(pkg: String, group: String, artifact: String, version: String): ByteArray {
+        val z = ZipBuilder()
+        compile("$pkg/Hasher" to hasher.second.replace("package com.example.sdk;", "package ${pkg.replace('/', '.')};"))
+            .forEach { (n, b) -> z.add(n, b) }
+        return z.add("META-INF/maven/$group/$artifact/pom.properties", "groupId=$group\nartifactId=$artifact\nversion=$version\n".toByteArray()).build()
+    }
+
+    private fun productRow(out: Path, label: String): String =
+        Files.readString(out.resolve("submission/certin-product.csv")).lineSequence().single { label in it }
+
+    @Test
+    fun `one bundled pom of a fat jar does not name the file`() {
+        val (code, rec, out) = scan("acme-sdk.jar", mavenJar("com/acme/common", "com.acme", "common", "1.4"))
+        assertEquals(0, code, rec.errText + rec.out)
+        assertTrue("\"acme-sdk.jar\"" in subject(out) && "\"version\"" !in subject(out) && "pkg:maven" !in subject(out), subject(out))
+
+        val (_, _, renamed) = scan("sdk.jar", mavenJar("com/example/sdk", "com.example", "pay-sdk", "3.2.1"))
+        assertTrue("\"sdk.jar\"" in subject(renamed) && "3.2.1" !in subject(renamed), subject(renamed))
+    }
+
+    @Test
+    fun `another version in the file name leaves the version open and gives no address`() {
+        val (code, rec, out) = scan("common-8.0.jar", mavenJar("com/acme", "com.acme", "common", "7.7"))
+        assertEquals(0, code, rec.errText + rec.out)
+        val s = subject(out)
+        assertTrue("\"common\"" in s && "\"version\"" !in s && "7.7" !in s && "pkg:maven" !in s, s)
+        assertTrue("Vendor to declare" in productRow(out, "[CBOMatic] versionName"), productRow(out, "[CBOMatic] versionName"))
+
+        val inside = aar(mavenJar("com/acme", "com.acme", "common", "7.7")).build()
+        val (_, _, out2) = scan("common-8.1.aar", ZipBuilder()
+            .add("AndroidManifest.xml", "<manifest package=\"com.acme\" versionName=\"7.7\"/>".toByteArray())
+            .add("classes.jar", mavenJar("com/acme", "com.acme", "common", "7.7")).build())
+        assertTrue("\"version\"" !in subject(out2), subject(out2))
+
+        val (_, _, same) = scan("common-v7.7.aar", inside)
+        assertTrue("\"7.7\"" in subject(same), subject(same))
+    }
+
+    private fun manifestAar(version: String): ByteArray = ZipBuilder()
+        .add("AndroidManifest.xml", "<manifest package=\"com.example.sdk\" versionName=\"$version\"/>".toByteArray())
+        .add("classes.jar", jar(compile(hasher))).build()
+
+    @Test
+    fun `a manifest version that the file name contradicts is not taken, with no pom too`() {
+        val (code, rec, out) = scan("sdk-4.2.aar", manifestAar("1.0"))
+        assertEquals(0, code, rec.errText + rec.out)
+        assertTrue("\"version\"" !in subject(out), subject(out))
+
+        val (_, _, release) = scan("sdk-4.2-release.aar", manifestAar("4.2"))
+        assertTrue("\"4.2\"" in subject(release), subject(release))
+
+        val (_, _, pom) = scan("common-7.7-release.jar", mavenJar("com/acme", "com.acme", "common", "7.7"))
+        assertTrue("\"7.7\"" in subject(pom), subject(pom))
+    }
+
+    @Test
+    fun `an artifact whose name ends in a number keeps its version`() {
+        val (code, rec, out) = scan("sdk-2.jar", mavenJar("com/example/sdk", "com.example", "sdk-2", "3.0"))
+        assertEquals(0, code, rec.errText + rec.out)
+        assertTrue("\"sdk-2\"" in subject(out) && "\"3.0\"" in subject(out), subject(out))
+    }
+
+    @Test
+    fun `one bundled pom does not name a libs jar`() {
+        val inner = mavenJar("com/acme/common", "com.acme", "common", "1.4")
+        val (code, rec, out) = scan("fatlibs.aar", aar(jar(compile(other))).add("libs/acme-sdk.jar", inner).build())
+        assertEquals(0, code, rec.errText + rec.out)
+        val cbom = cbom(out)
+        assertTrue("\"acme-sdk.jar\"" in cbom && "\"common\"" !in cbom, cbom)
+    }
+
+    @Test
+    fun `Maven data that fits the file's name stays observed`() {
+        for ((file, jar, name, version) in listOf(
+            listOf("gson-2.10.1.jar", "com/google/gson|com.google.code.gson", "gson", "2.10.1"),
+            listOf("guava-33.0.0-android.jar", "com/google/common|com.google.guava", "guava", "33.0.0-android"),
+            listOf("pay-sdk.jar", "com/example/sdk|com.example", "pay-sdk", "3.2.1"),
+        )) {
+            val (pkg, group) = jar.split('|')
+            val (code, rec, out) = scan(file, mavenJar(pkg, group, name, version))
+            assertEquals(0, code, rec.errText + rec.out)
+            assertTrue("\"$name\"" in subject(out) && "\"$version\"" in subject(out), subject(out))
+            assertTrue("observed (pom.properties)" in productRow(out, "[CBOMatic] versionName"))
+        }
+    }
+
+    @Test
+    fun `a declared version does not replace the file's own in the versionName row`() {
+        val (code, rec, out) = scan("pay-sdk-3.2.1.jar", mavenJar("com/example/sdk", "com.example", "pay-sdk", "3.2.1"), "--subject-version", "9.9")
+        assertEquals(0, code, rec.errText + rec.out)
+        assertTrue("\"9.9\"" in subject(out), subject(out))
+        val row = productRow(out, "[CBOMatic] versionName")
+        assertTrue("3.2.1" in row && "observed (pom.properties)" in row && "9.9" !in row, row)
+
+        val (_, _, manifest) = scan("m.aar", ZipBuilder()
+            .add("AndroidManifest.xml", "<manifest package=\"com.acme.sdk\" versionName=\"7.0\"/>".toByteArray())
+            .add("classes.jar", jar(compile(hasher))).build(), "--subject-version", "9.9")
+        val fromManifest = productRow(manifest, "[CBOMatic] versionName")
+        assertTrue("7.0" in fromManifest && "observed (manifest versionName)" in fromManifest, fromManifest)
+
+        val (_, _, none) = scan("n.jar", jar(compile(hasher)), "--subject-version", "9.9")
+        val without = productRow(none, "[CBOMatic] versionName")
+        assertTrue("Vendor to declare" in without && "9.9" !in without, without)
     }
 
     @Test
@@ -377,7 +483,7 @@ class LibraryScanTest {
         val input = Files.write(dir.resolve("j.aar"), bytes)
         val outs = listOf("1", "4").map { jobs ->
             val out = dir.resolve("jobs$jobs")
-            val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--jobs", jobs, "--reproducible", "--as-of", "2027-04-16", launcher = OpenLibraryScan)
+            val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--jobs", jobs, "--reproducible", "--as-of", "2027-04-16")
             assertEquals(0, code, rec.errText + rec.out)
             out
         }

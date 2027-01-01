@@ -118,13 +118,34 @@ class RsaTextKeyTest {
     @Test
     fun `a removed private value leaves the public key`() {
         val k = keys.getValue(1024)
-        for (junk in listOf("REDACTED", "***", "removed", "", "<your private exponent goes here>", "A".repeat(40) + "!")) {
+        for (junk in listOf("REDACTED", "***", "removed", "", "<your private exponent goes here>", "A".repeat(40) + "!", "x".repeat(172), "x".repeat(170) + "==")) {
             val json = jwk(k, false).dropLast(1) + ",\"d\":\"$junk\",\"p\":\"$junk\",\"qi\":\"${url(priv(k).crtCoefficient)}\"}"
             expectPublic(file(json), k, "JWK $junk")
             val escaped = junk.replace("<", "&lt;").replace(">", "&gt;")
             val doc = xml(k, false).replace("</RSAKeyValue>", "<D>$escaped</D><P>$escaped</P></RSAKeyValue>")
             expectPublic(file(doc), k, "XML $junk")
         }
+    }
+
+    @Test
+    fun `padding written as a JSON escape is read`() {
+        val k = keys.getValue(1024)
+        val e = "\"e\":\"${url(pub(k).publicExponent)}\""
+        val padded = jwk(k, false).replace(e, e.dropLast(1) + "\\u003d\"")
+        expectPublic(file(padded), k, "escaped padding of e")
+        val d = url(priv(k).privateExponent) + "\\u003d\\u003d"
+        expectPrivate(file(padded.dropLast(1) + ",\"d\":\"$d\"}"), k, "JWK #1 ", Confidence.HIGH)
+    }
+
+    @Test
+    fun `placeholders take no room from the keys behind them`() {
+        val k = keys.getValue(1024)
+        val placeholder = "{\"kty\":\"RSA\",\"n\":\"AQAB\",\"e\":\"AQAB\"}"
+        val full = file(placeholder).ctx.objectLimits.certificatesPerEntry
+        val set = (List(full) { placeholder } + jwk(k, false)).joinToString(",", "[", "]")
+        val run = file(set)
+        expectPublic(run, k, "behind placeholders")
+        assertEquals(listOf(MaterialScanner.TOO_MANY), run.codes())
     }
 
     @Test

@@ -238,7 +238,6 @@ class HbcCodeTest {
         val opcodes = HbcOpcodes.of(version).size
         for (number in listOf(opcodes, 255)) assertEquals(UNKNOWN_OPCODE, code(byteArrayOf(number.toByte()), ret), "$number")
         assertEquals(INSTRUCTION_PAST_END, code(ret, ins("Call1", 0, 0, 0).copyOf(3)))
-        assertEquals(RUNS_OFF_END, code())
         assertEquals(RUNS_OFF_END, code(ins("LoadConstNull", 0)))
         assertEquals(RUNS_OFF_END, code(ret, ins("Mov", 0, 0)))
         // A conditional jump goes on when it is not taken.
@@ -249,11 +248,28 @@ class HbcCodeTest {
     }
 
     @Test
-    fun `only the call of throwTypeError may end a body of 98 and 99`() = each {
+    fun `of the builtins only throwTypeError may end a body of 98 and 99`() = each {
         for (call in listOf("CallBuiltin", "CallBuiltinLong")) {
             assertEquals(if (version == 96) RUNS_OFF_END else null, code(ins(call, 0, 44, 1)), call)
             for (builtin in listOf(0L, 43L, 45L, 255L)) assertEquals(RUNS_OFF_END, code(ins(call, 0, builtin, 1)), "$builtin")
         }
+    }
+
+    @Test
+    fun `a call may end a body of 98 and 99`() = each {
+        // Of a function that always throws. `hermesc` 99 -O -g0 ends `function e(x) { try { fail(x); } catch (z) { fail(z); } }`
+        // with `Call2 r0, r1, r0, r2`; 96 always puts a `Ret` behind it.
+        val calls = listOf(
+            ins("Call", 0, 0, 1), ins("Call1", 0, 0, 0), ins("Call2", 0, 0, 0, 0), ins("Call3", 0, 0, 0, 0, 0),
+            ins("Call4", 0, 0, 0, 0, 0, 0), ins("Construct", 0, 0, 1),
+        ) + if (version == 96) {
+            listOf(ins("CallLong", 0, 0, 1), ins("ConstructLong", 0, 0, 1), ins("CallDirect", 0, 1, 0))
+        } else {
+            listOf(ins("CallWithNewTarget", 0, 0, 0, 1), ins("CallWithNewTargetLong", 0, 0, 0, 0))
+        }
+        for (call in calls) assertEquals(if (version == 96) RUNS_OFF_END else null, code(call), "opcode ${call[0]}")
+        // The function that is called here is `require`, which comes back.
+        if (version != 96) assertEquals(RUNS_OFF_END, code(ins("CallRequire", 0, 0, 1)))
     }
 
     @Test
@@ -423,9 +439,13 @@ class HbcCodeTest {
     }
 
     @Test
-    fun `an empty body is not analysed and does not disturb one at the same place`() = each {
-        val read = read(image(Fn(size = 0), Fn(code = ins("Ret", 0), at = 0)).build())
-        assertEquals(listOf(RUNS_OFF_END, null), read.result.errors.toList())
+    fun `an empty body is no error, has no handlers and does not disturb one at the same place`() = each {
+        // The table of the first function, which nothing checks, claims more handlers than the file has bytes.
+        val empty = Fn(size = 0, large = version != 96, handlers = listOf(Triple(9, 9, 9)), count = 1_000_000)
+        val read = read(image(empty, Fn(code = ins("Ret", 0), at = 0), Fn(size = 0)).build())
+        assertEquals(listOf<HbcCodeError?>(null, null, null), read.result.errors.toList())
+        assertEquals(List(3) { emptyList<HbcHandler>() }, read.result.handlers.toList())
+        assertEquals(setOf(1), read.code.keys)
         assertEquals(2, read.result.analysedBytes)
     }
 

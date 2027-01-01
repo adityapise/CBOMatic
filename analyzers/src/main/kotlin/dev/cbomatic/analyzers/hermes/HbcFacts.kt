@@ -3,10 +3,15 @@ package dev.cbomatic.analyzers.hermes
 /** The name of a property. */
 public sealed interface HbcKey {
     /** [text] decides what is equal; [string], an index into [HbcFile.strings] that has this text, is what is printed. */
-    public class Name internal constructor(public val text: String, public val string: Int) : HbcKey {
+    public class Name internal constructor(public val text: String, public val string: Int) :
+        HbcKey,
+        Comparable<Name> {
         override fun equals(other: Any?): Boolean = other is Name && other.text == text
 
         override fun hashCode(): Int = text.hashCode()
+
+        /** Lets a hash map find a name among many that a file chose to have the same hash code. */
+        override fun compareTo(other: Name): Int = text.compareTo(other.text)
 
         override fun toString(): String = "Name(string=$string)"
     }
@@ -22,6 +27,15 @@ public sealed interface HbcScope {
 
     /** The one the closure of this function was made in (0), or [levels] above it. */
     public data class Up(val levels: Int) : HbcScope
+
+    /**
+     * The one that variable [slot] of [Up] ([levels]) held when it was read, or [above] levels above that. The compiler of 98 and 99 keeps the
+     * environments of a generator or async function that way from one `yield` to the next.
+     */
+    public data class Held(val levels: Int, val slot: Int, val above: Int = 0) : HbcScope
+
+    /** There is none: the compiler gives `undefined` to a function that captures nothing. */
+    public data object None : HbcScope
 }
 
 /** What a register may hold. Offsets are those of instructions, in bytes from the start of the body. */
@@ -39,7 +53,7 @@ public sealed interface HbcValue {
 
     public data object Undefined : HbcValue
 
-    /** [scope] is null if there is none or it is not known. */
+    /** [scope] is null if it is not known. */
     public data class Closure(val function: Int, val scope: HbcScope?) : HbcValue
 
     /** The object or array that the instruction at [offset] created last. */
@@ -160,10 +174,17 @@ public sealed interface HbcFact {
         val objects: Map<Int, HbcObject>,
     ) : HbcFact
 
-    /** [function] is created here, as a closure, a class or the body of a generator, in [scope]. */
+    /**
+     * From here on nothing is known about what [value] names, or about the fields of an object in it that only this function
+     * can reach so far: a property of it is read whose name is known only at run time, or the object gets such a property, an
+     * accessor or a new prototype, or loses a property.
+     */
+    public data class Lost(override val offset: Int, val value: HbcValue, val objects: Map<Int, HbcObject>) : HbcFact
+
+    /** [function] is created here, as a closure, a class or the body of a generator, in [scope], which is null if it is not known. */
     public data class Child(override val offset: Int, val function: Int, val scope: HbcScope?) : HbcFact
 
-    /** An environment is created here. [parent] is null if there is none or it is not known. */
+    /** An environment is created here. [parent] is null if it is not known. */
     public data class Scope(override val offset: Int, val parent: HbcScope?) : HbcFact
 }
 
@@ -178,7 +199,7 @@ public enum class HbcFlowError {
 
 /** The facts of one body, in the order of its instructions. Instructions that cannot be reached have none. */
 public class HbcFunctionFacts internal constructor(
-    /** The functions that have this body, frame size and exception table. */
+    /** The functions that have this body, frame size and exception table; or all functions of size 0, given last. */
     public val functions: List<Int>,
     public val error: HbcFlowError?,
     /** Empty if there is an [error]. */

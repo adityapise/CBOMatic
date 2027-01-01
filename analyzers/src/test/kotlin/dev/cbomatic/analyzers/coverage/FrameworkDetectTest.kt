@@ -41,6 +41,32 @@ class FrameworkDetectTest {
     }
 
     @Test
+    fun `the texts of each framework`() {
+        val known = "calls into known builds of crypto-js, node-forge and jsencrypt"
+        val exit5 = "Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section."
+        assertEquals(
+            "React Native app: of the JavaScript code, only $known in Hermes bytecode are analysed. All other JavaScript is not analysed. " +
+                "The CBOM lists what these calls, DEX, native strings, NSC, signing and files show. $exit5",
+            CoverageNotes.crossPlatform(Framework.RN),
+        )
+        assertEquals(
+            "React Native library: of the JavaScript code, only $known in Hermes bytecode are analysed. All other JavaScript is not analysed. " +
+                "The CBOM lists what these calls, class files, native strings and files show. $exit5",
+            CoverageNotes.crossPlatform(Framework.RN, library = true),
+        )
+        assertEquals(
+            "Flutter app: Dart code is not analysed by CBOMatic. The CBOM lists what DEX, native strings, NSC, signing and files show. $exit5",
+            CoverageNotes.crossPlatform(Framework.FLUTTER),
+        )
+        assertEquals(
+            "JavaScript and Hermes code (React Native) is not analysed, except $known in Hermes bytecode; for the rest only its strings are scanned.",
+            CoverageNotes.frameworkNotAnalysed(Framework.RN),
+        )
+        assertEquals("Dart code (Flutter) is not analysed; only its strings are scanned.", CoverageNotes.frameworkNotAnalysed(Framework.FLUTTER))
+        assertTrue(CoverageNotes.NOT_COVERED.endsWith(", Dart code, and JavaScript call sites, except $known in Hermes bytecode (of the rest only strings are scanned)."))
+    }
+
+    @Test
     fun `Flutter - engine library alone marks the framework, libapp_so is its code`() {
         assertEquals(listOf(Framework.FLUTTER) to emptyList<String>(), code(mapOf("lib/arm64-v8a/libflutter.so" to ByteArray(50))).let { it.frameworks to it.runtimeCode.map { c -> c.entry } })
         val e = code(mapOf("lib/arm64-v8a/libflutter.so" to ByteArray(50), "lib/arm64-v8a/libapp.so" to ByteArray(5000)))
@@ -132,7 +158,7 @@ class FrameworkDetectTest {
         val signal = all.coverageSignals.single()
         assertEquals("COVERAGE-UNREAD", signal.code)
         assertEquals(CoverageLevel.REDUCED, signal.affects)
-        assertTrue(signal.detail.startsWith("30 file(s) under assets/ or res/raw/ could not be read"), signal.detail)
+        assertTrue(signal.detail.startsWith("30 file(s) could not be read"), signal.detail)
         assertEquals(names.take(10), signal.entries)
         assertEquals(emptyList(), analyze(emptyList()).diagnostics)
     }
@@ -257,7 +283,7 @@ class FrameworkDetectTest {
             assertEquals(CoverageLevel.MINIMAL, c.level, f.name)
             assertEquals(CoverageLevel.MINIMAL, c.signals.single { it.code == f.signal }.affects, f.name)
             val w = CoverageNotes.w003(c).single()
-            assertTrue(w.startsWith("CBM-W003 - ") && ": ${f.display} app: ${f.notAnalysed} is not analysed by CBOMatic v0.1." in w, w)
+            assertTrue(w.startsWith("CBM-W003 - ") && ": " + CoverageNotes.crossPlatform(f) in w && "v0.1" !in w, w)
             assertTrue("use `--fail-on-coverage none` in CI once you have read the coverage section." in w, w)
             assertTrue(CoverageNotes.frameworkNotAnalysed(f) in c.notAnalysed, f.name)
         }

@@ -15,6 +15,7 @@ import dev.cbomatic.api.Location
 import dev.cbomatic.api.SecretKeyFound
 import dev.cbomatic.api.SecretKeyProps
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.policy.Fx
 import dev.cbomatic.engine.policy.Fx.call
 import dev.cbomatic.engine.policy.Fx.lib
@@ -72,7 +73,7 @@ class IdentityMergeTest {
     @Test
     fun `a low-entropy secret is keyed by owner kind, LIBRARY keeps the knowledge name, no hash anywhere`() {
         fun secret(cls: String) = SecretKeyFound(
-            Location("classes.dex", "L${cls.replace('.', '/')};->k()V", 1), cls, Usage.CALLED, Confidence.HIGH, "dex", "AES",
+            Location("classes.dex", "L${cls.replace('.', '/')};->k()V", 1), ownerHint(cls), Usage.CALLED, Confidence.HIGH, "dex", "AES",
             ArgValue.Secret(16, true, EntropyClass.LOW), null, "javax.crypto.spec.SecretKeySpec.<init>",
         )
         val r = Fx.merge(listOf(secret("com.example.app.A"), secret("com.example.app.B"), secret("okhttp3.C"), lib("okhttp", "okhttp3")))

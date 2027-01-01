@@ -92,6 +92,9 @@ public object KnowledgeLoader {
         js.forEachIndexed { i, m ->
             provenance(JS_MARKERS, "$[$i]", m.source, m.licence)
             if (m.markers.isEmpty() || m.markers.any { it.isBlank() }) bad(JS_MARKERS, "$[$i].markers", "needs non-blank markers")
+            if (m.strings.any { g -> g.isEmpty() || g.any { it.isBlank() } }) {
+                bad(JS_MARKERS, "$[$i].strings", "needs non-empty groups of non-blank strings")
+            }
         }
         unique(JS_MARKERS, js.map { it.library })
         checkNative(native)

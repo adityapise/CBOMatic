@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "version": "0.2.0",
+    "rulePack": "default 2027.01.0",
+    "rulePackDate": "2027-01-01",
+    "pinDbDate": "2026-12-19",
+    "registryLastUpdated": "2026-02-24",
+    "identityScheme": 1
+  },
+  "input": {
+    "fileName": "demo-react-native.apk",
+    "sha256": "82372a52e06a4aa49d314818331adcc9ed31a068bedf476392a2c744230449a1",
+    "kind": "APK",
+    "appId": "com.example.demo.reactnative",
+    "versionName": "1.0",
+    "versionCode": 1,
+    "artefactRole": "unknown"
+  },
+  "run": {
+    "timestamp": null,
+    "asOf": "2027-01-01",
+    "reproducible": true,
+    "deterministic": true,
+    "scanComplete": true,
+    "effectiveOptions": {
+      "allow-partial": "false",
+      "appendix-t": "summary",
+      "artefact-role": "unknown",
+      "bundle": "false",
+      "fail-on": "none",
+      "fail-on-coverage": "minimal",
+      "force-anomalous": "false",
+      "format": "all",
+      "include-capabilities": "false",
+      "policy": "default",
+      "reproducible": "true",
+      "spec": "1.7",
+      "subject-only": "false",
+      "submission-columns": "table9",
+      "timeout": "10m"
+    },
+    "nonDefaultOptions": [],
+    "supplementSha256": null,
+    "customPolicy": false
+  },
+  "coverage": {
+    "level": "MINIMAL",
+    "codeBytesShare": "0.22",
+    "codeBytesAnalysed": 2320,
+    "codeBytesTotal": 1028524,
+    "signals": [
+      {
+        "code": "CODE-SHARE",
+        "detail": "0.22% of code bytes analysed (2320 of 1028524)",
+        "affects": "MINIMAL"
+      },
+      {
+        "code": "FRAMEWORK-RN",
+        "detail": "React Native: JavaScript and Hermes code is not analysed, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode (1026204 code bytes, DEX 2320)",
+        "affects": "MINIMAL"
+      },
+      {
+        "code": "HERMES-NOT-FOLLOWED",
+        "detail": "1 use of crypto-js in the React Native code could not be followed. Algorithms used there can be missing from this list. File(s): assets/index.android.bundle",
+        "affects": "REDUCED"
+      },
+      {
+        "code": "HERMES-NOT-FOLLOWED",
+        "detail": "2 uses of jsencrypt in the React Native code could not be followed. Algorithms used there can be missing from this list. File(s): assets/index.android.bundle",
+        "affects": "REDUCED"
+      },
+      {
+        "code": "HERMES-NOT-FOLLOWED",
+        "detail": "3 uses of node-forge in the React Native code could not be followed. Algorithms used there can be missing from this list. File(s): assets/index.android.bundle",
+        "affects": "REDUCED"
+      }
+    ]
+  },
+  "counts": {
+    "assets": 18,
+    "byStatus": {
+      "WEAK_NOW": 6,
+      "ACTION_REQUIRED": 1,
+      "QUANTUM_VULNERABLE": 3,
+      "LEGACY": 0,
+      "UNKNOWN": 1,
+      "HYBRID": 0,
+      "PQC": 0,
+      "QUANTUM_RESISTANT": 7
+    },
+    "byQuantumStatus": {
+      "QUANTUM_VULNERABLE": 6,
+      "QUANTUM_RESISTANT": 7,
+      "PQC": 0,
+      "HYBRID": 0,
+      "UNKNOWN": 5
+    },
+    "bySeverity": {
+      "CRITICAL": 0,
+      "HIGH": 2,
+      "MEDIUM": 7,
+      "LOW": 3,
+      "INFO": 7
+    },
+    "byVendorAction": {
+      "Fix before release": 2,
+      "Plan (dated)": 9,
+      "Depends on Android/Play": 1,
+      "Depends on a library owner": 0,
+      "Information": 7
+    },
+    "byGroup": {
+      "algorithms": 15,
+      "keys": 2,
+      "protocols": 0,
+      "certificates": 1
+    },
+    "capabilities": 0,
+    "componentNotes": 1,
+    "protectorFindings": 0,
+    "rsaToday": {
+      "WEAK_TODAY": 2,
+      "WEAK_ONLY_STORED": 0,
+      "CHECK": 0,
+      "NOT_DETERMINED": 0,
+      "FINE_TODAY": 2
+    }
+  },
+  "topActions": [
+    {
+      "ruleId": "CERT-DEBUG-SIGNER",
+      "severity": "HIGH",
+      "bomRef": "cert:android-debug:f5b5703cd3773efd",
+      "asset": "apk-signer:41d39f1caa8fea37",
+      "whatToDo": "Sign the release with your own release or upload key, never the debug key."
+    },
+    {
+      "ruleId": "WEAK-RSA-LT2048",
+      "severity": "HIGH",
+      "bomRef": "alg:rsa-1024:b292c97846d0f39b",
+      "asset": "RSA-1024",
+      "whatToDo": "Use RSA keys of at least 2048 bits, and plan the move to ML-KEM or ML-DSA."
+    },
+    {
+      "ruleId": "QV-RSA",
+      "severity": "MEDIUM",
+      "bomRef": "alg:rsa-pkcs1-1-5:12cb5ee87d18637b",
+      "asset": "RSA-PKCS1-1.5",
+      "whatToDo": "Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date."
+    },
+    {
+      "ruleId": "WEAK-RSA-PKCS1V15-ENC",
+      "severity": "MEDIUM",
+      "bomRef": "alg:rsa-pkcs1-1-5:12cb5ee87d18637b",
+      "asset": "RSA-PKCS1-1.5",
+      "whatToDo": "Use RSA-OAEP with SHA-256 for key transport now, and plan the move to ML-KEM."
+    },
+    {
+      "ruleId": "WEAK-3DES-ENC",
+      "severity": "MEDIUM",
+      "bomRef": "alg:3des:d78e295ca26a3657",
+      "asset": "3DES",
+      "whatToDo": "Replace Triple DES with AES-256-GCM for new encryption and keep Triple DES only to decrypt old data."
+    }
+  ],
+  "exit": {
+    "code": 5,
+    "meaning": "coverage too low: the scanner could read too little of the app's code to trust the result (MINIMAL). Results are incomplete; see Coverage.",
+    "reasons": [
+      "COVERAGE_MINIMAL"
+    ]
+  },
+  "warnings": [
+    {
+      "code": "CBM-W001",
+      "meaning": "this is a debug build; SBI expects a release build. Scan the release build."
+    },
+    {
+      "code": "CBM-W003",
+      "meaning": "not all of the app's code could be read, so this list is a lower bound. See the Coverage section."
+    }
+  ],
+  "diagnostics": [
+    {
+      "analyzer": "material",
+      "code": "PEM-MALFORMED",
+      "meaning": "a text block that should hold a key or certificate cannot be decoded.",
+      "status": "SKIPPED",
+      "affectedFiles": [
+        "assets/index.android.bundle"
+      ]
+    }
+  ],
+  "outputs": [
+    "READ-ME-FIRST.txt",
+    "internal/findings.csv",
+    "internal/report.html",
+    "internal/report.md",
+    "internal/summary.json",
+    "submission/cbom.cdx.json",
+    "submission/certin-algorithms.csv",
+    "submission/certin-certificates.csv",
+    "submission/certin-keys.csv",
+    "submission/certin-product.csv",
+    "submission/certin-protocols.csv",
+    "submission/sbi-appendix-t.csv",
+    "submission/submission.html"
+  ]
+}

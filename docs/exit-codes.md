@@ -45,13 +45,13 @@ An error stops the command.
 |---|---|---|---|
 | CBM-E000 | 3 | something went wrong inside the tool | Please report it with internal/scan.log (it contains no app content). |
 | CBM-E001 | 2 | iOS apps are not supported | Pass an Android APK, .apks set or AAB. |
-| CBM-E002 | 2 | AAR/JAR files cannot be scanned yet; this arrives in v0.2 | Scan your SDK inside a host app with --subject-packages (docs/sdk-in-host.md). |
+| CBM-E002 | 2 | this library cannot be scanned | Check the AAR or JAR, or scan your SDK inside a host app with --subject-packages (docs/sdk-in-host.md). |
 | CBM-E003 | 2 | XAPK files cannot be scanned directly | Unzip and pass the APKs or the .apks set. |
 | CBM-E004 | 2 | the app file is encrypted | Pass the unencrypted build. |
 | CBM-E005 | 2 | the file is damaged or built in a way that Android would refuse to install | Check the build; --force-anomalous scans it anyway. |
 | CBM-E006 | 2 | the output folder cannot be used | Use a new folder. |
 | CBM-E007 | 2 | the input file is missing or cannot be read | Check the file name and the folder. |
-| CBM-E008 | 2 | the file is not an Android app | Pass an APK, .apks set or AAB. |
+| CBM-E008 | 2 | the file is not an Android app or library | Pass an APK, .apks set, AAB, AAR or JAR. |
 | CBM-E009 | 2 | the supplement file has a mistake | Correct the file and run again. |
 | CBM-E010 | 3 | an output file could not be written (often antivirus or OneDrive holding it) | Close programs using the folder and run again, or write to a local folder outside OneDrive. |
 | CBM-E011 | 2 | the rule pack has a mistake | Correct the pack, or leave out --policy to use the built-in one. |
@@ -78,4 +78,7 @@ A warning does not stop the scan and does not change the exit code by itself.
 | CBM-W009 | a custom rule pack was used, so results are not comparable with the default pack | - |
 | CBM-W010 | partial scan, so some results are missing | See the Coverage section. |
 | CBM-W011 | the CBOM and reports are complete, but another file could not be written | Close programs using the folder and run again if you need the file. |
-| CBM-W012 | an option was ignored because it does not fit this input | Remove it. |
+| CBM-W012 | an option for app scans was ignored for this library | Remove it for AAR and JAR files. |
+
+For an AAR or JAR the exit codes are the same. The messages say "library" where they say "app" above, and no option or
+output format is refused. Options that only make sense for an app are ignored with `CBM-W012`.

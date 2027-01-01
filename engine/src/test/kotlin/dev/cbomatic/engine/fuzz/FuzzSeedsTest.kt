@@ -20,6 +20,22 @@ class FuzzSeedsTest {
     @Test
     fun `library seeds are committed`() = assertEquals(emptyList(), FuzzSeeds.sync(LibraryFuzzTest::class.java, "open", libraries()))
 
+    @Test
+    fun `IPA seeds are committed`() = assertEquals(emptyList(), FuzzSeeds.sync(IpaFuzzTest::class.java, "open", ipas()))
+
+    private fun ipas(): Map<String, ByteArray> {
+        val macho = byteArrayOf(0xCF.toByte(), 0xFA.toByte(), 0xED.toByte(), 0xFE.toByte(), 12, 0, 0, 1)
+        val app = "Payload/A.app/"
+        fun ipa() = ZipBuilder().add("${app}Info.plist", "bplist00".toByteArray()).add("${app}A", macho, ZipBuilder.STORED)
+        return mapOf(
+            "plain" to ipa().build(),
+            "containers" to ipa().add("${app}PlugIns/E.appex/E", macho).add("${app}PlugIns/E.appex/Frameworks/F.framework/F", macho)
+                .add("${app}Watch/W.app/W", macho).add("SwiftSupport/s.dylib", macho).add("iTunesMetadata.plist", macho).build(),
+            "link" to ipa().add("${app}l", "../x".toByteArray(), ZipBuilder.STORED) { unixMode = 0xA1FF }.build(),
+            "names" to ipa().add("${app}a", macho).add("${app}A/b", macho).add("${app}SC_Info/x", macho).build(),
+        )
+    }
+
     private fun libraries(): Map<String, ByteArray> {
         val klass = byteArrayOf(0xCA.toByte(), 0xFE.toByte(), 0xBA.toByte(), 0xBE.toByte(), 0, 0, 0, 61)
         fun jar(vararg names: String) = ZipBuilder().apply { names.forEach { add(it, klass) } }

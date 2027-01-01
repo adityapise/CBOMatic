@@ -13,6 +13,7 @@ import dev.cbomatic.api.InputKind
 import dev.cbomatic.fixtures.PbBuilder
 import dev.cbomatic.fixtures.android.AppSpec
 import dev.cbomatic.fixtures.android.AxmlBuilder
+import dev.cbomatic.fixtures.android.FakeContext
 import dev.cbomatic.fixtures.android.MapArtifactView
 import java.lang.management.ManagementFactory
 import java.nio.ByteBuffer
@@ -24,6 +25,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ManifestLimitsTest {
+    private val limits = FakeContext.DEFAULT_LIMITS
+
     private val mx = ManagementFactory.getThreadMXBean() as ThreadMXBean
 
     private fun allocated(block: () -> Unit): Long {
@@ -40,7 +43,7 @@ class ManifestLimitsTest {
     fun `an AXML pool claiming 2^31 strings is a clean limit with no allocation for the claim`() {
         val b = bombedAxml()
         var e: ParseLimitException? = null
-        val bytes = allocated { e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(b, 1_000_000, "AndroidManifest.xml") } }
+        val bytes = allocated { e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(b, limits, "AndroidManifest.xml") } }
         assertEquals("LIMIT-POOL-STRINGS", e!!.code)
         assertTrue(bytes < 64 * 1024, "allocated $bytes bytes")
     }
@@ -48,7 +51,7 @@ class ManifestLimitsTest {
     @Test
     fun `a pool count larger than its bytes can hold is malformed even under the limit`() {
         val b = bombedAxml()
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, Long.MAX_VALUE, "AndroidManifest.xml") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, limits.copy(maxPoolStrings = Long.MAX_VALUE), "AndroidManifest.xml") }
     }
 
     @Test
@@ -126,7 +129,7 @@ class ManifestLimitsTest {
         // The first string offset is at byte 36: 2^32 - 8.
         val offset = manifest.copyOf().also { byteArrayOf(-8, -1, -1, -1).copyInto(it, 36) }
         for (b in listOf(AxmlBuilder.claimStringLength(manifest), AxmlBuilder.wrapStringStart(manifest), offset)) {
-            assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, 1_000_000, "AndroidManifest.xml") }
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, limits, "AndroidManifest.xml") }
         }
     }
 
@@ -145,8 +148,8 @@ class ManifestLimitsTest {
 
     @Test
     fun `strings that share one long text count towards the limit, a few shared ones do not`() {
-        ResChunkCheck.check(sharedPool(3, 1000), 1_000_000, "x")
-        val e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(sharedPool(1000, 30_000), 1_000_000, "x") }
+        ResChunkCheck.check(sharedPool(3, 1000), limits, "x")
+        val e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(sharedPool(1000, 30_000), limits, "x") }
         assertEquals("LIMIT-POOL-STRINGS", e.code)
     }
 
@@ -154,7 +157,7 @@ class ManifestLimitsTest {
     @Test
     fun `resources without a name are left out of the table`() {
         val apk = AxmlBuilder.apk(AppSpec())
-        fun table(arsc: ByteArray) = checkNotNull(ApkFrontEnd({ if (it == "resources.arsc") arsc else apk.manifest }, 1_000_000).load().resources)
+        fun table(arsc: ByteArray) = checkNotNull(ApkFrontEnd({ if (it == "resources.arsc") arsc else apk.manifest }, limits).load().resources)
         assertEquals("app_name", table(apk.arsc).name(apk.ids.labelId)?.name)
         val t = table(AxmlBuilder.badEntryNames(apk.arsc))
         assertNull(t.name(apk.ids.labelId))
@@ -165,9 +168,9 @@ class ManifestLimitsTest {
     /** ARSCLib allocates attribute count × attribute size (found by AxmlFuzzTest). */
     @Test
     fun `an element claiming more attribute bytes than it has is malformed`() {
-        ResChunkCheck.check(AxmlBuilder.nscXml(false), 1_000_000, "x")
+        ResChunkCheck.check(AxmlBuilder.nscXml(false), limits, "x")
         val b = AxmlBuilder.claimAttributeSize(AxmlBuilder.nscXml(false))
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, 1_000_000, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(b, limits, "x") }
     }
 
     /** A table with one type chunk (32-bit offsets) holding one bag entry with room for 2 values that claims [values]. */
@@ -183,17 +186,17 @@ class ManifestLimitsTest {
 
     @Test
     fun `a bag entry claiming more values than fit, or a config larger than its header, is malformed`() {
-        ResChunkCheck.checkTable(bag(2), 1_000_000, "x")
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(bag(2, configSize = 0x7fffffff), 1_000_000, "x") }
+        ResChunkCheck.checkTable(bag(2), limits, "x")
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(bag(2, configSize = 0x7fffffff), limits, "x") }
         for (flags in listOf(0x1, 0x9)) {
             val b = AxmlBuilder.claimBagValues(AxmlBuilder.apk(AppSpec()).arsc, flags)
-            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(b, 1_000_000, "x") }
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(b, limits, "x") }
         }
         for (claim in listOf(3, Int.MAX_VALUE, -1)) {
-            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(bag(claim), 1_000_000, "x") }
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(bag(claim), limits, "x") }
         }
         val cut = AxmlBuilder.cutBag(AxmlBuilder.apk(AppSpec()).arsc)
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(cut, 1_000_000, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(cut, limits, "x") }
     }
 
     /** 0xffff means "no entry"; read as an offset it points to 0x3fffc, which is inside a large chunk. */
@@ -207,14 +210,14 @@ class ManifestLimitsTest {
             position(limit() - 16)
             putShort(16).putShort(1).putInt(0).putInt(0).putInt(-1)
         }
-        ResChunkCheck.checkTable(b, 1_000_000, "x")
+        ResChunkCheck.checkTable(b, limits, "x")
     }
 
     /** Android ignores the type of the outer chunk; packers change it to break tools. */
     @Test
     fun `the pool limit holds in an AXML file with another outer chunk type`() {
         val b = bombedAxml().also { it[0] = 0 }
-        assertFailsWith<ParseLimitException> { ResChunkCheck.check(b, 1_000_000, "AndroidManifest.xml") }
+        assertFailsWith<ParseLimitException> { ResChunkCheck.check(b, limits, "AndroidManifest.xml") }
     }
 
     private fun u16(b: ByteArray, p: Int) = (b[p].toInt() and 0xff) or (b[p + 1].toInt() and 0xff shl 8)
@@ -238,12 +241,12 @@ class ManifestLimitsTest {
     /** ARSCLib reads the two pools of a package by their position, whatever type they have (found by AxmlFuzzTest). */
     @Test
     fun `a type-name pool with another chunk type is checked as a pool`() {
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(retyped(0, styles = 0x04000000), 1_000_000, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(retyped(0, styles = 0x04000000), limits, "x") }
     }
 
     @Test
     fun `a key-name pool with another chunk type is checked as a pool`() {
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(retyped(1, styles = 0x04000000), 1_000_000, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(retyped(1, styles = 0x04000000), limits, "x") }
     }
 
     /** Only the claims are refused: a sound pool with a wrong type is read as before. */
@@ -252,7 +255,7 @@ class ManifestLimitsTest {
         val apk = AxmlBuilder.apk(AppSpec())
         for (which in 0..1) {
             val arsc = retyped(which)
-            val table = checkNotNull(ApkFrontEnd({ if (it == "resources.arsc") arsc else apk.manifest }, 1_000_000).load().resources)
+            val table = checkNotNull(ApkFrontEnd({ if (it == "resources.arsc") arsc else apk.manifest }, limits).load().resources)
             assertEquals("app_name", table.name(apk.ids.labelId)?.name)
         }
     }
@@ -283,8 +286,8 @@ class ManifestLimitsTest {
     /** ARSCLib reads all 284 bytes of a package header, whatever size it claims. */
     @Test
     fun `a package header too small to hold its fields is malformed`() {
-        ResChunkCheck.checkTable(shortPackage(284, 0), 1_000_000, "x")
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(shortPackage(8, 0x04000000), 1_000_000, "x") }
+        ResChunkCheck.checkTable(shortPackage(284, 0), limits, "x")
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(shortPackage(8, 0x04000000), limits, "x") }
     }
 
     /** A table with an overlayable of the header size [header] whose one policy claims [ids] resource ids (room for 1). */
@@ -308,9 +311,9 @@ class ManifestLimitsTest {
     /** ARSCLib reads the policies inside an overlayable. */
     @Test
     fun `a policy inside an overlayable claiming more ids than it has is malformed`() {
-        ResChunkCheck.checkTable(overlayable(1), 1_000_000, "x")
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(overlayable(0x04000000), 1_000_000, "x") }
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(overlayable(0x04000000, header = 8), 1_000_000, "x") }
+        ResChunkCheck.checkTable(overlayable(1), limits, "x")
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(overlayable(0x04000000), limits, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(overlayable(0x04000000, header = 8), limits, "x") }
     }
 
     /** An XML file holding [depth] XML files one inside another, the innermost with a pool claiming [styles]. */
@@ -325,9 +328,9 @@ class ManifestLimitsTest {
     /** ARSCLib reads an XML file inside an XML file, to any depth. */
     @Test
     fun `XML files nested deeper than the check looks are malformed`() {
-        ResChunkCheck.check(nested(3, 0), 1_000_000, "x")
+        ResChunkCheck.check(nested(3, 0), limits, "x")
         for (depth in listOf(3, 4, 40)) {
-            assertFailsWith<MalformedResourceException> { ResChunkCheck.check(nested(depth, 0x04000000), 1_000_000, "x") }
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.check(nested(depth, 0x04000000), limits, "x") }
         }
     }
 
@@ -345,8 +348,8 @@ class ManifestLimitsTest {
     /** ARSCLib creates an object per span for every style, shared or not. */
     @Test
     fun `styles that share one long span list count towards the limit, a few shared ones do not`() {
-        ResChunkCheck.check(sharedStyles(3, 100), 1_000_000, "x")
-        val e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(sharedStyles(2000, 2000), 1_000_000, "x") }
+        ResChunkCheck.check(sharedStyles(3, 100), limits, "x")
+        val e = assertFailsWith<ParseLimitException> { ResChunkCheck.check(sharedStyles(2000, 2000), limits, "x") }
         assertEquals("LIMIT-POOL-STRINGS", e.code)
     }
 
@@ -375,8 +378,8 @@ class ManifestLimitsTest {
             position(20)
             putShort(16).putShort(1).putInt(0).putInt(0).putInt(claim)
         })
-        ResChunkCheck.checkTable(table(0), 1_000_000, "x")
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(table(0x04000000), 1_000_000, "x") }
+        ResChunkCheck.checkTable(table(0), limits, "x")
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(table(0x04000000), limits, "x") }
     }
 
     /** ARSCLib allocates the header size each entry claims, shared or not. */
@@ -384,7 +387,7 @@ class ManifestLimitsTest {
     fun `plain entries that share one large header count towards the limit`() {
         val n = 32_000
         val b = typeTable(2, n, 36 + 2 * n, le(2 * n + 0xffff + 9) { position(2 * n); putShort(0xffff.toShort()) })
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(b, 1_000_000, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(b, limits, "x") }
     }
 
     private fun attributes(n: Int, valueSize: Int, start: Int = 20): ByteArray {
@@ -404,18 +407,18 @@ class ManifestLimitsTest {
     /** ARSCLib allocates the size each attribute value claims, then steps back to the next attribute. */
     @Test
     fun `attribute values claiming far more than the element holds are malformed`() {
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(attributes(20_000, 0xffff), 1_000_000, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(attributes(20_000, 0xffff), limits, "x") }
     }
 
     @Test
     fun `many attributes with the normal value size are accepted`() {
-        ResChunkCheck.check(attributes(20_000, 8), 1_000_000, "x")
+        ResChunkCheck.check(attributes(20_000, 8), limits, "x")
     }
 
     /** ARSCLib never starts the attributes before byte 20 of the element, whatever the element says. */
     @Test
     fun `attribute values are checked where an element with a small attribute start has them`() {
-        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(attributes(20_000, 0xffff, start = 0), 1_000_000, "x") }
+        assertFailsWith<MalformedResourceException> { ResChunkCheck.check(attributes(20_000, 0xffff, start = 0), limits, "x") }
     }
 
     /** [n] entries with 16-bit offsets that all share one entry: a plain one, or a bag with one value. */
@@ -435,15 +438,15 @@ class ManifestLimitsTest {
     /** Optimised apps let many entries share one: sound sizes add nothing, however many share. */
     @Test
     fun `many entries that share one of the normal size are accepted`() {
-        ResChunkCheck.checkTable(sharedEntry(30_000, bag = false, valueSize = 8), 1_000_000, "x")
+        ResChunkCheck.checkTable(sharedEntry(30_000, bag = false, valueSize = 8), limits, "x")
     }
 
     /** ARSCLib allocates the size each value claims. */
     @Test
     fun `values that claim far more than the chunk holds are malformed`() {
         for (bag in listOf(false, true)) {
-            ResChunkCheck.checkTable(sharedEntry(1, bag, valueSize = 8), 1_000_000, "x")
-            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(sharedEntry(200, bag, valueSize = 0xffff), 1_000_000, "x") }
+            ResChunkCheck.checkTable(sharedEntry(1, bag, valueSize = 8), limits, "x")
+            assertFailsWith<MalformedResourceException> { ResChunkCheck.checkTable(sharedEntry(200, bag, valueSize = 0xffff), limits, "x") }
         }
     }
 }

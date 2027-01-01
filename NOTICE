@@ -34,6 +34,13 @@ This product includes files from the following projects, unmodified:
   Location: tools/src/main/resources/hermes/ (input of the generated
   analyzers/src/main/resources/cbomatic/hermes/opcodes.txt).
 
+The test inputs in analyzers/src/test/resources/js-libraries/ contain helper functions as Babel writes them
+(_interopRequireDefault, _interopRequireWildcard and _asyncToGenerator of @babel/helpers 7.26.10), from
+https://github.com/babel/babel (Copyright (c) 2014-present Sebastian McKenzie and other contributors): app/helpers.js,
+app/rules.js, own/attacks.js, and own/*-rules.hbc and own/*-attack-own-import.hbc, which are compiled from them.
+Licensed under the MIT License; licence text in analyzers/src/test/resources/js-libraries/LICENSE-babel.txt.
+They are not part of the release archives.
+
 Source, version and SHA-256 of every vendored file: tools/src/main/resources/hermes/README.md, proto/README.md,
 tools/src/main/resources/cyclonedx-1.7.2/README.md and
 outputs/src/main/resources/cbomatic/schema/cdx-1.7.2/README.md.

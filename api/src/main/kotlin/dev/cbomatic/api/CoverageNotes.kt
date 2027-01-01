@@ -17,6 +17,9 @@ public object CoverageNotes {
     /** A possibly weak RSA size first, the rest in the order given: a library's lists say it first. */
     public fun rsaFirst(signals: List<CoverageSignal>): List<CoverageSignal> = signals.sortedBy { it.code != RSA_SIZE_MAY_BE_WEAK }
 
+    /** Start of the codes of the notes about React Native bytecode. */
+    public const val HERMES: String = "HERMES-"
+
     /** C17 note codes: a method sets more than one key size or curve, or one that cannot be read. */
     public const val KEY_SIZE_NOT_CERTAIN: String = "KEY-SIZE-NOT-CERTAIN"
 
@@ -38,8 +41,8 @@ public object CoverageNotes {
 
     /** §5.1.7 "Not covered", stated in every coverage section. */
     public const val NOT_COVERED: String =
-        "Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, " +
-            "Hermes/JS call sites (strings are scanned, code is not)."
+        "Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, and " +
+            "JavaScript call sites, except $REACT_NATIVE_KNOWN_CALLS in Hermes bytecode (of the rest only strings are scanned)."
 
     /** §5.7: other `.so` files are outside the code-bytes share; stated in every coverage section. */
     public const val OTHER_NATIVE: String =
@@ -79,12 +82,15 @@ public object CoverageNotes {
     private const val FULL_SHARE_BP = 10_000L
 
     /** The not-analysed line for a framework's code. */
-    public fun frameworkNotAnalysed(f: Framework): String = "${f.notAnalysed} (${f.display}) is not analysed; only its strings are scanned."
+    public fun frameworkNotAnalysed(f: Framework): String {
+        val rest = if (f.exception.isEmpty()) "; only its" else "${f.exception}; for the rest only its"
+        return "${f.notAnalysed} (${f.display}) is not analysed$rest strings are scanned."
+    }
 
     /** The §5.7 cross-platform text (stdout line, READ-ME-FIRST.txt, `CBM-W003`, Quickstart). */
     public fun crossPlatform(f: Framework, library: Boolean = false): String =
-        "${f.display} ${if (library) "library" else "app"}: ${f.notAnalysed} is not analysed by CBOMatic v0.1. The CBOM lists what " +
-            "${if (library) LIBRARY_SOURCES else APP_SOURCES} show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you " +
+        "${f.display} ${if (library) "library" else "app"}: ${f.limit} The CBOM lists what " +
+            "${f.seen}${if (library) LIBRARY_SOURCES else APP_SOURCES} show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you " +
             "have read the coverage section."
 
     /** A.15 basis points: `floor(analysed * 10000 / total)`; 100.00 when there is no code (`NO-CODE`), 0 for `NO-CODE-FOUND`. */

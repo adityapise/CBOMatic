@@ -21,16 +21,6 @@ class InputKindTest {
     private fun detected(z: ZipBuilder, name: String): InputKind =
         ZipArchive.open(write(dir, z, name), IngestTestSupport.limits()).use { InputKindDetector.detect(it) }
 
-    /** AAR and JAR scanning is off in v0.1.2; this opens it for one block. */
-    private fun withLibraries(block: () -> Unit) {
-        InputKindDetector.scanLibraries = true
-        try {
-            block()
-        } finally {
-            InputKindDetector.scanLibraries = false
-        }
-    }
-
     @Test
     fun `AAB - BundleConfig_pb and a module manifest`() {
         val z = ZipBuilder().add("BundleConfig.pb", byteArrayOf(1)).add("base/manifest/AndroidManifest.xml", byteArrayOf(10, 1))
@@ -63,21 +53,15 @@ class InputKindTest {
     @Test
     fun `AAR - text manifest and classes_jar, and a damaged one is CBM-E002`() {
         val z = ZipBuilder().add("AndroidManifest.xml", "<manifest/>".toByteArray()).add("classes.jar", ByteArray(10))
-        rejected(write(dir, z, "lib.aar"), "CBM-E002", "INPUT-AAR")
-        withLibraries {
-            assertEquals(InputKind.AAR, detected(z, "lib.aar"))
-            rejected(write(dir, z, "lib.aar"), "CBM-E002", "ZIP-NO-EOCD")
-        }
+        assertEquals(InputKind.AAR, detected(z, "lib.aar"))
+        rejected(write(dir, z, "lib.aar"), "CBM-E002", "ZIP-NO-EOCD")
     }
 
     @Test
     fun `JAR - class files and no manifest, and one without a real class is CBM-E002`() {
         val z = ZipBuilder().add("com/bank/A.class", ByteArray(10))
-        rejected(write(dir, z, "lib.jar"), "CBM-E002", "INPUT-JAR")
-        withLibraries {
-            assertEquals(InputKind.JAR, detected(z, "lib.jar"))
-            rejected(write(dir, z, "lib.jar"), "CBM-E002", "LIB-NO-CLASSES")
-        }
+        assertEquals(InputKind.JAR, detected(z, "lib.jar"))
+        rejected(write(dir, z, "lib.jar"), "CBM-E002", "LIB-NO-CLASSES")
     }
 
     @Test

@@ -70,7 +70,7 @@ expect:
     status: QUANTUM_VULNERABLE
     quantumStatus: QUANTUM_VULNERABLE
   - case: bank-rsa-pkcs1
-    asset: { type: ALGORITHM, name: RSA }
+    asset: { type: ALGORITHM, name: RSA-2048 }
     fields: { primitive: other }
     usage: CALLED
     owner: APP
@@ -78,6 +78,7 @@ expect:
     status: QUANTUM_VULNERABLE
     quantumStatus: QUANTUM_VULNERABLE
     rules: [QV-RSA]
+    note: "KeyFactory(RSA) has the size of its only key, the constant 2048-bit SPKI (F02l)"
   - case: bank-trust-all
     asset: { type: PROTOCOL, name: TLS }
     fields: { stack: platform, versions: platform-default, cipherSuites: platform-default }

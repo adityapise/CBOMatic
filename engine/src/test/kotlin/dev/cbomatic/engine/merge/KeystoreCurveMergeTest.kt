@@ -9,6 +9,7 @@ import dev.cbomatic.api.KeyTemplateProps
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.PrivateKeyFound
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.policy.Fx
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +17,7 @@ import kotlin.test.assertEquals
 /** F02f: a Keystore key and its algorithm come from the same curve. */
 class KeystoreCurveMergeTest {
     private fun key(curve: String?, size: Int?, source: String, offset: Long = 10) = KeyTemplateFound(
-        Location("classes.dex", "Lcom/example/app/Keys;->gen()V", offset), "com.example.app.Keys", Usage.CALLED, Confidence.HIGH, "dex", "a", "EC",
+        Location("classes.dex", "Lcom/example/app/Keys;->gen()V", offset), ownerHint("com.example.app.Keys"), Usage.CALLED, Confidence.HIGH, "dex", "a", "EC",
         KeyTemplateProps("a", size, source, listOf("SIGN"), emptyList(), emptyList(), emptyList(), null, null, null, null), curve = curve,
     )
 

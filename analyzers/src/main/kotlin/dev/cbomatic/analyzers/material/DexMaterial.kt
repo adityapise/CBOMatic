@@ -115,7 +115,7 @@ public class DexMaterial(private val ctx: AnalysisContext, private val index: De
         return seen.keys
     }
 
-    private fun origin(c: Candidate) = Origin(c.loc.symbol, c.loc.offset, c.confidence, Attribution.hint(c.loc.symbol))
+    private fun origin(c: Candidate) = Origin(c.loc.symbol, c.loc.offset, c.confidence, Attribution.codeHint(c.loc.symbol))
 
     /** Positional parameter types of [s] (the receiver first for non-static calls), as in [CallSite.resolvedArgs]. */
     private fun params(s: CallSite): List<String> {

@@ -7,6 +7,7 @@ import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.Knowledge
 import dev.cbomatic.api.KnownLibrary
 import dev.cbomatic.api.LibraryFound
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.ProductFacts
 import dev.cbomatic.api.Usage
 import dev.cbomatic.api.VersionHints
@@ -50,7 +51,7 @@ class ProviderSubclassTest {
         val dex = DexBuilder.dex(provider("Lzoo/shade/bc/BouncyCastleProvider;", "BC", 1.8, "BouncyCastle Security Provider v1.80"))
         val f = libs(dex, Knowledge(listOf(bc), emptyList(), emptyList())).single()
         assertEquals("bouncy-castle" to "1.80", f.name to f.version)
-        assertEquals("zoo.shade.bc" to Usage.CAPABILITY, f.componentHint to f.usage)
+        assertEquals(OwnerHint.CodePackage("zoo.shade.bc") to Usage.CAPABILITY, f.componentHint to f.usage)
         assertEquals(listOf("provider:BC", "string:BouncyCastle Security Provider v"), f.markers)
         assertEquals(listOf("AES", "RSA"), f.provides)
     }
@@ -59,7 +60,7 @@ class ProviderSubclassTest {
     fun `an unknown provider name is a library of that name, versioned from the double`() {
         val dex = DexBuilder.dex(provider("Lcom/vendor/sec/a;", "VendorSec", 2.5, "Vendor provider"))
         val f = libs(dex).single()
-        assertEquals(Triple("VendorSec", "2.5", "com.vendor.sec"), Triple(f.name, f.version, f.componentHint))
+        assertEquals(Triple("VendorSec", "2.5", OwnerHint.CodePackage("com.vendor.sec")), Triple(f.name, f.version, f.componentHint))
         assertEquals(listOf("provider:VendorSec"), f.markers)
     }
 
@@ -108,7 +109,7 @@ class ProviderSubclassTest {
                 return-void
             .end method
         """.trimIndent()
-        assertEquals(listOf("com.v.base"), libs(DexBuilder.dex(base, child)).map { it.componentHint })
+        assertEquals(listOf(OwnerHint.CodePackage("com.v.base")), libs(DexBuilder.dex(base, child)).map { it.componentHint })
     }
 
     @Test

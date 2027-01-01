@@ -2,6 +2,7 @@
 # :cli:thirdPartyNotices fails when this list and the runtime class path differ.
 com.android.tools.build:apksig | Apache-2.0
 com.android.tools.smali:smali-dexlib2 | BSD-3-Clause
+com.android.tools:r8 | BSD-3-Clause
 com.ethlo.time:itu | Apache-2.0
 com.fasterxml.jackson.core:jackson-annotations | Apache-2.0
 com.github.ajalt.clikt:clikt-core-jvm | Apache-2.0

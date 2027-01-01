@@ -6,6 +6,7 @@ import dev.cbomatic.analyzers.dex.sinks.Attribution
 import dev.cbomatic.analyzers.dex.sinks.SinkRules
 import dev.cbomatic.api.AlgorithmUse
 import dev.cbomatic.api.ArgValue
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.fixtures.android.FakeContext
 import java.util.Random
 import kotlin.test.Test
@@ -44,7 +45,7 @@ class JvmToDexTest {
     private fun algorithms(result: JvmDex): List<Pair<String?, String>> = result.jars.flatMap { it.dex }.flatMap { dex ->
         val index = DexIndexer.build(dex.bytes, dex.name)
         SinkRules(FakeContext.BUNDLED_THRESHOLDS.android, Attribution.of(index)).findings(index.callSites)
-    }.filterIsInstance<AlgorithmUse>().map { it.componentHint to (it.rawAlgorithm as ArgValue.Const).v }.sortedBy { it.first }
+    }.filterIsInstance<AlgorithmUse>().map { (it.componentHint as? OwnerHint.CodePackage)?.name to (it.rawAlgorithm as ArgValue.Const).v }.sortedBy { it.first }
 
     /** A whole class file of a Java version D8 does not know. */
     private fun tooNew(bytes: ByteArray): ByteArray = bytes.copyOf().also { it[7] = 70 }

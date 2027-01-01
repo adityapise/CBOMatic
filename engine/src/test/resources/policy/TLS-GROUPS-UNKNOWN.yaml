@@ -1,0 +1,27 @@
+hit:
+  - case: "a list only known at run time"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [runtime] } }
+    expect: { status: UNKNOWN, quantumStatus: UNKNOWN, severity: INFO, actionOwner: none, messageContains: "not determined" }
+  - case: "a Kyber draft group is not classical and not ML-KEM"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [X25519Kyber768Draft00, x25519] } }
+    expect: { status: UNKNOWN }
+  - case: "a classical and an unknown group"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [secp256r1, "my group"] } }
+    expect: { status: UNKNOWN }
+  - case: "an invented name with MLKEM in it"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [fooMLKEM] } }
+    expect: { status: UNKNOWN }
+  - case: "an invented name and a classical group"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [fooMLKEM, x25519] } }
+    expect: { status: UNKNOWN }
+noHit:
+  - case: "TLS default"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: platform } }
+  - case: "classical groups only"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [x25519, secp256r1] } }
+  - case: "a hybrid group and a Kyber draft"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [SecP256r1MLKEM768, X25519Kyber768Draft00] } }
+  - case: "pure ML-KEM"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [MLKEM768] } }
+  - case: "an algorithm asset"
+    asset: { type: ALGORITHM, props: { base: ECDH, family: ECDH, taxonomy: ECC, primitive: key-agree } }

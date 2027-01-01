@@ -201,4 +201,35 @@ class NormaliserMappingTest {
         assertEquals(listOf(AlgFlag.CONST_IV), p.flags)
         assertEquals(600000, one("PBKDF2WithHmacSHA256", SKF, mapOf("iterations" to "600000")).iterations)
     }
+
+    @Test
+    fun `calls of JavaScript libraries get no platform default`() {
+        fun script(raw: String, api: String, vararg params: Pair<String, String>): AlgorithmProps =
+            Norm.normaliser.normalise(Norm.use(ArgValue.Const(raw), api, params.associate { it.first to ArgValue.Const(it.second) }, emptyList())).single()
+
+        val bare = script("AES", "CryptoJS.AES.encrypt")
+        assertEquals(listOf("AES", null, null, emptyList<AlgFlag>()), listOf(bare.base, bare.mode, bare.padding, bare.flags))
+        val cbc = script("AES", "CryptoJS.AES.encrypt", "mode" to "CBC", "padding" to "Pkcs7Padding", "keySize" to "256")
+        assertEquals(listOf("AES-256-CBC", "cbc", "pkcs7"), listOf(cbc.registryName, cbc.mode, cbc.padding))
+        val gcm = script("AES", "forge.cipher.createCipher", "mode" to "GCM")
+        assertEquals(listOf("AES-GCM", "gcm", null), listOf(gcm.registryName, gcm.mode, gcm.padding))
+        val des = script("DESede", "CryptoJS.TripleDES.encrypt", "mode" to "CFB64", "keySize" to "168")
+        assertEquals(listOf("3DES-168-CFB64", "cfb"), listOf(des.registryName, des.mode))
+        val rsa = script("RSA", "JSEncrypt.encrypt", "padding" to "PKCS1Padding", "functions" to "encrypt")
+        assertEquals(listOf("RSA", "pkcs1v15", null, emptyList<AlgFlag>()), listOf(rsa.base, rsa.padding, rsa.keySize, rsa.flags))
+        val oaep = script("RSA", "JSEncrypt.encryptOAEP", "padding" to "OAEPWithSHA-256AndMGF1Padding", "mgfDigest" to "SHA-256")
+        assertEquals(listOf("oaep", "SHA-256", "SHA-256"), listOf(oaep.padding, oaep.digest, oaep.mgfDigest))
+        val open = script("PBKDF2", "CryptoJS.PBKDF2", "iterations" to "1000")
+        assertEquals(listOf("PBKDF2", null, 1000), listOf(open.base, open.digest, open.iterations))
+        assertEquals("SHA-512", script("PBKDF2WithHmacSHA512", "CryptoJS.PBKDF2").digest)
+        val rabbit = script("Rabbit", "CryptoJS.Rabbit.encrypt")
+        assertEquals(listOf("UNKNOWN", "Rabbit", "stream-cipher"), listOf(rabbit.base, rabbit.registryName, rabbit.primitive))
+        assertEquals("SHA1", script("SHA1", "CryptoJS.SHA1").base)
+        assertEquals("HMAC", script("HmacSHA256", "CryptoJS.HmacSHA256").base)
+        // node-forge with a key that is not known: neither is claimed.
+        val either = script("DES or 3DES", "forge.cipher.createCipher", "functions" to "encrypt")
+        assertEquals(listOf("UNKNOWN", "DES or 3DES", null, null), listOf(either.base, either.raw, either.registryName, either.family))
+        // Only the exact names count.
+        assertEquals("UNKNOWN", script("PBKDF2", "CryptoJS.PBKDF2.x").base)
+    }
 }

@@ -71,6 +71,17 @@ public object FrameworkDetect {
         return Result(found.toList(), counted.sortedBy { it.entry }, distinct.map { it.first.display }.toSortedSet())
     }
 
+    /**
+     * The files that [detect] counts as React Native code, sorted by name, without the DEX classes, which are not known
+     * before the units run. One case differs: where only a class names Capacitor, [detect] counts a Hermes file named
+     * `.js` under `assets/public/` as Capacitor code, and it is listed here.
+     */
+    public fun reactNativeCode(entries: List<EntryRef>, data: FrameworkData, isHermes: (EntryRef) -> Boolean): List<EntryRef> {
+        val counted = detect(entries, emptySet(), data, { false }, isHermes).code
+            .filter { it.framework == Framework.RN }.mapTo(HashSet()) { it.entry }
+        return entries.filter { it.display in counted }.distinctBy { it.display }.sortedBy { it.display }
+    }
+
     /** The length of the Hermes magic. */
     public const val HERMES_MAGIC_BYTES: Int = 8
     private val MAGIC_FOLDERS = listOf("assets/", "res/raw/")

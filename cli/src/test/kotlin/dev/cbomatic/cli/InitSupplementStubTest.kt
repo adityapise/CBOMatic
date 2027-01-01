@@ -36,7 +36,7 @@ class InitSupplementStubTest {
         val lines = rec.outLines
         assertEquals(5, lines.size, lines.toString())
         assertTrue(lines[0].startsWith("CBOMatic "))
-        assertEquals("rule pack default 2026.12.1 (2026-12-29)", lines[1])
+        assertEquals("rule pack default 2027.01.0 (2027-01-01)", lines[1])
         assertTrue(lines[2].matches(Regex("pin-db \\d{4}-\\d{2}-\\d{2}")), lines[2])
         assertTrue(lines[3].matches(Regex("cryptography-defs \\d{4}-\\d{2}-\\d{2}")), lines[3])
         assertEquals("identity scheme 1", lines[4])
@@ -46,7 +46,7 @@ class InitSupplementStubTest {
     fun `policy list and show`() {
         val (code, rec, _) = CliFx.plan(dir, "policy", "list")
         assertEquals(0, code)
-        assertEquals("pack default 2026.12.1 (2026-12-29, review by 2027-06-26)", rec.outLines.first())
+        assertEquals("pack default 2027.01.0 (2027-01-01, review by 2027-06-26)", rec.outLines.first())
         val ids = rec.outLines.drop(1).map { it.substringBefore(' ') }
         assertEquals(ids.sorted(), ids)
         assertTrue(rec.outLines.any { it.startsWith("QV-RSA ") && it.contains("QUANTUM_VULNERABLE") && it.contains("vendor-plan") && it.endsWith("enabled") })
@@ -56,7 +56,7 @@ class InitSupplementStubTest {
         assertTrue(show.outLines.none { it.contains("- id: ") && !it.contains("QV-RSA") }, show.outLines.toString())
         val sources = show.outLines.indexOf("sources:")
         assertTrue(sources > 0)
-        assertTrue(show.outLines.drop(sources + 1).any { it.contains("NIST IR 8547") })
+        assertTrue(show.outLines.drop(sources + 1).any { it.contains("NIST Transition Timelines of 30 Dec 2026") })
     }
 
     @Test

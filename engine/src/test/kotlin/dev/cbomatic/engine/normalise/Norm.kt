@@ -8,6 +8,7 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.IdentityKeys
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.config.EngineDefaults
 
 /** Builds `AlgorithmUse`s as the DEX pass makes them and runs the bundled normaliser on them. */
@@ -22,7 +23,7 @@ object Norm {
         params: Map<String, ArgValue> = emptyMap(),
         flags: List<AlgFlag> = emptyList(),
     ) = AlgorithmUse(
-        Location("classes.dex", "Lcom/example/A;->m()V", 1), "com.example", Usage.CALLED, Confidence.HIGH, "dex",
+        Location("classes.dex", "Lcom/example/A;->m()V", 1), ownerHint("com.example"), Usage.CALLED, Confidence.HIGH, "dex",
         sink, raw, null, params.toSortedMap(), flags.sorted(), null,
     )
 

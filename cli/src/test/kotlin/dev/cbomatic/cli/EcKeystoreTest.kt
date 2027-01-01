@@ -68,7 +68,7 @@ class EcKeystoreTest {
         val sources = mapOf("android.security.keystore.KeyGenParameterSpec" to "$builderStub ", "Use" to body)
         val input = Files.write(dir.resolve("$label.jar"), jar(sources))
         val out = dir.resolve("out-$label")
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--format", "all,rbi", "--force", launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--format", "all,rbi", "--force")
         assertTrue(code == 0 || code == 4 || code == 5, "$code " + rec.errText + rec.out)
         val root = Json.parseToJsonElement(Files.readString(out.resolve("submission/cbom.cdx.json"))).jsonObject
         val items = root.getValue("components").jsonArray.map { it.jsonObject }.filter { "cryptoProperties" in it }.map { c ->

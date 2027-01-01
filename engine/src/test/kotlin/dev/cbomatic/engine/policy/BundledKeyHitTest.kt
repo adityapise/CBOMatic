@@ -5,6 +5,7 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.PrivateKeyFound
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import dev.cbomatic.engine.knowledge.KnowledgeLoader
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,7 +14,7 @@ import kotlin.test.assertEquals
 class BundledKeyHitTest {
     private val pack = RuleYamlLoader.load(Fx.resource("/cbomatic/policy/default.yaml"), "default.yaml", custom = false)
 
-    private fun key(hint: String) = PrivateKeyFound(Location("classes.dex", null, 4), hint, Usage.CONFIG, Confidence.HIGH, "material", "RSA", 2048, "c".repeat(64))
+    private fun key(hint: String) = PrivateKeyFound(Location("classes.dex", null, 4), ownerHint(hint), Usage.CONFIG, Confidence.HIGH, "material", "RSA", 2048, "c".repeat(64))
 
     private fun hit(hint: String) = Fx.run(listOf(key(hint), Fx.lib("okhttp", "okhttp3")), pack = pack).assets.single { it.type == AssetType.KEY }
 

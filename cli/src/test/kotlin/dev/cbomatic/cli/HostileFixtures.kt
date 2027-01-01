@@ -2,6 +2,7 @@ package dev.cbomatic.cli
 
 import dev.cbomatic.fixtures.CertBuilder
 import dev.cbomatic.fixtures.ElfBuilder
+import dev.cbomatic.fixtures.HbcBomb
 import dev.cbomatic.fixtures.HbcBuilder
 import dev.cbomatic.fixtures.PbBuilder
 import dev.cbomatic.fixtures.SigningBlockBuilder
@@ -10,6 +11,8 @@ import dev.cbomatic.fixtures.android.AabProtoBuilder
 import dev.cbomatic.fixtures.android.AppSpec
 import dev.cbomatic.fixtures.android.AxmlBuilder
 import dev.cbomatic.fixtures.android.DexBuilder
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.Base64
 
 /**
@@ -65,6 +68,8 @@ class Expected(
     val error: Pair<String, String>? = null,
     /** Texts that must not appear in any output. */
     val absent: List<String> = emptyList(),
+    /** The application the CBOM names, when the fixture is about that. */
+    val packageName: String? = null,
     /** Most bytes the scan may inflate; for the bombs far below what they claim. */
     val maxInflated: Long = 64L shl 20,
 )
@@ -141,7 +146,8 @@ enum class HostileFixture(val expected: Expected, val fileName: String = "app.ap
     ),
     NESTING_DEPTH_4(
         // Only the splits of an .apks are opened; deeper archives stay closed files (depth 2 of 3 is the deepest scanned).
-        Expected(0, FULL, absent = listOf("inner.zip!/")), "app.apks",
+        // C19: the list of names of assets/inner.zip shows a classes.dex, which is named and counts as code not read.
+        Expected(0, REDUCED, signals = setOf("CODE-SHARE", "DEX-IN-ARCHIVE"), absent = listOf("inner.zip!/")), "app.apks",
         build = { BaseApp.apks(listOf(BASE_SPLIT), mapOf(BASE_SPLIT to BaseApp.apk().add("assets/inner.zip", ZipBuilder.nested(3, "inner.zip")).build())).build() },
     ),
     NESTING_OVER_LIMIT(
@@ -238,6 +244,11 @@ enum class HostileFixture(val expected: Expected, val fileName: String = "app.ap
         Expected(PARTIAL, REDUCED, setOf("LIMIT-PB-MESSAGES BUDGET_EXCEEDED toc.pb"), setOf("LIMIT-HIT", "ANALYZER-FAILURE")), "app.apks",
         build = { ZipBuilder().add("toc.pb", PbBuilder.messageBomb(1, 15_000_000), ZipBuilder.STORED).add(BASE_SPLIT, BaseApp.apk().build()).build() },
     ),
+    ARSC_REFUSED(
+        // The table claims 2^31 packages: the manifest is read without it, so the reports still name the app.
+        Expected(PARTIAL, REDUCED, setOf("MANIFEST-MALFORMED FAILED resources.arsc"), setOf("ANALYZER-FAILURE"), packageName = "com.example.bank"),
+        build = { BaseApp.apk().replace("resources.arsc", AxmlBuilder.apk(BaseApp.spec).arsc.copyOf().also { it[11] = 0x7f }).build() },
+    ),
     AXML_POOL_BOMB(
         Expected(PARTIAL, REDUCED, setOf("LIMIT-POOL-STRINGS BUDGET_EXCEEDED AndroidManifest.xml"), setOf("LIMIT-HIT", "ANALYZER-FAILURE")),
         build = { BaseApp.apk().replace("AndroidManifest.xml", AxmlBuilder.claimPoolStrings(AxmlBuilder.apk(BaseApp.spec).manifest, 1u shl 31)).build() },
@@ -311,8 +322,23 @@ enum class HostileFixture(val expected: Expected, val fileName: String = "app.ap
         build = { BaseApp.apk().add("assets/www/app.js", "var k = \"${Keys.spkiPem.replace("\n", "\\n")}\";\n".toByteArray()).build() },
     ),
     HERMES_BUNDLE(
-        Expected(0, REDUCED, signals = setOf("CODE-SHARE"), findings = listOf("QV-RSA" to "assets/index.android.bundle")),
+        Expected(0, REDUCED, signals = setOf("CODE-SHARE", "FRAMEWORK-RN", "HERMES-NOT-READ"), findings = listOf("QV-RSA" to "assets/index.android.bundle")),
         build = { BaseApp.apk().add("assets/index.android.bundle", HbcBuilder.hbc("useState", Base64.getEncoder().encodeToString(Keys.spki), "render")).build() },
+    ),
+    // A bundle of bytecode version 97, far smaller than the DEX: the code share alone would leave the level FULL.
+    HERMES_DAMAGED(
+        Expected(0, REDUCED, signals = setOf("FRAMEWORK-RN", "HERMES-NOT-READ")),
+        build = { BaseApp.apk().add("assets/index.android.bundle", HbcBuilder.hbc().copyOf(12).also { it[8] = 97 }).build() },
+    ),
+    // 0.6 MB that would keep about 98 million array elements: the pass gives up on it, and the rest is scanned.
+    HERMES_KEPT_ARRAYS(
+        Expected(5, MINIMAL, signals = setOf("CODE-SHARE", "FRAMEWORK-RN", "HERMES-MODULES-UNKNOWN"), findings = listOf("QV-RSA" to "assets/key.pem")),
+        build = { BaseApp.apk().add("assets/index.android.bundle", HbcBomb.keptArrays()).add("assets/key.pem", Keys.spkiPem.toByteArray()).build() },
+    ),
+    // A bundle from the Hermes compiler gives no HERMES signal.
+    HERMES_COMPILED(
+        Expected(5, MINIMAL, signals = setOf("CODE-SHARE", "FRAMEWORK-RN"), absent = listOf("HERMES-")),
+        build = { BaseApp.apk().add("assets/index.android.bundle", Files.readAllBytes(Path.of("../analyzers/src/test/resources/hbc/bin/96/crypto.hbc"))).build() },
     ),
     ELF_WITH_PEM(
         Expected(0, FULL, findings = listOf("QV-RSA" to "lib/arm64-v8a/libkeys.so")),

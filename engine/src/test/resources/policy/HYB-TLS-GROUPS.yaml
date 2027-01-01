@@ -1,0 +1,24 @@
+hit:
+  - case: "TLS group X25519MLKEM768 set on a bundled stack"
+    asset: { type: PROTOCOL, analyzer: tls, props: { stack: "bundled:conscrypt@2.6", appliesToStack: "bundled:conscrypt@2.6", versions: [TLSv1.3], tlsGroups: [X25519MLKEM768, x25519] } }
+    expect: { status: HYBRID, quantumStatus: HYBRID, severity: INFO, actionOwner: none, messageContains: "does not prove use" }
+  - case: "SecP256r1MLKEM768 alone"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [SecP256r1MLKEM768] } }
+    expect: { status: HYBRID }
+  - case: "SecP384r1MLKEM1024 alone"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [SecP384r1MLKEM1024] } }
+    expect: { status: HYBRID }
+  - case: "a registry hybrid of 2026"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [curveSM2MLKEM768] } }
+    expect: { status: HYBRID, messageContains: "at least one" }
+noHit:
+  - case: "an invented name and a classical group"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [fooMLKEM, x25519] } }
+  - case: "pure ML-KEM"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [MLKEM512] } }
+  - case: "TLS with classical groups"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [x25519, secp256r1] } }
+  - case: "a list only known at run time"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [runtime] } }
+  - case: "a Kyber draft"
+    asset: { type: PROTOCOL, analyzer: tls, props: { tlsGroups: [X25519Kyber768Draft00] } }

@@ -15,7 +15,7 @@ code { font-family: monospace; }
 <body>
 <h1>CBOMatic sample outputs</h1>
 <p>CBOMatic reads a built Android app and lists the cryptography it finds (a CBOM). It runs offline on your own computer.
-These are real outputs of three scans. For each one, start with the page for the bank.</p>
+These are real outputs of four scans. For each one, start with the page for the bank.</p>
 
 <h2>1. demo-bank: a first scan</h2>
 <p>A test app with weak cryptography on purpose, scanned with no extra input. It is not the app of a bank.</p>
@@ -39,14 +39,14 @@ These are real outputs of three scans. For each one, start with the page for the
 <li><a href="demo-bank-filled/submission/submission.html">The page for the bank</a></li>
 <li><a href="demo-bank-filled/cover-letter.md">The cover letter</a></li>
 <li><a href="demo-bank-filled/supplement.yaml">The supplement file</a>: what the vendor wrote by hand</li>
-<li><a href="demo-bank-filled/READ-ME-FIRST.txt">READ-ME-FIRST.txt</a>: ten fields stay open, each with a reason</li>
+<li><a href="demo-bank-filled/READ-ME-FIRST.txt">READ-ME-FIRST.txt</a>: eight fields stay open, each with a reason</li>
 <li><a href="demo-bank-filled/submission/cbom.cdx.json">The CBOM (CycloneDX 1.7, JSON)</a></li>
 <li><a href="demo-bank-filled/internal/report.html">The report for your own team</a></li>
 </ul>
 
 <h2>3. honest-coverage: what CBOMatic cannot read</h2>
 <p class="note">Coverage: MINIMAL. This list is a lower bound.</p>
-<p>FluffyChat, a public open-source app from F-Droid. Its main code is written in Dart, which CBOMatic v0.1 does not
+<p>FluffyChat, a public open-source app from F-Droid. Its main code is written in Dart, which CBOMatic does not
 analyse, and every output says so. This sample shows the limits of CBOMatic. It is not a review of FluffyChat, and the
 FluffyChat project has nothing to do with it.</p>
 <ul>
@@ -54,6 +54,18 @@ FluffyChat project has nothing to do with it.</p>
 <li><a href="honest-coverage/READ-ME-FIRST.txt">READ-ME-FIRST.txt</a></li>
 <li><a href="honest-coverage/internal/report.html">The report for your own team</a></li>
 <li><a href="honest-coverage/submission/cbom.cdx.json">The CBOM (CycloneDX 1.7, JSON)</a></li>
+</ul>
+
+<h2>4. react-native: a React Native app</h2>
+<p class="note">Coverage: MINIMAL. This list is a lower bound.</p>
+<p>Our own test app, weak on purpose, with a JavaScript bundle from the real React Native build tools and no React Native
+runtime inside. Of the JavaScript code, only calls into known builds of crypto-js, node-forge and jsencrypt in Hermes
+bytecode are analysed. All other JavaScript is not analysed.</p>
+<ul>
+<li><a href="react-native/submission/submission.html">The page for the bank</a></li>
+<li><a href="react-native/READ-ME-FIRST.txt">READ-ME-FIRST.txt</a></li>
+<li><a href="react-native/internal/report.html">The report for your own team</a></li>
+<li><a href="react-native/submission/cbom.cdx.json">The CBOM (CycloneDX 1.7, JSON)</a></li>
 </ul>
 
 <p>CBOMatic is an inventory aid, not an audit opinion or a certification. It is an independent project, not affiliated

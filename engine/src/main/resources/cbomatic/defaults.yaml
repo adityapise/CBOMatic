@@ -14,6 +14,8 @@ limits:
   max-depth: 3
   max-pb-messages: 2000000         # also the per-file protobuf budget (A.5)
   max-pool-strings: 1000000        # also the per-pool strings budget (A.5)
+  max-equal-string-pairs: 1000000   # fixed; about 1400 equal strings (C22)
+  max-table-entries: 1000000        # fixed; three empty slots count as one entry (C23)
   max-cert-bytes: 64k
   max-cert-extensions: 64
   max-rsa-modulus-bits: 16384

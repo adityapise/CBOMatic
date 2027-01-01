@@ -63,15 +63,14 @@ public class ManifestAnalyzer : Analyzer {
                 val l = if (c.endsWith("/")) {
                     AabFrontEnd(read, ctx.limits.maxPbMessages) { n -> ctx.checkpoint(BudgetKind.PB_MESSAGES, n) }.load()
                 } else {
-                    ApkFrontEnd(read, ctx.limits.maxPoolStrings).load()
+                    ApkFrontEnd(read, ctx.limits).load()
                 }
                 loaded[c] = ManifestFacts(c, m.display, l.model, l.resources, CanonicalManifestHash.of(l.model))
+                l.tableFailure?.let { refused(c, it, diagnostics, signals) }
             } catch (e: ParseLimitException) {
-                val shown = display(c, e.entry)
-                diagnostics += AnalyzerDiagnostic(id, e.code, DiagnosticStatus.BUDGET_EXCEEDED, listOf(shown))
-                signals += CoverageSignal(LIMIT_HIT, e.code, CoverageLevel.REDUCED, listOf(shown))
+                refused(c, e, diagnostics, signals)
             } catch (e: MalformedResourceException) {
-                diagnostics += AnalyzerDiagnostic(id, MALFORMED, DiagnosticStatus.FAILED, listOf(display(c, e.entry)))
+                refused(c, e, diagnostics, signals)
             } catch (e: IOException) {
                 diagnostics += AnalyzerDiagnostic(id, MALFORMED, DiagnosticStatus.FAILED, listOf(m.display))
             } catch (e: RuntimeException) {
@@ -100,6 +99,17 @@ public class ManifestAnalyzer : Analyzer {
             }
         }
         return AnalyzerResult(emptyList(), signals.sortedBy { it.code + it.detail }, diagnostics.sortedBy { it.affectedFiles.first() }, product, warnings)
+    }
+
+    /** The diagnostic (and, for a limit, the coverage signal) of a file a front end refused. */
+    private fun refused(container: String, e: RuntimeException, diagnostics: MutableList<AnalyzerDiagnostic>, signals: MutableList<CoverageSignal>) {
+        if (e is ParseLimitException) {
+            val shown = display(container, e.entry)
+            diagnostics += AnalyzerDiagnostic(id, e.code, DiagnosticStatus.BUDGET_EXCEEDED, listOf(shown))
+            signals += CoverageSignal(LIMIT_HIT, e.code, CoverageLevel.REDUCED, listOf(shown))
+        } else if (e is MalformedResourceException) {
+            diagnostics += AnalyzerDiagnostic(id, MALFORMED, DiagnosticStatus.FAILED, listOf(display(container, e.entry)))
+        }
     }
 
     private fun manifests(a: ArtifactView): List<EntryRef> = a.entries().filter { it.path == manifestPath(it.container) }

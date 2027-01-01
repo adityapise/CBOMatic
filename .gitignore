@@ -10,3 +10,4 @@ local.properties
 spikes/*/input/
 # Performance inputs are generated (bench/reference.lock lists them)
 bench/*.apk
+__pycache__/

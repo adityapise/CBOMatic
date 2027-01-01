@@ -1,6 +1,7 @@
 package dev.cbomatic.engine.coverage
 
 import dev.cbomatic.api.AnalyzerDiagnostic
+import dev.cbomatic.api.CodeLoader
 import dev.cbomatic.api.CodeMeanings
 import dev.cbomatic.api.Coverage
 import dev.cbomatic.api.CoverageEvidence
@@ -10,6 +11,7 @@ import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.CoverageThresholds
 import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.Framework
+import dev.cbomatic.api.LoaderSite
 import dev.cbomatic.api.ModelOrder
 import dev.cbomatic.api.ObfuscationEvidence
 
@@ -42,6 +44,9 @@ public object CoverageCalculator {
     public const val HIGH_ENTROPY_ASSET: String = "HIGH-ENTROPY-ASSET"
     public const val ENCRYPTED_CODE: String = "ENCRYPTED-CODE-SUSPECTED"
     public const val DYNAMIC_LOAD: String = "DYNAMIC-LOAD"
+
+    /** The note for loaders of known libraries: its own code, because Appendix T prints codes only. */
+    public const val DYNAMIC_LOAD_LIBRARY: String = "DYNAMIC-LOAD-LIBRARY"
     public const val OBF_STRINGS: String = "OBF-STRINGS"
     public const val OBF_DECRYPTOR: String = "OBF-DECRYPTOR"
     public const val OBF_REFLECTION: String = "OBF-REFLECTION"
@@ -58,6 +63,11 @@ public object CoverageCalculator {
 
     /** Display limit for the names of missing classes and of DEX files with loader calls (text only, no level effect). */
     private const val MAX_NAMED = 10
+
+    /** Shown characters of a DEX path, the outputs' length cap of a detail, and the room for " and N more". */
+    private const val MAX_PATH_CHARS = 150
+    private const val DETAIL_CHARS = 512
+    private const val MORE_CHARS = 24
 
     private val FAILED = setOf(
         DiagnosticStatus.FAILED, DiagnosticStatus.BUDGET_EXCEEDED, DiagnosticStatus.TIMED_OUT, DiagnosticStatus.OOM, DiagnosticStatus.CRASHED,
@@ -90,7 +100,7 @@ public object CoverageCalculator {
         if (input.anomalousInput && out.none { it.code == ANOMALOUS_INPUT }) {
             out += CoverageSignal(ANOMALOUS_INPUT, "--force-anomalous: Android would refuse this archive", CoverageLevel.REDUCED, emptyList())
         }
-        val signals = merge(out)
+        val signals = nameFiles(merge(out))
         return Coverage(level(signals, input.anomalousInput), analysed, total, signals, notAnalysed.toList())
     }
 
@@ -129,8 +139,7 @@ public object CoverageCalculator {
         val obf = e.obfuscation?.let { obfuscation(it, t) }.orEmpty()
         val decryptor = obf.any { it.code == OBF_DECRYPTOR }
         if (missing) s += manifestClassesMissing(e, named || decryptor || loader || offChainDex, t)
-        if (loader) s += CoverageSignal(DYNAMIC_LOAD, "DexClassLoader / InMemoryDexClassLoader call sites in ${capped(e.dexLoaderEntries)}",
-            CoverageLevel.REDUCED, e.dexLoaderEntries)
+        s += loaderSignals(e)
         e.highEntropyAssets.forEach { a ->
             s += CoverageSignal(HIGH_ENTROPY_ASSET, "high-entropy asset with no known file magic (note only)", null, listOf(a.entry))
         }
@@ -157,14 +166,15 @@ public object CoverageCalculator {
             // React Native without a bundle: it has another name or is downloaded, so the share below says nothing about it.
             val noBundle = f == Framework.RN && code.isEmpty()
             val detail = buildString {
-                append("${f.display}: ${f.notAnalysed} is not analysed ($unread code bytes, ${CoverageNotes.CODE_WORD} $mainTotal)")
+                append("${f.display}: ${f.notAnalysed} is not analysed${f.exception} ($unread code bytes, ${CoverageNotes.CODE_WORD} $mainTotal)")
                 if (noBundle) append("; $NO_BUNDLE")
                 if (f == Framework.FLUTTER) append("; ${CoverageNotes.FLUTTER_PLUGIN_DEX}")
             }
-            // A.15: MINIMAL if its code bytes that were not analysed exceed the main (DEX) code bytes; otherwise the code share decides.
+            // A.15: MINIMAL if its code bytes that were not analysed exceed the main (DEX) code bytes; otherwise the code share
+            // decides. React Native code is never FULL (H08b): only calls into three libraries are read.
             val affects = when {
                 unread > mainTotal -> CoverageLevel.MINIMAL
-                noBundle -> CoverageLevel.REDUCED
+                f == Framework.RN -> CoverageLevel.REDUCED
                 else -> null
             }
             s += CoverageSignal(f.signal, detail, affects, code.map { it.entry }.sorted().distinct())
@@ -176,6 +186,63 @@ public object CoverageCalculator {
             if (encrypted) e.highEntropyAssets.filter { it.entry !in counted }.sumOf { it.bytes } else 0
         s += share(e, analysed, total, t)
         return EvidenceResult(s, analysed, total, notAnalysed)
+    }
+
+    /**
+     * A.15 for class loaders (C07): at most one REDUCED `DYNAMIC-LOAD`, and one `DYNAMIC-LOAD-LIBRARY` note for the
+     * `PathClassLoader`, `DelegateLastClassLoader` and `BaseDexClassLoader` sites of known libraries. Only
+     * [CoverageEvidence.dexLoaderEntries] feeds other rules. A constructed loader is no proof that code is loaded.
+     */
+    private fun loaderSignals(e: CoverageEvidence): List<CoverageSignal> = buildList {
+        val (lowering, notes) = e.loaderSites.partition { it.lowersLevel }
+        val input = if (e.codeRequired) "library" else "app"
+        if (e.dexLoaderEntries.isNotEmpty() || lowering.isNotEmpty()) {
+            val files = (e.dexLoaderEntries + lowering.map { it.entry }).distinct().sorted()
+            val lead = "the $input can load more code while it runs; such code may be missing from this list. " +
+                "Ask the vendor what is loaded. Found: "
+            add(CoverageSignal(DYNAMIC_LOAD, loaderText(lead, lowering, e.loaderSitesNotListed, files), CoverageLevel.REDUCED, files))
+        }
+        if (notes.isNotEmpty()) {
+            val files = notes.map { it.entry }.distinct().sorted()
+            val lead = "a known library can load more code while the $input runs (note only): "
+            add(CoverageSignal(DYNAMIC_LOAD_LIBRARY, loaderText(lead, notes, e.loaderNotesNotListed, files), null, files))
+        }
+    }
+
+    /**
+     * `<lead><loader> in <file>: <methods>; ...`: at most [MAX_NAMED] methods, fewer when the names are long. A file path
+     * and, if needed, the first method keep their end, so that the method and "and N more" are never cut off with the
+     * detail (outputs cut at [DETAIL_CHARS]).
+     */
+    private fun loaderText(lead: String, sites: List<LoaderSite>, notListed: Int, files: List<String>): String {
+        if (sites.isEmpty()) return "${lead}DexClassLoader / InMemoryDexClassLoader in ${capped(files.map { tail(it, MAX_PATH_CHARS) })}"
+        val text = StringBuilder(lead)
+        var shown = 0
+        var group: Pair<CodeLoader, String>? = null
+        for (site in sites.sortedWith(compareBy<LoaderSite> { it.loader }.thenBy { it.entry }.thenBy { it.method })) {
+            if (shown == MAX_NAMED) break
+            val next = site.loader to site.entry
+            val before = when {
+                next == group -> ", "
+                else -> (if (group == null) "" else "; ") + "${site.loader.name} in ${tail(site.entry, MAX_PATH_CHARS)}: "
+            }
+            val room = DETAIL_CHARS - MORE_CHARS - text.length - before.length
+            if (shown > 0 && site.method.length > room) break
+            text.append(before).append(tail(site.method, room))
+            group = next
+            shown++
+        }
+        val more = sites.size + notListed - shown
+        if (more > 0) text.append(" and $more more")
+        return text.toString()
+    }
+
+    /** The last [max] characters of [value], an ellipsis first when something is left out. */
+    private fun tail(value: String, max: Int): String {
+        if (value.length <= max) return value
+        var from = value.length - max + 1
+        if (value[from].isLowSurrogate()) from++
+        return "\u2026" + value.substring(from)
     }
 
     /**
@@ -240,6 +307,11 @@ public object CoverageCalculator {
             add(CoverageSignal(OBF_REFLECTION, "${o.reflectionSites} reflection call sites in ${o.methods} methods", CoverageLevel.REDUCED, emptyList()))
         }
     }
+
+    /** The Hermes details are the same for files with the same fault, so the files are named once they are merged. */
+    private fun nameFiles(signals: List<CoverageSignal>): List<CoverageSignal> = signals.map {
+        if (it.code.startsWith(CoverageNotes.HERMES)) it.copy(detail = "${it.detail} File(s): ${capped(it.entries)}") else it
+    }.sortedWith(ModelOrder.signal)
 
     /** One signal per (code, detail): entries joined, the strongest level kept; sorted as [ModelOrder.signal]. */
     private fun merge(signals: List<CoverageSignal>): List<CoverageSignal> =

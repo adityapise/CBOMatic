@@ -8,6 +8,7 @@ import dev.cbomatic.api.AlgorithmUse
 import dev.cbomatic.api.ArgValue
 import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.LibraryFound
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.Usage
 import dev.cbomatic.fixtures.ElfBuilder
@@ -34,7 +35,7 @@ class NativeFingerprintTest {
         assertEquals(listOf("openssl", "1.1.1w", "native"), listOf(f.name, f.version, f.ecosystem))
         assertEquals(ComponentKind.NATIVE_LIB, f.kind)
         assertEquals(Usage.CAPABILITY, f.usage)
-        assertEquals("lib/arm64-v8a/libssl.so", f.componentHint)
+        assertEquals(OwnerHint.NativeFile("lib/arm64-v8a/libssl.so"), f.componentHint)
         assertEquals(listOf("fingerprint:openssl"), f.markers)
     }
 
@@ -86,7 +87,7 @@ class NativeFingerprintTest {
         assertEquals(Usage.CAPABILITY, m.usage)
         assertEquals(PqcMarkerScanner.SINK, m.sinkApi)
         assertEquals(ArgValue.Const("library supports X25519MLKEM768; use in TLS not determinable statically"), m.params[PqcMarkerScanner.NOTE])
-        assertEquals("lib/arm64-v8a/libcronet.so", m.componentHint)
+        assertEquals(OwnerHint.NativeFile("lib/arm64-v8a/libcronet.so"), m.componentHint)
     }
 
     @Test

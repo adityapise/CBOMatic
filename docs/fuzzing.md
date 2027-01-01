@@ -6,6 +6,7 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 | Target | Module | Parser | May throw |
 |---|---|---|---|
 | `ZipFuzzTest` | `:engine` | zip reader | `IngestException`; per entry `ZipLimitException`, `ZipEntryCorruptException` |
+| `IpaFuzzTest` | `:engine` | IPA reading | `IngestException` |
 | `LibraryFuzzTest` | `:engine` | AAR and JAR reading | `IngestException`, `ZipLimitException`, `ZipEntryCorruptException` |
 | `AlgFuzzTest` | `:engine` | algorithm grammar | nothing |
 | `YamlFuzzTest` | `:engine` | YAML rule pack loader | `UsageException` (`CBM-E011`) |
@@ -15,6 +16,9 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 | `Asn1FuzzTest` | `:analyzers` | keystore, PEM and DER sniffing, signer certificates | `BudgetExceeded` |
 | `ElfFuzzTest` | `:analyzers` | ELF reader | `ElfMalformedException` |
 | `MachoFuzzTest` | `:analyzers` | Mach-O reader (iOS) | nothing |
+| `BinaryPlistFuzzTest` | `:analyzers` | binary property list and the Info.plist rules (iOS) | nothing |
+| `XmlPlistFuzzTest` | `:analyzers` | XML property list and the Info.plist rules (iOS) | nothing |
+| `MachoCryptoFuzzTest` | `:analyzers` | crypto calls of a Mach-O file (iOS) | nothing |
 | `SigBlockFuzzTest` | `:analyzers` | APK Signing Block reader | `SigningBlockException` |
 | `JsFuzzTest` | `:analyzers` | JavaScript unescaper | nothing |
 | `KeyTextFuzzTest` | `:analyzers` | RSA keys written as JWK or XML | nothing |
@@ -22,6 +26,8 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 | `HbcCodeFuzzTest` | `:analyzers` | Hermes disassembler | `HbcException` |
 | `HbcLiteralsFuzzTest` | `:analyzers` | Hermes literals, frame sizes and exception handlers | `HbcException` |
 | `HbcDataflowFuzzTest` | `:analyzers` | Hermes dataflow inside one function | `HbcException` |
+| `HbcSoundnessFuzzTest` | `:analyzers` | the values that dataflow gives, against a run of the function | nothing |
+| `HbcModulesFuzzTest` | `:analyzers` | Metro module graph of a Hermes file, and the crypto call rules on it | `HbcException` |
 | `ClassFileNameFuzzTest` | `:analyzers` | class name of a Java class file | nothing |
 
 ## Normal tests (regression mode)
@@ -33,7 +39,7 @@ target. Jazzer 0.30.0 (Apache-2.0) is a test dependency only; it is not shipped.
 ## Campaigns
 
 Campaigns are started by hand and do not run in CI. Each target runs for five minutes
-(`MachoFuzzTest`: ten), in its own JVM.
+(`IpaFuzzTest`, `MachoFuzzTest`, `MachoCryptoFuzzTest` and `HbcModulesFuzzTest`: ten), in its own JVM.
 
     JAZZER_FUZZ=1 ./gradlew :analyzers:test --tests '*Fuzz*'
 

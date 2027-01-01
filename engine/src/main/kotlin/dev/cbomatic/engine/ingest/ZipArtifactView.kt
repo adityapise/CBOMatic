@@ -3,6 +3,10 @@ package dev.cbomatic.engine.ingest
 import dev.cbomatic.api.ArtifactView
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.InputKind
+import dev.cbomatic.api.ListedEntry
+import dev.cbomatic.api.Listing
+import dev.cbomatic.api.boundedSize
+import java.io.IOException
 import java.io.InputStream
 
 /**
@@ -16,10 +20,13 @@ public class ZipArtifactView(
     override val sha256: String,
     private val containerRefs: List<ContainerRef>,
     private val hidden: Set<String>,
+    /** For [list]; one per view, so that its limits hold over all calls. */
+    private val opener: NestedOpener? = null,
 ) : ArtifactView {
     /** Single-archive view (APK, tests). */
-    public constructor(archive: ZipArchive, kind: InputKind, fileName: String, sha256: String, hidden: Set<String>) :
-        this(kind, fileName, sha256, listOf(ContainerRef("", archive, "")), hidden)
+    public constructor(
+        archive: ZipArchive, kind: InputKind, fileName: String, sha256: String, hidden: Set<String>, opener: NestedOpener? = null,
+    ) : this(kind, fileName, sha256, listOf(ContainerRef("", archive, "")), hidden, opener)
 
     override val containers: List<String> = containerRefs.map { it.id }.sorted()
 
@@ -54,6 +61,33 @@ public class ZipArtifactView(
         return z.bytes(r, max)
     }
 
+    override fun list(e: EntryRef): Listing? {
+        val lister = opener ?: return null
+        val (z, r) = record(e)
+        val depth = if (e.container.isEmpty() || e.container.endsWith("/")) 2 else 3
+        val archive = try {
+            lister.open(z, r, depth, e.display)
+        } catch (x: IngestException) {
+            if (x.detail == "ZIP-EMPTY" && isEmptyZip(z, r)) return Listing(emptyList(), true)
+            throw IOException(x.detail)
+        } ?: throw IOException("over a limit")
+        return archive.use {
+            // A list with more records than it counts, more than the limit or a record left out is not the whole of it.
+            val whole = !it.entryLimitHit && !it.unreadDirectory && it.problems.all { p -> p.detail in NO_RECORD_LOST }
+            Listing(it.entries.map { entry -> ListedEntry(entry.name, boundedSize(entry.uncompressedSize, entry.compressedSize)) }, whole)
+        }
+    }
+
+    /** The end record alone, with or without a comment: a ZIP that holds nothing, which [ZipArchive] refuses. */
+    private fun isEmptyZip(z: ZipArchive, r: ZipEntryRecord): Boolean {
+        if (r.uncompressedSize !in END_RECORD..END_RECORD + MAX_COMMENT) return false
+        val b = z.bytes(r, END_RECORD + MAX_COMMENT)
+        // Signature, then disk numbers, counts, directory size and offset all zero; the comment ends the file.
+        val comment = (b[20].toInt() and 0xff) or ((b[21].toInt() and 0xff) shl 8)
+        return b.copyOf(4).contentEquals(byteArrayOf(0x50, 0x4b, 5, 6)) && (4 until 20).all { b[it].toInt() == 0 } &&
+            b.size.toLong() == END_RECORD + comment
+    }
+
     /** Raw bytes exist for the top-level archive and for inner APKs; not for AAB module folders (prefix set) nor a split set's "". */
     override fun rawSize(container: String): Long? = raw(container)?.archive?.fileLength
 
@@ -71,5 +105,12 @@ public class ZipArtifactView(
         require(c != null && e.display !in hidden) { "unknown entry" }
         val r = c.archive[c.prefix + e.path] ?: throw NoSuchElementException("unknown entry")
         return c.archive to r
+    }
+
+    private companion object {
+        const val END_RECORD = 22L
+        const val MAX_COMMENT = 0xffffL
+        /** ZIP problems after which the list still names every record (a second record of a name adds no name). */
+        val NO_RECORD_LOST = setOf("ZIP-PREAMBLE", "ZIP-TRAILING-BYTES", "ZIP-DUPLICATE", "ZIP-ZIP64-MISSING")
     }
 }

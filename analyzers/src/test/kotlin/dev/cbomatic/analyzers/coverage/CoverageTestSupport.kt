@@ -9,6 +9,8 @@ import dev.cbomatic.analyzers.manifest.ManifestComponent
 import dev.cbomatic.analyzers.manifest.ManifestData
 import dev.cbomatic.analyzers.manifest.ManifestFacts
 import dev.cbomatic.analyzers.manifest.ManifestSet
+import dev.cbomatic.api.ArtifactView
+import dev.cbomatic.api.Limits
 import dev.cbomatic.api.Coverage
 import dev.cbomatic.api.CoverageEvidence
 import dev.cbomatic.api.InputKind
@@ -41,7 +43,7 @@ object CoverageTestSupport {
     }
 
     fun facts(entry: String, classes: Set<String> = setOf("com.example.app.Main"), offChain: Boolean = false, called: Int = 10, dexLoaders: Int = 0) = DexFacts(
-        entry, offChain, classes.toSortedSet(), emptyList(), emptySet(), false, 100, called, StringStats(0, 0), 0, 0, 10, 0, false,
+        entry, offChain, classes.toSortedSet(), emptyList(), emptySet(), false, 100, called, StringStats(0, 0), 0, 0, 10, false,
         dexLoaderCalls = dexLoaders,
     )
 
@@ -64,10 +66,10 @@ object CoverageTestSupport {
      * With [runDex] the real DEX analyzer runs first on the view's DEX files instead.
      */
     fun run(
-        view: MapArtifactView, manifests: ManifestSet? = manifests("" to model()), dex: List<DexFacts> = listOf(facts("classes.dex")),
-        k: Knowledge = knowledge, runDex: Boolean = false,
+        view: ArtifactView, manifests: ManifestSet? = manifests("" to model()), dex: List<DexFacts> = listOf(facts("classes.dex")),
+        k: Knowledge = knowledge, runDex: Boolean = false, limits: Limits = FakeContext.DEFAULT_LIMITS,
     ): Run {
-        val ctx = FakeContext(knowledge = k)
+        val ctx = FakeContext(knowledge = k, limits = limits)
         manifests?.let { ctx.publish(ManifestAnalyzer.MANIFESTS, it) }
         if (runDex) ctx.run(DexAnalyzer(), view) else dex.forEach { ctx.publish(DexAnalyzer.DEX_FACTS, it) }
         val a = CoverageAnalyzer()

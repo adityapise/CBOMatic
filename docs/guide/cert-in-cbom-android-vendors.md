@@ -179,7 +179,8 @@ Reading an app file without running it is called static analysis. It is a good s
 | | code that a protector hides, and code that is downloaded later |
 
 Cross-platform apps need extra care. In Flutter, React Native and .NET apps, most of the app's own code is not in the normal
-Android code files (DEX). A tool that reads only DEX sees the smaller part. Add your own list for the rest.
+Android code files (DEX). A tool that reads only DEX sees the smaller part. Add your own list for the rest. In a React
+Native app most of that code is JavaScript, which a tool may read only in part or not at all: the tool has to say which.
 
 **How to declare what the file cannot show:**
 
@@ -230,9 +231,10 @@ Chrome Root Store" [5].
 | P-256 keys of **root and intermediate CAs** in chains to the Chrome Root Store [5] | the key of your own server certificate (the leaf) [5] |
 | | a private CA, for example your company's own CA [5] |
 
-**What about Android?** Google's Android team wrote on 10 December 2026: "Android is working to follow similar timelines so
-apps and backend services transition smoothly." [6] That post gives **no date** for Android [6]. This guide does not give one
-either.
+**What about Android?** Google's Android team wrote on 29 December 2026 that Android "plans to distrust public P-256 root and
+intermediate certificates shortly after Chrome's transition in March 2027" [7]. It is a plan, and the post gives **no exact
+day**. Leaf certificates with P-256 "remain accepted" [7]. Its advice to app developers: "Remove or update hardcoded pins",
+"especially those using P-256 in their chain, before March 2027" [7].
 
 ### Why this can stop your app
 
@@ -451,6 +453,7 @@ output is an inventory aid, not an audit opinion. Contact: cbomatic@gmail.com.
 4. Punjab & Sind Bank, Addendum 1 dated 08.04.2026 to bid GEM/2026/B/7366718. https://punjabandsind.bank.in/system/uploads/corrigendum/7932_2026040817312982448.pdf
 5. Chrome Security Team, "Keeping HTTPS Connections Safe in Chrome", 3 December 2026, updated 11 December 2026. https://blog.google/security/keeping-https-connections-safe-in-chrome/
 6. Eric Lynch and Max Bires, "Post-quantum security on Android: From hardware to applications", 10 December 2026. https://blog.google/security/post-quantum-security-on-android/
+7. Android Developers Blog, "Securing Android's network connections for the quantum era", 29 December 2026. https://developer.android.com/blog/posts/securing-androids-network-connections-for-the-quantum-era
 
 ## Licence
 

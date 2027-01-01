@@ -19,6 +19,7 @@ import dev.cbomatic.api.Purpose
 import dev.cbomatic.api.QuantumStatus
 import dev.cbomatic.api.RelationKind
 import dev.cbomatic.api.SecretKeyProps
+import dev.cbomatic.api.RsaToday
 import dev.cbomatic.api.Status
 import dev.cbomatic.api.Usage
 import dev.cbomatic.outputs.report.RsaText
@@ -443,7 +444,9 @@ public object RbiCsv {
             }
             "Listed assets found ${analysed(ctx)}: $counts."
         }
-        val weakNames = listed.filter { it.asset.status == Status.WEAK_NOW }.map { named(it.asset, it.name) }.distinct().sorted()
+        // F02k: a signer that only a rule about the file rates weak looks like a weak algorithm; say why.
+        val weakNames = listed.filter { it.asset.status == Status.WEAK_NOW }
+            .map { named(it.asset, it.name) + if (weakForTheFile(it.asset)) " (because of the APK file, not the algorithm)" else "" }.distinct().sorted()
         val rated = "rated weak by CBOMatic's rules (WEAK_NOW)"
         val weak = if (weakNames.isEmpty()) {
             "No asset $rated ${analysed(ctx)}."
@@ -466,6 +469,14 @@ public object RbiCsv {
             16 to "Library list only. $found The scan does not assess their quantum readiness.",
         )
     }
+
+    /**
+     * A file rule hits [a], and no other rule that could rate it weak. Our QV and CHECK rules never do; one of a custom pack can, which
+     * [Asset.rsaToday] shows for RSA. For other algorithms that case is not seen here.
+     */
+    private fun weakForTheFile(a: Asset): Boolean = a.rsaToday != RsaToday.WEAK_TODAY && a.rsaToday != RsaToday.WEAK_ONLY_STORED &&
+        a.ruleHits.any { it.ruleId in RsaToday.FILE_RULES } &&
+        a.ruleHits.all { it.ruleId in RsaToday.FILE_RULES || it.ruleId.startsWith("QV-") || it.ruleId.startsWith(RsaToday.CHECK_RULE_PREFIX) }
 
     /** PQC and hybrid names the app uses; those that are only contained in other code are named apart. */
     private fun pqc(ctx: OutputContext): String {

@@ -23,7 +23,7 @@ class KnowledgeFilesTest {
     fun `the bundled files load and hold the A16 seeds`() {
         val k = KnowledgeLoader.bundled()
         assertEquals(
-            listOf("androidx-security-crypto", "bouncy-castle", "conscrypt", "cronet", "dropbox-sdk", "firebase", "flutter", "h2", "ktor", "npci-cl", "okhttp", "react-native", "retrofit", "safetynet", "sqlcipher", "tink"),
+            listOf("androidx-security-crypto", "bouncy-castle", "conscrypt", "cronet", "dropbox-sdk", "firebase", "flutter", "h2", "ktor", "npci-cl", "okhttp", "play-services-dynamite", "react-native", "retrofit", "safetynet", "sqlcipher", "tink"),
             k.libraries.map { it.name }.sorted(),
         )
         assertFalse(k.libraries.single { it.name == "npci-cl" }.enabled, "disabled until M0 F9")
@@ -94,6 +94,14 @@ class KnowledgeFilesTest {
         assertTrue("duplicate BC" in fails(KnowledgeLoader.LIBRARIES, "- { name: x, providerNames: [BC], ${lib.drop(2)} }\n- { name: y, providerNames: [BC], ${lib.drop(2)} }"))
         assertTrue("hex" in fails(KnowledgeLoader.SIGNING_BLOCKS, "schemaVersion: 1\nblocks: [{ id: 7109871a, name: v2, kind: signature, source: s, licence: own }]\nv3Attributes: []\nsignatureAlgorithms: []"))
         assertTrue("signature or" in fails(KnowledgeLoader.SIGNING_BLOCKS, "schemaVersion: 1\nblocks: [{ id: 0x1, name: v2, kind: other, source: s, licence: own }]\nv3Attributes: []\nsignatureAlgorithms: []"))
+    }
+
+    @Test
+    fun `a js marker group must not be empty or hold a blank string`() {
+        for (strings in listOf("[[]]", "[[a, b], []]", "[[a, ' ']]")) {
+            val entry = "- { library: x, markers: [x], strings: $strings, source: s, licence: own }"
+            assertTrue("strings" in fails("js-markers.yaml", entry), strings)
+        }
     }
 
     @Test

@@ -10,7 +10,7 @@ protected. Say so with `--artefact-role pre-protection`.
 | The protector runs inside your Gradle build (for example DexGuard) | an extra `cbomRelease` build without it (below) | `pre-protection` |
 | The protector runs on the finished file (for example Appdome or Promon) | the file that you give to the protector | `pre-protection` |
 | The bank wants a scan of exactly what users install | the signed universal APK from Play, or the installed split APKs (below) | `shipped` |
-| You supply an SDK, not an app | a small host app with your SDK: [sdk-in-host.md](sdk-in-host.md) | - |
+| You supply an SDK, not an app | your AAR or JAR; also a small host app with your SDK: [sdk-in-host.md](sdk-in-host.md) | - |
 
 The role is your statement. CBOMatic does not check it. It is printed in the CBOM, the CSV files, `submission.html` and
 the report, so that the bank knows which build the list describes. The default is `unknown`.
@@ -86,4 +86,7 @@ cbomatic scan .\installed-app --artefact-role shipped
 
 - **A debug build.** You get warning `CBM-W001`. It has other code and another signer than your release.
 - **An app that is not yours** and that you are not authorised to assess.
-- AAR, JAR, XAPK and iOS files: not possible in v0.1. The message says what to do instead ([exit-codes.md](exit-codes.md)).
+- XAPK and iOS files: not possible. The message says what to do instead ([exit-codes.md](exit-codes.md)).
+
+**A library of your own** (`.aar` or `.jar`) can be scanned directly. (New in version 0.2.) It gets the same files as an app, each marked as a
+library's. The app that uses the library needs its own CBOM.

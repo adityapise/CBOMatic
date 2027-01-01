@@ -65,6 +65,12 @@ confidential.
 **`submission/` is confidential too.** `cbom.cdx.json` holds the status of every item, the findings, and the class names
 where they were found. Send it only over the channel that the bank names, not by open e-mail.
 
+## If you supply a library (SDK)
+
+New in version 0.2. Scan your AAR or JAR and send the files to the app vendor, or to the bank if it asks you. Each bank file says that it is a
+library's. The app that uses the library needs its own CBOM. SBI's Appendix-T form covers the whole app, so your file is
+only the library's part of it. The bundle is named `<name>_<version>_cbom.zip`.
+
 ## When to send an update
 
 The rule differs per bank. A PSB tender asks for an update **every quarter or within 15 days of a material change**. The SBI

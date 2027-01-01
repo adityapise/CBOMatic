@@ -7,3 +7,4 @@ dev.cbomatic.analyzers.material.MaterialAnalyzer
 dev.cbomatic.analyzers.material.StringResourceMaterialAnalyzer
 dev.cbomatic.analyzers.coverage.CoverageAnalyzer
 dev.cbomatic.analyzers.library.LibraryAnalyzer
+dev.cbomatic.analyzers.hermes.HermesAnalyzer

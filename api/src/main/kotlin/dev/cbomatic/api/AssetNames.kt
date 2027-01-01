@@ -9,6 +9,9 @@ import java.util.Locale
  */
 public object AssetNames {
     private const val PIN_SHOWN_CHARS = 8
+    private const val GROUPS_SHOWN = 10
+    private const val GROUP_CHARS = 40
+    private const val RUNTIME = "runtime"
     private const val HEX16 = 16
     private const val KEY = "key"
     private const val PRIVATE_KEY = "private-key"
@@ -26,8 +29,25 @@ public object AssetNames {
         is SecretKeyProps -> DisplayNames.secret(props.algorithm, props.secret.length)
         is KeyTemplateProps -> DisplayNames.keyTemplate(props.alias)
         is PinProps -> "pinned key ${props.alg}/${props.base64.take(PIN_SHOWN_CHARS)}…"
-        is ProtocolProps -> props.type.uppercase(Locale.ROOT)
+        is ProtocolProps -> protocol(props)
     }
+
+    /**
+     * `TLS`; with groups set in code, [GROUPS_SHOWN] of them, so the row is not read as the default one. Registry names
+     * come first and every name is cut at [GROUP_CHARS] characters, so junk names cannot hide a hybrid group.
+     */
+    private fun protocol(p: ProtocolProps): String {
+        val type = p.type.uppercase(Locale.ROOT)
+        val groups = p.tlsGroups?.takeIf { it.isNotEmpty() } ?: return type
+        // "runtime" is the analyzers' word for a list that is only known when the code runs.
+        val shown = groups.sortedBy { !TlsGroups.isKnown(it) }.take(GROUPS_SHOWN)
+            .joinToString(", ") { if (it == RUNTIME) "not determined" else cut(it) }
+        val more = groups.size - GROUPS_SHOWN
+        return "$type (groups set by the code: $shown${if (more > 0) " and $more more" else ""})"
+    }
+
+    private fun cut(name: String): String =
+        if (name.length <= GROUP_CHARS) name else name.take(GROUP_CHARS).dropLastWhile { it.isHighSurrogate() } + "…"
 
     /** `apk-signer:<16 hex>` / `apk-upload-signer:<16 hex>` for signers; else subject CN; else the pin-db label. */
     private fun certificate(p: CertificateProps): String {

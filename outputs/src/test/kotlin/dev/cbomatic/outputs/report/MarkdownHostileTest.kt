@@ -17,6 +17,7 @@ import dev.cbomatic.api.Usage
 import dev.cbomatic.outputs.Fx
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -64,9 +65,15 @@ class MarkdownHostileTest {
         )
         return ReportMarkdown.text(
             Fx.ctx(inv) {
-                it.copy(topActions = listOf(TopActionRef(ref, hit)), deadlines = listOf(RuleDeadline(hostile, 2030, 2035, hostile)))
+                it.copy(topActions = listOf(TopActionRef(ref, hit)), deadlines = listOf(RuleDeadline(hostile, 2030, 2035, hostile, hostile, ref = ref)))
             },
         )
+    }
+
+    /** N02: Google plans post-quantum TLS for Android, so no note may say there is no option. */
+    @Test
+    fun `a platform-owned hit has no note that there is no post-quantum option`() {
+        assertFalse("No PQC option" in hostileReport())
     }
 
     @Test

@@ -18,6 +18,9 @@ internal class RsaRead(val keys: List<RsaText>, val tooDeep: Boolean)
 internal object RsaTextReader {
     private const val MAX_DEPTH = 64
 
+    /** `=` as some JSON writers, Gson by default, put it into a string. */
+    private const val ESCAPED_PAD = "\\u003d"
+
     /** At most [maxKeys] keys; none when [text] is not a JSON or XML document. */
     fun read(text: String, maxValueChars: Int, maxKeys: Int): RsaRead {
         var i = 0
@@ -34,23 +37,34 @@ internal object RsaTextReader {
 
     /**
      * How many bytes the base64 or base64url text in [r] encodes, counted in place; 0 when anything else is in it, so
-     * that a placeholder such as `***` is no private value. Both alphabets count in both formats, as a key is private
-     * however its writer encoded it. [xml] text may be wrapped; a JSON string may write `/` as `\/`.
+     * that a placeholder such as `***` is no private value, and 0 for one repeated character such as `xxxx` (F02k).
+     * Both alphabets count in both formats, as a key is private
+     * however its writer encoded it. [xml] text may be wrapped; a JSON string may write `/` as `\/` and `=` as `\u003d`.
      */
     private fun encodedBytes(s: String, r: IntRange, xml: Boolean): Int {
         var chars = 0
         var padding = 0
-        for (i in r) {
+        var first = ' '
+        var varied = false
+        var i = r.first
+        while (i <= r.last) {
             val c = s[i]
             when {
                 xml && isSpace(c) -> Unit
                 !xml && c == '\\' && i < r.last && s[i + 1] == '/' -> Unit
+                !xml && i + ESCAPED_PAD.length - 1 <= r.last && s.startsWith(ESCAPED_PAD, i, ignoreCase = true) -> {
+                    if (++padding > 2) return 0
+                    i += ESCAPED_PAD.length - 1
+                }
                 c == '=' -> if (++padding > 2) return 0
-                padding == 0 && (c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c in "+/-_") -> chars++
+                padding == 0 && (c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c in "+/-_") -> {
+                    if (chars++ == 0) first = c else if (c != first) varied = true
+                }
                 else -> return 0
             }
+            i++
         }
-        return (chars.toLong() * 3 / 4).toInt()
+        return if (varied) (chars.toLong() * 3 / 4).toInt() else 0
     }
 
     private fun isSpace(c: Char) = c == ' ' || c == '\t' || c == '\r' || c == '\n'
@@ -149,11 +163,18 @@ internal object RsaTextReader {
             val plain = v.takeUnless { escaped }
             when (f.name) {
                 "kty" -> f.rsa = plain != null && v.last + 1 - v.first == RSA.length && s.startsWith(RSA, v.first)
-                "n" -> f.n = plain
-                "e" -> f.e = plain
+                "n" -> f.n = plain ?: unpadded(v)
+                "e" -> f.e = plain ?: unpadded(v)
                 null -> Unit
                 else -> f.privateBytes = maxOf(f.privateBytes, encodedBytes(s, v, xml = false))
             }
+        }
+
+        /** [v] without up to two escaped padding characters at its end; null when another escape is in it. */
+        private fun unpadded(v: IntRange): IntRange? {
+            var end = v.last + 1
+            repeat(2) { if (end - ESCAPED_PAD.length >= v.first && s.startsWith(ESCAPED_PAD, end - ESCAPED_PAD.length, ignoreCase = true)) end -= ESCAPED_PAD.length }
+            return (v.first until end).takeIf { r -> r.none { s[it] == '\\' } }
         }
 
         private fun close() {

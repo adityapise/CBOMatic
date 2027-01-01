@@ -9,6 +9,7 @@ public value class Platform(public val id: String) {
     /** Built-in platforms. */
     public companion object {
         public val ANDROID: Platform = Platform("android")
+        public val IOS: Platform = Platform("ios")
     }
 }
 
@@ -27,6 +28,9 @@ public value class InputKind(public val id: String) {
         public val AAR: InputKind = InputKind("aar")
         public val JAR: InputKind = InputKind("jar")
 
+        /** An iOS app archive. Ingest still refuses it (`CBM-E001`). */
+        public val IPA: InputKind = InputKind("ipa")
+
         /** Ingest stopped before the kind was known (the entry-count limit). Never shown as an app kind. */
         public val UNDETERMINED: InputKind = InputKind("not determined")
     }
@@ -44,6 +48,7 @@ public value class InputKind(public val id: String) {
     public val platform: Platform
         get() = when (this) {
             APK, APKS, AAB, SPLIT_SET, AAR, JAR -> Platform.ANDROID
+            IPA -> Platform.IOS
             UNDETERMINED -> Platform("not determined")
             else -> error("no platform is defined for input kind '$id'")
         }

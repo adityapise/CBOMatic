@@ -44,7 +44,8 @@ internal class HbcFlow(
         fun get(key: HbcKey): HbcValue? =
             fields[key] ?: HbcObject.element(elements, key) ?: if (complete) null else Unknown
 
-        val size: Int get() = 1 + fields.size
+        /** What it costs to look at every value in it, also at those of a set. */
+        val size: Int get() = 1 + fields.values.sumOf { sizeOf(it) }
     }
 
     private inner class State(val registers: Array<HbcValue>, val cells: HashMap<Int, Cell>) {
@@ -98,13 +99,13 @@ internal class HbcFlow(
         /** Instruction [id] runs again: what it gave before has no name any more. */
         fun outdate(id: Int) {
             val leaks = ArrayList<HbcValue>()
-            charge(registers.size)
+            charge(registers.sumOf { sizeOf(it) })
             for (i in registers.indices) registers[i] = outdated(registers[i], id, leaks)
             for (entry in cells) {
                 val cell = entry.value
                 charge(cell.size)
                 var fields = cell.fields
-                if (fields.values.any { outdated(it, id, leaks) != it }) {
+                if (fields.values.any { names(it, id) }) {
                     fields = fields.mapValues { outdated(it.value, id, leaks) }
                 }
                 val parent = cell.parent.takeUnless { it == HbcScope.Own(id) }
@@ -334,8 +335,9 @@ internal class HbcFlow(
         }
         if (goesOn(i) && i + 1 < code.size) flow(i + 1, state)
         if (ruleOf(i) == HbcRule.SAVE_GENERATOR) {
-            // Control comes back here later, from outside: nothing is known.
-            targets(i) { flow(it, State(Array(state.registers.size) { Unknown }, HashMap())) }
+            // The generator gets its registers back later, after other code has run.
+            state.disturb()
+            targets(i) { flow(it, state) }
         } else {
             targets(i) { flow(it, state) }
         }
@@ -345,7 +347,7 @@ internal class HbcFlow(
     private fun flow(target: Int, state: State) {
         if (facts != null) return
         val live = live(state)
-        charge(state.registers.size)
+        charge(state.registers.sumOf { sizeOf(it) })
         val known = before[target]
         if (known == null) {
             val cells = HashMap<Int, Cell>()
@@ -485,26 +487,37 @@ internal class HbcFlow(
         )
     }
 
-    private fun outdated(value: HbcValue, id: Int, leaks: MutableList<HbcValue>): HbcValue = when (value) {
-        is Made -> if (value.offset == id) Unknown else value
-        is HbcValue.Result -> if (value.offset == id) Unknown else value
-        is HbcValue.Environment -> if (value.scope == HbcScope.Own(id)) Unknown else value
-        is HbcValue.Slot -> if (value.scope == HbcScope.Own(id)) Unknown else value
-        is HbcValue.Closure -> if (value.scope == HbcScope.Own(id)) value.copy(scope = null) else value
-        is HbcValue.Path -> {
+    /** Whether [value] names what instruction [id] made or gave. */
+    private fun names(value: HbcValue, id: Int): Boolean = when (value) {
+        is Made -> value.offset == id
+        is HbcValue.Result -> value.offset == id
+        is HbcValue.Environment -> names(value.scope, id)
+        is HbcValue.Slot -> names(value.scope, id)
+        is HbcValue.Closure -> names(value.scope, id)
+        is HbcValue.Path -> names(value.base, id)
+        is OneOf -> value.values.any { names(it, id) }
+        else -> false
+    }
+
+    private fun names(scope: HbcScope?, id: Int): Boolean = scope is HbcScope.Own && scope.offset == id
+
+    /** [value] without the names of what instruction [id] made or gave. A set is only built again if it has one. */
+    private fun outdated(value: HbcValue, id: Int, leaks: MutableList<HbcValue>): HbcValue = when {
+        !names(value, id) -> value
+        value is HbcValue.Closure -> value.copy(scope = null)
+        value is HbcValue.Path -> {
             val base = outdated(value.base, id, leaks)
-            if (base == value.base) value else if (base == Unknown) Unknown else value.copy(base = base)
+            if (base == Unknown) Unknown else value.copy(base = base)
         }
-        is OneOf -> {
+        value is OneOf -> {
             val values = value.values.mapTo(LinkedHashSet()) { outdated(it, id, leaks) }
             when {
-                values == value.values -> value
                 Unknown in values -> Unknown.also { leaks += values }
                 values.size == 1 -> values.single()
                 else -> OneOf(values)
             }
         }
-        else -> value
+        else -> Unknown
     }
 
     /** The key that string [index] is, or null if it is too long to be compared. */
@@ -565,6 +578,16 @@ internal class HbcFlow(
         if (handlerOf[at] >= 0) flow(handlerOf[at], state)
     }
 
+    /** [key] is made into the name of a property: if it can be an object, its `toString` runs. */
+    private fun becomeName(key: HbcValue, state: State) {
+        val plain = members(key).all {
+            it is HbcValue.Text || it is HbcValue.Number || it is HbcValue.Bool || it == HbcValue.Null || it == HbcValue.Undefined
+        }
+        if (plain) return
+        state.escape(key)
+        disturb(state)
+    }
+
     private fun step(rule: HbcRule, instruction: HbcInstruction, state: State) {
         val registers = state.registers
         fun number(i: Int): Long = instruction.operand(i)
@@ -594,7 +617,7 @@ internal class HbcFlow(
         }
 
         fun child(i: Int, environment: Int, function: Int) {
-            val scope = (value(environment) as? HbcValue.Environment)?.scope
+            val scope = scopeOf(value(environment))
             facts?.add(HbcFact.Child(offset, number(function).toInt(), scope))
             state.escape(value(environment))
             put(i, HbcValue.Closure(number(function).toInt(), scope))
@@ -656,18 +679,18 @@ internal class HbcFlow(
             }
 
             HbcRule.FUNCTION_SCOPE -> scope(HbcScope.Up(0))
-            HbcRule.TOP_SCOPE -> scope(null)
+            HbcRule.TOP_SCOPE -> scope(HbcScope.None)
             HbcRule.INNER_SCOPE -> {
                 val parent = value(1)
                 // An environment whose parent is not clear could still lead to one made here.
                 if (parent !is HbcValue.Environment) state.escape(parent)
-                scope((parent as? HbcValue.Environment)?.scope)
+                scope(scopeOf(parent))
             }
             HbcRule.PARENT_SCOPE -> put(0, HbcValue.Environment(HbcScope.Up(number(1).toInt())))
             HbcRule.OUTER_SCOPE -> put(0, outer(value(1), number(2).toInt(), state))
             HbcRule.CLOSURE_SCOPE -> {
                 val scope = (value(1) as? HbcValue.Closure)?.scope
-                put(0, if (scope == null) Unknown else HbcValue.Environment(scope))
+                put(0, environment(scope))
             }
             HbcRule.STORE_SLOT -> store(value(0), number(1).toInt(), value(2), state)
             HbcRule.LOAD_SLOT -> put(0, load(value(1), number(2).toInt(), state))
@@ -730,11 +753,11 @@ internal class HbcFlow(
                 write(base, (base as? Made)?.let { place(it.offset, number(2)) }, value(1), state)
             }
             HbcRule.DEFINE_VALUE -> {
-                state.escape(value(2))
+                becomeName(value(2), state)
                 write(value(0), key(value(2)), value(1), state)
             }
             HbcRule.PUT_VALUE -> {
-                state.escape(value(1))
+                becomeName(value(1), state)
                 write(value(0), key(value(1)), value(2), state)
             }
             HbcRule.PUT_VALUE_RECEIVER -> {
@@ -744,12 +767,14 @@ internal class HbcFlow(
             }
             HbcRule.ACCESSORS -> {
                 // From now on reading the object can run code that gets it.
+                lose(value(0), state, isRead = false)
                 escapeOperands(0)
                 write(value(0), key(value(1)), Unknown, state)
                 disturb(state)
             }
             HbcRule.DELETE_NAME, HbcRule.DELETE_VALUE -> {
                 // The other properties change places, so no place of the literal means anything any more.
+                lose(value(1), state, isRead = false)
                 escapeOperands(1)
                 write(value(1), if (rule == HbcRule.DELETE_NAME) name(2) else key(value(2)), Unknown, state)
                 disturb(state)
@@ -831,36 +856,54 @@ internal class HbcFlow(
         return HbcValue.Result(offset)
     }
 
+    /** The scope that a function or environment gets which is made in [environment]; null if it is not known. */
+    private fun scopeOf(environment: HbcValue): HbcScope? = when (environment) {
+        is HbcValue.Environment -> environment.scope
+        HbcValue.Undefined -> HbcScope.None
+        is HbcValue.Slot -> (environment.scope as? HbcScope.Up)?.let { HbcScope.Held(it.levels, environment.slot) }
+        else -> null
+    }
+
+    private fun environment(scope: HbcScope?): HbcValue = when (scope) {
+        null, HbcScope.None -> Unknown
+        is HbcScope.Held ->
+            if (scope.above == 0) HbcValue.Slot(HbcScope.Up(scope.levels), scope.slot) else HbcValue.Environment(scope)
+        is HbcScope.Own, is HbcScope.Up -> HbcValue.Environment(scope)
+    }
+
     /** The environment [levels] above [from]. */
     private fun outer(from: HbcValue, levels: Int, state: State): HbcValue {
-        if (from !is HbcValue.Environment) {
+        var scope = scopeOf(from).takeUnless { it == HbcScope.None }
+        if (scope == null) {
             state.escape(from)
             return Unknown
         }
-        var scope: HbcScope? = from.scope
         for (i in 0 until levels) {
             charge(1)
             scope = when (scope) {
                 is HbcScope.Up -> return HbcValue.Environment(HbcScope.Up(scope.levels + levels - i))
                 is HbcScope.Own -> state.cells.getValue(scope.offset).parent
-                null -> break
+                is HbcScope.Held -> return environment(scope.copy(above = scope.above + levels - i))
+                HbcScope.None, null -> return Unknown
             }
         }
-        return if (scope == null) Unknown else HbcValue.Environment(scope)
+        return environment(scope)
     }
 
     private fun load(environment: HbcValue, slot: Int, state: State): HbcValue {
         var found: HbcValue? = null
         val leaks = ArrayList<HbcValue>()
         for (one in members(environment)) {
-            val scope = (one as? HbcValue.Environment)?.scope
+            val scope = scopeOf(one)
             val value = when (scope) {
                 // The name says no more than Unknown does about what the variable holds.
                 is HbcScope.Own -> state.cells.getValue(scope.offset).get(HbcKey.Index(slot.toLong()))
                     ?.takeIf { it != Unknown } ?: HbcValue.Slot(scope, slot)
-                is HbcScope.Up -> HbcValue.Slot(scope, slot)
-                null -> Unknown
+                is HbcScope.Up, is HbcScope.Held -> HbcValue.Slot(scope, slot)
+                HbcScope.None, null -> Unknown
             }
+            // Comparing two values looks at all of both, also when they are equal.
+            charge(sizeOf(value))
             found = found?.let { join(it, value, leaks) } ?: value
         }
         state.escape(leaks)
@@ -868,16 +911,16 @@ internal class HbcFlow(
     }
 
     private fun store(environment: HbcValue, slot: Int, value: HbcValue, state: State) {
-        val scope = (environment as? HbcValue.Environment)?.scope
+        val scope = scopeOf(environment).takeUnless { it == HbcScope.None }
         facts?.add(HbcFact.SlotWrite(code[at].offset, scope, slot, value, snapshot(listOf(value), state)))
         if (scope is HbcScope.Own) return state.set(scope.offset, HbcKey.Index(slot.toLong()), value)
         state.escape(value)
-        if (scope != null) return
+        if (scope is HbcScope.Up) return
         for (one in members(environment)) {
             val own = (one as? HbcValue.Environment)?.scope as? HbcScope.Own ?: continue
             state.blur(own.offset, HbcKey.Index(slot.toLong()))
         }
-        // It can be any environment that was lost sight of.
+        // It can be any environment that was lost sight of, or that was put into a variable of another function.
         state.disturb()
     }
 
@@ -885,6 +928,7 @@ internal class HbcFlow(
     private fun read(base: HbcValue, key: HbcKey?, receiver: HbcValue?, state: State): HbcValue {
         var found: HbcValue? = null
         var foreign = false
+        if (key == null) lose(base, state, isRead = true)
         val leaks = ArrayList<HbcValue>()
         for (one in members(base)) {
             val cell = (one as? Made)?.let { state.cells.getValue(it.offset) }
@@ -900,6 +944,8 @@ internal class HbcFlow(
                     if (cell != null || key == null || one == Unknown || one is HbcValue.Environment) Unknown else path(one, key)
                 }
             }
+            // Comparing two values looks at all of both, also when they are equal.
+            charge(sizeOf(value))
             found = found?.let { join(it, value, leaks) } ?: value
         }
         state.escape(leaks)
@@ -921,7 +967,10 @@ internal class HbcFlow(
         val cells = targets.map { (it as? Made)?.let { made -> state.cells.getValue(made.offset) } }
         if (cells.any { it == null || it.escaped }) {
             facts?.add(HbcFact.PropertyWrite(code[at].offset, base, key, value, snapshot(listOf(base, value), state)))
+        } else if (key == null) {
+            lose(value, state, isRead = true)
         }
+        if (key == null || key is HbcKey.Name && key.text == "__proto__") lose(base, state, isRead = false)
         val single = targets.size == 1
         if (!single || key == null) state.escape(value)
         if (key is HbcKey.Name && key.text == "__proto__") {
@@ -942,6 +991,22 @@ internal class HbcFlow(
             state.escape(value)
             disturb(state)
         }
+    }
+
+    /** Adds a [HbcFact.Lost] if [value] names something; with [isRead] false only objects made here count. */
+    private fun lose(value: HbcValue, state: State, isRead: Boolean) {
+        val facts = facts ?: return
+        val lost = members(value).filterTo(LinkedHashSet()) { one ->
+            when (one) {
+                is Made -> state.cells.getValue(one.offset).let { !it.escaped && it.fields.isNotEmpty() }
+                is HbcValue.Slot, is HbcValue.Path, is HbcValue.Result -> isRead
+                else -> false
+            }
+        }
+        if (lost.isEmpty()) return
+        charge(lost.size)
+        val one = lost.singleOrNull() ?: OneOf(lost)
+        facts.add(HbcFact.Lost(code[at].offset, one, snapshot(listOf(one), state)))
     }
 
     /** The contents of the objects [values] name, and of those in their fields, three levels in all. */
@@ -978,6 +1043,13 @@ internal class HbcFlow(
         const val MAX_NAME = 1024
         const val SNAPSHOT_LEVELS = 3
         const val MAX_INDEX = 4_294_967_294L
+
+        /** The steps to look at [value]: one for each value of a set, and one for each name of a path. */
+        fun sizeOf(value: HbcValue): Int = when (value) {
+            is OneOf -> value.values.sumOf { sizeOf(it) }
+            is HbcValue.Path -> 1 + value.keys.size
+            else -> 1
+        }
 
         val HbcOperandType.isRegister: Boolean get() = this == HbcOperandType.REG8 || this == HbcOperandType.REG32
         val HbcOperandType.isAddress: Boolean get() = this == HbcOperandType.ADDR8 || this == HbcOperandType.ADDR32

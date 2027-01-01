@@ -18,10 +18,10 @@ import dev.cbomatic.api.CodeMeanings
 public class OutputOptions : OptionGroup(name = "Output") {
     public val output: String? by option(
         "-o", "--output", metavar = "DIR",
-        help = "Output folder (must not exist or be empty). Default: ./cbomatic-out/<appId>_<versionCode>_<yyyyMMdd>[_n]",
+        help = "Output folder (must not exist or be empty). Default: ./cbomatic-out/<appId>_<versionCode>_<yyyyMMdd>[_n]; AAR or JAR: <name>[_<version>]_<yyyyMMdd>[_n]",
     )
     public val force: Boolean by option("--force", help = "Overwrite CBOMatic's own files in DIR; fails if DIR has others").flag()
-    public val bundle: Boolean by option("--bundle", help = "Also write <appId>_<versionName>_cbom.zip of submission/").flag()
+    public val bundle: Boolean by option("--bundle", help = "Also write <appId>_<versionName>_cbom.zip of submission/; AAR or JAR: <name>[_<version>]_cbom.zip").flag()
     public val format: List<String> by option(
         "--format", metavar = "LIST",
         help = "cdx,csv,appendix-t,submission-html,report-html,report-md,findings,summary,all (default all), rbi and xlsx (not part of all); aliases md, html; repeatable",
@@ -56,8 +56,8 @@ public class PolicyOptions : OptionGroup(name = "Policy") {
 public class SubjectOptions : OptionGroup(name = "Subject (SDK in a host app)") {
     public val packages: List<String> by option("--subject-packages", metavar = "LIST", help = "Package prefixes of the SDK under analysis; repeatable").multiple()
     public val only: Boolean by option("--subject-only", help = "Drop assets used only outside those packages").flag()
-    public val name: String? by option("--subject-name", metavar = "NAME", help = "-> metadata.component.name and Table 8 \"Model Name\"")
-    public val version: String? by option("--subject-version", metavar = "VER", help = "-> metadata.component.version and Table 8 \"Version\"")
+    public val name: String? by option("--subject-name", metavar = "NAME", help = "-> metadata.component.name and Table 8 \"Model Name\"; also names an AAR or JAR")
+    public val version: String? by option("--subject-version", metavar = "VER", help = "-> metadata.component.version and Table 8 \"Version\"; also the version of an AAR or JAR")
 }
 
 /** A.6 "Product facts (CLI > supplement > default)"; each flag names its target field (§9.1). */
@@ -114,7 +114,7 @@ public class RuntimeOptions : OptionGroup(name = "Runtime") {
 public class ScanCommand(private val planner: ScanPlanner, private val executor: ScanExecutor) : CliktCommand(name = "scan") {
     private val inputs: List<String> by argument(
         "input",
-        help = "APK, .apks set or AAB; or an installed split set: a folder with base.apk and split_*.apk, or those files one by one",
+        help = "APK, .apks set, AAB, AAR or JAR; or an installed split set: a folder with base.apk and split_*.apk, or those files one by one",
     ).multiple(required = true)
     public val outputOptions: OutputOptions by OutputOptions()
     public val gatingOptions: GatingOptions by GatingOptions()
@@ -125,7 +125,7 @@ public class ScanCommand(private val planner: ScanPlanner, private val executor:
     public val runtimeOptions: RuntimeOptions by RuntimeOptions()
 
     override fun help(context: Context): String =
-        "Scan an APK, .apks set, AAB or installed split set and write a CycloneDX 1.7 CBOM, CERT-In Table 9 CSVs, an SBI Appendix-T form and reports. " +
+        "Scan an APK, .apks set, AAB, AAR, JAR or installed split set and write a CycloneDX 1.7 CBOM, CERT-In Table 9 CSVs, an SBI Appendix-T form and reports. " +
             "Offline; nothing leaves this machine."
 
     override fun helpEpilog(context: Context): String =

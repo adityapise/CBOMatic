@@ -20,6 +20,8 @@ class DefaultsYamlTest {
         assertEquals(3, l.maxDepth)
         assertEquals(2_000_000L, l.maxPbMessages)
         assertEquals(1_000_000L, l.maxPoolStrings)
+        assertEquals(1_000_000L, l.maxEqualStringPairs)
+        assertEquals(1_000_000L, l.maxTableEntries)
         assertEquals(65_536, l.maxCertBytes)
         assertEquals(64, l.maxCertExtensions)
         assertEquals(16_384, l.maxRsaModulusBits)

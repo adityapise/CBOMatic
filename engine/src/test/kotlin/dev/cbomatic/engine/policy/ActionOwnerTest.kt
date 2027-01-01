@@ -2,7 +2,9 @@ package dev.cbomatic.engine.policy
 
 import dev.cbomatic.api.ActionOwner
 import dev.cbomatic.api.Asset
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.Severity
+import dev.cbomatic.api.Usage
 import dev.cbomatic.engine.policy.Fx.call
 import dev.cbomatic.engine.policy.Fx.lib
 import dev.cbomatic.engine.policy.Fx.named
@@ -19,6 +21,22 @@ class ActionOwnerTest {
         val h = hit(out, "proto:", "QV-TLS-KEX")
         assertEquals(ActionOwner.PLATFORM, h.actionOwner)
         assertEquals(Severity.LOW, h.severity, "hndlExposure=yes raises only for vendor-now / vendor-plan")
+    }
+
+    /** N02: a group list is set in code, so the platform default does not change it. */
+    @Test
+    fun `a classical group list on the platform stack is the vendor's, raised with hndlExposure`() {
+        val h = Fx.run(listOf(Fx.tls(groups = listOf("secp384r1"))), pack = PackFixtures.pack).assets.single().ruleHits.single()
+        assertEquals("QV-TLS-GROUPS", h.ruleId)
+        assertEquals(ActionOwner.VENDOR_PLAN, h.actionOwner)
+        assertEquals(Severity.MEDIUM, h.severity)
+    }
+
+    @Test
+    fun `a classical group list in library code - library-owner`() {
+        val list = Fx.tls(groups = listOf("secp384r1"), hint = OwnerHint.CodePackage("okhttp3.internal"), usage = Usage.CALLED)
+        val h = Fx.run(listOf(list, lib("okhttp", "okhttp3", "4.12.0")), pack = PackFixtures.pack).assets.named("proto:").ruleHits.single()
+        assertEquals("QV-TLS-GROUPS" to ActionOwner.LIBRARY_OWNER, h.ruleId to h.actionOwner)
     }
 
     @Test

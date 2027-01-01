@@ -41,7 +41,7 @@ public object OkHttpPins {
                 val setId = "$SOURCE:${index.entry}:${symbol.orEmpty()}" + (host?.let { "|$it" } ?: "")
                 distinct.forEach { (use, pin) ->
                     out += PinFound(
-                        Location(use.location.file, symbol, use.location.offset), Attribution.hint(symbol), usage, confidence, analyzer,
+                        Location(use.location.file, symbol, use.location.offset), Attribution.codeHint(symbol), usage, confidence, analyzer,
                         pin.alg, pin.base64, listOfNotNull(host), SOURCE, null, setId, distinct.size,
                     )
                 }

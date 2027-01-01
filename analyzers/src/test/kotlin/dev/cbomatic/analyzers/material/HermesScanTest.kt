@@ -105,7 +105,8 @@ class HermesScanTest {
             for (name in listOf("crypto", "crypto-O0")) {
                 val run = scanApk(mapOf("assets/index.android.bundle" to HermesFiles.binary(version, name)), ctx)
                 assertEquals(expected, run.all<PublicKeyFound>().single().spkiBase64, "$version/$name")
-                assertEquals(listOf("crypto-js"), run.all<LibraryFound>().map { it.name }, "$version/$name")
+                // App code that calls CryptoJS, without the library's own code (H04).
+                assertEquals(emptyList(), run.all<LibraryFound>().map { it.name }, "$version/$name")
             }
         }
     }

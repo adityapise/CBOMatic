@@ -6,6 +6,7 @@ fixtures/bin/** binary
 cli/src/test/resources/golden/** binary
 # Fuzz seeds and crash inputs (docs/fuzzing.md)
 */src/test/resources/**/*FuzzTestInputs/** binary
+*.sh text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.jar binary
@@ -28,3 +29,7 @@ tools/src/main/resources/hermes/** -text
 *.aar binary
 # Our own iOS test app (fixtures/ios)
 *.ipa binary
+# Property list pairs written by make.py
+analyzers/src/test/resources/plist/*.bplist binary
+fixtures/demo-react-native/index.android.bundle binary
+fixtures/hostile-react-native/hostile.hbc binary

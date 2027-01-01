@@ -22,7 +22,7 @@ public class AndroidSplitPieceInspector : SplitPieceInspector {
         val top = view.entries().filter { it.container.isEmpty() }.associateBy { it.path }
         val manifest = top[MANIFEST] ?: return null
         val model = try {
-            ApkFrontEnd({ p -> if (p == MANIFEST) view.bytes(manifest, limits.maxEntryBytes) else null }, limits.maxPoolStrings).load().model
+            ApkFrontEnd({ p -> if (p == MANIFEST) view.bytes(manifest, limits.maxEntryBytes) else null }, limits).load().model
         } catch (_: IOException) {
             return null
         } catch (_: RuntimeException) {

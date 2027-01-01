@@ -7,6 +7,7 @@ import dev.cbomatic.analyzers.library.LibraryCode
 import dev.cbomatic.analyzers.library.LibraryFacts
 import dev.cbomatic.analyzers.library.LibraryPass
 import dev.cbomatic.analyzers.material.DexMaterial
+import dev.cbomatic.analyzers.material.MaterialScanner
 import dev.cbomatic.analyzers.pin.OkHttpPins
 import dev.cbomatic.analyzers.pin.PinLookup
 import dev.cbomatic.api.AnalysisContext
@@ -21,6 +22,7 @@ import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.DiagnosticStatus
 import dev.cbomatic.api.FactKey
 import dev.cbomatic.api.LibraryFound
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.Platform
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.RawFinding
@@ -100,11 +102,18 @@ public class DexAnalyzer : Analyzer {
             return DexPass(AnalyzerResult(emptyList(), signals.sortedBy { it.code }, listOf(AnalyzerDiagnostic(id, code, DiagnosticStatus.FAILED, listOf(shown)))), null)
         }
         if (!DexIndexer.isKnownVersion(index.version)) signals += CoverageSignal(VERSION_UNKNOWN, "DEX ${index.version}", CoverageLevel.REDUCED, listOf(shown))
-        val built = DexFactsBuilder.build(index, offChain, ctx.thresholds.stringHighEntropyBits, ctx.thresholds.stringStatsMinLength)
+        val built = DexFactsBuilder.build(
+            index, offChain, ctx.thresholds.stringHighEntropyBits, ctx.thresholds.stringStatsMinLength,
+            libraryPrefixes = ctx.knowledge.enabledLibraries.flatMap { it.packagePrefixes }, soleDex = soleDex,
+            damagedCallSites = damagedCallSites,
+        )
         if (built.debuggableHints) signals += CoverageSignal(UNSHRUNK, UNSHRUNK_NOTE, null, listOf(shown))
         val usage = if (offChain) Usage.CAPABILITY else Usage.CALLED
         val uncertain = mutableSetOf<SinkRules.Uncertain>()
-        val calls = SinkRules(ctx.thresholds.android, Attribution.of(index), usage, SinkRules.KeyReading(ctx.limits, ctx.budgets.asn1NodesPerObject)) { uncertain += it }.findings(index.callSites)
+        var overLimit = false
+        val reading = SinkRules.KeyReading(ctx.limits, ctx.budgets.asn1NodesPerObject)
+        val calls = SinkRules(ctx.thresholds.android, Attribution.of(index), usage, reading, { overLimit = true },
+            superclassChain = index::superclassChain) { uncertain += it }.findings(index.callSites)
         signals += uncertainNotes(uncertain, shown)
         val libs = libraries.findings(index)
         val (tls, other) = calls.partition { it is ProtocolConfigFound }
@@ -121,7 +130,7 @@ public class DexAnalyzer : Analyzer {
         val material = DexMaterial(ctx, index, if (offChain) Usage.CAPABILITY else Usage.CONFIG).scan()
         val pins = OkHttpPins.scan(index, if (offChain) Usage.CAPABILITY else Usage.CONFIG, id)
         val findings = other + libs + material.findings + PinLookup.resolveAll(pins, ctx.asOf)
-        val problems = material.problems + listOfNotNull(TRACKER_FAILED.takeIf { trackerFailures })
+        val problems = material.problems + listOfNotNull(TRACKER_FAILED.takeIf { trackerFailures }, MaterialScanner.KEY_UNSUPPORTED.takeIf { overLimit })
         val diagnostics = problems.distinct().sorted().map { AnalyzerDiagnostic(id, it, DiagnosticStatus.SKIPPED, listOf(shown)) }.toMutableList()
         // The file is partial: what a damaged call site did (a lambda, a joined name) is not known.
         if (damagedCallSites) {
@@ -155,11 +164,11 @@ public class DexAnalyzer : Analyzer {
      * found in other DEX files are not seen here (P08 owner decision 7).
      */
     private fun nonLibraryCalls(calls: List<RawFinding>, subtrees: List<String>): Int =
-        calls.count { f -> f.usage == Usage.CALLED && subtrees.none { (f.componentHint ?: "").startsWith(it) } }
+        calls.count { f -> f.usage == Usage.CALLED && subtrees.none { ((f.componentHint as? OwnerHint.CodePackage)?.name ?: "").startsWith(it) } }
 
     /** Library subtrees this file shows (structural and marker matches) plus the known prefixes, dotted with a trailing dot. */
     private fun librarySubtrees(libs: List<LibraryFound>, ctx: AnalysisContext): List<String> =
-        libs.mapNotNull { it.componentHint }.map { "$it." } + ctx.knowledge.enabledLibraries.flatMap { it.packagePrefixes }
+        libs.mapNotNull { it.componentHint as? OwnerHint.CodePackage }.map { "${it.name}." } + ctx.knowledge.enabledLibraries.flatMap { it.packagePrefixes }
 
     public companion object {
         /** The unit that reads Maven version metadata (P08 owner decision 4); never a DEX path. */

@@ -108,11 +108,16 @@ public data class RuleException(
         if (classPrefix.endsWith(".")) cls.startsWith(classPrefix) else cls == classPrefix || cls.startsWith("$classPrefix$")
 }
 
-/** One `js-markers.yaml` entry (A.16). */
+/**
+ * One `js-markers.yaml` entry (A.16). [strings] are groups of whole strings of the library's own code: in a Hermes file
+ * whose string table is read, the library is named only when every string of one group is an entry. [markers] are what
+ * a text or an unreadable bundle is searched for, and what counts in a readable file for a library without a group.
+ */
 @Serializable
 public data class JsMarker(
     val library: String,
     val markers: List<String>,
+    val strings: List<List<String>> = emptyList(),
     val notes: List<String> = emptyList(),
     val source: String,
     val licence: String,

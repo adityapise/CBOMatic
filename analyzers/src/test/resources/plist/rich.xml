@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>array</key>
+	<array/>
+	<key>data</key>
+	<data>
+	AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEy
+	MzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2Rl
+	ZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeY
+	mZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrL
+	zM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+
+	/w==
+	</data>
+	<key>date</key>
+	<date>2026-12-31T09:30:00Z</date>
+	<key>dict</key>
+	<dict/>
+	<key>empty</key>
+	<string></string>
+	<key>escaped</key>
+	<string>&lt;a &amp; "b"&gt;</string>
+	<key>ints</key>
+	<array>
+		<integer>0</integer>
+		<integer>1</integer>
+		<integer>255</integer>
+		<integer>256</integer>
+		<integer>65535</integer>
+		<integer>65536</integer>
+		<integer>4294967296</integer>
+		<integer>9223372036854775807</integer>
+		<integer>-1</integer>
+		<integer>-9223372036854775808</integer>
+		<integer>18446744073709551615</integer>
+	</array>
+	<key>long</key>
+	<string>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</string>
+	<key>nested</key>
+	<dict>
+		<key>a</key>
+		<array>
+			<dict>
+				<key>b</key>
+				<string>c</string>
+			</dict>
+			<dict>
+				<key>b</key>
+				<string>c</string>
+			</dict>
+		</array>
+	</dict>
+	<key>no</key>
+	<false/>
+	<key>nodata</key>
+	<data>
+	</data>
+	<key>real</key>
+	<real>1.5</real>
+	<key>text</key>
+	<string>plain</string>
+	<key>utf16</key>
+	<string>नमस्ते 😀</string>
+	<key>yes</key>
+	<true/>
+</dict>
+</plist>

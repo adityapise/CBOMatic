@@ -1,6 +1,6 @@
 hit:
   - case: "crypto-js in a JS bundle"
-    component: { library: crypto-js, version: 4.2.0, ecosystem: js, markers: [CryptoJS, Salted__] }
+    component: { library: crypto-js, version: 4.2.0, ecosystem: js, markers: [CryptoJS, EvpKDF] }
     expect: { severity: MEDIUM, actionOwner: vendor-now, messageContains: "MD5, one iteration" }
 noHit:
   - case: "another JS library"

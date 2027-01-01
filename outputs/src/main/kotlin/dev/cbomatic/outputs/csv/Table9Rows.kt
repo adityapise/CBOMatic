@@ -195,12 +195,15 @@ public class Table9Rows(private val ctx: OutputContext) {
         name,
         ALGORITHM,
         Sanitiser.cap(p.primitive),
-        p.mode?.let { Sanitiser.cap(it) + onDevice(AlgFlag.DEFAULTED_MODE in p.flags) } ?: fallback.NA,
+        p.mode?.let { Sanitiser.cap(it) + onDevice(AlgFlag.DEFAULTED_MODE in p.flags) } ?: if (modeExpected(p)) fallback.NOT_DETERMINED else fallback.NA,
         p.functions.takeIf { it.isNotEmpty() }?.joinToString("; ") { Sanitiser.cap(it) } ?: fallback.RUNTIME,
         p.classicalLevel?.toString() ?: if (severalSizesRead(p)) SEVERAL_SIZES else fallback.NOT_DETERMINED,
         p.oid?.let { Sanitiser.cap(it) } ?: fallback.NA,
         owners(a).joinToString("; "),
     )
+
+    /** A block cipher that encrypts or decrypts always has a mode: one that is missing was not read. */
+    private fun modeExpected(p: AlgorithmProps): Boolean = p.primitive == "block-cipher" && p.functions.any { it == "encrypt" || it == "decrypt" }
 
     /** F02b: the code can use several sizes and every one was read, so nothing is unknown and F2 would be wrong. */
     private fun severalSizesRead(p: AlgorithmProps): Boolean {

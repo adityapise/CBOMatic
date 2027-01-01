@@ -25,7 +25,6 @@ import dev.cbomatic.api.OutputRequest
 import dev.cbomatic.api.OutputSuite
 import dev.cbomatic.api.ProductFacts
 import dev.cbomatic.api.RawFinding
-import dev.cbomatic.api.RuleDeadline
 import dev.cbomatic.api.RunInfo
 import dev.cbomatic.api.ScanSubject
 import dev.cbomatic.api.SdkSubject
@@ -350,7 +349,7 @@ public class OutputPipelineTail(
             anomalousInput = input.anomalousInput,
             orphanedSupplementRefs = out.orphanedSupplementRefs,
             topActions = out.topActions.map { TopActionRef(it.bomRef, it.hit) },
-            deadlines = deadlines(pack, out.assets.flatMap { a -> a.ruleHits.map { it.ruleId } } + out.componentNotes.map { it.hit.ruleId }),
+            deadlines = out.deadlines,
             unknownSigningBlocks = out.unknownSigningBlocks,
             durationsMs = input.timings?.takeUnless { reproducible }?.let { t -> { durations(t, writersStart) } },
         )
@@ -430,14 +429,6 @@ public class OutputPipelineTail(
     private fun ms(nanos: Long): Long = maxOf(nanos, 0L) / NANOS_PER_MS
 
     private fun loadPack(option: String?): LoadedPack = if (option == null) RuleYamlLoader.bundled() else RuleYamlLoader.select(option)
-
-    private fun deadlines(pack: LoadedPack, hitIds: List<String>): List<RuleDeadline> {
-        val ids = hitIds.toSet()
-        return pack.enabledRules.filter { it.id in ids && it.deadline != null }.map { r ->
-            val d = requireNotNull(r.deadline)
-            RuleDeadline(r.id, d.deprecatedAfter, d.disallowedAfter, d.jurisdiction)
-        }.sortedBy { it.ruleId }
-    }
 
     private fun signerCerts(assets: List<Asset>): List<SignerCertRef> = assets.flatMap { a ->
         val p = a.props as? CertificateProps ?: return@flatMap emptyList()

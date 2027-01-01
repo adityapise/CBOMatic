@@ -4,8 +4,8 @@
 laptop, in minutes, with evidence for every line and an honest statement of what a binary cannot show.**
 
 CBOMatic is a command-line tool. It reads a built Android app (APK, `.apks` set, AAB, or the split APKs of an installed
-app) and lists the cryptography it finds: algorithms, keys, protocols and certificates. A list like this is called a
-CBOM (Cryptographic Bill of Materials).
+app) or an Android library (AAR, JAR) and lists the cryptography it finds: algorithms, keys, protocols and certificates.
+A list like this is called a CBOM (Cryptographic Bill of Materials).
 
 **Offline, no telemetry.** CBOMatic makes no network connection. It has no telemetry, no update check and no crash
 upload. Your app and your results stay on your machine. How this is enforced: [docs/security-pack.md](docs/security-pack.md).
@@ -17,9 +17,9 @@ one line, read the result. It takes about 10 minutes and has a practice app.
 
 | Download | For |
 |---|---|
-| [Windows](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/cbomatic-0.1.3-windows-x64.zip) (70 MB) | most people |
-| [Linux](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/cbomatic-0.1.3-linux-x64.zip) (75 MB) | Linux computers and build servers |
-| [Checksums: SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/SHA256SUMS.txt) | checking that a download is genuine |
+| [Windows](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/cbomatic-0.2.0-windows-x64.zip) (83 MB) | most people |
+| [Linux](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/cbomatic-0.2.0-linux-x64.zip) (87 MB) | Linux computers and build servers |
+| [Checksums: SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/SHA256SUMS.txt) | checking that a download is genuine |
 
 ## What you get
 
@@ -50,13 +50,13 @@ These steps are for people who use PowerShell. For everyone else: the [step-by-s
 
 You need Windows x64 and PowerShell. You do not need admin rights or Java.
 
-Download [cbomatic-0.1.3-windows-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/cbomatic-0.1.3-windows-x64.zip) and
-[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/SHA256SUMS.txt) into the same folder. Open PowerShell in that folder and do steps 1 to 4 in the same window.
+Download [cbomatic-0.2.0-windows-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/cbomatic-0.2.0-windows-x64.zip) and
+[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/SHA256SUMS.txt) into the same folder. Open PowerShell in that folder and do steps 1 to 4 in the same window.
 
 **1. Check the download.** The last line must print `True`. If it prints `False`, delete the zip and download it again.
 
 ```powershell
-$version = '0.1.3'
+$version = '0.2.0'
 $zip = "cbomatic-$version-windows-x64.zip"
 $expected = (Select-String -Path SHA256SUMS.txt -SimpleMatch $zip).Line.Split(' ')[0]
 (Get-FileHash -Algorithm SHA256 $zip).Hash -eq $expected
@@ -102,14 +102,14 @@ The results are in a new folder below `cbomatic-out`. Open `READ-ME-FIRST.txt` t
 ## Quickstart: Linux
 
 You need Linux x64. You do not need root or Java. Download
-[cbomatic-0.1.3-linux-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/cbomatic-0.1.3-linux-x64.zip) and
-[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.1.3/SHA256SUMS.txt) into the same folder.
+[cbomatic-0.2.0-linux-x64.zip](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/cbomatic-0.2.0-linux-x64.zip) and
+[SHA256SUMS.txt](https://github.com/adityapise/CBOMatic/releases/download/v0.2.0/SHA256SUMS.txt) into the same folder.
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS.txt
 mkdir -p ~/.local/opt
-unzip cbomatic-0.1.3-linux-x64.zip -d ~/.local/opt
-export PATH="$PATH:$HOME/.local/opt/cbomatic-0.1.3-linux-x64/bin"
+unzip cbomatic-0.2.0-linux-x64.zip -d ~/.local/opt
+export PATH="$PATH:$HOME/.local/opt/cbomatic-0.2.0-linux-x64/bin"
 cbomatic version
 cbomatic scan app-release.apk
 ```
@@ -117,19 +117,44 @@ cbomatic scan app-release.apk
 Add the `export` line to your shell profile to keep it. Do not make a symbolic link to the launcher: it finds its files
 from its own folder.
 
-**Other systems:** `cbomatic-0.1.3-jvm.zip` has no Java inside and needs Java 17 or newer. macOS is untested in v0.1.
+**Other systems:** `cbomatic-0.2.0-jvm.zip` has no Java inside and needs Java 17 or newer. macOS is untested.
 
 ## Flutter, React Native and .NET apps: MINIMAL and exit 5 are expected
 
-The main code of these apps is not Android DEX code, so CBOMatic v0.1 cannot read it. The coverage level is normally
+The main code of these apps is not Android DEX code, so CBOMatic cannot read it, apart from the few React Native calls below. The coverage level is normally
 MINIMAL and the exit code is 5. This is not a fault in your app or in the scan. For a Flutter app the tool says:
 
-> Flutter app: Dart code is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, signing and
+> Flutter app: Dart code is not analysed by CBOMatic. The CBOM lists what DEX, native strings, NSC, signing and
 > files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once
 > you have read the coverage section.
 
-For React Native, v0.1 recognises the framework and searches the JavaScript bundle for strings and known library names.
-It does not read the bundle's code. A library that is not listed may still be present.
+For a React Native app the tool says:
+
+> React Native app: of the JavaScript code, only calls into known builds of crypto-js, node-forge and jsencrypt in Hermes
+> bytecode are analysed. All other JavaScript is not analysed.
+
+It is never `FULL`: a React Native app with little JavaScript gets `REDUCED`. The list is a lower bound, and a library
+that is not listed may still be present. Known versions, what is not seen and how to find a place:
+[reading your results](docs/reading-results.md#react-native).
+
+## Scan a library (AAR or JAR)
+
+New in version 0.2. CBOMatic takes an APK, an `.apks` set, an AAB, installed split APKs, or a library file (AAR or JAR).
+
+```powershell
+cbomatic scan paykit-4.2.0.aar --supplier "Example Fintech Pvt Ltd" --bundle
+```
+
+You get the same files as for an app. Each bank file starts with "Scanned: a library (AAR or JAR), not a whole app. The
+app that uses it needs its own CBOM."
+
+Limits:
+
+- The classes are read without their app. Signature, permissions and network settings belong to that app and are not checked.
+- R8 has not run on them: what the app's build removes or changes is not seen.
+- Maven dependencies are not included, unless the file bundles them.
+
+To see your SDK as an app ships it: [docs/sdk-in-host.md](docs/sdk-in-host.md).
 
 ## Fill in what an app cannot show
 
@@ -165,7 +190,7 @@ All codes: [docs/exit-codes.md](docs/exit-codes.md). All options: `cbomatic scan
 |---|---|
 | [Start here](docs/start-here.md) | How do I do my first scan, step by step? |
 | [Which file to scan](docs/which-file.md) | APK or AAB? Before or after the protector? |
-| [Scanning an SDK](docs/sdk-in-host.md) | How do I make a CBOM for an SDK in v0.1? |
+| [Scanning an SDK](docs/sdk-in-host.md) | How do I make a CBOM for an SDK? |
 | [Reading your results](docs/reading-results.md) | What do the statuses and coverage levels mean? |
 | [Submitting to banks](docs/submitting-to-banks.md) | What do I send, and how often? |
 | [Cover letter template](docs/cover-letter-template.md) | What do I write to the bank? |
@@ -177,6 +202,7 @@ All codes: [docs/exit-codes.md](docs/exit-codes.md). All options: `cbomatic scan
 | [Architecture](docs/architecture.md) | How does it work inside, and which test proves each promise? |
 | [Sample outputs](samples/README.md) | What do the results of a scan look like? |
 | [Validation report](docs/validation/v0.1.md) | How well does it detect, and what does it miss? |
+| [React Native validation](docs/validation/v0.2-react-native.md) | Which JavaScript calls does it find, what does it cost, and what was not tested? |
 
 ## Acceptable use
 

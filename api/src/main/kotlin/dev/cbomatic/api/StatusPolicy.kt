@@ -21,7 +21,7 @@ public object StatusPolicy {
 
     /**
      * Inheritance steps in evaluation order: algorithms are classified first, so keys, templates and certificates can
-     * inherit; pins follow certificates; protocols take QV-TLS-KEX. Any other algorithm without a status gets
+     * inherit; pins follow certificates; protocols take QV-TLS-KEX or QV-TLS-GROUPS. Any other algorithm without a status gets
      * UNKNOWN and the INFO hit UNKNOWN-ALG.
      */
     public val inheritance: List<InheritanceRule> = listOf(

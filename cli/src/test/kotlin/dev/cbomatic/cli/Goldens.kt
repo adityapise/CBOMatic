@@ -18,6 +18,9 @@ enum class Golden(val folder: String, val artefact: String) {
     /** Built from `fixtures/demo-sdk` by its `build.sh`, so not under `fixtures/bin/`. */
     DEMO_SDK_AAR("demo-sdk-aar", "../demo-sdk/demo-sdk.aar"),
     DEMO_SDK_JAR("demo-sdk-jar", "../demo-sdk/demo-sdk.jar"),
+
+    /** Our own test app with a bundle from the real React Native build tools (H08b); built by its `build.sh`. */
+    DEMO_REACT_NATIVE("demo-react-native", "../demo-react-native/demo-react-native.apk"),
     ;
 
     /** The files a scan of [artefact] writes. */
@@ -41,12 +44,8 @@ object Goldens {
     private const val OUT = "out"
     private val options = arrayOf("--author", "Golden Test", "--supplier", "Golden Test")
 
-    /** The library goldens need the switch that v0.1.2 ships off; app goldens run as shipped. */
-    fun launcherOf(golden: Golden): ChildLauncher =
-        if (golden == Golden.DEMO_SDK_AAR || golden == Golden.DEMO_SDK_JAR) OpenLibraryScan else DefaultChildLauncher
-
     /** Scans [golden]'s artefact with the A.18 options in [cwd]; returns the output folder. */
-    fun scan(golden: Golden, cwd: Path, vararg extra: String, launcher: ChildLauncher = launcherOf(golden)): Path =
+    fun scan(golden: Golden, cwd: Path, vararg extra: String, launcher: ChildLauncher = DefaultChildLauncher): Path =
         scan(golden.artefact, cwd, *options, *extra, launcher = launcher)
 
     /** A `--reproducible --as-of` [asOf] scan of the fixture [artefact] in [cwd] by a tool of version [version]; returns the output folder. */
@@ -65,8 +64,7 @@ object Goldens {
         }
         val executor = DefaultScanExecutor(rec.console, CliFx.clock, cwd, runner)
         val args = arrayOf("scan", ZooFixtures.bin.resolve(artefact).toString(), "-o", OUT, "--reproducible", "--as-of", asOf, *options)
-        val library = artefact.endsWith(".aar") || artefact.endsWith(".jar")
-        val code = withLibraryScan(library) { Cli(rec.console, CliFx.clock, cwd, { null }, executor).run(args) }
+        val code = Cli(rec.console, CliFx.clock, cwd, { null }, executor).run(args)
         // 0, or 5 for MINIMAL coverage (the --fail-on-coverage default, which A.18 keeps); the golden pins which one,
         // since summary.json records it.
         assertTrue(code in setOf(0, 5), "scan of $artefact: exit $code\n${rec.errText}")

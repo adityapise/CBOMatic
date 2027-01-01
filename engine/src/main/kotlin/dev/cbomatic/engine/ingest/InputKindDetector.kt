@@ -7,15 +7,7 @@ public object InputKindDetector {
     private val AXML_MAGIC = byteArrayOf(0x03, 0x00, 0x08, 0x00)
     private const val MANIFEST = "AndroidManifest.xml"
 
-    /**
-     * AAR and JAR scanning is switched off in v0.1.2 and arrives with v0.2 (owner, 28 Dec 2026): such a file is refused
-     * as in v0.1.1. Only test code sets this; no option, property, environment variable or file reaches it. v0.2 also
-     * brings back the texts of CBM-E002, CBM-E008, CBM-W012 and of the help, the docs, and D8 into the zip.
-     */
-    @Volatile
-    public var scanLibraries: Boolean = false
-
-    /** Returns APK, APKS or AAB (AAR or JAR only with [scanLibraries]), or throws [IngestException] with the row's code. */
+    /** Returns APK, APKS, AAB, AAR or JAR, or throws [IngestException] with the row's code. */
     public fun detect(z: ZipArchive): InputKind {
         val names = z.entries.map { it.name }
         val root = names.filter { '/' !in it }.toSet()
@@ -27,14 +19,11 @@ public object InputKindDetector {
                 throw IngestException(IngestCodes.IPA, "INPUT-IPA", "iOS is not supported")
             "manifest.json" in root && root.any { it.endsWith(".apk") } && "toc.pb" !in root ->
                 throw IngestException(IngestCodes.XAPK, "INPUT-XAPK", "unzip and pass the APKs or the .apks set")
-            MANIFEST in root && "classes.jar" in root -> library(InputKind.AAR, "AAR")
-            MANIFEST !in root && names.any { it.endsWith(".class") } -> library(InputKind.JAR, "JAR")
-            else -> throw IngestException(IngestCodes.UNKNOWN, "INPUT-UNKNOWN", "not an APK, .apks or AAB")
+            MANIFEST in root && "classes.jar" in root -> InputKind.AAR
+            MANIFEST !in root && names.any { it.endsWith(".class") } -> InputKind.JAR
+            else -> throw IngestException(IngestCodes.UNKNOWN, "INPUT-UNKNOWN", "not an APK, .apks, AAB, AAR or JAR")
         }
     }
-
-    private fun library(kind: InputKind, name: String): InputKind =
-        if (scanLibraries) kind else throw IngestException(IngestCodes.AAR_JAR, "INPUT-$name", "$name input arrives in v0.2")
 
     /** The root manifest starts with the AXML magic; an unreadable manifest is decided by [NeededEntries]. */
     private fun isAxml(z: ZipArchive, name: String): Boolean {

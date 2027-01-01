@@ -9,6 +9,7 @@ import dev.cbomatic.analyzers.tls.TlsTestSupport.run
 import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.EntryRef
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.Usage
 import dev.cbomatic.analyzers.dex.sinks.SinkRules
@@ -20,7 +21,7 @@ import kotlin.test.assertTrue
 /** §5.3 TLS stack table: platform, bundled Conscrypt, bundled native libraries, Dart. */
 class TlsStackTest {
     private fun dexCall(name: String?, versions: List<String>? = null) = ProtocolConfigFound(
-        Location("classes.dex", "Lcom/example/Net;->init()V", 4), "com.example.Net", Usage.CALLED, Confidence.HIGH, "dex",
+        Location("classes.dex", "Lcom/example/Net;->init()V", 4), OwnerHint.CodePackage("com.example.Net"), Usage.CALLED, Confidence.HIGH, "dex",
         versions, name, null, null, SinkRules.TLS_STACK, null, null, emptyList(),
     )
 

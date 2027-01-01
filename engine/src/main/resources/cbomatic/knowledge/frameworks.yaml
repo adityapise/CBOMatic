@@ -14,7 +14,7 @@ frameworks:
     licence: own
   - framework: RN
     name: react-native
-    markers: ["**/index.android.bundle", "lib/*/libhermes.so", "lib/*/libhermesvm.so", "lib/*/libreactnative.so", "lib/*/libreactnativejni.so"]
+    markers: ["**/index.android.bundle", "lib/*/libhermes.so", "lib/*/libhermesvm.so", "lib/*/libreactnative.so", "lib/*/libreactnativejni.so", "jni/*/libhermes.so", "jni/*/libhermesvm.so", "jni/*/libreactnative.so", "jni/*/libreactnativejni.so"]
     codeEntries: ["**/index.android.bundle", "assets/**/*.hbc"]
     source: "DESIGN §5.7 (index.android.bundle, Hermes .hbc; magic in any entry under assets/ and res/raw/); libraries.yaml react-native; own observation (libreactnative.so); libhermesvm.so from the architect's note of 26 Dec 2026, not yet seen in an app here"
     licence: own

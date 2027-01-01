@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "tool": {
-    "version": "0.1.3",
-    "rulePack": "default 2026.12.1",
-    "rulePackDate": "2026-12-29",
+    "version": "0.2.0",
+    "rulePack": "default 2027.01.0",
+    "rulePackDate": "2027-01-01",
     "pinDbDate": "2026-12-19",
     "registryLastUpdated": "2026-02-24",
     "identityScheme": 1
@@ -19,7 +19,7 @@
   },
   "run": {
     "timestamp": null,
-    "asOf": "2026-12-31",
+    "asOf": "2027-01-01",
     "reproducible": true,
     "deterministic": true,
     "scanComplete": true,
@@ -59,6 +59,11 @@
         "code": "FRAMEWORK-FLUTTER",
         "detail": "Flutter: Dart code is not analysed (30114376 code bytes, DEX 5981448); Flutter plugin DEX is analysed.",
         "affects": "MINIMAL"
+      },
+      {
+        "code": "JS-OTHER-FOLDER",
+        "detail": "3 JavaScript file(s) outside the usual folders were searched for libraries, keys and pins. File(s): …ets/packages/flutter_local_notifications_web/web/notifications_service_worker.js, assets/flutter_assets/packages/media_kit/assets/web/hls1.4.10.js, assets/flutter_assets/packages/wakelock_plus/assets/no_sleep.js",
+        "affects": null
       },
       {
         "code": "MANIFEST-CLASSES-MISSING",
@@ -135,21 +140,21 @@
       "severity": "LOW",
       "bomRef": "proto:tls-platform:12e60dd8db582584",
       "asset": "TLS",
-      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+      "whatToDo": "Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date."
     },
     {
       "ruleId": "QV-TLS-KEX",
       "severity": "LOW",
       "bomRef": "proto:tls-platform:5619b38eda3d9135",
       "asset": "TLS",
-      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+      "whatToDo": "Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date."
     },
     {
       "ruleId": "QV-TLS-KEX",
       "severity": "LOW",
       "bomRef": "proto:tls-platform:58233fadcd79dedf",
       "asset": "TLS",
-      "whatToDo": "Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date."
+      "whatToDo": "Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date."
     },
     {
       "ruleId": "QV-EC",

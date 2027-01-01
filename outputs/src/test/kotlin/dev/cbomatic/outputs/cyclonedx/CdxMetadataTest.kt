@@ -2,6 +2,8 @@ package dev.cbomatic.outputs.cyclonedx
 
 import dev.cbomatic.api.BomRefs
 import dev.cbomatic.api.CertRole
+import dev.cbomatic.api.CoverageLevel
+import dev.cbomatic.api.CoverageSignal
 import dev.cbomatic.api.SdkSubject
 import dev.cbomatic.api.SignerCertRef
 import dev.cbomatic.outputs.Fx
@@ -120,6 +122,21 @@ class CdxMetadataTest {
         assertProp(c, "cbomatic:unobservable:appSigningCertSha256", "not-in-artefact")
         val deps = doc.getValue("dependencies").jsonArray.map { it.jsonObject }.associateBy { it.str("ref") }
         assertTrue(entries.keys.all { BomRefs.fileRef(it) in deps }, "every file child has a dependencies entry")
+    }
+
+    /** The CBOM of an app says itself which calls of its React Native code are missing (H08b). */
+    @Test
+    fun `the Hermes notes of an app are in the CBOM, other signals are not`() {
+        val signals = listOf(
+            CoverageSignal("CODE-SHARE", "share", CoverageLevel.MINIMAL, emptyList()),
+            CoverageSignal("HERMES-HASH-MISMATCH", "checksum", null, emptyList()),
+            CoverageSignal("HERMES-NOT-FOLLOWED", "one use", CoverageLevel.REDUCED, emptyList()),
+        )
+        val inv = Fx.inventory().let { it.copy(coverage = it.coverage.copy(signals = signals)) }
+        val c = CdxTest.valid(CdxTest.defaultCtx(Fx.ctx(inv))).obj("metadata").obj("component")
+        assertProp(c, "cbomatic:coverageSignal:HERMES-HASH-MISMATCH", "checksum")
+        assertProp(c, "cbomatic:coverageSignal:HERMES-NOT-FOLLOWED", "one use")
+        assertNull(prop(c, "cbomatic:coverageSignal:CODE-SHARE"))
     }
 
     @Test

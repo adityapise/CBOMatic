@@ -15,8 +15,14 @@ import dev.cbomatic.analyzers.dex.sinks.SinkTable.CERT_FACTORY
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.CIPHER
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.DIGEST
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.EC_GEN_SPEC
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.EC_PRIVATE_SPEC
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.EC_PUBLIC_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.GCM_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.GET_INSTANCE
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.KDF
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.KEM
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.KEM_DECAPSULATOR
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.KEM_ENCAPSULATOR
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.IV_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.KEYGEN
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.KEYSTORE
@@ -30,6 +36,7 @@ import dev.cbomatic.analyzers.dex.sinks.SinkTable.OAEP_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.PBE_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.PKCS8_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.RSA_GEN_SPEC
+import dev.cbomatic.analyzers.dex.sinks.SinkTable.RSA_PRIVATE_CRT_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.RSA_PRIVATE_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.RSA_PUBLIC_SPEC
 import dev.cbomatic.analyzers.dex.sinks.SinkTable.SECRET_KEY_SPEC
@@ -55,11 +62,13 @@ import dev.cbomatic.api.KeyTemplateProps
 import dev.cbomatic.api.Limits
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.ModelOrder
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.PrivateKeyFound
 import dev.cbomatic.api.ProtocolConfigFound
 import dev.cbomatic.api.Purpose
 import dev.cbomatic.api.RawFinding
 import dev.cbomatic.api.SecretKeyFound
+import dev.cbomatic.api.TlsGroups
 import dev.cbomatic.api.Usage
 import dev.cbomatic.api.WorkCounter
 import java.math.BigInteger
@@ -81,6 +90,10 @@ public class SinkRules(
     private val usage: Usage = Usage.CALLED,
     /** The §4.7 limits for constant keys; without them an encoded key is not read. */
     private val keys: KeyReading? = null,
+    /** Told when a key spec holds a constant modulus above the limit, or too long to be read (F02k). */
+    private val onOverLimit: () -> Unit = {},
+    /** The superclasses of a class, as far as its DEX file defines them (F02l). */
+    private val superclassChain: (String) -> List<String> = { emptyList() },
     /** Told, in plain words, where the code sets more than one key size or curve and which values (C17). */
     private val onUncertain: (Uncertain) -> Unit = {},
 ) {
@@ -88,7 +101,7 @@ public class SinkRules(
     /** What reading an encoded key needs: the §4.7 [limits] and the ASN.1 node budget of one object. */
     public data class KeyReading(val limits: Limits, val asn1Nodes: Long)
 
-    /** A larger constant is no RSA key, checked before any arithmetic on it. */
+    /** The largest modulus that is listed. */
     private val maxRsaBits = keys?.limits?.maxRsaModulusBits ?: MAX_RSA_BITS
 
     /** [what] the code sets at [place]; [mayBeWeak] when an RSA size below 2048 is possible and no size is shown. */
@@ -119,6 +132,9 @@ public class SinkRules(
         private val at = this.sites.associateBy { it.instructionIndex }
         private val consumed = mutableSetOf<Int>()
         private val out = mutableListOf<RawFinding>()
+
+        /** "RSA" or "EC", when a `KeyFactory.getInstance` of this method already gives it without a size (F02l). */
+        private val unsizedFactories = mutableSetOf<String>()
 
         private fun isFluent(s: CallSite) = s.kind != InvokeKind.STATIC && s.descriptor.substringAfter(')') == s.ownerType
 
@@ -197,6 +213,7 @@ public class SinkRules(
                     isCall(s, KPGS_OLD_BUILDER, "<init>") -> oldKeyTemplate(s)
                     isCall(s, TINK_TEMPLATES, "get") -> add(s, "Tink.KeyTemplates.get", arg(s, 0), null)
                     s.ownerType in TLS_OWNERS && s.methodName in PROTOCOL_SETTERS -> protocols(s)
+                    isCall(s, SSL_PARAMETERS, "setNamedGroups") -> namedGroups(s)
                     isCall(s, CERT_FACTORY, "generateCertificate") -> certificate(s)
                 }
             }
@@ -205,7 +222,8 @@ public class SinkRules(
                 if (s.instructionIndex in consumed) continue
                 when {
                     isCall(s, SECRET_KEY_SPEC, "<init>") -> secretKeySpec(s)
-                    isCall(s, RSA_PUBLIC_SPEC, "<init>") || isCall(s, RSA_PRIVATE_SPEC, "<init>") -> rsaSpec(s)
+                    s.methodName == "<init>" && s.ownerType in RSA_SPECS -> rsaSpec(s)
+                    s.methodName == "<init>" && s.ownerType in EC_SPECS -> unsizedSpec(s, "EC")
                     isCall(s, GCM_SPEC, "<init>") -> gcmAlone(s)
                     isCall(s, PBE_SPEC, "<init>") -> add(s, "PBEKeySpec", ArgValue.Runtime, null, mutableMapOf<String, ArgValue>().also { pbe(s, it) }, pbeFlags(s))
                     isCall(s, X509_SPEC, "<init>") || isCall(s, PKCS8_SPEC, "<init>") ->
@@ -252,25 +270,31 @@ public class SinkRules(
                 listOf("I", "[B") -> if (Args.int(arg(number, 1)) == 1) readable(arg(number, 2)).map { modulusOfBytes(it, true) } else emptyList()
                 else -> emptyList()
             }
+            // The number is the last parameter that is no `int`.
+            if (bits.isEmpty() && number.argSources.getOrNull(types.indexOfFirst { it != "I" } + 1) == ConstantTracker.TOO_LONG) onOverLimit()
             Sizes(bits.filterNotNull().toSortedSet(), bits.isEmpty() || null in bits)
         }
 
         private fun modulusOfText(text: String, radix: Int?): Int? {
-            // At most one digit per bit: a longer text is over the limit, and is never converted.
-            if (radix != DECIMAL && radix != HEX || text.length > maxRsaBits) return null
+            // The tracker keeps no longer constant; this bounds the conversion all the same.
+            if (radix != DECIMAL && radix != HEX || text.length > MAX_ENCODED) return null
             return rsaBits(text.toBigIntegerOrNull(radix))
         }
 
         /** [hex] as `BigInteger(byte[])` reads it (two's complement), or as a positive magnitude. */
         private fun modulusOfBytes(hex: String, positive: Boolean): Int? {
-            if (hex.length > (maxRsaBits / BITS_PER_BYTE + 1) * 2) return null
+            if (hex.length > 2 * MAX_ENCODED) return null
             val bytes = Args.hexBytes(hex)?.takeIf { it.isNotEmpty() } ?: return null
             return rsaBits(if (positive) BigInteger(1, bytes) else BigInteger(bytes))
         }
 
         /** The size of [n] if it has the form of an RSA modulus: positive, odd and within the limits. */
-        private fun rsaBits(n: BigInteger?): Int? =
-            n?.takeIf { it.signum() > 0 && it.testBit(0) && it.bitLength() in MIN_MODULUS_BITS..maxRsaBits }?.bitLength()
+        private fun rsaBits(n: BigInteger?): Int? {
+            if (n == null || n.signum() <= 0 || !n.testBit(0)) return null
+            val bits = n.bitLength()
+            if (bits > maxRsaBits) onOverLimit()
+            return bits.takeIf { it in MIN_MODULUS_BITS..maxRsaBits }
+        }
 
         /** The sizes the modulus of one `RSAPublicKeySpec` / `RSAPrivateKeySpec` may have, on any path. */
         private fun specModulus(spec: CallSite): Sizes {
@@ -280,19 +304,44 @@ public class SinkRules(
 
         /**
          * A key spec with a constant modulus is a key of that size. A private one whose exponent is also a constant is
-         * a shipped private key; only its size is kept, no number of it (§5.5).
+         * a shipped private key, unless that constant is as small as a public exponent (F02k); only the size of a key is
+         * kept, no number of it (§5.5). Without a readable modulus the class still says RSA (F02l).
          */
         private fun rsaSpec(s: CallSite) {
             val sizes = specModulus(s)
-            if (sizes.bits.isEmpty()) return
+            if (sizes.bits.isEmpty()) return unsizedSpec(s, "RSA")
             val single = sizes.bits.singleOrNull()?.takeIf { !sizes.unknown }
-            val shipped = s.ownerType == RSA_PRIVATE_SPEC && made(s, 2)?.let { d ->
-                isCall(d, BIG_INTEGER, "<init>") && (1..params(d).size).all { Args.isConstant(arg(d, it)) } && !publicExponent(d)
+            // The private exponent: the second parameter, in the CRT spec the third.
+            val private = when (s.ownerType) {
+                RSA_PRIVATE_SPEC -> 2
+                RSA_PRIVATE_CRT_SPEC -> 3
+                else -> null
+            }
+            val shipped = private != null && made(s, private)?.let { d ->
+                isCall(d, BIG_INTEGER, "<init>") &&
+                    (1..params(d).size).all { Args.isConstant(arg(d, it)) || d.argSources.getOrNull(it) == ConstantTracker.TOO_LONG } && !publicExponent(d)
             } == true
             if (shipped) out += PrivateKeyFound(s.location, null, usage, Confidence.HIGH, ANALYZER, "RSA", single, null)
             if (shipped && single != null) return
             val p = if (single != null) "keySize" to single.toString() else "keySizes" to sizes.values().joinToString(",")
             add(s, "${simpleName(s.ownerType)}.<init>", ArgValue.Const("RSA"), null, mapOf(p.first to ArgValue.Const(p.second)), confidence = Confidence.HIGH)
+        }
+
+        /** A key spec whose class proves the algorithm and nothing more (F02l): a row without a size. */
+        private fun unsizedSpec(s: CallSite, algorithm: String) {
+            if (algorithm in unsizedFactories || providerConverter) return
+            add(s, "${simpleName(s.ownerType)}.<init>", ArgValue.Const(algorithm), null, confidence = Confidence.HIGH)
+        }
+
+        /**
+         * A provider that converts a key it was given (F02l): the class extends `KeyFactorySpi`, or its superclass chain
+         * leaves this DEX file and the method has the name and parameters of a `KeyFactorySpi` method.
+         */
+        private val providerConverter: Boolean by lazy {
+            val symbol = sites.first().location.symbol.orEmpty()
+            val chain = superclassChain(symbol.substringBefore("->"))
+            KEY_FACTORY_SPI in chain ||
+                chain.lastOrNull().let { it != null && it != OBJECT } && symbol.substringAfter("->").substringBefore(')') + ")" in SPI_METHODS
         }
 
         /**
@@ -311,7 +360,8 @@ public class SinkRules(
                 listOf("[B"), listOf("I", "[B") -> readable(arg(number, types.size)).map { hex -> Args.hexBytes(hex)?.takeIf { it.isNotEmpty() }?.let { BigInteger(1, it) } }
                 else -> emptyList()
             }
-            return values.isNotEmpty() && values.all { it != null && it.bitLength() <= MAX_PUBLIC_EXPONENT_BITS }
+            val largest = BigInteger.valueOf(keys?.limits?.maxRsaPublicExponent ?: MAX_PUBLIC_EXPONENT)
+            return values.isNotEmpty() && values.all { it != null && it <= largest }
         }
 
         // Once per call that makes a key (F02h): many inits may use one key.
@@ -324,7 +374,7 @@ public class SinkRules(
             // Stops a chain that leads back to itself.
             keyBits[maker.instructionIndex] = unknownSize
             when {
-                isCall(maker, RSA_PUBLIC_SPEC, "<init>") || isCall(maker, RSA_PRIVATE_SPEC, "<init>") -> specModulus(maker)
+                maker.methodName == "<init>" && maker.ownerType in RSA_SPECS -> specModulus(maker)
                 isCall(maker, X509_SPEC, "<init>") -> encodedSize(maker, private = false)
                 isCall(maker, PKCS8_SPEC, "<init>") -> encodedSize(maker, private = true)
                 isCall(maker, KEY_FACTORY, "generatePublic") || isCall(maker, KEY_FACTORY, "generatePrivate") -> {
@@ -406,8 +456,11 @@ public class SinkRules(
 
         private fun getInstance(g: CallSite) {
             val alg = arg(g, 0)
-            val provider = when (params(g).getOrNull(1)) {
-                STRING -> arg(g, 1)
+            // `KDF.getInstance` may take parameters between the algorithm and the provider.
+            val types = params(g)
+            val at = if (g.ownerType == KDF && types.getOrNull(1) == KDF_PARAMETERS) 2 else 1
+            val provider = when (types.getOrNull(at)) {
+                STRING -> arg(g, at)
                 null -> null
                 else -> ArgValue.Runtime
             }
@@ -449,6 +502,12 @@ public class SinkRules(
                     }
                     MAC -> if (f.methodName == "init" || f.methodName == "doFinal") functions += "tag"
                     KEY_AGREEMENT -> if (f.methodName == "generateSecret") functions += "keyderive"
+                    KDF -> if (f.methodName == "deriveKey" || f.methodName == "deriveData") functions += "keyderive"
+                    // Only a call on the object that does the work says what the code does with the key.
+                    KEM -> when (f.methodName) {
+                        "newEncapsulator" -> if (callsOn(f.instructionIndex).any { isCall(it, KEM_ENCAPSULATOR, "encapsulate") }) functions += "encapsulate"
+                        "newDecapsulator" -> if (callsOn(f.instructionIndex).any { isCall(it, KEM_DECAPSULATOR, "decapsulate") }) functions += "decapsulate"
+                    }
                     DIGEST -> if (f.methodName == "digest" || f.methodName == "update") {
                         functions += "digest"
                         if (digestAsKdf(f, p, flags)) purpose = Purpose.KEY_DERIVATION
@@ -493,6 +552,7 @@ public class SinkRules(
                     sizes.bits.singleOrNull()?.let { p["keySize"] = ArgValue.Const(it.toString()) }
                 }
             }
+            if (g.ownerType == KEY_FACTORY) keyFactory(g, names, p)
             // Appendix C step 5: a device identifier hashed into a key.
             if (purpose == Purpose.KEY_DERIVATION && deviceInput) flags += AlgFlag.KDF_INPUT_DEVICE_ID
             if (g.ownerType == DIGEST && purpose == null) purpose = Purpose.UNKNOWN
@@ -507,6 +567,23 @@ public class SinkRules(
             if (g.ownerType == CIPHER && algName != null) cipherDefaults(algName, p, flags)
             if (g.ownerType == CIPHER && g.keyBits != null && keyLengthIsAesSize(alg)) p["keySize"] = ArgValue.Const(g.keyBits.toString())
             add(g, "${simpleName(g.ownerType)}.getInstance", alg, provider, p, flags, purpose)
+        }
+
+        /**
+         * A factory with only RSA names has the size of its keys if every call on it makes a key of the same proven size
+         * and no other code gets the factory (F02l). Never a list of sizes: otherwise the factory has no size.
+         */
+        private fun keyFactory(g: CallSite, names: List<String>, p: MutableMap<String, ArgValue>) {
+            val calls = callsOn(g.instructionIndex)
+            if (names.isNotEmpty() && names.all { it.startsWith("RSA") } && g.instructionIndex !in handedOn &&
+                calls.isNotEmpty() && calls.all { it.methodName == "generatePublic" || it.methodName == "generatePrivate" }
+            ) {
+                val sizes = union(calls.map(::usedKey))
+                if (!sizes.unknown) sizes.bits.singleOrNull()?.let { p["keySize"] = ArgValue.Const(it.toString()) }
+            }
+            if ("keySize" !in p && names.isNotEmpty()) {
+                listOf("RSA", "EC").filter { a -> names.all { it.startsWith(a) } }.forEach { unsizedFactories += it }
+            }
         }
 
         /**
@@ -659,6 +736,8 @@ public class SinkRules(
             val unreadable = values.any { readable(it).isEmpty() }
             if (found.isEmpty() || found.size + (if (unreadable) 1 else 0) < 2) return
             val noun = when {
+                // For EC the value that cannot be read may be a curve (F02k).
+                unreadable && isEc(alg) && found.all { it.toIntOrNull() != null } -> "key size or curve"
                 found.all { it.toIntOrNull() != null } -> "key size"
                 found.none { it.toIntOrNull() != null } -> "curve"
                 else -> "key size or curve"
@@ -671,10 +750,31 @@ public class SinkRules(
             val allWeak = isRsa(alg) && !unreadable && found.all(::weak)
             val mayBeWeak = shown == null && isRsa(alg) && !allWeak && found.any(::weak)
             val below = if (allWeak) ", but all are below $RSA_WEAK_BELOW bits" else ""
+            note(mayBeWeak, "The code can use more than one $name$noun ($list); the scan cannot tell which one is used$below", loc)
+        }
+
+        private fun note(mayBeWeak: Boolean, what: String, loc: Location) {
             for (place in attribution.locate(loc)) {
                 val where = place.symbol?.substringBefore('(')?.replace(";->", ".")?.removePrefix("L")?.replace('/', '.') ?: place.file
-                onUncertain(Uncertain(mayBeWeak, "The code can use more than one $name$noun ($list); the scan cannot tell which one is used$below", where))
+                onUncertain(Uncertain(mayBeWeak, what, where))
             }
+        }
+
+        /** An RSA generator gets an old builder whose key type cannot be read or is not RSA: the size it sets is not shown (F02k). */
+        private fun sizeNotShown(sizes: Sizes, otherTypes: List<String>?, loc: Location) {
+            if (sizes.bits.isEmpty()) return
+            val list = sizes.bits.joinToString(", ") + if (sizes.unknown) ", and one that cannot be read" else ""
+            if (otherTypes != null) {
+                note(false, "The code asks for an RSA key but sets key type ${otherTypes.joinToString(", ")}, size $list; the list does not show this size", loc)
+                return
+            }
+            val short = sizes.bits.count { it < RSA_WEAK_BELOW }
+            val ifRsa = when {
+                short == 0 -> ""
+                short == sizes.bits.size && !sizes.unknown -> "; if it is RSA, this is below $RSA_WEAK_BELOW bits"
+                else -> "; if it is RSA, one of these sizes is below $RSA_WEAK_BELOW bits"
+            }
+            note(short > 0, "The code sets the key size $list for a key whose type the scan cannot read$ifRsa", loc)
         }
 
         /** `KeyPairGenerator.initialize` / `KeyGenerator.init`: the key size, curve or Keystore template of one call. */
@@ -687,7 +787,7 @@ public class SinkRules(
             else -> {
                 // A branch may choose the spec (F02g): each one counts.
                 val (specs, open) = specsOf(f)
-                val parts = specs.map { specSetting(it, alg) } + listOfNotNull(setting(emptyMap()).takeIf { open })
+                val parts = specs.map { specSetting(it, alg, f.location) } + listOfNotNull(setting(emptyMap()).takeIf { open })
                 parts.singleOrNull() ?: anyOf(parts)
             }
         }
@@ -724,7 +824,7 @@ public class SinkRules(
             p.remove("keySizeSource")
         }
 
-        private fun specSetting(spec: CallSite, alg: String?): Setting {
+        private fun specSetting(spec: CallSite, alg: String?, loc: Location): Setting {
             val p = mutableMapOf<String, ArgValue>()
             var sizes: Sizes? = null
             when {
@@ -744,6 +844,8 @@ public class SinkRules(
                             if (it is ArgValue.Const) p["keySizeSource"] = ArgValue.Const("observed")
                         }
                         sizes = t.sizes
+                    } else if (t.stated) {
+                        sizeNotShown(t.sizes, t.otherTypes, loc)
                     }
                 }
                 isCall(spec, KGPS_BUILDER, "build") -> spec.argOrigins.firstOrNull()?.let { root(it) }?.let { at[it] }?.let { builder ->
@@ -870,6 +972,17 @@ public class SinkRules(
             )
         }
 
+        /**
+         * `SSLParameters.setNamedGroups`: the key exchange groups the code asks for, never proof that a connection used
+         * one. `null` goes back to the default and an empty list names no group, so neither is listed.
+         */
+        private fun namedGroups(s: CallSite) {
+            if (s.argSources.getOrNull(1) == ConstantTracker.NULL_REF) return
+            val names = Args.strings(arg(s, 1))?.filter { it.isNotBlank() }?.map(TlsGroups::name) ?: listOf(RUNTIME)
+            if (names.isEmpty()) return
+            out += ProtocolConfigFound(s.location, null, usage, Args.confidence(arg(s, 1)), ANALYZER, null, null, null, names, TLS_STACK, null, null, emptyList())
+        }
+
         /** `CertificateFactory.generateCertificate(new ByteArrayInputStream(bytes))`: certificate material flow. */
         private fun certificate(s: CallSite) {
             val type = receiver(s)?.let { at[it] }?.takeIf { isCall(it, CERT_FACTORY, "getInstance") }?.let { arg(it, 0) } ?: ArgValue.Runtime
@@ -886,6 +999,8 @@ public class SinkRules(
             val stated: Boolean, val size: ArgValue?, val sizes: Sizes, val curve: ArgValue?, val plain: Boolean, val specSet: Boolean,
             /** A `setKeyType` call of the old builder that is unreadable or names another algorithm. */
             val otherKeyType: Boolean,
+            /** The other types that are set; null when the key may still be of this algorithm: the type is not known (F02k). */
+            val otherTypes: List<String>?,
         )
 
         // One per builder and algorithm (F02h): a builder with n setters whose spec goes to n calls is read once.
@@ -895,7 +1010,10 @@ public class SinkRules(
             val calls = callsOn(builder.instructionIndex)
             val sizes = builderSizes(calls, alg)
             val other = calls.any { it.methodName == "setKeyType" && !Args.text(arg(it, 1)).equals(alg, ignoreCase = true) }
-            Template(sizes.isNotEmpty(), oneValue(sizes), union(sizes.map(::sizesOf)), curve(calls), plain(calls), specSet(calls), other)
+            val types = calls.filter { it.methodName == "setKeyType" }.map { readable(arg(it, 1)) }
+            val named = types.flatten().distinct().sorted()
+            val otherTypes = named.takeIf { types.none { t -> t.isEmpty() } && named.none { it.equals(alg, ignoreCase = true) } }
+            Template(sizes.isNotEmpty(), oneValue(sizes), union(sizes.map(::sizesOf)), curve(calls), plain(calls), specSet(calls), other, otherTypes)
         }
 
         private fun plain(calls: List<CallSite>) = calls.none { it.methodName == "setKeySize" || it.methodName == "setAlgorithmParameterSpec" }
@@ -1010,8 +1128,10 @@ public class SinkRules(
                     }
                     "setEncryptionPaddings", "setSignaturePaddings" -> {
                         val paddings = Args.strings(arg(c, 1)) ?: return false
-                        if (!paddings.all { it in RSA_PADDINGS }) return false
-                        if (paddings.isNotEmpty()) hint = true
+                        // "NoPadding" fits AES too: it does not argue against RSA only when the same call names an RSA padding (F02k).
+                        val unpadded = NO_PADDING.takeIf { c.methodName == "setEncryptionPaddings" && paddings.any { it in RSA_PADDINGS } }
+                        if (!paddings.all { it in RSA_PADDINGS || it == unpadded }) return false
+                        if (paddings.any { it in RSA_PADDINGS }) hint = true
                     }
                     "setBlockModes" -> if (Args.strings(arg(c, 1))?.all { it == "ECB" } != true) return false
                     "setKeyType" -> {
@@ -1053,9 +1173,9 @@ public class SinkRules(
     private fun strongest(a: Purpose?, b: Purpose?): Purpose? = listOfNotNull(a, b).minByOrNull { PURPOSE_RANK.indexOf(it) }
 
     /** Moves a finding to the method that owns synthetic code; one copy per caller of an outline. */
-    private fun relocate(f: RawFinding): List<RawFinding> = attribution.locate(f.loc).map { loc -> withLocation(f, loc, Attribution.hint(loc.symbol)) }
+    private fun relocate(f: RawFinding): List<RawFinding> = attribution.locate(f.loc).map { loc -> withLocation(f, loc, Attribution.codeHint(loc.symbol)) }
 
-    private fun withLocation(f: RawFinding, loc: Location, hint: String?): RawFinding = when (f) {
+    private fun withLocation(f: RawFinding, loc: Location, hint: OwnerHint?): RawFinding = when (f) {
         is AlgorithmUse -> f.copy(loc = loc, componentHint = hint)
         is SecretKeyFound -> f.copy(loc = loc, componentHint = hint)
         is KeyTemplateFound -> f.copy(loc = loc, componentHint = hint)
@@ -1079,7 +1199,17 @@ public class SinkRules(
         /** Placeholder: the TLS analyzer replaces it with the resolved stack (platform or bundled:conscrypt@…). */
         public const val TLS_STACK: String = "jsse"
         private const val STRING = "Ljava/lang/String;"
+        private const val KDF_PARAMETERS = "Ljavax/crypto/KDFParameters;"
         private const val MAX_CHAIN = 64
+        private val RSA_SPECS = setOf(RSA_PUBLIC_SPEC, RSA_PRIVATE_SPEC, RSA_PRIVATE_CRT_SPEC)
+        private val EC_SPECS = setOf(EC_PUBLIC_SPEC, EC_PRIVATE_SPEC)
+        private const val OBJECT = "Ljava/lang/Object;"
+        private const val KEY_FACTORY_SPI = "Ljava/security/KeyFactorySpi;"
+        /** The `KeyFactorySpi` methods, without their return types. */
+        private val SPI_METHODS = setOf(
+            "engineGeneratePublic(Ljava/security/spec/KeySpec;)", "engineGeneratePrivate(Ljava/security/spec/KeySpec;)",
+            "engineGetKeySpec(Ljava/security/Key;Ljava/lang/Class;)", "engineTranslateKey(Ljava/security/Key;)",
+        )
         /** RSA keys below this size are weak (`WEAK-RSA-LT2048`). */
         private const val RSA_WEAK_BELOW = 2048
         /** Smaller odd numbers are not read as a modulus. */
@@ -1090,12 +1220,11 @@ public class SinkRules(
         private const val MAX_RSA_BITS = 16384
         private const val DECIMAL = 10
         private const val HEX = 16
-
-        /** `limits.maxRsaPublicExponent` as shipped is 2^32. */
-        private const val MAX_PUBLIC_EXPONENT_BITS = 33
-        private const val BITS_PER_BYTE = 8
         /** `KeyProperties` paddings that only RSA keys take. */
         private val RSA_PADDINGS = setOf("PKCS1Padding", "OAEPPadding", "PKCS1", "PSS")
+        private const val NO_PADDING = "NoPadding"
+        /** `limits.maxRsaPublicExponent` as shipped. */
+        private const val MAX_PUBLIC_EXPONENT = 1L shl 32
         /** Owners that do not set up a cipher they are given. */
         private val PLATFORM = listOf("Ljava/", "Ljavax/", "Landroid/", "Lkotlin/jvm/internal/Intrinsics;")
         private const val UNKNOWN_SIZE = "unknown"

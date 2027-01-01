@@ -10,10 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.io.TempDir
-
-private const val LIBRARY_HELP_OFF = "v0.1.2 ships with AAR and JAR scanning off, so --help does not name it (REL12)"
 
 /** Bank files of an AAR or JAR (A03b): every format is written, and none reads as an app's. */
 class LibraryBankFilesTest {
@@ -57,7 +54,7 @@ class LibraryBankFilesTest {
     private fun scan(name: String, bytes: ByteArray, vararg more: String): Pair<CliFx.Recorded, Path> {
         val input = Files.write(dir.resolve(name), bytes)
         val out = dir.resolve("out-$name")
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--format", formats, "--bundle", *more, launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", out.toString(), "--format", formats, "--bundle", *more)
         assertTrue(code == 0 || code == 4 || code == 5, "$code " + rec.errText + rec.out)
         return rec to out
     }
@@ -140,7 +137,7 @@ class LibraryBankFilesTest {
     @Test
     fun `no version is left out of names and is the vendor's to declare`() {
         val input = Files.write(dir.resolve("noversion.jar"), jar(compile(crypto)))
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "--format", formats, "--bundle", launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "--format", formats, "--bundle")
         assertEquals(0, code, rec.errText + rec.out)
         val out = Files.list(dir.resolve("cbomatic-out")).use { it.toList() }.single()
         assertTrue(Regex("noversion_[0-9]{8}").matches(out.fileName.toString()), out.toString())
@@ -168,7 +165,7 @@ class LibraryBankFilesTest {
     fun `a hostile library name stays inside its cell and its file name`() {
         val name = "=cmd|x<script>..\\\\..\\\\y"
         val input = Files.write(dir.resolve("h.jar"), jar(compile(crypto), Triple("com.example", name, "1.0/../2")))
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "--format", formats, "--bundle", launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "--format", formats, "--bundle")
         assertEquals(0, code, rec.errText + rec.out)
         val out = Files.list(dir.resolve("cbomatic-out")).use { it.toList() }.single()
         assertTrue(Regex("[A-Za-z0-9._-]+").matches(out.fileName.toString()), out.toString())
@@ -305,12 +302,12 @@ class LibraryBankFilesTest {
 
     @Test
     fun `two bundled jars with one Maven name keep their file names`() {
-        val libs = listOf("a-1.jar", "b-1.jar").mapIndexed { i, n ->
+        val libs = listOf("same-1.0.jar", "same-1.1.jar").mapIndexed { i, n ->
             n to jar(compile(digest("com/dep/p$i")), Triple("com.dep", "same", "1.$i"))
         }.toMap()
         val (_, out) = scan("same.aar", aar(compile(plain), libs))
         val deps = dependencies(files(out))
-        assertTrue("a-1.jar" in deps && "b-1.jar" in deps, "$deps")
+        assertTrue("same-1.0.jar" in deps && "same-1.1.jar" in deps, "$deps")
     }
 
     @Test
@@ -326,7 +323,7 @@ class LibraryBankFilesTest {
         val bundled = Triple("com.example", "common", "7.7")
         for ((name, expected) in listOf("shortgroup.jar" to false, "my-common-7.7.jar" to false, "common.jar" to true, "common-7.7.jar" to true)) {
             val input = Files.write(dir.resolve(name), jar(classes, bundled))
-            val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("o-$name").toString(), "--format", formats, launcher = OpenLibraryScan)
+            val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("o-$name").toString(), "--format", formats)
             assertEquals(0, code, rec.errText + rec.out)
             val cbom = files(dir.resolve("o-$name")).getValue("submission/cbom.cdx.json")
             assertEquals(expected, "pkg:maven/com.example/common@7.7" in cbom, name)
@@ -340,7 +337,7 @@ class LibraryBankFilesTest {
         val cut = "cut3.jar" to jar(compile(plain), Triple("com.example", "a".repeat(199) + "\\ud83d\\ude00", "1"))
         for ((name, bytes) in listOf(versions, cut)) {
             val input = Files.write(dir.resolve(name), bytes)
-            val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("o-$name").toString(), "--format", formats, "--bundle", launcher = OpenLibraryScan)
+            val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("o-$name").toString(), "--format", formats, "--bundle")
             assertEquals(0, code, rec.errText + rec.out)
         }
     }
@@ -356,7 +353,9 @@ class LibraryBankFilesTest {
         val cbom = withoutFileName("submission/cbom.cdx.json")
         assertFalse("purl" in cbom || "\"group\"" in cbom || "pay-sdk" in cbom, cbom.take(3000))
         assertTrue("CBOMatic CBOM submission: Other 9</title>" in all.getValue("submission/submission.html"))
-        assertTrue("9,declared" in all.row("submission/certin-product.csv", "[CBOMatic] versionName"))
+        // The identity row states the version of the file itself; the declared one is the Table 8 version.
+        assertTrue("3.2.1,observed (pom.properties)" in all.row("submission/certin-product.csv", "[CBOMatic] versionName"))
+        assertTrue("9,declared" in all.row("submission/certin-product.csv", "Version"))
         assertFalse("pay-sdk" in withoutFileName("READ-ME-FIRST.txt"), all.getValue("READ-ME-FIRST.txt"))
         assertTrue("Other_9_cbom.zip" in all.keys, "${all.keys}")
     }
@@ -398,7 +397,6 @@ class LibraryBankFilesTest {
     }
 
     @Test
-    @Disabled(LIBRARY_HELP_OFF)
     fun `the help names the folder and zip of a library`() {
         val (_, rec) = CliFx.real(dir, "scan", "--help")
         val help = "${rec.out} ${rec.errText}".replace(Regex("\\s+"), " ")
@@ -408,7 +406,7 @@ class LibraryBankFilesTest {
     @Test
     fun `READ-ME says what Appendix-T covers and names no app for the log`() {
         val input = Files.write(dir.resolve("r.jar"), jar(compile(crypto)))
-        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("o").toString(), "--format", "appendix-t", launcher = OpenLibraryScan)
+        val (code, rec) = CliFx.real(dir, "scan", input.toString(), "-o", dir.resolve("o").toString(), "--format", "appendix-t")
         assertEquals(0, code, rec.errText + rec.out)
         val readMe = Files.readString(dir.resolve("o/READ-ME-FIRST.txt"))
         assertTrue("This file covers only the library." in readMe && "no library content" in readMe, readMe)

@@ -9,6 +9,7 @@ import dev.cbomatic.api.KnownLibrary
 import dev.cbomatic.api.Knowledge
 import dev.cbomatic.api.LibraryFound
 import dev.cbomatic.api.Location
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.api.Usage
 
 /**
@@ -29,7 +30,7 @@ public class LibraryDetector(private val knowledge: Knowledge) {
         (prefixLibraries(index) + providers(index) + markerLibraries(index) + nativeLibraries(index))
             .groupBy { it.name to it.componentHint }.values.map(::merge)
             .map { f -> if (f.version != null) f else f.copy(version = constantVersion(index, f.name)) }
-            .sortedWith(compareBy<LibraryFound>({ it.name }, { it.componentHint ?: "" }))
+            .sortedWith(compareBy<LibraryFound>({ it.name }, { (it.componentHint as? OwnerHint.CodePackage)?.name ?: "" }))
 
     /** Known package prefixes with at least one class defined in this file; one finding per prefix. */
     private fun prefixLibraries(index: DexIndex): List<LibraryFound> = knowledge.enabledLibraries.flatMap { lib ->
@@ -73,7 +74,7 @@ public class LibraryDetector(private val knowledge: Knowledge) {
     }
 
     private fun found(loc: Location, hint: String, lib: KnownLibrary?, name: String, version: String?, markers: List<String>) = LibraryFound(
-        loc, hint, Usage.CAPABILITY, Confidence.HIGH, ANALYZER, name, version, lib?.ecosystem ?: ANDROID, lib?.kind ?: ComponentKind.LIBRARY,
+        loc, OwnerHint.CodePackage(hint), Usage.CAPABILITY, Confidence.HIGH, ANALYZER, name, version, lib?.ecosystem ?: ANDROID, lib?.kind ?: ComponentKind.LIBRARY,
         lib?.provides.orEmpty().sorted().distinct(), lib?.notes.orEmpty().sorted().distinct(), markers.sorted().distinct(),
     )
 

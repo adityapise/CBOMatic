@@ -33,8 +33,8 @@ public object CodeMeanings {
         "CBM-E000" to CodeMeaning("something went wrong inside the tool", "Please report it with internal/scan.log (it contains no app content)."),
         "CBM-E001" to CodeMeaning("iOS apps are not supported", "Pass an Android APK, .apks set or AAB."),
         "CBM-E002" to CodeMeaning(
-            "AAR/JAR files cannot be scanned yet; this arrives in v0.2",
-            "Scan your SDK inside a host app with --subject-packages (docs/sdk-in-host.md).",
+            "this library cannot be scanned",
+            "Check the AAR or JAR, or scan your SDK inside a host app with --subject-packages (docs/sdk-in-host.md).",
         ),
         "CBM-E003" to CodeMeaning("XAPK files cannot be scanned directly", "Unzip and pass the APKs or the .apks set."),
         "CBM-E004" to CodeMeaning("the app file is encrypted", "Pass the unencrypted build."),
@@ -44,7 +44,7 @@ public object CodeMeanings {
         ),
         "CBM-E006" to CodeMeaning("the output folder cannot be used", "Use a new folder."),
         "CBM-E007" to CodeMeaning("the input file is missing or cannot be read", "Check the file name and the folder."),
-        "CBM-E008" to CodeMeaning("the file is not an Android app", "Pass an APK, .apks set or AAB."),
+        "CBM-E008" to CodeMeaning("the file is not an Android app or library", "Pass an APK, .apks set, AAB, AAR or JAR."),
         "CBM-E009" to CodeMeaning("the supplement file has a mistake", "Correct the file and run again."),
         "CBM-E010" to CodeMeaning(
             "an output file could not be written (often antivirus or OneDrive holding it)",
@@ -73,7 +73,7 @@ public object CodeMeanings {
             "the CBOM and reports are complete, but another file could not be written",
             "Close programs using the folder and run again if you need the file.",
         ),
-        "CBM-W012" to CodeMeaning("an option was ignored because it does not fit this input", "Remove it."),
+        "CBM-W012" to CodeMeaning("an option for app scans was ignored for this library", "Remove it for AAR and JAR files."),
     )
 
     private const val BY_HAND = "The vendor should check that file by hand."
@@ -107,7 +107,7 @@ public object CodeMeanings {
         "LIB-OWN-LIBRARY" to CodeMeaning("the whole file is a known library"),
         "LIB-EMPTY-CLASSES-JAR" to CodeMeaning("classes.jar holds no classes"),
         // keys and certificates in files
-        "MATERIAL-TOO-MANY" to CodeMeaning("the file holds more keys and certificates than the limit; the rest were not listed", BY_HAND),
+        "MATERIAL-TOO-MANY" to CodeMeaning("the file holds more keys, certificates or similar entries than the limit; some may not be listed", BY_HAND),
         "MATERIAL-TOO-LARGE" to CodeMeaning("a key in the file is larger than the limit and was not listed", BY_HAND),
         "CERT-TOO-MANY" to CodeMeaning("the file holds more certificates than the limit; the rest were not listed", BY_HAND),
         "CERT-TOO-LARGE" to CodeMeaning("a certificate in the file is larger than the limit and was not listed", BY_HAND),
@@ -132,7 +132,7 @@ public object CodeMeanings {
         "DEX-CALL-SITE-DAMAGED" to CodeMeaning("part of a code file is damaged, so some entries may be missing", CHECK_BUILD),
         "DEX-CONST-TRACKING-FAILED" to CodeMeaning("some values in the code could not be worked out, so a few entries may show less detail"),
         "RSA-SIZE-MAY-BE-WEAK" to CodeMeaning("the code can set an RSA key below 2048 bits, and the list does not show which size is used", "Check that place in the code."),
-        "KEY-SIZE-NOT-CERTAIN" to CodeMeaning("the code can use more than one key size or curve, so the list may not show the one in use", "Check that place in the code."),
+        "KEY-SIZE-NOT-CERTAIN" to CodeMeaning("the code can use more than one key size or curve, or sets a size that the scan cannot assign, so the list may not show the one in use", "Check that place in the code."),
         "MANIFEST-MALFORMED" to CodeMeaning("an app settings file is damaged and was not read", CHECK_BUILD),
         "NSC-CLEARTEXT-UNRESOLVED" to CodeMeaning("the app takes its cleartext setting from a resource that was not read or has more than one value; whether cleartext traffic is allowed is not known", CHECK_BUILD),
         "NSC-NOT-READ" to CodeMeaning("the app has its own network settings, but they were not read, or only in part; cleartext and pins are not fully known", CHECK_BUILD),
@@ -143,6 +143,21 @@ public object CodeMeanings {
         "ELF-PHDR-TRUNCATED" to CodeMeaning("a native library has a cut-off table of parts and was not read", CHECK_BUILD),
         "ELF-PHNUM-EXTENDED" to CodeMeaning("a native library has more parts than this tool can read and was not read"),
         "COVERAGE-UNREAD" to CodeMeaning("some files could not be read when coverage was measured"),
+        // code that is not in its usual place (C19)
+        "DEX-OTHER-NAME" to CodeMeaning("files with another name hold DEX code, which was not read", "Ask the vendor what they are."),
+        "DEX-IN-ARCHIVE" to CodeMeaning("packed files inside the app hold DEX code, which was not read", "Ask the vendor what they are."),
+        "CLASSES-IN-ARCHIVE" to CodeMeaning("packed files inside the app hold Java class files, which were not read"),
+        "ARCHIVE-NOT-LISTED" to CodeMeaning(
+            "packed files inside the app could not be opened in full to see whether they hold code", "The vendor should check those files by hand.",
+        ),
+        "ELF-OTHER-NAME" to CodeMeaning("files not named .so are native programs or libraries and were not read"),
+        "JS-OTHER-FOLDER" to CodeMeaning("JavaScript files outside the usual folders were searched for libraries, keys and pins"),
+        // React Native bytecode
+        "HERMES-NOT-READ" to CodeMeaning("the code of a React Native bundle (Hermes) could not be checked"),
+        "HERMES-PARTLY-READ" to CodeMeaning("the code of a React Native bundle (Hermes) could be checked only in part", CHECK_BUILD),
+        "HERMES-MODULES-UNKNOWN" to CodeMeaning("it is not known which library each part of a React Native bundle (Hermes) belongs to"),
+        "HERMES-NOT-FOLLOWED" to CodeMeaning("calls into a crypto library in a React Native bundle (Hermes) can be missing from this list"),
+        "HERMES-HASH-MISMATCH" to CodeMeaning("a React Native bundle (Hermes) does not match its own checksum", CHECK_BUILD),
         // size and time limits
         "LIMIT-BYTES" to CodeMeaning("a file is larger than the limit and was not scanned"),
         "LIMIT-DEX" to CodeMeaning("a code file is larger than the limit and was not scanned"),
@@ -153,7 +168,8 @@ public object CodeMeanings {
         "LIMIT-NESTED" to CodeMeaning("the app holds more packed files inside packed files than the limit; the rest were not scanned"),
         "LIMIT-DEPTH" to CodeMeaning("files are packed inside each other too deeply; the inner ones were not scanned"),
         "LIMIT-PB-MESSAGES" to CodeMeaning("a settings file has more records than the limit and was not fully read"),
-        "LIMIT-POOL-STRINGS" to CodeMeaning("a file has more text entries than the limit and was not read"),
+        "LIMIT-POOL-STRINGS" to CodeMeaning("a file's text list is larger or more repetitive than the limit and was not read"),
+        "LIMIT-TABLE-ENTRIES" to CodeMeaning("a resource table has more entries or empty places than the limit and was not read"),
         "BUDGET-DEX-INSTRUCTIONS" to CodeMeaning("a code file has more instructions than the limit and was not fully scanned"),
         "BUDGET-ASN1-NODES" to CodeMeaning("the keys and certificates in a file are too complex to read within the limit"),
         "BUDGET-PB-MESSAGES" to CodeMeaning("a settings file needs more work than the limit allows and was not scanned"),
@@ -203,13 +219,15 @@ public object CodeMeanings {
 
     /** A message about the scanned input, worded for a library. */
     public fun forLibrary(text: String, keep: List<String> = emptyList()): String {
-        // The file names in [keep] are input, not wording: they are set aside and put back unchanged.
-        val names = keep.filter { it.isNotEmpty() }.sortedByDescending { it.length }
-        val masked = names.foldIndexed(text) { i, t, name -> t.replace(name, mark(i)) }
-        return names.foldIndexed(reworded(masked)) { i, t, name -> t.replace(mark(i), name) }
+        // The file names in [keep] are input, not wording: they are set aside and put back unchanged. Each step is one
+        // pass, so a file named `0` is never replaced inside the mark of another name.
+        val names = keep.filter { it.isNotEmpty() }.distinct().sortedByDescending { it.length }
+        if (names.isEmpty()) return reworded(text)
+        val masked = Regex(names.joinToString("|", transform = Regex::escape)).replace(text) { "\u0000${names.indexOf(it.value)}\u0000" }
+        return MARK.replace(reworded(masked)) { m -> m.groupValues[1].toIntOrNull()?.let(names::getOrNull) ?: m.value }
     }
 
-    private fun mark(i: Int): String = "\u0000$i\u0000"
+    private val MARK = Regex("\u0000([0-9]+)\u0000")
 
     private fun reworded(text: String): String = text
         // A library's coverage can be lower with all of its code read (a crypto provider), so no cause is claimed.

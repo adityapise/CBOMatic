@@ -4,6 +4,7 @@ import dev.cbomatic.api.Confidence
 import dev.cbomatic.api.Location
 import dev.cbomatic.api.PrivateKeyFound
 import dev.cbomatic.api.Usage
+import dev.cbomatic.engine.attribute.ownerHint
 import java.nio.file.Path
 import org.junit.jupiter.api.io.TempDir
 import kotlin.test.Test
@@ -16,7 +17,7 @@ class BundledMarkCompletenessTest {
     lateinit var dir: Path
 
     private fun key(file: String) =
-        PrivateKeyFound(Location(file, null, 4), file, Usage.CONFIG, Confidence.HIGH, "material", "RSA", 2048, "c".repeat(64))
+        PrivateKeyFound(Location(file, null, 4), ownerHint(file), Usage.CONFIG, Confidence.HIGH, "material", "RSA", 2048, "c".repeat(64))
 
     private fun marked(name: String, cap: Int = 100, scanComplete: Boolean = true): Boolean {
         val results = ResultCollector(cap, 100)

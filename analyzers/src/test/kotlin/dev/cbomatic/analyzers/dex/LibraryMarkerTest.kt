@@ -6,6 +6,7 @@ import dev.cbomatic.api.ComponentKind
 import dev.cbomatic.api.Knowledge
 import dev.cbomatic.api.KnownLibrary
 import dev.cbomatic.api.LibraryFound
+import dev.cbomatic.api.OwnerHint
 import dev.cbomatic.fixtures.android.DexBuilder
 import dev.cbomatic.fixtures.android.FakeContext
 import kotlin.test.Test
@@ -37,14 +38,14 @@ class LibraryMarkerTest {
             keyType("Lcom/bank/shaded/t/mac/H;", "type.googleapis.com/google.crypto.tink.HmacKey"),
             DexBuilder.cls("Lcom/bank/app/Main;"),
         ).single()
-        assertEquals(Triple("tink", "com.bank.shaded.t", listOf("string:type.googleapis.com/google.crypto.tink.")), Triple(f.name, f.componentHint, f.markers))
+        assertEquals(Triple("tink", OwnerHint.CodePackage("com.bank.shaded.t"), listOf("string:type.googleapis.com/google.crypto.tink.")), Triple(f.name, f.componentHint, f.markers))
     }
 
     @Test
     fun `flattened names with one shared segment keep one subtree per package`() {
         // R8 repackaging: "a.b" and "a.c" share only "a", which may hold app code too.
         val f = libs(keyType("La/b/K;", "type.googleapis.com/google.crypto.tink.AesGcmKey"), keyType("La/c/H;", "type.googleapis.com/google.crypto.tink.HmacKey"))
-        assertEquals(listOf("a.b", "a.c"), f.map { it.componentHint })
+        assertEquals(listOf(OwnerHint.CodePackage("a.b"), OwnerHint.CodePackage("a.c")), f.map { it.componentHint })
     }
 
     @Test
@@ -58,7 +59,7 @@ class LibraryMarkerTest {
     @Test
     fun `Conscrypt from two native method names`() {
         val f = libs(natives("Lx/y/NativeCrypto;", "EVP_CIPHER_CTX_new", "SSL_CTX_new", "other")).single()
-        assertEquals(Triple("conscrypt", "x.y", listOf("native:EVP_CIPHER_CTX_new", "native:SSL_CTX_new")), Triple(f.name, f.componentHint, f.markers))
+        assertEquals(Triple("conscrypt", OwnerHint.CodePackage("x.y"), listOf("native:EVP_CIPHER_CTX_new", "native:SSL_CTX_new")), Triple(f.name, f.componentHint, f.markers))
     }
 
     @Test

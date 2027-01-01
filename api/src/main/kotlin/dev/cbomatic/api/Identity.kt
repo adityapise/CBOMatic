@@ -56,9 +56,14 @@ public object IdentityKeys {
     /** `pin|sha256-or-sha1|base64hash`, base64 case kept. */
     public fun pin(alg: String, base64: String): String = join("pin", field(alg), field(base64, caseSensitive = true))
 
-    /** `proto|type|stack|sorted(versions)-or-"platform-default"|sorted(cipherSuites)-or-"platform-default"`. */
-    public fun protocol(type: String, stack: String, versions: List<String>?, cipherSuites: List<String>?): String =
-        join("proto", field(type), field(stack), list(versions) ?: PLATFORM_DEFAULT, list(cipherSuites) ?: PLATFORM_DEFAULT)
+    /**
+     * `proto|type|stack|sorted(versions)-or-"platform-default"|sorted(cipherSuites)-or-"platform-default"`, and for
+     * named TLS groups `|groups=sorted(tlsGroups)`: groups set in code must not describe the default configuration.
+     * A comma inside a group name is written `%2C`, so one name is never read as two.
+     */
+    public fun protocol(type: String, stack: String, versions: List<String>?, cipherSuites: List<String>?, tlsGroups: List<String>? = null): String =
+        join("proto", field(type), field(stack), list(versions) ?: PLATFORM_DEFAULT, list(cipherSuites) ?: PLATFORM_DEFAULT) +
+            list(tlsGroups, ::escapeGroup)?.let { "|groups=$it" }.orEmpty()
 
     /**
      * Identity key for typed properties. A key template needs [algorithmKeyForTemplate], the identity key of its
@@ -77,7 +82,7 @@ public object IdentityKeys {
         }
         is KeyTemplateProps -> keyTemplate(props.alias, requireNotNull(algorithmKeyForTemplate) { "key template needs its algorithm key" })
         is PinProps -> pin(props.alg, props.base64)
-        is ProtocolProps -> protocol(props.type, props.stack, props.versions, props.cipherSuites)
+        is ProtocolProps -> protocol(props.type, props.stack, props.versions, props.cipherSuites, props.tlsGroups)
     }
 
     private fun ownerKindField(ownerKind: String): String =
@@ -89,11 +94,13 @@ public object IdentityKeys {
         return escape(if (caseSensitive) t else t.lowercase())
     }
 
-    private fun list(values: List<String>?): String? =
-        values?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() }?.sorted()?.joinToString(",") { escape(it) }
+    private fun list(values: List<String>?, escaped: (String) -> String = ::escape): String? =
+        values?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() }?.sorted()?.joinToString(",") { escaped(it) }
             ?.ifEmpty { MISSING }
 
     private fun escape(s: String): String = s.replace("%", "%25").replace("|", "%7C")
+
+    private fun escapeGroup(s: String): String = escape(s).replace(",", "%2C")
 
     private fun join(vararg fields: String): String = fields.joinToString("|")
 }

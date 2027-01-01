@@ -1,10 +1,14 @@
 package dev.cbomatic.outputs.readme
 
+import dev.cbomatic.api.Coverage
 import dev.cbomatic.api.CoverageLevel
+import dev.cbomatic.api.CoverageNotes
 import dev.cbomatic.api.CoverageSignal
+import dev.cbomatic.api.Framework
 import dev.cbomatic.outputs.Fx
 import dev.cbomatic.outputs.csv.Disclaimer
 import dev.cbomatic.outputs.csv.Footnote
+import dev.cbomatic.outputs.sanitise.Sanitiser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -88,7 +92,7 @@ class ReadMeFirstTest {
         assertTrue(t.contains("  SIG-09: detail 9\n  (+2 more, see internal/report.md)\n"), t)
         assertTrue(t.contains("PARTIAL SCAN"))
         assertTrue(t.contains("This inventory is a lower bound. Read 'Coverage' in internal/report.md."))
-        assertTrue(t.contains("Flutter app: Dart code is not analysed by CBOMatic v0.1."))
+        assertTrue(t.contains("Flutter app: Dart code is not analysed by CBOMatic."))
     }
 
     @Test
@@ -99,5 +103,15 @@ class ReadMeFirstTest {
         assertFalse(t.contains('\u001b'))
         assertFalse(t.split('\n').any { it.startsWith("COVERAGE: FULL.apk") })
         assertTrue(t.contains("evil\\u001B[2J\\u000ACOVERAGE: FULL.apk"))
+    }
+
+    /** Outputs cut some texts at the sanitiser's cap: no sentence about a framework may be that long (H08b). */
+    @Test
+    fun `no sentence about a framework is longer than the sanitiser's cap`() {
+        val coverage = Coverage(CoverageLevel.MINIMAL, 0, 1, Framework.entries.map { CoverageSignal(it.signal, "d", CoverageLevel.MINIMAL, emptyList()) }.sortedBy { it.code }, emptyList())
+        val lines = CoverageNotes.w003(coverage) +
+            Framework.entries.flatMap { listOf(CoverageNotes.crossPlatform(it), CoverageNotes.crossPlatform(it, library = true), CoverageNotes.frameworkNotAnalysed(it)) } +
+            CoverageNotes.NOT_COVERED
+        for (line in lines) assertEquals(line, Sanitiser.cap(line))
     }
 }

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "tool": {
     "version": "0.1.0-dev",
-    "rulePack": "default 2026.12.1",
-    "rulePackDate": "2026-12-29",
+    "rulePack": "default 2027.01.0",
+    "rulePackDate": "2027-01-01",
     "pinDbDate": "2026-12-19",
     "registryLastUpdated": "2026-02-24",
     "identityScheme": 1

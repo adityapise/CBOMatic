@@ -13,20 +13,20 @@ RSA in this file: 0 weak today, 0 weak but only stored in bundled code, 0 to che
 | Input kind | APK |
 | Package | `chat.fluffy.fluffychat` |
 | Version | `2.11.6` (3580) |
-| Evaluation date | 2026-12-31 |
+| Evaluation date | 2027-01-01 |
 | Generated on | reproducible build |
 | Artefact role | `unknown` |
-| Tool | CBOMatic `0.1.3` |
-| Rule pack | `default 2026.12.1` (2026-12-29) |
+| Tool | CBOMatic `0.2.0` |
+| Rule pack | `default 2027.01.0` (2027-01-01) |
 | Pin-db date | 2026-12-19 |
 | Scan complete | yes |
 | Exit | 5 - coverage too low: the scanner could read too little of the app's code to trust the result (MINIMAL). Results are incomplete; see Coverage. `COVERAGE_MINIMAL` |
 
-- Flutter app: Dart code is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section.
+- Flutter app: Dart code is not analysed by CBOMatic. The CBOM lists what DEX, native strings, NSC, signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section.
 
 Warnings:
 
-- ``CBM-W003 - not all of the app's code could be read, so this list is a lower bound: Flutter app: Dart code is not analysed by CBOMatic v0.1. The CBOM lists what DEX, native strings, NSC, signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section. See the Coverage section.``
+- ``CBM-W003 - not all of the app's code could be read, so this list is a lower bound: Flutter app: Dart code is not analysed by CBOMatic. The CBOM lists what DEX, native strings, NSC, signing and files show. Exit 5 (coverage too low) is the default for MINIMAL coverage; use `--fail-on-coverage none` in CI once you have read the coverage section. See the Coverage section.``
 
 ## Summary
 
@@ -84,9 +84,9 @@ None.
 
 ### Depends on Android/Play or a library owner
 
-- LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:12e60dd8db582584`): Classical TLS key exchange; with stack=platform this depends on the device's Android version. No PQC option for this today; tracked for crypto-agility.
-- LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:5619b38eda3d9135`): Classical TLS key exchange; with stack=platform this depends on the device's Android version. No PQC option for this today; tracked for crypto-agility.
-- LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:58233fadcd79dedf`): Classical TLS key exchange; with stack=platform this depends on the device's Android version. No PQC option for this today; tracked for crypto-agility.
+- LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:12e60dd8db582584`): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android's own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server.
+- LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:5619b38eda3d9135`): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android's own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server.
+- LOW `QV-TLS-KEX` (Depends on Android/Play) on asset `TLS` (`proto:tls-platform:58233fadcd79dedf`): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android's own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server.
 
 ### Information
 
@@ -111,19 +111,25 @@ None.
 ### Top 5 actions
 
 1. MEDIUM `QV-RSA` on `RSA-OAEP` (`alg:rsa-oaep:6162d31445252c29`): Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Found at: `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30`.
-2. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:12e60dd8db582584`): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.
-3. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:5619b38eda3d9135`): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.
-4. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:58233fadcd79dedf`): Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date.
+2. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:12e60dd8db582584`): Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date.
+3. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:5619b38eda3d9135`): Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date.
+4. LOW `QV-TLS-KEX` on `TLS` (`proto:tls-platform:58233fadcd79dedf`): Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date.
 5. LOW `QV-EC` on `EC` (`alg:ec:36ff3f655c9d253b`): Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date.
 
 ### Dated deadlines
 
-| Rule | Deprecated after | Disallowed after | Jurisdiction |
-|---|---|---|---|
-| `QV-EC` | 2030 | 2035 | US (NIST IR 8547), reference |
-| `QV-ECDSA` | 2030 | 2035 | US (NIST IR 8547), reference |
-| `QV-RSA` | 2030 | 2035 | US (NIST IR 8547), reference |
-| `QV-TLS-KEX` | 2030 | 2035 | US (NIST IR 8547), reference |
+| Rule | Applies to | Deprecated | Disallowed | Jurisdiction |
+|---|---|---|---|---|
+| `QV-EC` | EC key on P-224 or P-256 | now | after 2027 | US federal systems (NIST page of 30 Dec 2026), reference |
+| `QV-EC` | EC key on P-384 or P-521 | after 2028 | after 2032 | US federal systems (NIST page of 30 Dec 2026), reference |
+| `QV-EC` | EC key, curve not known or not covered here; P-256 and P-384 have different dates | not determined | not determined | US federal systems (NIST page of 30 Dec 2026), reference |
+| `QV-ECDSA` | ECDSA on P-224 or P-256 | now | after 2027 | US federal systems (NIST page of 30 Dec 2026), reference |
+| `QV-ECDSA` | ECDSA on P-384 or P-521 | after 2028 | after 2032 | US federal systems (NIST page of 30 Dec 2026), reference |
+| `QV-RSA` | RSA of 2048 bits or more, for signatures or OAEP | after 2028 | after 2032 | US federal systems (NIST page of 30 Dec 2026), reference |
+| `QV-RSA` | RSA, key size not known | not determined | not determined | US federal systems (NIST page of 30 Dec 2026), reference |
+| `QV-TLS-KEX` | TLS key exchange, depends on the group agreed with the server | not determined | not determined | US federal systems (NIST page of 30 Dec 2026), reference |
+
+These NIST dates bind US federal systems; for others they are a reference. They are for new signatures, new keys and newly protected data. Deprecated means still allowed, with some risk. NIST still allows checking old signatures, recovering old keys and reading old data (legacy use).
 
 ## Assets
 
@@ -214,10 +220,10 @@ None.
 | Owner | `unattributed` |
 | Usage | CALLED |
 | Confidence | HIGH |
-| Evidence | `classes.dex Ljt1;->l()Ljt1; @60; classes.dex Ljt1;->l()Ljt1; @115` |
+| Evidence | `classes.dex Ljt1;->l()Ljt1; @60; classes.dex Ljt1;->l()Ljt1; @115; classes.dex Loy;->s(Ljava/lang/String;[B)[B @158` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `EC-P-256` (`alg:ec-p-256:6fedd82cc8976d69`)
 
@@ -232,7 +238,7 @@ None.
 | Evidence | `classes.dex Ljy;->b()Ljava/lang/Object; @196; lib/arm64-v8a/libjingle_peerconnection_so.so DER @587776; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741900 (+2 more)` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `EC-P-384` (`alg:ec-p-384:e0af885185ef65d9`)
 
@@ -247,7 +253,7 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #1 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @586726; lib/arm64-v8a/libjingle_peerconnection_so.so DER @587251 (+32 more)` |
 | Source | observed |
 
-- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-EC` (Plan (dated)): Elliptic-curve key (use not determined) can be broken by a large quantum computer (Shor's algorithm). What to do: Find out what this EC key is used for and plan a move to ML-DSA or ML-KEM (or a hybrid), with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `ECDSA-P-256-SHA-256` (`alg:ecdsa-p-256-sha-256:a7bba9e278259919`)
 
@@ -262,7 +268,7 @@ None.
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @587776; lib/armeabi-v7a/libjingle_peerconnection_so.so DER @741900; lib/x86/libjingle_peerconnection_so.so DER @557208 (+1 more)` |
 | Source | observed |
 
-- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 - INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
 
 ### Algorithms: `ECDSA-P-384-SHA-384` (`alg:ecdsa-p-384-sha-384:5e1a216375769e4b`)
@@ -278,7 +284,7 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #1 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @586726; lib/arm64-v8a/libjingle_peerconnection_so.so DER @587251 (+32 more)` |
 | Source | observed |
 
-- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-ECDSA` (Plan (dated)): ECDSA can be broken by a large quantum computer (Shor's algorithm). What to do: Plan a move from ECDSA to ML-DSA (or a composite ML-DSA signature), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 - INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. What to do: No action needed.
 
 ### Algorithms: `GCM` (`alg:gcm:e083466f392f54ee`)
@@ -340,7 +346,7 @@ None.
 | Evidence | `classes.dex Lua0;-><init>(Landroid/content/Context;Lkl0;)V @86; classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;-><init>(Landroid/content/Context;Lkl0;)V @86; classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;-><init>(Landroid/content/Context;Lkl0;)V @86; classes.dex Lua0;->g0(Ljava/util/Calendar;Ljava/util/Calendar;)Landroid/security/keystore/KeyGenParameterSpec; @7`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-2048` (`alg:rsa-2048:1df1f75371fb69d4`)
 
@@ -356,7 +362,7 @@ None.
 | Evidence | `APK Signing Block v2 signer 1 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322; META-INF/815B2BF7.RSA v1 signer (+20 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322; META-INF/815B2BF7.RSA v1 signer (+20 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322; META-INF/815B2BF7.RSA v1 signer (+20 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-4096` (`alg:rsa-4096:74ef03ebd349319c`)
 
@@ -372,7 +378,7 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355 (+28 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355 (+28 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355 (+28 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-OAEP` (`alg:rsa-oaep:6162d31445252c29`)
 
@@ -388,7 +394,7 @@ None.
 | Evidence | `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30` |
 | Source | observed |
 
-- MEDIUM `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- MEDIUM `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future. The scan could not read the key size. Confirm that it is at least 2048 bits. Found at: `classes.dex Lua0;->f(Ljava/security/Key;)[B @30; classes.dex Lua0;->y([B)Ljava/security/Key; @30`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-256-2048` (`alg:rsa-pkcs1-1-5-sha-256-2048:b9973a13d0b34a56`)
 
@@ -404,7 +410,7 @@ None.
 | Evidence | `APK Signing Block v2 signer 1 @198389780; APK Signing Block v2 signer 1, algorithm 0x0103 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322 (+23 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v2 signer 1, algorithm 0x0103 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322 (+23 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `APK Signing Block v2 signer 1 @198389780; APK Signing Block v2 signer 1, algorithm 0x0103 @198389780; APK Signing Block v3 signer 1 API 24-2147483647 @198391322 (+23 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-256-4096` (`alg:rsa-pkcs1-1-5-sha-256-4096:a996ee4257e4c856`)
 
@@ -420,7 +426,7 @@ None.
 | Evidence | `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 - INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. Found at: `lib/arm64-v8a/libapp.so PEM CERTIFICATE #2 @0; lib/arm64-v8a/libjingle_peerconnection_so.so DER @601793; lib/armeabi-v7a/libapp.so PEM CERTIFICATE #2 @0 (+4 more)`. What to do: No action needed.
 
 ### Algorithms: `RSA-PKCS1-1.5-SHA-384-4096` (`alg:rsa-pkcs1-1-5-sha-384-4096:8609a997f81a1534`)
@@ -437,7 +443,7 @@ None.
 | Evidence | `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)` |
 | Source | observed |
 
-- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-RSA` (Plan (dated)): A large quantum computer could break RSA later (Shor's algorithm). This is about the future, not a weakness today. Found at: `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)`. What to do: Plan a move to ML-KEM for key transport or ML-DSA for signatures (or a hybrid), and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; CERT-In SBOM/QBOM/CBOM/AIBOM/HBOM Technical Guidelines v2.0 §8.5.1; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 - INFO `SELF-SIG-INFO` (Information): Self-signature of a self-signed trust anchor or APK signer certificate; nothing relies on it. Found at: `lib/arm64-v8a/libjingle_peerconnection_so.so DER @583984; lib/arm64-v8a/libjingle_peerconnection_so.so DER @585355; lib/arm64-v8a/libjingle_peerconnection_so.so DER @591257 (+21 more)`. What to do: No action needed.
 
 ### Algorithms: `runtime` (`alg:runtime:33a59ce1ad5a152c`)
@@ -1006,7 +1012,7 @@ None.
 | Evidence | `classes.dex Lwu;->a(Ljavax/net/ssl/SSLSocket;)Lvu; @184` |
 | Source | observed |
 
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android's own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server. What to do: Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; hxxps://developer[.]android[.]com/blog/posts/securing-androids-network-connections-for-the-quantum-era; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Protocols: `TLS` (`proto:tls-platform:5619b38eda3d9135`)
 
@@ -1021,7 +1027,7 @@ None.
 | Evidence | `classes.dex Lwu;->a(Ljavax/net/ssl/SSLSocket;)Lvu; @191` |
 | Source | observed |
 
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android's own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server. What to do: Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; hxxps://developer[.]android[.]com/blog/posts/securing-androids-network-connections-for-the-quantum-era; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Protocols: `TLS` (`proto:tls-platform:58233fadcd79dedf`)
 
@@ -1036,7 +1042,7 @@ None.
 | Evidence | `AndroidManifest.xml application; classes.dex Lav;->h()Ljavax/net/ssl/SSLContext; @6; classes.dex Lav;->h()Ljavax/net/ssl/SSLContext; @18 (+3 more)` |
 | Source | observed |
 
-- LOW `QV-TLS-KEX` (Depends on Android/Play): Classical TLS key exchange; with stack=platform this depends on the device's Android version. What to do: Enable a hybrid TLS group such as X25519MLKEM768 where your TLS stack and server support it, and record the plan with a date. Sources: NIST IR 8547 (final, Oct 2026); RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
+- LOW `QV-TLS-KEX` (Depends on Android/Play): This scan found no setting for the TLS key-exchange group, so the TLS library, the device and the server choose it. A classical group, which a large quantum computer could break, cannot be ruled out. On 29 December 2026 Google announced a plan to prefer the post-quantum hybrid group X25519MLKEM768 in Android's own TLS on supported devices from Android 12, through Google Play system updates in January 2027. A TLS library shipped in the file does not get it. This scan cannot see the device or the server. What to do: Enable X25519MLKEM768 on your servers, test which group is negotiated on your oldest and newest supported devices, update any TLS library shipped in the file, and record the plan with a date. Sources: NIST Transition Timelines of 30 Dec 2026, hxxps://csrc[.]nist[.]gov/projects/crypto-transitions/timelines; hxxps://developer[.]android[.]com/blog/posts/securing-androids-network-connections-for-the-quantum-era; RBI Q-SAFE committee report (open for comments until 22 Dec 2026; read via press): baseline CBOM by end 2027, high-priority migration by end 2028, full migration by end 2029. Proposed; not binding until RBI issues directions..
 
 ### Certificates: `apk-signer:057ac45164a2e6e3` (`cert:fdroid:f47be4019a378431`)
 
@@ -1443,6 +1449,7 @@ This inventory is a lower bound.
 |---|---|---|
 | `CODE-SHARE` | MINIMAL | `16.57% of code bytes analysed (5981448 of 36095824)` |
 | `FRAMEWORK-FLUTTER` | MINIMAL | `Flutter: Dart code is not analysed (30114376 code bytes, DEX 5981448); Flutter plugin DEX is analysed.` |
+| `JS-OTHER-FOLDER` | note | `3 JavaScript file(s) outside the usual folders were searched for libraries, keys and pins. File(s): …ets/packages/flutter_local_notifications_web/web/notifications_service_worker.js, assets/flutter_assets/packages/media_kit/assets/web/hls1.4.10.js, assets/flutter_assets/packages/wakelock_plus/assets/no_sleep.js` |
 | `MANIFEST-CLASSES-MISSING` | note | `1 of 27 manifest class(es) not defined in any loaded DEX, not an entry point and no other protector signal (note only): chat.fluffy.fluffychat.FcmPushService` |
 | `NSC-STACK-SCOPE` | note | ``NSC pins apply only to platform HTTP stacks (OkHttp, HttpsURLConnection, cronet_http). Dart `dart:io` traffic ignores the NSC; its pinning and trust settings are not analysed.`` |
 
@@ -1451,10 +1458,10 @@ Not analysed:
 - `Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.`
 - `Dart code (Flutter) is not analysed; only its strings are scanned.`
 - `Native libraries (.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.`
-- `Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites (strings are scanned, code is not).`
+- `Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, and JavaScript call sites, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode (of the rest only strings are scanned).`
 
 - Algorithm names, key sizes and other arguments are resolved from constants in the same method and from static fields. Wrapper methods that take the algorithm as a parameter, getters, enums and R8-outlined code may leave values runtime-determined.
-- Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, Hermes/JS call sites (strings are scanned, code is not).
+- Not covered: reflection, string encryption, runtime-built names, WebView JavaScript call sites, Dart code, and JavaScript call sites, except calls into known builds of crypto-js, node-forge and jsencrypt in Hermes bytecode (of the rest only strings are scanned).
 - Native libraries (.so) other than framework code are not counted in the code-bytes share; only their strings are scanned.
 
 Analyzer failures: none.
@@ -1472,4 +1479,4 @@ Method and limits, text version 1.
 
 ## Disclaimer
 
-Generated by CBOMatic `0.1.3` with rule pack `2026.12.1` on reproducible build, evaluated as of 2026-12-31, from static analysis of `chat.fluffy.fluffychat_3580.apk` (SHA-256 `d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d`). Coverage: MINIMAL (16.57% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
+Generated by CBOMatic `0.2.0` with rule pack `2027.01.0` on reproducible build, evaluated as of 2027-01-01, from static analysis of `chat.fluffy.fluffychat_3580.apk` (SHA-256 `d784396550127c1acaf7813aacc2b96f15cd7af5fbb4d7edc2f709da5e669b3d`). Coverage: MINIMAL (16.57% of code bytes analysed). Artefact role: `unknown`. Non-default options: none. This is an inventory aid, not an audit opinion or a certification. Field layout follows CERT-In Technical Guidelines on SBOM/QBOM/CBOM/AIBOM/HBOM v2.0, Table 9; CBOMatic is not affiliated with or endorsed by CERT-In, SBI or any bank. Fields marked 'declared' are the vendor's statements.
