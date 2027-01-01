@@ -32,6 +32,7 @@ $zipName = Split-Path -Leaf $Zip
 if ($zipName -notmatch '^cbomatic-(?<v>.+)-windows-x64\.zip$') { throw "Not a Windows release zip: $zipName" }
 $version = $Matches['v']
 $app = Join-Path $root 'fixtures/bin/demo-bank-r8-universal.apk'
+$library = Join-Path $root 'fixtures/demo-sdk/demo-sdk.aar'
 
 # ---- the blocks of the README ----------------------------------------------------------------------------------------
 
@@ -129,7 +130,7 @@ function Test-Readme([string]$Shell) {
     foreach ($folder in 'download', 'LocalAppData', 'temp', 'tampered') { [void](New-Item -ItemType Directory -Force (Join-Path $base $folder)) }
     $local = Join-Path $base 'LocalAppData'
 
-    # The download folder of a user: the zip with the mark of the web, the checksum file of the release, and an app.
+    # The download folder of a user: the zip with the mark of the web, the checksum file of the release, an app and a library.
     $copy = Join-Path $download $zipName
     Copy-Item $Zip $copy
     Set-Content -Path $copy -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
@@ -138,6 +139,7 @@ function Test-Readme([string]$Shell) {
     $sums = "$other  cbomatic-$version-jvm.zip`n$other  cbomatic-$version-linux-x64.zip`n$hash  $zipName`n"
     [IO.File]::WriteAllText((Join-Path $download 'SHA256SUMS.txt'), $sums)
     Copy-Item $app (Join-Path $download 'app-release.apk')
+    Copy-Item $library (Join-Path $download 'paykit-4.2.0.aar')
 
     $text = "`$ErrorActionPreference = 'Stop'`r`n`$ProgressPreference = 'SilentlyContinue'`r`n"
     for ($i = 0; $i -lt $scripts.Count; $i++) {
