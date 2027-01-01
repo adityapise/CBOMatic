@@ -35,7 +35,17 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build (unit, rule, arch tests; strict dependency verification)
-        run: ./gradlew build --console=plain
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew build --console=plain 2>&1 | tee "$RUNNER_TEMP/build-output.txt"
+      - name: Show the error without a login
+        if: failure()
+        shell: bash
+        run: |
+          text=$(grep -aE 'FAILED|^e: |went wrong|Caused by|OutOfMemory|heap space|AssertionFailed|Execution failed|expected:' "$RUNNER_TEMP/build-output.txt" | head -n 40 | cut -c1-300 || true)
+          text=${text//%/%25}; text=${text//$'\r'/}; text=${text//$'\n'/%0A}
+          echo "::error title=Build failed::$text"
       - name: Determinism (jobs 1 vs 4; hostile locale, time zone and charset; JDK 25)
         run: ./gradlew :cli:determinismTest --console=plain
       # TODO(T07): offline build and fixture scan inside `docker run --network none` (A.18, §11.1 #3).
@@ -67,8 +77,17 @@ jobs:
             17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build (unit, rule, arch tests; strict dependency verification)
-        shell: pwsh
-        run: .\gradlew.bat build --console=plain
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew build --console=plain 2>&1 | tee "$RUNNER_TEMP/build-output.txt"
+      - name: Show the error without a login
+        if: failure()
+        shell: bash
+        run: |
+          text=$(grep -aE 'FAILED|^e: |went wrong|Caused by|OutOfMemory|heap space|AssertionFailed|Execution failed|expected:' "$RUNNER_TEMP/build-output.txt" | head -n 40 | cut -c1-300 || true)
+          text=${text//%/%25}; text=${text//$'\r'/}; text=${text//$'\n'/%0A}
+          echo "::error title=Build failed::$text"
       - name: Determinism (jobs 1 vs 4; hostile locale, time zone and charset; JDK 17)
         shell: pwsh
         run: .\gradlew.bat :cli:determinismTest --console=plain
